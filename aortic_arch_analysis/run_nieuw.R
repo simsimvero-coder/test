@@ -59,7 +59,7 @@ if (!requireNamespace("segmented", quietly = TRUE))
 # 6. Where the overviews are
 cat("\n\n============ KLAAR ============\n")
 print(.status_nieuw)
-cat("\nOverzichten (stuur hiervan screenshots):\n")
+cat("\nOverzichten:\n")
 for (f in list.files("results", pattern = "^overzicht_(centre_perfusion|strict_groups|volume)\\.txt$",
                      recursive = TRUE, full.names = TRUE))
   cat("  ", normalizePath(f), "\n")
