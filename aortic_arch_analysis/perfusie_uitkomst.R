@@ -225,7 +225,28 @@ if (nrow(fp)) {
 f3 <- function(x) { x <- copy(x); num <- names(x)[vapply(x, is.numeric, logical(1))]
   x[, (num) := lapply(.SD, function(z) ifelse(abs(z) >= 100, round(z, 1), signif(z, 3))), .SDcols = num][] }
 ci <- function(o, l, u) sprintf("%.2f (%.2f-%.2f)", o, l, u)
+KO <- c("dzh", "d30", "d1y", "comp_primary", "stroke_def", "renal")
+star <- function(p) fifelse(is.na(p), "", fifelse(p < .05, "*", ""))
+kb <- B[period == "2013-2024" & adjustment == "procedure" & outcome %in% KO]
+kb[, cell := paste0(sprintf("%.2f (%.2f-%.2f)", or, lower, upper), star(p))]
+kb <- dcast(kb, group + contrast ~ outcome, value.var = "cell")
+setcolorder(kb, c("group", "contrast", intersect(KO, names(kb))))
+kc <- C[period == "2013-2024" & outcome %in% KO]
+kc[, cell := paste0(sprintf("%.2f (%.2f-%.2f)", between, between_lower, between_upper), star(p_between))]
+kc <- dcast(kc, group + exposure ~ outcome, value.var = "cell")
+setcolorder(kc, c("group", "exposure", intersect(KO, names(kc))))
+ka <- VA[period == "2013-2024" & outcome %in% KO, .(group, outcome, n, events, crude_pct = round(crude_pct, 1),
+         mor = round(mor, 2), icc = round(icc, 3), p_centre_variance = signif(p_centre_variance, 3),
+         practice_in_model, mor_after_practice = round(mor_after_practice, 2), variance_explained_pct = round(variance_explained_pct, 0))]
 out <- c(sprintf("Perfusion and outcome - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+  "######## KERN (2013-2024) ########", "",
+  "== K1. Verschil in uitkomst tussen centra: MOR (1 = geen verschil), en hoeveel daarvan door perfusiepraktijk ==",
+  capture.output(print(ka, row.names = FALSE)), "",
+  "== K2. Methode -> uitkomst, OR (95%-BI), case mix + procedure; * P < .05 (ongecorrigeerd; zie p_bh in B) ==",
+  capture.output(print(kb, row.names = FALSE)), "",
+  "== K3. Strategie van het centrum (tussen-centrum, Mundlak) -> uitkomst, OR per 10 procentpunt (temp_low2: per 2 C lager centrumgemiddelde; ca10: per 10 min); * P < .05 ==",
+  capture.output(print(kc, row.names = FALSE)), "",
+  "######## VOLLEDIGE TABELLEN ########", "",
   "==== A. Variatie in uitkomst tussen centra (gecorrigeerd voor case mix) ====",
   capture.output(print(f3(VA)[, !"var_centre"], nrows = 500, row.names = FALSE)), "")
 for (per in names(PERIODS)) for (g in GROUPS) {
