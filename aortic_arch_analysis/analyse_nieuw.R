@@ -35,10 +35,6 @@ if (!file.exists(file.path(CONFIG$derived_dir, "cohort.rds"))) {
 cat("Gebruikt cohort: data/derived/cohort.rds, gemaakt op",
     format(file.mtime(file.path(CONFIG$derived_dir, "cohort.rds")), "%Y-%m-%d %H:%M"), "\n")
 
-# 4. Package for the Davies test (volume.R skips only that test if it cannot be installed)
-if (!requireNamespace("segmented", quietly = TRUE))
-  try(install.packages("segmented"), silent = TRUE)
-
 .status_nieuw <- c()
 while (sink.number() > 0) sink()
 
@@ -420,7 +416,7 @@ cat("\n\n#############  Part 3: paper 2 volume-outcome  #############\n"); .t0 <
 #      random-intercept sensitivity; within/between-centre decomposition (Mundlak).
 #   4. Non-linearity: restricted cubic splines with 3 (primary) and 4 knots;
 #      CR2 Wald tests of any volume effect and of non-linearity; AIC vs linear.
-#      Davies test (segmented::davies.test) for a change in slope (breakpoint) of the
+#      Davies test (as in segmented::davies.test, written out; no package needed) for a change in slope (breakpoint) of the
 #      volume term in the adjusted logistic model; it treats patients as independent,
 #      so it is a sensitivity check next to the cluster-robust spline tests.
 #   5. Threshold: (a) elbow method on the case-mix-standardised risk curve (point of
@@ -590,15 +586,30 @@ write_out(rbindlist(wb), SUB, "within_between_centre")
 CV <- rbindlist(curves); write_out(CV, SUB, "standardised_risk_curves")
 
 # ---- 4b. Davies test for a breakpoint in the volume slope ---------------------------------------------
+# Davies test (Davies 1987, Biometrika 74:33-43), identical to segmented::davies.test
+# (Muggeo; default type = "lrt", two-sided), written out so that no extra package is
+# needed: k candidate breakpoints psi between the 2nd lowest and 2nd highest volume;
+# for each psi the model is refitted with an extra slope term pmax(vol - psi, 0) and
+# s(psi) = sign(coefficient) * sqrt(deviance reduction); M = max |s|, V = sum |diff(s)|;
+# p = min(1, 2 * (1 - pnorm(M) + V * exp(-M^2 / 2) / sqrt(8 * pi))).
+davies_glm <- function(fit_lin, d, k = 10) {
+  x <- d$vol; sx <- sort(x); ps <- seq(sx[2], sx[length(sx) - 1], length.out = k)
+  s <- vapply(ps, function(psi) {
+    d$vol_psi <- pmax(x - psi, 0)
+    m <- suppressWarnings(update(fit_lin, . ~ . + vol_psi, data = d))
+    b <- coef(m)[["vol_psi"]]
+    if (is.na(b)) NA_real_ else sign(b) * sqrt(max(0, deviance(fit_lin) - deviance(m))) }, 0)
+  ok <- !is.na(s); if (sum(ok) < 3) return(NULL)
+  ss <- s[ok]; M <- max(abs(ss)); V <- sum(abs(diff(ss)))
+  list(statistic = ps[ok][which.max(abs(ss))], p.value = min(1, 2 * (pnorm(M, lower.tail = FALSE) + V * exp(-M^2 / 2) / sqrt(8 * pi))))
+}
 dav <- list()
-if (!requireNamespace("segmented", quietly = TRUE)) {
-  log_msg("  Davies test skipped: package 'segmented' not installed (install.packages(\"segmented\"))")
-} else for (gr in GRPS) for (v in names(OUTS)) for (vv in c("vol_group", "vol_mean")) {
+for (gr in GRPS) for (v in names(OUTS)) for (vv in c("vol_group", "vol_mean")) {
   d <- model_data(gr, v); ev <- sum(d[[v]] == 1); if (ev < 20) next
   d[, vol := get(vv)]
   nv <- uniqueN(d$vol); if (nv < 5) next
   m <- glm(as.formula(paste(v, "~ vol +", rhs_for(v))), binomial, d)
-  r <- safe(segmented::davies.test(m, seg.Z = ~ vol, k = min(10L, nv - 2L)), paste("Davies", gr, v, vv))
+  r <- safe(davies_glm(m, d, k = min(10L, nv - 2L)), paste("Davies", gr, v, vv))
   if (is.null(r)) next
   dav[[length(dav) + 1]] <- data.table(group = gr, outcome = v, volume = VOLS[[vv]], n = nrow(d), events = ev,
     distinct_volumes = nv, best_breakpoint = unname(r$statistic), p_davies = r$p.value)
