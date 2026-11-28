@@ -15,7 +15,12 @@
 #        case mix: age (spline), sex, logit EuroSCORE II, previous cardiac surgery,
 #                  calendar year, acute dissection (and acute presentation in All);
 #        + procedure: aortic root, descending aorta, concomitant valve surgery, CABG
-#                  and FET (not when FET is the exposure).
+#                  and FET (not when FET is the exposure);
+#        + centre (PRIMARY): case mix + procedure + centre as fixed effect, i.e. patients
+#                  are compared only with patients from the same centre. Centre-level
+#                  differences (team, experience, ICU care, volume) cannot explain these
+#                  estimates; centres that (almost) always use the same method do not
+#                  contribute (column centres_contributing).
 #      Exposures: nadir temperature category (deep <=20, moderate 20.1-28 = reference,
 #      mild/normothermia >28 C); deep hypothermia yes/no; nadir temperature per 2 C
 #      lower; circulatory arrest; arrest duration per 10 min (arrest patients);
@@ -94,7 +99,8 @@ sel     <- function(per, g) { r <- PERIODS[[per]]; d <- co[year >= r[1] & year <
 # adjustment terms; covariates that are constant in the data are left out
 adj_terms <- function(d, g, set, expo) {
   t <- c("year_c", covar_terms(COVARS_M1, specs), "acute_dissection", if (g == "All") "acute")
-  if (set == "procedure") t <- c(t, "root_inv", "desc_inv", "conc_valve", "conc_cabg", if (expo != "fet") "hybrid_fet")
+  if (set %in% c("procedure", "centre")) t <- c(t, "root_inv", "desc_inv", "conc_valve", "conc_cabg", if (expo != "fet") "hybrid_fet")
+  if (set == "centre") t <- c(t, "factor(centrum)")
   t[vapply(t, function(x) { v <- all.vars(as.formula(paste("~", x))); all(v %in% names(d)) &&
     all(vapply(v, function(z) uniqueN(d[[z]][!is.na(d[[z]])]) > 1, logical(1))) }, logical(1))]
 }
@@ -164,13 +170,19 @@ for (per in names(PERIODS)) for (g in GROUPS) {
     for (ex in names(EXPO)) {
       e <- EXPO[[ex]]; de <- d[!is.na(get(e$var))]
       if (e$var == "temp_cat") { if (min(table(de$temp_cat)) < 10) next } else if (uniqueN(de[[e$var]]) < 2) next
-      for (set in c("case", "procedure")) {
+      for (set in c("centre", "procedure", "case")) {
         f <- as.formula(paste(v, "~", e$var, "+", paste(adj_terms(de, g, set, ex), collapse = " + ")), env = globalenv())
         dd <- cc_rows(de, f); if (sum(dd[[v]] == 1) < 20 || uniqueN(dd$centrum) < 4) next
-        res <- safe(cr2_rows(glm(f, binomial, dd), dd, names(e$terms)), paste(per, g, v, ex, set))
+        res <- safe(cr2_rows(suppressWarnings(glm(f, binomial, dd)), dd, names(e$terms)), paste(per, g, v, ex, set))
         if (is.null(res) || !nrow(res)) next
+        # centres that contribute to a within-centre comparison: >= 5 patients with and >= 5 without
+        # (temperature category: >= 5 deep and >= 5 moderate; continuous exposures: all centres)
+        inf_c <- if (ex == "temp_cat") dd[, sum(temp_cat == "Deep") >= 5 & sum(temp_cat == "Moderate") >= 5, by = centrum][, sum(V1)] else
+                 if (ex %in% c("deep", "arrest", "scp", "fet")) dd[, sum(get(e$var) == 1) >= 5 & sum(get(e$var) == 0) >= 5, by = centrum][, sum(V1)] else
+                 uniqueN(dd$centrum)
         b_rows[[length(b_rows) + 1]] <- cbind(data.table(period = per, group = g, outcome = v, exposure = ex, adjustment = set,
-                                                         n = nrow(dd), events = sum(dd[[v]] == 1)),
+                                                         n = nrow(dd), events = sum(dd[[v]] == 1), centres = uniqueN(dd$centrum),
+                                                         centres_contributing = inf_c),
                                               res[, .(contrast = e$terms[term], or, lower, upper, p)])
       }
       if (ex == "temp_cat") next
@@ -207,7 +219,7 @@ E <- co[!is.na(acute), .(operations = .N, cpb_recorded = sum(!is.na(ecc_min)), c
 write_out(E, SUB, "E_data_check")
 
 # ---- Figure: patient-level OR (procedure-adjusted), 2013-2024 -----------------------------------
-fp <- B[period == "2013-2024" & adjustment == "procedure" & group != "All" & outcome %in% c("dzh", "d30", "d1y", "stroke_def", "renal")]
+fp <- B[period == "2013-2024" & adjustment == "centre" & group != "All" & outcome %in% c("dzh", "d30", "d1y", "stroke_def", "renal")]
 if (nrow(fp)) {
   fp[, outcome := factor(outcome, levels = rev(names(OUTS)), labels = rev(OUTS))]
   fp[, contrast := factor(contrast, levels = unique(unlist(lapply(EXPO, `[[`, "terms"))))]
@@ -216,7 +228,7 @@ if (nrow(fp)) {
     geom_point(position = position_dodge(.6), size = 2) + scale_x_log10() +
     scale_colour_manual(values = c(Acute = "#1B5E4B", Elective = "#5FAE88"), name = NULL) +
     facet_wrap(~ contrast, ncol = 4) + labs(x = "Odds ratio (95% CI, CR2 by centre), log scale", y = NULL,
-      caption = "Adjusted for case mix and procedure; 2013-2024. Observational association, not a causal effect.") +
+      caption = "Within-centre comparison: adjusted for centre, case mix and procedure; 2013-2024. Observational association, not a causal effect.") +
     theme_pub() + theme(plot.background = element_rect(fill = "white", colour = NA))
   save_fig(p, SUB, "practice_outcome_forest", 14, 9)
 }
@@ -227,10 +239,14 @@ f3 <- function(x) { x <- copy(x); num <- names(x)[vapply(x, is.numeric, logical(
 ci <- function(o, l, u) sprintf("%.2f (%.2f-%.2f)", o, l, u)
 KO <- c("dzh", "d30", "d1y", "comp_primary", "stroke_def", "renal")
 star <- function(p) fifelse(is.na(p), "", fifelse(p < .05, "*", ""))
-kb <- B[period == "2013-2024" & adjustment == "procedure" & outcome %in% KO]
-kb[, cell := paste0(sprintf("%.2f (%.2f-%.2f)", or, lower, upper), star(p))]
-kb <- dcast(kb, group + contrast ~ outcome, value.var = "cell")
-setcolorder(kb, c("group", "contrast", intersect(KO, names(kb))))
+kern_b <- function(st) {
+  x <- B[period == "2013-2024" & adjustment == st & outcome %in% KO]
+  x[, cell := paste0(sprintf("%.2f (%.2f-%.2f)", or, lower, upper), star(p))]
+  cc <- x[, .(centres_contributing = min(centres_contributing)), by = .(group, contrast)]
+  x <- merge(dcast(x, group + contrast ~ outcome, value.var = "cell"), cc, by = c("group", "contrast"))
+  setcolorder(x, c("group", "contrast", "centres_contributing", intersect(KO, names(x)))); x[]
+}
+kb <- kern_b("centre"); kb2 <- kern_b("procedure")
 kc <- C[period == "2013-2024" & outcome %in% KO]
 kc[, cell := paste0(sprintf("%.2f (%.2f-%.2f)", between, between_lower, between_upper), star(p_between))]
 kc <- dcast(kc, group + exposure ~ outcome, value.var = "cell")
@@ -242,8 +258,11 @@ out <- c(sprintf("Perfusion and outcome - %s", format(Sys.time(), "%Y-%m-%d %H:%
   "######## KERN (2013-2024) ########", "",
   "== K1. Verschil in uitkomst tussen centra: MOR (1 = geen verschil), en hoeveel daarvan door perfusiepraktijk ==",
   capture.output(print(ka, row.names = FALSE)), "",
-  "== K2. Methode -> uitkomst, OR (95%-BI), case mix + procedure; * P < .05 (ongecorrigeerd; zie p_bh in B) ==",
+  "== K2. HOOFDANALYSE: methode -> uitkomst BINNEN centra (gecorrigeerd voor centrum, case mix en procedure), OR (95%-BI); * P < .05 (ongecorrigeerd; zie p_bh in B) ==",
+  "   centres_contributing = centra met >= 5 patienten met en >= 5 zonder de methode (alleen die centra dragen bij)",
   capture.output(print(kb, row.names = FALSE)), "",
+  "== K2b. Zelfde, zonder correctie voor centrum (vergelijkt ook tussen centra) ==",
+  capture.output(print(kb2, row.names = FALSE)), "",
   "== K3. Strategie van het centrum (tussen-centrum, Mundlak) -> uitkomst, OR per 10 procentpunt (temp_low2: per 2 C lager centrumgemiddelde; ca10: per 10 min); * P < .05 ==",
   capture.output(print(kc, row.names = FALSE)), "",
   "######## VOLLEDIGE TABELLEN ########", "",
@@ -257,12 +276,12 @@ for (per in names(PERIODS)) for (g in GROUPS) {
   out <- c(out, sprintf("==== A2. O/E per centrum (95%%-BI): %s, %s; centra op volume; * buiten 95%%-, ** buiten 99.8%%-grens ====", g, per),
            capture.output(print(w, row.names = FALSE)), "")
 }
-for (st in c("procedure", "case")) {
+for (st in c("centre", "procedure", "case")) {
   x <- B[adjustment == st]
   if (!nrow(x)) next
   out <- c(out, sprintf("==== B. Methode -> uitkomst, patientniveau, OR (CR2); correctie: %s ====",
-                        if (st == "procedure") "case mix + procedure" else "alleen case mix"),
-           capture.output(print(x[, .(period, group, exposure, contrast, outcome, n, events, OR = ci(or, lower, upper),
+                        c(centre = "centrum + case mix + procedure (hoofdanalyse)", procedure = "case mix + procedure", case = "alleen case mix")[[st]]),
+           capture.output(print(x[, .(period, group, exposure, contrast, outcome, n, events, centres_contributing, OR = ci(or, lower, upper),
                                       p = signif(p, 3), p_bh = signif(p_bh, 3))], nrows = 2000, row.names = FALSE)), "")
 }
 out <- c(out, "==== C. Binnen- en tussen-centrum (Mundlak), correctie case mix + procedure ====",
