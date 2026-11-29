@@ -58,7 +58,7 @@ if (!file.exists(file.path(CONFIG$derived_dir, "cohort.rds"))) {
 cat("Projectmap:", getwd(), "\nRuwe dataset volgens 00_config.R:", CONFIG$raw_data_path, "\n")
 cat("Gebruikt cohort: data/derived/cohort.rds, gemaakt op",
     format(file.mtime(file.path(CONFIG$derived_dir, "cohort.rds")), "%Y-%m-%d %H:%M"), "\n")
-SUB <- "perfusion_outcome"
+SUB <- paste0("perfusion_outcome_", group_def())
 options(width = 250)
 log_msg("Start perfusie_uitkomst")
 
@@ -66,7 +66,7 @@ log_msg("Start perfusie_uitkomst")
 specs <- load_derived("specs.rds")
 co <- copy(load_derived("cohort.rds"))
 co[, centrum := as.character(centrum)]
-co[, grp := fcase(acute %in% 1L, "Acute", urgentie %in% 10 & !(seg_ad %in% TRUE), "Elective", default = NA_character_)]
+co[, grp := group_of(co)]
 co[, `:=`(
   temp_cat  = factor(fcase(temp_min <= 20, "Deep", temp_min <= 28, "Moderate", temp_min > 28, "Mild"),
                      c("Moderate", "Deep", "Mild")),
@@ -91,7 +91,7 @@ EXPO <- list(
   scp       = list(var = "scp",       label = "Antegrade cerebral perfusion yes vs no (recorded)", terms = c(scp = "Antegrade cerebral perfusion")),
   fet       = list(var = "fet",       label = "FET / combined open-endovascular yes vs no", terms = c(fet = "FET")))
 PERIODS <- list("2013-2024" = range(CONFIG$study_years), "2018-2024" = c(2018L, max(CONFIG$study_years)))
-GROUPS  <- c("All", "Acute", "Elective")
+GROUPS  <- c("All", group_labels())
 end_of  <- function(v) if (v == "d1y") CONFIG$d1y_last_year else max(CONFIG$study_years)
 safe    <- function(expr, what) tryCatch(expr, error = function(e) { log_msg("  skipped (", what, "): ", conditionMessage(e)); NULL })
 sel     <- function(per, g) { r <- PERIODS[[per]]; d <- co[year >= r[1] & year <= r[2]]; if (g == "All") d[!is.na(acute)] else d[grp %in% g] }
@@ -136,7 +136,7 @@ for (per in names(PERIODS)) for (g in GROUPS) {
       s2 <- as.numeric(lme4::VarCorr(fr)$centrum)
       lr <- max(0, 2 * (as.numeric(logLik(fr)) - as.numeric(logLik(m0))))
       dp <- merge(da, cen[, .(centrum, c_deep, c_arrest, c_fet, c_scp)], by = "centrum")
-      pr <- c("c_deep", "c_arrest", "c_fet", if (g != "Elective" && all(!is.na(cen$c_scp))) "c_scp")
+      pr <- c("c_deep", "c_arrest", "c_fet", if (g != group_labels()[2] && all(!is.na(cen$c_scp))) "c_scp")
       dp[, (pr) := lapply(.SD, function(x) x / 10), .SDcols = pr]
       fp <- lme4::glmer(as.formula(paste(v, "~", rhs, "+", paste(pr, collapse = " + "), "+ (1 | centrum)"), env = globalenv()), dp, binomial,
                         control = lme4::glmerControl(optimizer = "bobyqa"))
@@ -226,7 +226,7 @@ if (nrow(fp)) {
   p <- ggplot(fp, aes(or, outcome, colour = group)) + geom_vline(xintercept = 1, colour = "grey50") +
     geom_errorbarh(aes(xmin = lower, xmax = upper), height = 0, position = position_dodge(.6)) +
     geom_point(position = position_dodge(.6), size = 2) + scale_x_log10() +
-    scale_colour_manual(values = c(Acute = "#1B5E4B", Elective = "#5FAE88"), name = NULL) +
+    scale_colour_manual(values = setNames(c("#1B5E4B", "#5FAE88"), group_labels()), name = NULL) +
     facet_wrap(~ contrast, ncol = 4) + labs(x = "Odds ratio (95% CI, CR2 by centre), log scale", y = NULL,
       caption = "Within-centre comparison: adjusted for centre, case mix and procedure; 2013-2024. Observational association, not a causal effect.") +
     theme_pub() + theme(plot.background = element_rect(fill = "white", colour = NA))
@@ -254,7 +254,7 @@ setcolorder(kc, c("group", "exposure", intersect(KO, names(kc))))
 ka <- VA[period == "2013-2024" & outcome %in% KO, .(group, outcome, n, events, crude_pct = round(crude_pct, 1),
          mor = round(mor, 2), icc = round(icc, 3), p_centre_variance = signif(p_centre_variance, 3),
          practice_in_model, mor_after_practice = round(mor_after_practice, 2), variance_explained_pct = round(variance_explained_pct, 0))]
-out <- c(sprintf("Perfusion and outcome - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+out <- c(sprintf("Perfusion and outcome - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), paste("Groups:", GROUP_DEFS[[group_def()]]), "",
   "######## KERN (2013-2024) ########", "",
   "== K1. Verschil in uitkomst tussen centra: MOR (1 = geen verschil), en hoeveel daarvan door perfusiepraktijk ==",
   capture.output(print(ka, row.names = FALSE)), "",

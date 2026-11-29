@@ -40,15 +40,15 @@ source(file.path("R", "00_config.R")); source(file.path("R", "functions.R"))
 suppressMessages({ library(data.table); library(splines); library(ggplot2) })
 cat("Projectmap:", getwd(), "\nGebruikt cohort: data/derived/cohort.rds, gemaakt op",
     format(file.mtime(file.path(CONFIG$derived_dir, "cohort.rds")), "%Y-%m-%d %H:%M"), "\n")
-SUB <- "perfusion_all_data"
+SUB <- paste0("perfusion_all_data_", group_def())
 options(width = 250)
 log_msg("Start perfusie_alle_data")
 
 specs <- load_derived("specs.rds")
 d0 <- copy(load_derived("cohort.rds"))[!is.na(acute)]
 d0[, centrum := as.character(centrum)]
-d0[, grp := fcase(acute %in% 1L, "Acute", urgentie %in% 10 & !(seg_ad %in% TRUE), "Elective", default = "Urgent")]
-GROUPS <- c("All", "Acute", "Elective")
+d0[, grp := group_of(d0)]; d0[is.na(grp), grp := "Neither group"]
+GROUPS <- c("All", group_labels())
 
 # ---- 0. Data rules ---------------------------------------------------------------------------
 N0 <- data.table(
@@ -155,14 +155,14 @@ tab <- function(an, mod, vol = FALSE, g = "All") {
   capture.output(print(w, row.names = FALSE))
 }
 nn <- R[analysis == "a. separately" & model == "M1", .(n = n[1], events = events[1]), by = .(group, outcome, exposure)]
-out <- c(sprintf("Perfusion and outcome 2013-2024, all / acute / elective - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
+out <- c(sprintf("Perfusion and outcome 2013-2024 - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), paste("Groups:", GROUP_DEFS[[group_def()]]),
   "OR (95%-BI); * P < .05 (ongecorrigeerd; P_BH per groep staat onderaan).",
   "Correctie altijd: case mix (leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie, jaar, acuut*, acute dissectie*) + procedure (wortel, descendens, klep, CABG, FET).",
   "   * weggelaten waar constant binnen de groep (acuut in Acuut en Electief; acute dissectie in Electief).",
   "HOOFDMODEL (1): centrum als vast effect + aantal operaties van het centrum in dat jaar; CR2 per centrum.",
   "GEVOELIGHEID (2): random intercept centrum + gemiddeld centrumvolume + jaarlijkse afwijking.", "",
   "==== 0. Data (alle patienten) ====", capture.output(print(N0, row.names = FALSE)),
-  capture.output(print(d0[, .N, by = .(group = grp)], row.names = FALSE)), "")
+  capture.output(print(group_counts(d0), row.names = FALSE)), "")
 for (g in GROUPS) out <- c(out,
   sprintf("######################## %s ########################", toupper(g)), "",
   sprintf("==== %s 1c. STRATEGIE samen (temperatuur + arrest ja/nee + arresttijd), hoofdmodel ====", g), tab("c. strategy together", "M1", g = g), "",
@@ -192,7 +192,7 @@ if (nrow(fp)) {
   p <- ggplot(fp, aes(or, outcome, colour = group)) + geom_vline(xintercept = 1, colour = "grey50") +
     geom_errorbarh(aes(xmin = lower, xmax = upper), height = 0, linewidth = .8, position = position_dodge(.6)) +
     geom_point(size = 2.2, position = position_dodge(.6)) + scale_x_log10() + facet_wrap(~ label, ncol = 3) +
-    scale_colour_manual(values = c(All = "#9E9E9E", Acute = "#1B5E4B", Elective = "#5FAE88"), name = NULL) +
+    scale_colour_manual(values = setNames(c("#9E9E9E", "#1B5E4B", "#5FAE88"), GROUPS), name = NULL) +
     labs(x = "Odds ratio (95% CI), log scale", y = NULL,
          caption = "Perfusion strategy model, 2013-2024; adjusted for case mix, procedure, centre (fixed effect) and centre-year volume; CR2 by centre.") +
     theme_pub() + theme(plot.background = element_rect(fill = "white", colour = NA))

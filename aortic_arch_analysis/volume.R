@@ -4,7 +4,8 @@
 #   source("volume.R")
 # Paper 2: volume-outcome relation for open aortic arch surgery, 2018-2024
 # (period with complete classification and registration). Same analysis cohort as
-# paper 1. Groups for paper 2 (default, ARCH_VOLUME_GROUPS = "strict"):
+# paper 1. Groups follow ARCH_GROUPDEF (D1, D2 or D3; see GROUP_DEFS in R/functions.R);
+# output goes to results/<method>/volume_<definition>/. Earlier description (D-strict):
 #   Acute    = urgentie 30 (emergency) or 40 (salvage), or acute dissection (code 20)
 #              in any aortic segment (identical to the acute group of paper 1);
 #   Elective = urgentie 10 (elective) without a dissection code (20) in any segment.
@@ -12,7 +13,7 @@
 #              cohort. Urgent operations (urgentie 20) and operations with unknown
 #              urgency belong to neither group and are left out of the group analyses;
 #              their number is reported (section 0).
-#   ARCH_VOLUME_GROUPS = "original" restores acute / non-acute as in paper 1.
+#   (superseded by ARCH_GROUPDEF.)
 #
 # Methods follow the volume-outcome literature (Kawczynski et al., Eur Heart J 2023;
 # Heuts et al., Eur Respir J 2025; Govers et al., EJCTS 2026):
@@ -56,7 +57,7 @@ source("R/00_config.R"); source("R/functions.R")
 suppressMessages({ library(data.table); library(survival); library(ggplot2) })
 start_log("volume")
 log_msg("Missing-data method: ", method_label())
-SUB <- "volume"
+SUB <- paste0("volume_", group_def())
 P0 <- 2018; P1 <- max(CONFIG$study_years)
 B_BOOT <- as.integer(Sys.getenv("ARCH_VOLUME_BOOT", "500"))
 set.seed(CONFIG$seed)
@@ -65,10 +66,9 @@ cohort <- load_derived("cohort.rds")
 surg   <- load_derived("surgical_cohort.rds")
 specs  <- load_derived("specs.rds")
 d0     <- copy(analysis_datasets()[[1]])
-GROUPS <- Sys.getenv("ARCH_VOLUME_GROUPS", "strict")
-GRPS   <- if (GROUPS == "original") c("Acute", "Non-acute") else c("Acute", "Elective")
-grp_of <- function(d) if (GROUPS == "original") as.character(d$urgency2) else
-  fcase(d$acute %in% 1L, "Acute", d$urgentie %in% 10 & !(d$seg_ad %in% TRUE), "Elective", default = NA_character_)
+GROUPS <- GROUP_DEFS[[group_def()]]
+GRPS   <- group_labels()
+grp_of <- function(d) group_of(d)
 cohort <- copy(cohort)[, grp := grp_of(cohort)]
 d0[, grp := grp_of(d0)]
 log_msg("Groups (", GROUPS, "): ", paste(names(table(cohort$grp, useNA = "ifany")), table(cohort$grp, useNA = "ifany"), sep = " = ", collapse = "; "))

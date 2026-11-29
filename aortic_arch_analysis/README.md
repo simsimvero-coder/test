@@ -30,7 +30,13 @@ The analysis was developed independently. It is based only on the extract's vari
 | `perfusie_alle_data.R` | 3 | five perfusion variables and outcome; all / acute / elective | `perfusion_all_data/overzicht_perfusie_alle_data.txt` |
 | `temperatuur_uitkomst.R` | 3 | temperature and outcome; acute dissection and elective aneurysm separately | `temperature_outcome/overzicht_temperatuur_uitkomst.txt` |
 
-Overview files are under `results/complete_case/`.
+Overview files are under `results/complete_case/`. The six group-dependent scripts (from `sens_strict_groups.R` down) are run once per group definition, set with `ARCH_GROUPDEF`, and write to `<analysis>_D1`, `_D2` and `_D3`:
+
+| Definition | Acute | Other group |
+|---|---|---|
+| D1 (paper 1) | urgentie 30/40 or acute dissection code | non-acute: urgentie 10/20 or aneurysm code without an acute classification |
+| D2 | urgentie 30/40 (dissection or aneurysm) | elective: urgentie 10 without dissection code |
+| D3 | urgentie 30/40 and acute dissection code | elective: urgentie 10 without dissection code |
 
 ## Folder structure
 

@@ -1,10 +1,12 @@
 # =============================================================================
 # temperatuur_uitkomst.R  (one file; run after run_all.R has created data/derived)
 # Paper 3: nadir temperature (and circulatory arrest) in relation to outcome.
-# Acute type A dissection and elective aneurysm are different diseases and are
-# analysed separately throughout:
-#   Acute dissection  = acute dissection code (20) in any aortic segment;
-#   Elective aneurysm = urgentie 10 (elective), aneurysm code (10), no dissection code.
+# Acute and elective surgery are different diseases and are analysed separately
+# throughout. The groups follow ARCH_GROUPDEF (see GROUP_DEFS in R/functions.R):
+#   D1 acute = urgentie 30/40 or dissection code; non-acute = rest (paper 1);
+#   D2 acute = urgentie 30/40 (dissection or aneurysm); elective = urgentie 10, no dissection code;
+#   D3 acute = urgentie 30/40 and dissection code;      elective = urgentie 10, no dissection code.
+# Output: results/<method>/temperature_outcome_<definition>/.
 #   Subgroups (described, and modelled where numbers allow): chronic dissection
 #   (code 30) and infection (code 40); these are outside the main cohort and are
 #   taken from data/derived/validated.rds with the same surgical selection.
@@ -38,7 +40,7 @@
 #      additionally adjusted for type of cerebral perfusion.
 #   S. Subgroups chronic dissection and infection.
 # Case mix: age (spline), sex, logit EuroSCORE II, previous cardiac surgery, year;
-# acute dissection also salvage/emergency urgency. Procedure: root, descending
+# acute group also salvage versus emergency urgency and acute dissection code. Procedure: root, descending
 # aorta, valve, CABG, FET. All analyses are observational. Aggregate output only.
 # Output: results/<method>/temperature_outcome/
 # Use in RGui:  source(file.choose())   and choose this file.
@@ -55,7 +57,7 @@ source(file.path("R", "00_config.R")); source(file.path("R", "functions.R"))
 suppressMessages({ library(data.table); library(splines); library(survival); library(ggplot2) })
 cat("Projectmap:", getwd(), "\nGebruikt cohort: data/derived/cohort.rds, gemaakt op",
     format(file.mtime(file.path(CONFIG$derived_dir, "cohort.rds")), "%Y-%m-%d %H:%M"), "\n")
-SUB <- "temperature_outcome"
+SUB <- paste0("temperature_outcome_", group_def())
 options(width = 250)
 B_BOOT <- as.integer(Sys.getenv("ARCH_TEMP_BOOT", "200"))
 set.seed(CONFIG$seed)
@@ -76,8 +78,8 @@ prep <- function(d) {
   d
 }
 co <- prep(load_derived("cohort.rds"))
-G <- list("Acute dissection"  = co[seg_ad %in% TRUE],
-          "Elective aneurysm" = co[urgentie %in% 10 & seg_aneur10 %in% TRUE & !(seg_ad %in% TRUE)])
+co[, grp := group_of(co)]
+G <- setNames(lapply(group_labels(), function(g) co[grp %in% g]), group_labels())
 for (g in names(G)) {                       # centre-year volume in the same group
   cy <- G[[g]][, .(vol_year = .N), by = .(centrum, year)]
   G[[g]] <- merge(G[[g]], cy, by = c("centrum", "year"))
@@ -92,7 +94,7 @@ end_of <- function(v) if (v == "d1y") CONFIG$d1y_last_year else max(CONFIG$study
 safe <- function(expr, what) tryCatch(expr, error = function(e) { log_msg("  skipped (", what, "): ", conditionMessage(e)); NULL })
 keep_terms <- function(t, d) t[vapply(t, function(x) { v <- all.vars(as.formula(paste("~", x)))
   all(v %in% names(d)) && all(vapply(v, function(z) uniqueN(d[[z]][!is.na(d[[z]])]) > 1, logical(1))) }, logical(1))]
-base_terms <- function(d) keep_terms(c("year_c", covar_terms(COVARS_M1, specs), "salvage",
+base_terms <- function(d) keep_terms(c("year_c", covar_terms(COVARS_M1, specs), "salvage", "acute_dissection",
                                        "root_inv", "desc_inv", "conc_valve", "conc_cabg", "hybrid_fet"), d)
 cc_rows <- function(d, f) d[complete.cases(d[, intersect(all.vars(f), names(d)), with = FALSE])]
 fm <- function(v, rhs) as.formula(paste(v, "~", paste(rhs, collapse = " + ")), env = globalenv())
@@ -285,7 +287,7 @@ Gv <- rbindlist(Gv); write_out(Gv, SUB, "G_centre_variation_explained")
 # ---- H. Acute dissection with cerebral perfusion recorded ------------------------------------------------
 H <- list(); Hn <- NULL
 if ("sacp_group" %in% names(co)) {
-  dh0 <- G[["Acute dissection"]][!is.na(sacp_group)]
+  dh0 <- G[["Acute"]][seg_ad %in% TRUE & !is.na(sacp_group)]
   Hn <- dh0[, .N, by = .(year, sacp_group)][order(year, sacp_group)]
   for (v in names(OUTS)) {
     d <- dh0[!is.na(get(v)) & year <= end_of(v) & !is.na(temp4)]; if (sum(d[[v]] == 1) < 20) next
@@ -346,7 +348,8 @@ f3 <- function(x) { x <- copy(x); num <- names(x)[vapply(x, is.numeric, logical(
 pr <- function(x, ...) if (is.null(x) || !nrow(x)) "(geen resultaten)" else capture.output(print(x, nrows = 3000, row.names = FALSE, ...))
 wideB <- function(g, mod, fr) { x <- B[group == g & model == mod & from == fr]; if (!nrow(x)) return("(geen resultaten)")
   x[, cell := ci(or, lower, upper, p)]; w <- dcast(x, contrast ~ outcome, value.var = "cell"); setcolorder(w, c("contrast", intersect(names(OUTS), names(w)))); pr(w) }
-out <- c(sprintf("Temperature and outcome, acute dissection and elective aneurysm - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
+out <- c(sprintf("Temperature and outcome - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), paste("Groups:", GROUP_DEFS[[group_def()]]),
+  "==== 0. Groepsindeling ====", capture.output(print(group_counts(co), row.names = FALSE)), "",
   "OR (95%-BI); * P < .05 (ongecorrigeerd). Referentie temperatuur: high-moderate (24.1-28 C).", "",
   "==== A. Praktijk per groep en periode ====", pr(f3(A)), "",
   "==== A2. Ruwe uitkomst (%) per temperatuurcategorie ====",

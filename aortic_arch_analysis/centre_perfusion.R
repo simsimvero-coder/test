@@ -26,7 +26,7 @@
 # =============================================================================
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages({ library(data.table); library(ggplot2); library(splines) })
-SUB <- "centre_perfusion"
+SUB <- paste0("centre_perfusion_", group_def())
 options(width = 250)
 log_msg("Start centre_perfusion")
 MIN_REC <- 10
@@ -34,7 +34,7 @@ MIN_REC <- 10
 specs <- load_derived("specs.rds")
 co <- copy(load_derived("cohort.rds"))
 co[, centrum := as.character(centrum)]
-co[, grp := fcase(acute %in% 1L, "Acute", urgentie %in% 10 & !(seg_ad %in% TRUE), "Elective", default = NA_character_)]
+co[, grp := group_of(co)]
 co[, `:=`(
   deep        = fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min <= 20)),
   moderate    = fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min > 20 & temp_min <= 28)),
@@ -55,7 +55,7 @@ CONT <- CONT[names(CONT) %in% names(co)]; BIN <- BIN[names(BIN) %in% names(co)]
 LAB  <- c(CONT, BIN)
 safe <- function(expr, what) tryCatch(expr, error = function(e) { log_msg("  skipped (", what, "): ", conditionMessage(e)); NULL })
 PERIODS <- list("2013-2024" = range(CONFIG$study_years), "2018-2024" = c(2018L, max(CONFIG$study_years)))
-GROUPS  <- c("All", "Acute", "Elective")
+GROUPS  <- c("All", group_labels())
 sel <- function(per, g) { r <- PERIODS[[per]]; d <- co[year >= r[1] & year <= r[2]]; if (g == "All") d else d[grp %in% g] }
 
 prof_rows <- list(); cmp_rows <- list(); fun_rows <- list(); fig_rows <- list()
@@ -153,7 +153,8 @@ for (per in names(PERIODS)) for (g in GROUPS) {
 
 # ---- Overview ------------------------------------------------------------------------------------------
 f2 <- function(z) ifelse(is.na(z), NA, ifelse(abs(z) >= 100, round(z, 1), signif(z, 3)))
-out <- c(sprintf("Perfusion practice per centre - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "")
+out <- c(sprintf("Perfusion practice per centre - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), paste("Groups:", GROUP_DEFS[[group_def()]]), "",
+         "==== 0. Groepsindeling ====", capture.output(print(group_counts(co), row.names = FALSE)), "")
 for (per in names(PERIODS)) for (g in GROUPS) {
   w <- wide[period == per & group == g]
   out <- c(out, sprintf("==== A. Centrumprofiel: %s, %s (centra op volume, hoog naar laag) ====", g, per),

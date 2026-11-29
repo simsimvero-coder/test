@@ -670,3 +670,36 @@ profile_sd_ci <- function(formula, data, family = binomial(), level = 0.95) {
   hi <- uniroot(g, c(th, hi_end))$root
   c(sd = th, lower = lo, upper = hi)
 }
+
+
+# ---- group definitions for the standalone analyses (ARCH_GROUPDEF) ---------------------------
+# D1  paper 1 (primary): Acute = urgentie 30/40 OR acute dissection code (20);
+#     Non-acute = urgentie 10/20 or aneurysm code without an acute classification.
+# D2  urgency only:      Acute = urgentie 30 (emergency) or 40 (salvage), with dissection
+#     or aneurysm;       Elective = urgentie 10 without a dissection code.
+# D3  urgency and code:  Acute = urgentie 30/40 AND acute dissection code (20);
+#                        Elective = urgentie 10 without a dissection code.
+# Chronic dissection (30) and infection (40) are excluded from the cohort beforehand.
+# Patients in neither group (e.g. urgent operations in D2/D3) get NA and are only
+# part of analyses of "All" patients; their number is reported by each script.
+GROUP_DEFS <- c(D1 = "D1: acute = urgentie 30/40 or dissection code; non-acute = rest (paper 1)",
+                D2 = "D2: acute = urgentie 30/40 (dissection or aneurysm); elective = urgentie 10 without dissection code",
+                D3 = "D3: acute = urgentie 30/40 and dissection code; elective = urgentie 10 without dissection code")
+group_def <- function() {
+  x <- toupper(Sys.getenv("ARCH_GROUPDEF", "D2"))
+  if (!x %in% names(GROUP_DEFS)) stop("ARCH_GROUPDEF must be D1, D2 or D3")
+  x
+}
+group_labels <- function(def = group_def()) c("Acute", if (def == "D1") "Non-acute" else "Elective")
+group_of <- function(d, def = group_def()) {
+  dis <- d$seg_ad %in% TRUE; es <- d$urgentie %in% c(30, 40); el <- d$urgentie %in% 10 & !dis
+  switch(def,
+    D1 = data.table::fcase(d$acute %in% 1L, "Acute", d$acute %in% 0L, "Non-acute", default = NA_character_),
+    D2 = data.table::fcase(es, "Acute", el, "Elective", default = NA_character_),
+    D3 = data.table::fcase(es & dis, "Acute", el, "Elective", default = NA_character_))
+}
+group_counts <- function(d) {
+  x <- data.table::data.table(group = group_of(d), urgentie = d$urgentie, dissection_code = d$seg_ad %in% TRUE)
+  x[is.na(group), group := "Neither group"]
+  x[, .N, by = .(group, urgentie, dissection_code)][order(group, urgentie, dissection_code)]
+}

@@ -21,7 +21,8 @@
 # =============================================================================
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages({ library(data.table); library(survival) })
-SUB <- "sens_strict_groups"
+SUB <- paste0("sens_groups_", group_def())
+GRP2 <- group_labels()[2]
 options(width = 220)
 log_msg("Start sens_strict_groups")
 
@@ -29,8 +30,9 @@ specs <- load_derived("specs.rds")
 strict <- function(d) {
   d <- copy(d)
   d[, group_primary := as.character(urgency2)]
-  d[, acute := fcase(acute %in% 1L, 1L, urgentie %in% 10 & !(seg_ad %in% TRUE), 0L, default = NA_integer_)]
-  d[, urgency2 := factor(fcase(acute == 1L, "Acute", acute == 0L, "Elective"), c("Elective", "Acute"))]
+  gg <- group_of(d)
+  d[, acute := fcase(gg == "Acute", 1L, gg == GRP2, 0L, default = NA_integer_)]
+  d[, urgency2 := factor(fcase(acute == 1L, "Acute", acute == 0L, GRP2), c(GRP2, "Acute"))]
   d
 }
 cohort_all <- strict(load_derived("cohort.rds"))
@@ -98,7 +100,7 @@ D <- rbindlist(lapply(c(min(CONFIG$study_years), 2018L), function(start) rbindli
   rbindlist(lapply(c(1L, 0L), function(g) {
     dsub <- lapply(cc, function(d) d[acute == g & year >= start & year <= end_of(v) & !is.na(get(v))])
     r <- fit_rule(v, COVARS_M1, dsub)
-    cbind(data.table(outcome = v, label = OUTS[[v]], group = if (g == 1) "Acute" else "Elective",
+    cbind(data.table(outcome = v, label = OUTS[[v]], group = if (g == 1) "Acute" else GRP2,
                      from = start, to = end_of(v), model = r$model, n = r$n, events = r$events), row_of(r$fit, "year_c"))
   }))))))
 D[outcome != "comp_primary", p_holm := p.adjust(p, "holm"), by = .(group, from)]
@@ -138,7 +140,7 @@ if (!is.null(E)) write_out(E, SUB, "E_cox_acute_vs_elective")
 # ---- Overview ------------------------------------------------------------------------------------
 fmt <- function(d, ratio = "OR", col = "or") { d <- copy(d)
   d[, (ratio) := sprintf("%.3f (%.3f-%.3f)", get(col), lower, upper)][, p := signif(p, 3)][] }
-out <- c(sprintf("Sensitivity analysis, strict groups (acute vs elective only) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
+out <- c(sprintf("Sensitivity analysis, group definition %s - %s", GROUP_DEFS[[group_def()]], format(Sys.time(), "%Y-%m-%d %H:%M")),
          "", "==== A1. Groepsindeling: primair versus strikt ====", capture.output(print(A1, nrows = 100)),
          "", "==== A2. Per jaar ====", capture.output(print(A2)),
          "", "==== B0. Case mix per groep ====", capture.output(print(B0)),
@@ -149,6 +151,6 @@ out <- c(sprintf("Sensitivity analysis, strict groups (acute vs elective only) -
          capture.output(print(fmt(D)[, .(from, group, outcome, to, model, n, events, OR, p, p_holm = signif(p_holm, 3))], nrows = 100)),
          "", "==== E. Cox acuut vs electief ====",
          if (is.null(E)) "Cox skipped" else capture.output(print(fmt(E, "HR", "hr")[, .(model, patients, interval, events, HR, p)], nrows = 50)))
-f_out <- file.path(out_dir(SUB), "overzicht_strict_groups.txt")
+f_out <- file.path(out_dir(SUB), paste0("overzicht_groups_", group_def(), ".txt"))
 writeLines(out, f_out); cat(out, sep = "\n")
 log_msg("Done. Overview in ", f_out)
