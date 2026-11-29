@@ -633,6 +633,68 @@ tab_D7 <- bind_rows(res_D7); tab_D7b <- bind_rows(res_D7b)
 schrijf(tab_D7, "D7_subgroep_preop_LVEF"); schrijf(tab_D7b, "D7b_interactie_techniek_x_lage_LVEF")
 
 ###############################################################################
+# D8. GEVOELIGHEID: BIJKOMENDE PROCEDURES (CABG/KLEP)
+#   a) gecorrigeerd voor bijkomende procedure; b) alleen geïsoleerde boog;
+#   c) alleen boog + CABG/klep. Per analyse: LVEF-verschil, klemtijd-helling
+#   LVEF en CK per techniek, en ratio piek-CK / CK-MB.
+###############################################################################
+cat("\n>> D8. Bijkomende procedures ...\n"); flush.console()
+dc$bijk <- as.integer(as.character(dc$ingreep) != "Boog")
+cat("\nBijkomende procedure (1 = CABG/klep) per toegewezen techniek:\n"); print(table(dc$bijk, dc$tech_itt, useNA = "ifany"))
+cat("\nKlemtijd (min) per techniek en bijkomende procedure (mediaan [IQR]):\n")
+print(dc %>% filter(!is.na(tech_itt)) %>% group_by(tech_itt, bijk) %>%
+  summarise(n = n(), klemtijd = mq(aox_duur), circ_arrest = mq(circ_arrest_duur), .groups = "drop"))
+
+d8_set <- list(
+  gecorrigeerd_bijkomend = list(f = function(x) rep(TRUE, nrow(x)), extra = "bijk"),
+  alleen_geisoleerde_boog = list(f = function(x) x$bijk == 0, extra = character(0)),
+  alleen_boog_plus_CABG_klep = list(f = function(x) x$bijk == 1, extra = character(0)))
+res_D8 <- list()
+for (def in c("ITT", "AT")) for (sn in names(d8_set)) {
+  s <- d8_set[[sn]]; tv <- definities[[def]]
+  d0 <- dc[!is.na(dc$bijk) & s$f(dc) & !is.na(dc[[tv]]), ]; d0$tech <- d0[[tv]]
+  ex <- if (length(s$extra)) paste("+", s$extra) else ""
+  rij <- tibble(definitie = def, analyse = sn, n_cp = NA_integer_, n_kh = NA_integer_,
+    lvef_delta_cp = NA_real_, lvef_delta_kh = NA_real_, lvef_verschil = NA_real_, lvef_ci_laag = NA_real_,
+    lvef_ci_hoog = NA_real_, lvef_p = NA_real_,
+    klem_lvef_cp = NA_real_, klem_lvef_kh = NA_real_, p_int_lvef = NA_real_,
+    klem_ck_cp = NA_real_, klem_ck_kh = NA_real_, p_int_ck = NA_real_,
+    ratio_ck = NA_real_, ratio_ck_ci = NA_character_, ratio_ckmb = NA_real_, ratio_ckmb_ci = NA_character_)
+  # LVEF-verschil
+  dd <- d0[complete.cases(d0[, c("delta_lvef", "pre_lvef", "tdub", "es2")]), ]
+  if (nrow(dd) >= 15 && length(unique(dd$tech)) == 2 && min(table(dd$tech)) >= 5) {
+    m <- lm(as.formula(paste("delta_lvef ~ tech + pre_lvef + tdub + es2", ex)), dd)
+    em <- as.data.frame(summary(emmeans(m, ~ tech, at = list(pre_lvef = mean(dd$pre_lvef), tdub = ref_t))))
+    tt <- tidy(m, conf.int = TRUE) %>% filter(term == kk)
+    rij$n_cp <- sum(dd$tech == "cardioplegie"); rij$n_kh <- sum(dd$tech == "kloppend_hart")
+    rij$lvef_delta_cp <- em$emmean[1]; rij$lvef_delta_kh <- em$emmean[2]
+    rij$lvef_verschil <- tt$estimate; rij$lvef_ci_laag <- tt$conf.low; rij$lvef_ci_hoog <- tt$conf.high; rij$lvef_p <- tt$p.value
+    d2 <- dd[!is.na(dd$aox30), ]
+    if (nrow(d2) >= 15 && min(table(d2$tech)) >= 5 && all(tapply(d2$aox30, d2$tech, sd) > 0)) {
+      r <- klem_fit(d2, "delta_lvef", c("pre_lvef", "tdub", s$extra))
+      rij$klem_lvef_cp <- r$tr$aox30.trend[1]; rij$klem_lvef_kh <- r$tr$aox30.trend[2]; rij$p_int_lvef <- r$p
+    }
+  }
+  # klemtijd-helling CK
+  d3 <- d0[complete.cases(d0[, c("log_post_ck", "aox30", "es2")]), ]
+  if (nrow(d3) >= 15 && length(unique(d3$tech)) == 2 && min(table(d3$tech)) >= 5 && all(tapply(d3$aox30, d3$tech, sd) > 0)) {
+    r <- klem_fit(d3, "log_post_ck", s$extra)
+    rij$klem_ck_cp <- exp(r$tr$aox30.trend[1]); rij$klem_ck_kh <- exp(r$tr$aox30.trend[2]); rij$p_int_ck <- r$p
+  }
+  # ratio piekwaarden
+  for (b in c("ck", "ck_mb")) {
+    y <- paste0("post_", b); d4 <- d0[complete.cases(d0[, c(y, "es2")]) & d0[[y]] > 0, ]
+    if (length(unique(d4$tech)) == 2 && min(table(d4$tech)) >= 10) {
+      tt <- tidy(lm(as.formula(paste0("log(", y, ") ~ tech + es2", ex)), d4), conf.int = TRUE) %>% filter(term == kk)
+      rij[[paste0("ratio_", sub("_", "", b))]] <- exp(tt$estimate)
+      rij[[paste0("ratio_", sub("_", "", b), "_ci")]] <- sprintf("%.2f-%.2f (p=%.3f)", exp(tt$conf.low), exp(tt$conf.high), tt$p.value)
+    }
+  }
+  res_D8[[length(res_D8) + 1]] <- rij
+}
+tab_D8 <- bind_rows(res_D8); schrijf(tab_D8, "D8_bijkomende_procedures")
+
+###############################################################################
 # FIGUREN
 ###############################################################################
 kl <- c(cardioplegie = "#B2182B", kloppend_hart = "#2166AC")
@@ -677,4 +739,5 @@ toon(tab_D6, "D6. Gevoeligheidsanalyses LVEF (verschil KH-CP en klemtijd-helling
 toon(tab_D7, "D7. VERKENNEND: per subgroep pre-op LVEF (LVEF-verandering per techniek; klemtijd-helling per 30 min voor LVEF en CK)")
 toon(tab_D7b, "D7b. Verschilt het techniekeffect bij lage vs normale pre-op LVEF? (interactie)")
 cat("\nLET OP D7: kleine aantallen; alleen beschrijvend/hypothese-genererend.\n")
+toon(tab_D8, "D8. Bijkomende procedures: gecorrigeerd, alleen geïsoleerde boog, alleen boog + CABG/klep (klemtijd-hellingen per 30 min; CK als ratio)")
 cat("\nAlle tabellen en figuren staan in:", out_pad, "\n")
