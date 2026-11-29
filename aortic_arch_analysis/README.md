@@ -13,6 +13,25 @@ The analysis was developed independently. It is based only on the extract's vari
 
 > **Status.** The pipeline has not yet been run on the patient data. Nothing in this repository is a study result.
 
+## Version 35: run everything
+
+`run_v35.R` runs the whole project in one go: the main pipeline (`run_all.R`, complete case) and then every standalone analysis for papers 1, 2 and 3, each in a fresh R process. In RGui: `source(file.choose())` and choose `run_v35.R`. If the main pipeline has already been run: `ALLEEN_NIEUW <- TRUE; source("run_v35.R")`. The status of every script is printed at the end and saved in `results/logs/v35_status.csv`; each standalone script has its own log `results/logs/v35_<script>.log`. Variable definitions are those of v34; v35 only adds analyses.
+
+| Standalone script | Paper | Content | Overview file |
+|---|---|---|---|
+| `review_checks.R` | 1 | review checks | `review_checks/overzicht_review.txt` |
+| `sens_2018.R` | 1 | sensitivity from 2018; unclassifiable procedures | `sens_2018/overzicht_2018.txt` |
+| `cox_no_euroscore.R` | 1 | piecewise and landmark Cox with and without EuroSCORE II | `cox_no_euroscore/overzicht_cox.txt` |
+| `period_cr2.R` | 1 | Figure 2C, cluster-robust period comparison | `period_cr2/overzicht_period_cr2.txt` |
+| `sens_strict_groups.R` | 1 | acute versus strictly elective | `sens_strict_groups/overzicht_strict_groups.txt` |
+| `volume.R` | 2 | volume-outcome, strict groups, splines, Davies test, thresholds | `volume/overzicht_volume.txt` |
+| `centre_perfusion.R` | 3 | perfusion practice and volume per centre | `centre_perfusion/overzicht_centre_perfusion.txt` |
+| `perfusie_uitkomst.R` | 3 | outcome variation between centres; practice and outcome | `perfusion_outcome/overzicht_perfusie_uitkomst.txt` |
+| `perfusie_alle_data.R` | 3 | five perfusion variables and outcome; all / acute / elective | `perfusion_all_data/overzicht_perfusie_alle_data.txt` |
+| `temperatuur_uitkomst.R` | 3 | temperature and outcome; acute dissection and elective aneurysm separately | `temperature_outcome/overzicht_temperatuur_uitkomst.txt` |
+
+Overview files are under `results/complete_case/`.
+
 ## Folder structure
 
 ```
