@@ -32,6 +32,15 @@ cat("==== Aortic arch analysis", VERSION, "====\nProjectmap:", getwd(), "\n")
 Sys.setenv(ARCH_METHODS = "complete_case", ARCH_MISSING = "complete_case",
            ARCH_VOLUME_BOOT = Sys.getenv("ARCH_VOLUME_BOOT", "500"))
 .v35_t0 <- Sys.time()
+# Data file: found automatically on the desktop (name in R/00_config.R); otherwise ask for it once
+local({
+  source(file.path("R", "00_config.R"), local = TRUE)
+  if (!file.exists(CONFIG$raw_data_path) && !file.exists(file.path(CONFIG$derived_dir, "cohort.rds")) && interactive()) {
+    cat("Dataset niet gevonden op het bureaublad (", RAW_FILE_NAME, "). Kies het Excel-bestand in het venster.\n", sep = "")
+    Sys.setenv(ARCH_RAW_DATA = normalizePath(file.choose(), winslash = "/"))
+  }
+  cat("Dataset:", if (nzchar(Sys.getenv("ARCH_RAW_DATA"))) Sys.getenv("ARCH_RAW_DATA") else CONFIG$raw_data_path, "\n")
+})
 .v35_skip <- exists("ALLEEN_NIEUW", envir = globalenv()) && isTRUE(get("ALLEEN_NIEUW", envir = globalenv()))
 if (exists("ALLEEN_NIEUW", envir = globalenv())) rm("ALLEEN_NIEUW", envir = globalenv())
 
