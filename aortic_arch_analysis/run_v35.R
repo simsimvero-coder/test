@@ -3,7 +3,7 @@
 #   Part 1  the main pipeline (run_all.R: scripts 00-17 and 09; complete case)
 #   Part 2  all standalone analyses, each in a fresh R process:
 #           paper 1: review_checks, sens_2018, cox_no_euroscore, period_cr2,
-#                    sens_strict_groups
+#                    sens_strict_groups, dissectie_groepen (chronic dissection, infection)
 #           paper 2: volume (strict acute/elective groups, Davies test)
 #           paper 3: centre_perfusion, perfusie_uitkomst, perfusie_alle_data,
 #                    temperatuur_uitkomst
@@ -46,7 +46,7 @@ if (!file.exists(.v35_derived))
   stop("Part 1 did not produce ", .v35_derived, " (", .v35_main, "). Part 2 cannot run. See results/logs/.")
 
 # ---- Part 2: standalone analyses --------------------------------------------------------------
-.v35_fixed <- c("review_checks.R", "sens_2018.R", "cox_no_euroscore.R", "period_cr2.R")      # paper 1 definition only
+.v35_fixed <- c("review_checks.R", "sens_2018.R", "cox_no_euroscore.R", "period_cr2.R", "dissectie_groepen.R")      # paper 1 definition only
 .v35_bydef <- c("sens_strict_groups.R", "volume.R", "centre_perfusion.R", "perfusie_uitkomst.R",
                 "perfusie_alle_data.R", "temperatuur_uitkomst.R")                                # once per group definition
 .v35_jobs <- rbind(data.frame(script = .v35_fixed, def = "D1", stringsAsFactors = FALSE),

@@ -38,7 +38,9 @@
 #      centres (median odds ratio before and after)?
 #   H. Acute dissection, years with cerebral perfusion recorded: section B
 #      additionally adjusted for type of cerebral perfusion.
-#   S. Subgroups chronic dissection and infection.
+#   S. Subgroups: chronic dissection (code 30) and infection (code 40), both recorded
+#      only from 1 July 2022, and elective operations with a dissection code
+#      (probable chronic dissection, all years).
 # Case mix: age (spline), sex, logit EuroSCORE II, previous cardiac surgery, year;
 # acute group also salvage versus emergency urgency and acute dissection code. Procedure: root, descending
 # aorta, valve, CABG, FET. All analyses are observational. Aggregate output only.
@@ -309,8 +311,9 @@ sg <- safe({
   if (isTRUE(CONFIG$exclude_no_aortic_approach)) s <- s[!(aotachir_benadering %in% 0)]
   if (!isTRUE(CONFIG$keep_unknown_approach)) s <- s[!is.na(aotachir_benadering)]
   if ("drop_duplicate" %in% names(s)) s <- s[drop_duplicate == FALSE]
-  s <- prep(s[p_chronic %in% TRUE | p_infect %in% TRUE])
-  s[, subgroup := fifelse(p_infect %in% TRUE, "Infection (code 40)", "Chronic dissection (code 30)")]
+  s <- prep(s[p_chronic %in% TRUE | p_infect %in% TRUE | (seg_ad %in% TRUE & urgentie %in% 10)])
+  s[, subgroup := fcase(p_infect %in% TRUE, "Infection (code 40)", p_chronic %in% TRUE, "Chronic dissection (code 30)",
+                        default = "Elective with dissection code (probable chronic dissection)")]
   s }, "subgroups from validated.rds")
 if (!is.null(sg) && nrow(sg)) {
   S1 <- sg[, .(n = .N, centres = uniqueN(centrum), elective_pct = 100 * mean(urgentie %in% 10), temp_recorded = sum(!is.na(temp_min)),
