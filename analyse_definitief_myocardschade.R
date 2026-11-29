@@ -587,6 +587,52 @@ for (def in c("ITT", "AT")) for (vn in names(varianten)) {
 tab_D6 <- bind_rows(res_D6); schrijf(tab_D6, "D6_gevoeligheid_LVEF")
 
 ###############################################################################
+# D7. VERKENNEND: SUBGROEPEN NAAR PRE-OPERATIEVE LVEF
+###############################################################################
+cat("\n>> D7. Subgroepen pre-op LVEF (verkennend) ...\n"); flush.console()
+lvef_grenzen <- c(50, 55)
+res_D7 <- list(); res_D7b <- list()
+for (gr in lvef_grenzen) {
+  for (sub in c("laag", "normaal")) {
+    d0 <- dc[!is.na(dc$pre_lvef) & !is.na(dc$tech_itt), ]
+    d0 <- if (sub == "laag") d0[d0$pre_lvef < gr, ] else d0[d0$pre_lvef >= gr, ]
+    lab <- paste0("pre-op LVEF ", if (sub == "laag") "< " else ">= ", gr, "%")
+    dd <- d0[complete.cases(d0[, c("delta_lvef", "pre_lvef", "tdub", "es2")]), ]; dd$tech <- dd$tech_itt
+    nt <- table(dd$tech)
+    rij <- tibble(subgroep = lab, n_cp = nt[["cardioplegie"]], n_kh = nt[["kloppend_hart"]],
+                  delta_cp = NA_real_, delta_kh = NA_real_, verschil = NA_real_, ci_laag = NA_real_, ci_hoog = NA_real_,
+                  klem_lvef_cp = NA_real_, klem_lvef_kh = NA_real_, p_int_klem = NA_real_,
+                  klem_ck_cp = NA_real_, klem_ck_kh = NA_real_)
+    if (min(nt) >= 5) {
+      a <- lvef_fit(dd, "lvef")
+      rij$delta_cp <- a$delta_cp; rij$delta_kh <- a$delta_kh; rij$verschil <- a$verschil
+      rij$ci_laag <- a$ci_laag; rij$ci_hoog <- a$ci_hoog
+      d2 <- dd[!is.na(dd$aox30), ]
+      if (nrow(d2) >= 12 && min(table(d2$tech)) >= 5) {
+        r <- klem_fit(d2, "delta_lvef", c("pre_lvef", "tdub"))
+        rij$klem_lvef_cp <- r$tr$aox30.trend[1]; rij$klem_lvef_kh <- r$tr$aox30.trend[2]; rij$p_int_klem <- r$p
+      }
+    }
+    d3 <- d0[complete.cases(d0[, c("log_post_ck", "aox30", "es2")]), ]; d3$tech <- d3$tech_itt
+    if (nrow(d3) >= 12 && min(table(d3$tech)) >= 5) {
+      r <- klem_fit(d3, "log_post_ck", character(0))
+      rij$klem_ck_cp <- exp(r$tr$aox30.trend[1]); rij$klem_ck_kh <- exp(r$tr$aox30.trend[2])
+    }
+    res_D7[[length(res_D7) + 1]] <- rij
+  }
+  # formele toets: verschilt het techniekeffect op de LVEF-verandering tussen lage en normale pre-op LVEF?
+  dd <- dc[complete.cases(dc[, c("delta_lvef", "pre_lvef", "tdub", "es2", "tech_itt")]), ]
+  dd$tech <- dd$tech_itt; dd$laag <- as.integer(dd$pre_lvef < gr)
+  if (sum(dd$laag) >= 5) {
+    m <- lm(delta_lvef ~ tech * laag + pre_lvef + tdub + es2, dd)
+    res_D7b[[length(res_D7b) + 1]] <- tibble(grens = paste0(gr, "%"), n_laag = sum(dd$laag), n_normaal = sum(!dd$laag),
+      p_interactie_techniek_x_lage_LVEF = tidy(m) %>% filter(term == "techkloppend_hart:laag") %>% pull(p.value))
+  }
+}
+tab_D7 <- bind_rows(res_D7); tab_D7b <- bind_rows(res_D7b)
+schrijf(tab_D7, "D7_subgroep_preop_LVEF"); schrijf(tab_D7b, "D7b_interactie_techniek_x_lage_LVEF")
+
+###############################################################################
 # FIGUREN
 ###############################################################################
 kl <- c(cardioplegie = "#B2182B", kloppend_hart = "#2166AC")
@@ -628,4 +674,7 @@ toon(tab_D4b, "D4b. Nieuwe LV-dysfunctie (LVEF >=50 -> <50%)")
 toon(tab_D5, "D5. Piek-biomarkers vs LVEF-verandering (Spearman rho; of procentpunten per verdubbeling)")
 toon(tab_D5b, "D5b. Piek-biomarkers vs nieuwe LV-dysfunctie (OR per verdubbeling, Firth, ES2)")
 toon(tab_D6, "D6. Gevoeligheidsanalyses LVEF (verschil KH-CP en klemtijd-helling per 30 min)")
+toon(tab_D7, "D7. VERKENNEND: per subgroep pre-op LVEF (LVEF-verandering per techniek; klemtijd-helling per 30 min voor LVEF en CK)")
+toon(tab_D7b, "D7b. Verschilt het techniekeffect bij lage vs normale pre-op LVEF? (interactie)")
+cat("\nLET OP D7: kleine aantallen; alleen beschrijvend/hypothese-genererend.\n")
 cat("\nAlle tabellen en figuren staan in:", out_pad, "\n")
