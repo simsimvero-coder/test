@@ -1,6 +1,8 @@
 # =============================================================================
 # perfusie_alle_data.R  (one file; run after run_all.R has created data/derived)
-# All patients, 2013-2024 (one-year mortality up to CONFIG$d1y_last_year).
+# 2013-2024 (one-year mortality up to CONFIG$d1y_last_year), separately for
+#   All patients, Acute (urgentie 30/40 or acute dissection code) and
+#   Elective (urgentie 10 without dissection code; urgent operations are only in "All").
 # Association of five perfusion variables with outcome:
 #   nadir temperature (per 2 C lower, and deep <=20 / mild-normothermia >28 vs moderate),
 #   circulatory arrest yes/no, circulatory arrest duration (per 10 min, arrest patients),
@@ -15,9 +17,11 @@
 #             per 10); CR2 standard errors clustered by centre (Satterthwaite).
 #     MODEL 2: random centre intercept + centre mean annual volume (per 10) +
 #             yearly deviation from that mean (per 10); Wald confidence intervals.
-# Each variable separately (a), and the five together in one model (b):
-#   temperature per 2 C lower + arrest yes/no + arrest duration (0 when no arrest,
-#   so its OR applies within arrest patients) + CPB + cross-clamp time.
+# Each variable separately (a); the perfusion STRATEGY together (c): temperature per
+#   2 C lower + arrest yes/no + arrest duration (0 when no arrest, so its OR applies
+#   within arrest patients); and all five together (b): strategy + CPB + cross-clamp
+#   time (CPB and cross-clamp time mainly reflect operative complexity and
+#   intraoperative problems, not a chosen strategy).
 # Data rules (counted in section 0, records are not removed from the cohort):
 #   CPB time recorded as 0 and arrest duration 0 with arrest = yes are treated as
 #   missing for that variable, because every patient had cardiopulmonary bypass.
@@ -43,6 +47,8 @@ log_msg("Start perfusie_alle_data")
 specs <- load_derived("specs.rds")
 d0 <- copy(load_derived("cohort.rds"))[!is.na(acute)]
 d0[, centrum := as.character(centrum)]
+d0[, grp := fcase(acute %in% 1L, "Acute", urgentie %in% 10 & !(seg_ad %in% TRUE), "Elective", default = "Urgent")]
+GROUPS <- c("All", "Acute", "Elective")
 
 # ---- 0. Data rules ---------------------------------------------------------------------------
 N0 <- data.table(
@@ -78,6 +84,8 @@ EXPO <- list(
   ca10      = c(ca10 = "Arrest duration, per 10 min (arrest patients)"),
   cpb30     = c(cpb30 = "CPB time, per 30 min"),
   aox30     = c(aox30 = "Cross-clamp time, per 30 min"))
+STRAT_TERMS <- c(temp_low2 = "Nadir temperature, per 2 C lower", arrest = "Circulatory arrest, yes vs no",
+                 ca10_all = "Arrest duration, per 10 min (within arrest)")
 ALL_TERMS <- c(temp_low2 = "Nadir temperature, per 2 C lower", arrest = "Circulatory arrest, yes vs no",
                ca10_all = "Arrest duration, per 10 min (within arrest)", cpb30 = "CPB time, per 30 min",
                aox30 = "Cross-clamp time, per 30 min")
@@ -114,71 +122,82 @@ lab_of <- function(t) { l <- c(unlist(unname(EXPO)), ALL_TERMS, vol10 = "Centre-
                         ifelse(t %in% names(l), l[t], t) }
 
 rows <- list()
-for (v in names(OUTS)) {
+SETS <- list("c. strategy together" = names(STRAT_TERMS), "b. all five together" = names(ALL_TERMS))
+for (g in GROUPS) for (v in names(OUTS)) {
   d <- d0[!is.na(get(v)) & year <= end_of(v)]
-  log_msg(v)
+  if (g != "All") d <- d[grp == g]
+  if (sum(d[[v]] == 1) < 20) { log_msg(g, " / ", v, ": fewer than 20 events, skipped"); next }
+  log_msg(g, " / ", v)
   for (ex in names(EXPO)) for (mod in c("M1", "M2")) {
-    r <- safe(if (mod == "M1") m1_fit(v, ex, d) else m2_fit(v, ex, d), paste(v, ex, mod))
+    r <- safe(if (mod == "M1") m1_fit(v, ex, d) else m2_fit(v, ex, d), paste(g, v, ex, mod))
     if (is.null(r)) next
-    rows[[length(rows) + 1]] <- cbind(data.table(outcome = v, analysis = "a. separately", exposure = ex, model = mod, n = r$n, events = r$events), r$res)
+    rows[[length(rows) + 1]] <- cbind(data.table(group = g, outcome = v, analysis = "a. separately", exposure = ex, model = mod, n = r$n, events = r$events), r$res)
   }
-  for (mod in c("M1", "M2")) {
-    r <- safe(if (mod == "M1") m1_fit(v, names(ALL_TERMS), d) else m2_fit(v, names(ALL_TERMS), d), paste(v, "all", mod))
+  for (an in names(SETS)) for (mod in c("M1", "M2")) {
+    r <- safe(if (mod == "M1") m1_fit(v, SETS[[an]], d) else m2_fit(v, SETS[[an]], d), paste(g, v, an, mod))
     if (is.null(r)) next
-    rows[[length(rows) + 1]] <- cbind(data.table(outcome = v, analysis = "b. all five together", exposure = "all", model = mod, n = r$n, events = r$events), r$res)
+    rows[[length(rows) + 1]] <- cbind(data.table(group = g, outcome = v, analysis = an, exposure = "set", model = mod, n = r$n, events = r$events), r$res)
   }
 }
 R <- rbindlist(rows)
 R[, label := lab_of(term)]
-R[!grepl("^vol", term), p_bh := p.adjust(p, "BH"), by = .(analysis, model)]
+R[!grepl("^vol", term), p_bh := p.adjust(p, "BH"), by = .(group, analysis, model)]
 write_out(R, SUB, "perfusion_outcome_all_data")
 
 # ---- Overview ------------------------------------------------------------------------------------
 ci <- function(o, l, u, p) paste0(sprintf("%.2f (%.2f-%.2f)", o, l, u), fifelse(p < .05, "*", ""))
-tab <- function(an, mod, vol = FALSE) {
-  x <- R[analysis == an & model == mod & (if (vol) grepl("^vol", term) else !grepl("^vol", term))]
+tab <- function(an, mod, vol = FALSE, g = "All") {
+  x <- R[group == g & analysis == an & model == mod & (if (vol) grepl("^vol", term) else !grepl("^vol", term))]
   if (!nrow(x)) return("(geen resultaten)")
   x[, cell := ci(or, lower, upper, p)]
   w <- dcast(x, label ~ outcome, value.var = "cell", fun.aggregate = function(z) z[1])
   setcolorder(w, c("label", intersect(names(OUTS), names(w))))
   capture.output(print(w, row.names = FALSE))
 }
-nn <- R[analysis == "a. separately" & model == "M1", .(n = n[1], events = events[1]), by = .(outcome, exposure)]
-out <- c(sprintf("Perfusion and outcome, all patients 2013-2024 - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
-  "OR (95%-BI); * P < .05 (ongecorrigeerd; P_BH staat in de csv en onderaan).",
-  "Correctie altijd: case mix (leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie, jaar, acuut, acute dissectie) + procedure (wortel, descendens, klep, CABG, FET).", "",
-  "==== 0. Data ====", capture.output(print(N0, row.names = FALSE)), "",
-  "==== 1a. HOOFDANALYSE: elk perfusiekenmerk apart; correctie centrum (vast effect) + aantal operaties van het centrum in dat jaar; CR2 ====",
-  tab("a. separately", "M1"), "",
-  "==== 1b. Alle vijf samen in een model (zelfde correctie) ====",
-  tab("b. all five together", "M1"), "",
-  "     Volume-effect in 1b (aantal operaties centrum per jaar, per 10):", tab("b. all five together", "M1", vol = TRUE), "",
-  "==== 2a. Gevoeligheid: random intercept centrum + gemiddeld centrumvolume + jaarlijkse afwijking ====",
-  tab("a. separately", "M2"), "",
-  "==== 2b. Alle vijf samen, random intercept ====", tab("b. all five together", "M2"), "",
-  "     Volume-effect in 2b:", tab("b. all five together", "M2", vol = TRUE), "",
-  "==== Aantallen per analyse (1a): patienten / events ====",
-  capture.output(print(dcast(nn, exposure ~ outcome, value.var = "n"), row.names = FALSE)),
-  capture.output(print(dcast(nn, exposure ~ outcome, value.var = "events"), row.names = FALSE)), "",
-  "==== P_BH (Benjamini-Hochberg over alle perfusietermen en uitkomsten), hoofdanalyse 1a en 1b ====",
-  capture.output(print(R[model == "M1" & !is.na(p_bh), .(analysis, outcome, label, n, events,
+nn <- R[analysis == "a. separately" & model == "M1", .(n = n[1], events = events[1]), by = .(group, outcome, exposure)]
+out <- c(sprintf("Perfusion and outcome 2013-2024, all / acute / elective - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
+  "OR (95%-BI); * P < .05 (ongecorrigeerd; P_BH per groep staat onderaan).",
+  "Correctie altijd: case mix (leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie, jaar, acuut*, acute dissectie*) + procedure (wortel, descendens, klep, CABG, FET).",
+  "   * weggelaten waar constant binnen de groep (acuut in Acuut en Electief; acute dissectie in Electief).",
+  "HOOFDMODEL (1): centrum als vast effect + aantal operaties van het centrum in dat jaar; CR2 per centrum.",
+  "GEVOELIGHEID (2): random intercept centrum + gemiddeld centrumvolume + jaarlijkse afwijking.", "",
+  "==== 0. Data (alle patienten) ====", capture.output(print(N0, row.names = FALSE)),
+  capture.output(print(d0[, .N, by = .(group = grp)], row.names = FALSE)), "")
+for (g in GROUPS) out <- c(out,
+  sprintf("######################## %s ########################", toupper(g)), "",
+  sprintf("==== %s 1c. STRATEGIE samen (temperatuur + arrest ja/nee + arresttijd), hoofdmodel ====", g), tab("c. strategy together", "M1", g = g), "",
+  sprintf("==== %s 1a. Elk kenmerk apart, hoofdmodel ====", g), tab("a. separately", "M1", g = g), "",
+  sprintf("==== %s 1b. Alle vijf samen (strategie + bypasstijd + klemtijd), hoofdmodel ====", g), tab("b. all five together", "M1", g = g), "",
+  "     Volume-effect in 1b (aantal operaties centrum per jaar, per 10):", tab("b. all five together", "M1", vol = TRUE, g = g), "",
+  sprintf("==== %s 2c. Strategie samen, random intercept ====", g), tab("c. strategy together", "M2", g = g), "",
+  "     Volume-effect in 2c (gemiddeld centrumvolume en jaarlijkse afwijking, per 10):", tab("c. strategy together", "M2", vol = TRUE, g = g), "",
+  sprintf("==== %s 2a. Elk kenmerk apart, random intercept ====", g), tab("a. separately", "M2", g = g), "",
+  sprintf("==== %s 2b. Alle vijf samen, random intercept ====", g), tab("b. all five together", "M2", g = g), "")
+out <- c(out, "==== Aantallen per analyse (1a): patienten ====",
+  capture.output(print(dcast(nn, group + exposure ~ outcome, value.var = "n"), row.names = FALSE)),
+  "==== Aantallen per analyse (1a): events ====",
+  capture.output(print(dcast(nn, group + exposure ~ outcome, value.var = "events"), row.names = FALSE)), "",
+  "==== P_BH (Benjamini-Hochberg per groep en analyse), hoofdmodel ====",
+  capture.output(print(R[model == "M1" & !is.na(p_bh), .(group, analysis, outcome, label, n, events,
                           OR = sprintf("%.2f (%.2f-%.2f)", or, lower, upper), p = signif(p, 3), p_bh = signif(p_bh, 3))],
-                       nrows = 1000, row.names = FALSE)))
+                       nrows = 3000, row.names = FALSE)))
 f_out <- file.path(out_dir(SUB), "overzicht_perfusie_alle_data.txt")
 writeLines(out, f_out)
 
 # ---- Figure: main analysis, all five together -------------------------------------------------------
-fp <- R[analysis == "b. all five together" & model == "M1" & !grepl("^vol", term)]
+fp <- R[analysis == "c. strategy together" & model == "M1" & !grepl("^vol", term)]
 if (nrow(fp)) {
   fp[, outcome := factor(outcome, levels = rev(names(OUTS)), labels = rev(OUTS))]
-  p <- ggplot(fp, aes(or, outcome)) + geom_vline(xintercept = 1, colour = "grey50") +
-    geom_errorbarh(aes(xmin = lower, xmax = upper), height = 0, colour = "#5FAE88", linewidth = .8) +
-    geom_point(colour = "#1B5E4B", size = 2.2) + scale_x_log10() + facet_wrap(~ label, ncol = 5) +
+  fp[, group := factor(group, GROUPS)]
+  p <- ggplot(fp, aes(or, outcome, colour = group)) + geom_vline(xintercept = 1, colour = "grey50") +
+    geom_errorbarh(aes(xmin = lower, xmax = upper), height = 0, linewidth = .8, position = position_dodge(.6)) +
+    geom_point(size = 2.2, position = position_dodge(.6)) + scale_x_log10() + facet_wrap(~ label, ncol = 3) +
+    scale_colour_manual(values = c(All = "#9E9E9E", Acute = "#1B5E4B", Elective = "#5FAE88"), name = NULL) +
     labs(x = "Odds ratio (95% CI), log scale", y = NULL,
-         caption = "All patients 2013-2024; adjusted for case mix, procedure, centre (fixed effect) and centre-year volume; CR2 by centre.") +
+         caption = "Perfusion strategy model, 2013-2024; adjusted for case mix, procedure, centre (fixed effect) and centre-year volume; CR2 by centre.") +
     theme_pub() + theme(plot.background = element_rect(fill = "white", colour = NA))
-  save_fig(p, SUB, "perfusion_outcome_all_data", 15, 5)
+  save_fig(p, SUB, "perfusion_strategy_outcome_by_group", 13, 6)
 }
 cat("\n\n============ KLAAR ============\nOverzicht:", normalizePath(f_out), "\n")
-writeLines(out[1:grep("==== 2a", out)])
+for (g in GROUPS) writeLines(c("", sprintf("==== %s: strategie samen (hoofdmodel) ====", g), tab("c. strategy together", "M1", g = g)))
 log_msg("Done. Overview in ", f_out)
