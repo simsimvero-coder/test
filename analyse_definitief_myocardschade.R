@@ -694,6 +694,36 @@ for (def in c("ITT", "AT")) for (sn in names(d8_set)) {
 }
 tab_D8 <- bind_rows(res_D8); schrijf(tab_D8, "D8_bijkomende_procedures")
 
+# D8b. Formele toets: verschilt het techniekeffect tussen geïsoleerde boog en boog + CABG/klep?
+res_D8b <- list()
+for (def in c("ITT", "AT")) {
+  tv <- definities[[def]]; d0 <- dc[!is.na(dc$bijk) & !is.na(dc[[tv]]), ]; d0$tech <- d0[[tv]]
+  dd <- d0[complete.cases(d0[, c("delta_lvef", "pre_lvef", "tdub", "es2")]), ]
+  m <- lm(delta_lvef ~ tech * bijk + pre_lvef + tdub + es2, dd)
+  res_D8b[[length(res_D8b) + 1]] <- tibble(definitie = def, uitkomst = "LVEF-verandering", n = nrow(dd),
+    p_interactie_techniek_x_bijkomend = tidy(m) %>% filter(term == "techkloppend_hart:bijk") %>% pull(p.value))
+  for (b in c("ck", "ck_mb")) {
+    y <- paste0("post_", b); d4 <- d0[complete.cases(d0[, c(y, "es2")]) & d0[[y]] > 0, ]
+    m <- lm(as.formula(paste0("log(", y, ") ~ tech * bijk + es2")), d4)
+    res_D8b[[length(res_D8b) + 1]] <- tibble(definitie = def, uitkomst = paste("piek", b), n = nrow(d4),
+      p_interactie_techniek_x_bijkomend = tidy(m) %>% filter(term == "techkloppend_hart:bijk") %>% pull(p.value))
+  }
+}
+tab_D8b <- bind_rows(res_D8b); schrijf(tab_D8b, "D8b_interactie_techniek_x_bijkomend")
+
+# D8c. Beschrijvend: patiënten toegewezen aan kloppend hart met geïsoleerde boog (geen identificerende gegevens)
+tab_D8c <- dc %>% filter(tech_itt == "kloppend_hart", bijk == 0) %>%
+  transmute(ok_jaar = if ("interv_datum" %in% names(dc)) format(interv_datum, "%Y") else NA_character_,
+            omgezet, aox_duur, circ_arrest_duur, min_temp, pre_lvef = round(pre_lvef, 1), post_lvef = round(post_lvef, 1),
+            delta_lvef = round(delta_lvef, 1), post_dagen, piek_ck = post_ck, piek_ck_mb = post_ck_mb) %>%
+  arrange(ok_jaar, delta_lvef)
+schrijf(tab_D8c, "D8c_kloppend_hart_geisoleerde_boog")
+# ter vergelijking: LVEF-verandering per operatiejaar binnen kloppend hart (leercurve?)
+tab_D8d <- dc %>% filter(tech_itt == "kloppend_hart", !is.na(delta_lvef)) %>%
+  mutate(ok_jaar = if ("interv_datum" %in% names(dc)) format(interv_datum, "%Y") else NA_character_) %>%
+  group_by(ok_jaar, bijk) %>% summarise(n = n(), delta_lvef_mediaan = median(delta_lvef), .groups = "drop")
+schrijf(tab_D8d, "D8d_kloppend_hart_LVEF_per_jaar")
+
 ###############################################################################
 # FIGUREN
 ###############################################################################
@@ -740,4 +770,7 @@ toon(tab_D7, "D7. VERKENNEND: per subgroep pre-op LVEF (LVEF-verandering per tec
 toon(tab_D7b, "D7b. Verschilt het techniekeffect bij lage vs normale pre-op LVEF? (interactie)")
 cat("\nLET OP D7: kleine aantallen; alleen beschrijvend/hypothese-genererend.\n")
 toon(tab_D8, "D8. Bijkomende procedures: gecorrigeerd, alleen geïsoleerde boog, alleen boog + CABG/klep (klemtijd-hellingen per 30 min; CK als ratio)")
+toon(tab_D8b, "D8b. Interactie techniek x bijkomende procedure (verschilt het techniekeffect tussen geïsoleerde boog en boog + CABG/klep?)")
+toon(tab_D8c, "D8c. Kloppend hart (ITT), geïsoleerde boog: per patiënt (gesorteerd op jaar en LVEF-verandering)")
+toon(tab_D8d, "D8d. Kloppend hart (ITT): mediane LVEF-verandering per operatiejaar en bijkomende procedure (0 = geïsoleerde boog)")
 cat("\nAlle tabellen en figuren staan in:", out_pad, "\n")
