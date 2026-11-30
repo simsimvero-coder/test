@@ -29,6 +29,10 @@
 #      Davies test (as in segmented::davies.test, written out; no package needed) for a change in slope (breakpoint) of the
 #      volume term in the adjusted logistic model; it treats patients as independent,
 #      so it is a sensitivity check next to the cluster-robust spline tests.
+#      Segmented (piecewise linear) model with one breakpoint (4c): breakpoint by
+#      profile likelihood with a centre-bootstrap interval, slopes below and above
+#      with CR2. Written out here; the package 'segmented' is not needed.
+#      Leave-one-centre-out for the linear association (3b).
 #   5. Threshold: (a) elbow method on the case-mix-standardised risk curve (point of
 #      maximum distance to the chord, as in Kawczynski/Heuts), (b) hinge model
 #      (risk falls linearly up to k, flat above), both with 95% intervals from a
@@ -226,6 +230,60 @@ for (gr in GRPS) for (v in names(OUTS)) for (vv in c("vol_group", "vol_mean")) {
 }
 DV <- rbindlist(dav); if (nrow(DV)) write_out(DV, SUB, "davies_test_breakpoint")
 
+# ---- 3b. Leave-one-centre-out: does one centre carry the linear association? ---------------------------
+loco <- list()
+for (gr in GRPS) for (v in intersect(c("d1y", "dzh", "d30"), names(OUTS))) {
+  d <- model_data(gr, v); if (sum(d[[v]] == 1) < 30) next
+  d[, vol10 := vol_group / 10]; f <- as.formula(paste(v, "~ vol10 +", rhs_for(v)))
+  full <- cr2_term(glm(f, binomial, d), d, "vol10")
+  r <- rbindlist(lapply(unique(as.character(d$centrum)), function(cn) { dd <- d[as.character(centrum) != cn]
+    tryCatch(cr2_term(glm(f, binomial, dd), dd, "vol10"), error = function(e) NULL) }))
+  loco[[length(loco) + 1]] <- data.table(group = gr, outcome = v, centres = uniqueN(d$centrum),
+    or_all_centres = full$or, lower = full$lower, upper = full$upper, p = full$p,
+    or_min_when_one_centre_left_out = min(r$or), or_max = max(r$or), p_min = min(r$p), p_max = max(r$p),
+    n_significant = sum(r$p < .05), n_or_below_1 = sum(r$or < 1), fits = nrow(r))
+}
+LOCO <- rbindlist(loco); if (nrow(LOCO)) write_out(LOCO, SUB, "leave_one_centre_out")
+
+# ---- 4c. Segmented (piecewise linear) model: one breakpoint in the volume slope --------------------------
+# logit(risk) = b1 * min(vol, psi) + b2 * max(vol - psi, 0) + covariates. psi is estimated by profile
+# likelihood over a grid (10th-90th percentile of volume). Unlike the hinge model of section 5, the slope
+# above the breakpoint is free (not fixed at zero). Slopes: OR per 10 operations/year below and above psi
+# with CR2 standard errors, conditional on the estimated psi. The breakpoint interval comes from a centre
+# bootstrap (whole centres resampled; all replicates kept, share at the edge of the grid reported).
+# Whether a breakpoint exists is tested with the Davies test (4b) and the cluster-robust spline (4).
+seg_profile <- function(y, X, vol, ks) {
+  dev <- vapply(ks, function(k) suppressWarnings(glm.fit(cbind(X, pmin(vol, k), pmax(vol - k, 0)), y, family = binomial()))$deviance, 0)
+  i <- which.min(dev); c(psi = ks[i], dev = dev[i], edge = as.numeric(i %in% c(1, length(ks))))
+}
+seg <- list()
+for (gr in GRPS) for (v in intersect(c("d1y", "dzh", "d30", "comp_primary"), names(OUTS))) for (vv in c("vol_group", "vol_mean")) {
+  d <- model_data(gr, v); if (sum(d[[v]] == 1) < 30) next
+  log_msg("  segmented ", gr, " / ", v, " / ", vv)
+  X <- model.matrix(as.formula(paste("~", rhs_for(v))), d); y <- d[[v]]; vol <- d[[vv]]
+  ks <- unique(as.numeric(quantile(vol, seq(.10, .90, by = .02)))); if (length(ks) < 5) next
+  s0 <- seg_profile(y, X, vol, ks)
+  dev_lin <- suppressWarnings(glm.fit(cbind(X, vol), y, family = binomial()))$deviance
+  d[, `:=`(v_below = pmin(vol, s0[["psi"]]) / 10, v_above = pmax(vol - s0[["psi"]], 0) / 10)]
+  m <- glm(as.formula(paste(v, "~ v_below + v_above +", rhs_for(v))), binomial, d)
+  b <- tryCatch(cr2_term(m, d, "v_below"), error = function(e) data.table(or = NA_real_, lower = NA_real_, upper = NA_real_, p = NA_real_))
+  a <- tryCatch(cr2_term(m, d, "v_above"), error = function(e) data.table(or = NA_real_, lower = NA_real_, upper = NA_real_, p = NA_real_))
+  idx <- split(seq_len(nrow(d)), as.character(d$centrum))
+  bs <- t(vapply(seq_len(B_BOOT), function(i) { rows <- unlist(idx[sample(names(idx), length(idx), replace = TRUE)], use.names = FALSE)
+    tryCatch(seg_profile(y[rows], X[rows, , drop = FALSE], vol[rows], ks)[c("psi", "edge")], error = function(e) c(psi = NA_real_, edge = NA_real_)) }, numeric(2)))
+  seg[[length(seg) + 1]] <- data.table(group = gr, outcome = v, volume = VOLS[[vv]], n = nrow(d), events = sum(y == 1),
+    breakpoint = s0[["psi"]], bp_low = quantile(bs[, 1], .025, na.rm = TRUE), bp_high = quantile(bs[, 1], .975, na.rm = TRUE),
+    share_reps_at_edge = mean(bs[, 2] == 1, na.rm = TRUE), replicates_ok = sum(!is.na(bs[, 1])),
+    or_per_10_below = b$or, below_lower = b$lower, below_upper = b$upper, p_below = b$p,
+    or_per_10_above = a$or, above_lower = a$lower, above_upper = a$upper, p_above = a$p,
+    deviance_gain_vs_linear = dev_lin - s0[["dev"]])
+}
+SEG <- rbindlist(seg)
+if (nrow(SEG)) {
+  if (exists("DV") && nrow(DV)) SEG <- merge(SEG, DV[, .(group, outcome, volume, p_davies)], by = c("group", "outcome", "volume"), all.x = TRUE)
+  write_out(SEG, SUB, "segmented_model")
+}
+
 # ---- 5-6. Thresholds: elbow and hinge, with centre bootstrap; NNT ------------------------------------
 hinge_fit <- function(y, X, vol, ks) {
   dev <- vapply(ks, function(k) suppressWarnings(glm.fit(cbind(X, pmin(vol, k)), y, family = binomial()))$deviance, 0)
@@ -416,15 +474,20 @@ cat("Volume-outcome, ", P0, "-", P1, " - groups: ", paste(GRPS, collapse = " / "
 show("0. Groepsindeling (operaties 2018-2024)", "group_definition_counts.csv")
 show("1. Volumetertielen (centra)", "tertile_definitions.csv")
 cat("\nPRIMAIRE UITKOMST artikel 2: eenjaarssterfte (d1y); primaire analyse: continu verband (sectie 3 en 4), volume in dezelfde groep.\n",
-    "Overige uitkomsten zijn secundair; drempels (sectie 5) en vergelijking onder/boven drempel (sectie 8) zijn verkennend.\n", sep = "")
+    "Knikpunt: cluster-robuuste spline (4), Davies-test (4b) en segmented model (4c). Overige uitkomsten zijn secundair;\n",
+    "elbow/hinge (sectie 5) en de vergelijking onder/boven een drempel (sectie 8) zijn verkennend.\n", sep = "")
 show("2. Uitkomst per volumetertiel", "outcomes_by_volume_tertile.csv",
      c("group", "outcome", "tertile", "n", "events", "pct", "or_vs_T1", "lower", "upper", "p", "or_per_tertile", "p_trend"))
 show("3. Lineair (OR per 10 operaties/jaar)", "linear_models.csv",
      c("group", "outcome", "volume", "n", "events", "vol_median", "or_per_10", "lower", "upper", "p_cr2", "or_per_10_ri", "ri_p"))
+if (file.exists(file.path(OUTD, "leave_one_centre_out.csv")))
+  show("3b. Leave-one-centre-out (OR per 10 operaties/jaar, volume in dezelfde groep)", "leave_one_centre_out.csv")
 show("4. Spline / niet-lineariteit", "spline_tests.csv",
      c("group", "outcome", "volume", "knots", "knot_values", "p_overall_cr2", "p_nonlinear_cr2", "p_nonlinear_lr", "aic_spline", "aic_linear"))
 if (file.exists(file.path(OUTD, "davies_test_breakpoint.csv")))
   show("4b. Davies-test (knikpunt in de volumehelling; patienten als onafhankelijk behandeld)", "davies_test_breakpoint.csv")
+if (file.exists(file.path(OUTD, "segmented_model.csv")))
+  show("4c. Segmented model: knikpunt (centrum-bootstrap) en OR per 10 operaties onder en boven het knikpunt (CR2)", "segmented_model.csv")
 show("5. Drempel (elbow + hinge, cluster-bootstrap) en absoluut risicoverschil; VERKENNEND", "thresholds_elbow_hinge_bootstrap.csv",
      c("group", "outcome", "volume", "elbow", "elbow_low", "elbow_high", "curve_decreasing", "share_reps_decreasing",
        "low_volume_reference", "std_risk_at_low_reference", "std_risk_at_elbow", "risk_difference_pp", "hinge_threshold", "hinge_low", "hinge_high",
