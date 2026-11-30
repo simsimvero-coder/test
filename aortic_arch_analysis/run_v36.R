@@ -32,11 +32,12 @@ local({
   here <- if (is.null(of)) NA_character_ else dirname(normalizePath(of))
   if (!is.na(here) && !file.exists(file.path("R", "00_config.R")) &&
       (file.exists(file.path(here, "R", "00_config.R")) || file.exists(file.path(here, "00_config.R")))) setwd(here)
-  # Files uploaded one by one (all in one folder): restore the sub-folders the project expects
-  if (!file.exists(file.path("R", "00_config.R")) && file.exists("00_config.R") && file.exists("functions.R")) {
-    cat("Bestanden staan los in een map: de submappen worden hersteld.\n")
-    mv <- function(files, dir) { dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-      for (f in files) if (file.exists(f)) file.rename(f, file.path(dir, f)) }
+  # Files uploaded one by one (all in one folder): restore the sub-folders the project expects.
+  # Each file is moved only when it lies loose in the project folder; files already in place stay.
+  mv <- function(files, dir) for (f in files) if (file.exists(f) && !file.exists(file.path(dir, f))) {
+    dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+    if (file.rename(f, file.path(dir, f))) cat("  verplaatst:", f, "->", dir, "\n") }
+  if (file.exists("run_all.R")) {
     mv(c("00_config.R", "functions.R"), "R")
     mv(c("GeslachtCodes.csv", "LeeftijdOp31DecemberCodes.csv", "MeasureCodes.csv", "Observations.csv",
          "PeriodenCodes.csv", "Properties.csv"), file.path("data", "external", "cbs_37360ned"))
@@ -44,7 +45,9 @@ local({
   }
   cbs <- file.path("data", "external", "cbs_37360ned", "Observations.csv")
   if (file.exists(file.path("R", "00_config.R")) && !file.exists(cbs))
-    stop("De CBS-bestanden ontbreken (", cbs, "). Upload de 7 csv-bestanden uit de zip (data/external) naar deze map en start opnieuw.")
+    stop("De CBS-bestanden ontbreken. Zet de 7 csv-bestanden (Observations.csv, MeasureCodes.csv, PeriodenCodes.csv, ",
+         "GeslachtCodes.csv, LeeftijdOp31DecemberCodes.csv, Properties.csv, 03759ned_TabelIndeling.csv) in deze map: ", getwd(),
+         " en start opnieuw.")
 })
 if (!file.exists(file.path("R", "00_config.R"))) {
   map <- if (.Platform$OS.type == "windows" && interactive()) utils::choose.dir(caption = "Kies de map waarin run_v36.R staat") else NA
