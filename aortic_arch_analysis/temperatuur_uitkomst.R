@@ -7,9 +7,6 @@
 #   D2 acute = urgentie 30/40 (dissection or aneurysm); elective = urgentie 10, no dissection code;
 #   D3 acute = urgentie 30/40 and dissection code;      elective = urgentie 10, no dissection code.
 # Output: results/<method>/temperature_outcome_<definition>/.
-#   Subgroups (described, and modelled where numbers allow): chronic dissection
-#   (code 30) and infection (code 40); these are outside the main cohort and are
-#   taken from data/derived/validated.rds with the same surgical selection.
 # Design follows the registry literature on this question:
 #   - temperature categories as in Yan et al. 2013 / Englum et al. EJCTS 2017 /
 #     GOT ICE (Hughes et al. Circulation 2024): deep <=20, low-moderate 20.1-24,
@@ -29,7 +26,9 @@
 #      bootstrap band (ARCH_TEMP_BOOT, default 200).
 #   D. Arrest duration and temperature: crude outcome by arrest-duration band within
 #      temperature stratum; OR per 10 min by stratum; interaction test.
-#   E. Centre preference as instrument: mean nadir temperature of the centre in the
+#   E. EXPLORATORY, hypothesis-generating only (the exclusion restriction cannot be
+#      verified: centre temperature policy goes with other centre practices).
+#      Centre preference as instrument: mean nadir temperature of the centre in the
 #      previous year (same group). First-stage strength, reduced form, and 2SLS
 #      risk difference per 2 C lower (centre bootstrap).
 #   F. Policy over time: centre median temperature per period; three-level
@@ -38,9 +37,7 @@
 #      centres (median odds ratio before and after)?
 #   H. Acute dissection, years with cerebral perfusion recorded: section B
 #      additionally adjusted for type of cerebral perfusion.
-#   S. Subgroups: chronic dissection (code 30) and infection (code 40), both recorded
-#      only from 1 July 2022, and elective operations with a dissection code
-#      (probable chronic dissection, all years).
+#   (Chronic dissection and infection are excluded from the study; no subgroup analyses, v36.)
 # Case mix: age (spline), sex, logit EuroSCORE II, previous cardiac surgery, year;
 # acute group also salvage versus emergency urgency and acute dissection code. Procedure: root, descending
 # aorta, valve, CABG, FET. All analyses are observational. Aggregate output only.
@@ -189,9 +186,10 @@ for (g in names(G)) for (v in names(OUTS)) {
     cf <- coef(m)[bn]; Vb <- as.matrix(V)[bn, bn]; b0 <- rcs_basis(TREF, kn)
     C2[[length(C2) + 1]] <- rbindlist(lapply(TGRID, function(t) { k <- drop(rcs_basis(t, kn) - b0); e <- sum(k * cf); se <- sqrt(drop(t(k) %*% Vb %*% k))
       data.table(group = g, outcome = v, temperature = t, reference = TREF, or = exp(e), lower = exp(e - 1.96 * se), upper = exp(e + 1.96 * se)) }))
-    # standardised risk curve with centre bootstrap (centre as fixed effect omitted here: random resampling of whole centres)
+    # standardised risk curve from the SAME model as the odds ratios (centre fixed effect + volume), v36;
+    # band: whole centres resampled
     if (v %in% c("dzh", "d1y", "stroke_def", "renal")) {
-      Xb <- model.matrix(fm(v, c(base_terms(dd), "vol10"))[-2], dd); y <- dd[[v]]; tt <- dd$temp_min
+      Xb <- model.matrix(fm(v, c(base_terms(dd), "vol10", "factor(centrum)"))[-2], dd); y <- dd[[v]]; tt <- dd$temp_min
       grid <- seq(quantile(tt, .05), quantile(tt, .95), length.out = 25)
       curve_of <- function(rows) { X <- Xb[rows, , drop = FALSE]
         ft <- suppressWarnings(glm.fit(cbind(X, rcs_basis(tt[rows], kn)), y[rows], family = binomial())); b <- ft$coefficients; b[is.na(b)] <- 0
@@ -302,45 +300,13 @@ if ("sacp_group" %in% names(co)) {
 }
 H <- rbindlist(H); if (nrow(H)) { H[, contrast := paste(sub("^temp4", "", term), "vs high-moderate")]; write_out(H, SUB, "H_acute_dissection_with_cerebral_perfusion") }
 
-# ---- S. Subgroups: chronic dissection and infection --------------------------------------------------------
-S1 <- NULL; S2 <- list()
-sg <- safe({
-  dv <- readRDS(derived_path("validated.rds"))
-  s <- dv[included == TRUE & !is.na(jaar) & jaar %in% CONFIG$study_years & ECC %in% c(10, 20, 30) &
-          !(aotachir_benadering %in% c(20, 21)) & !(chir_benadering %in% 50)]
-  if (isTRUE(CONFIG$exclude_no_aortic_approach)) s <- s[!(aotachir_benadering %in% 0)]
-  if (!isTRUE(CONFIG$keep_unknown_approach)) s <- s[!is.na(aotachir_benadering)]
-  if ("drop_duplicate" %in% names(s)) s <- s[drop_duplicate == FALSE]
-  s <- prep(s[p_chronic %in% TRUE | p_infect %in% TRUE | (seg_ad %in% TRUE & urgentie %in% 10)])
-  s[, subgroup := fcase(p_infect %in% TRUE, "Infection (code 40)", p_chronic %in% TRUE, "Chronic dissection (code 30)",
-                        default = "Elective with dissection code (probable chronic dissection)")]
-  s }, "subgroups from validated.rds")
-if (!is.null(sg) && nrow(sg)) {
-  S1 <- sg[, .(n = .N, centres = uniqueN(centrum), elective_pct = 100 * mean(urgentie %in% 10), temp_recorded = sum(!is.na(temp_min)),
-               temp_median = as.numeric(median(temp_min, na.rm = TRUE)), deep_pct = 100 * mean(temp4 == TCAT[2], na.rm = TRUE),
-               arrest_pct = 100 * mean(arrest, na.rm = TRUE), arrest_min_median = as.numeric(median(ca10 * 10, na.rm = TRUE)),
-               in_hospital_pct = 100 * mean(dzh, na.rm = TRUE), d30_pct = 100 * mean(d30, na.rm = TRUE),
-               stroke_deficit_pct = 100 * mean(stroke_def, na.rm = TRUE), renal_pct = 100 * mean(renal, na.rm = TRUE)), by = subgroup]
-  S1b <- rbindlist(lapply(intersect(c("dzh", "d30", "stroke_def", "renal"), names(sg)), function(v)
-    sg[!is.na(get(v)) & !is.na(temp4), .(outcome = v, n = .N, events = sum(get(v) == 1), pct = 100 * mean(get(v) == 1)), by = .(subgroup, temp4)][order(subgroup, temp4)]))
-  write_out(S1, SUB, "S1_subgroups_description"); write_out(S1b, SUB, "S1b_subgroups_crude_by_temperature")
-  for (sgn in unique(sg$subgroup)) for (v in intersect(c("dzh", "d30", "comp_primary", "major_compl"), names(sg))) {
-    d <- sg[subgroup == sgn & !is.na(get(v)) & !is.na(temp_min)]; if (sum(d[[v]] == 1) < 20) next
-    f <- fm(v, c("tlow2", keep_terms(c("year_c", covar_terms(COVARS_REDUCED, specs)), d))); dd <- cc_rows(d, f)
-    if (sum(dd[[v]] == 1) < 20 || uniqueN(dd$centrum) < 4) next
-    r <- safe(cr2(glm(f, binomial, dd), dd, "^tlow2$"), paste("S", sgn, v))
-    if (!is.null(r)) S2[[length(S2) + 1]] <- cbind(subgroup = sgn, outcome = v, n = nrow(dd), events = sum(dd[[v]] == 1), r)
-  }
-}
-S2 <- rbindlist(S2); if (nrow(S2)) write_out(S2, SUB, "S2_subgroups_temperature_per_2C")
-
 # ---- Figure: standardised risk by nadir temperature --------------------------------------------------------
 if (nrow(CURVE)) {
   cv <- copy(CURVE)[, outcome := factor(outcome, levels = names(OUTS), labels = OUTS)]
   p <- ggplot(cv, aes(temperature, risk_pct)) + geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#B5DAC6", alpha = .6) +
     geom_line(colour = "#1B5E4B", linewidth = .9) + facet_grid(outcome ~ group, scales = "free_y") +
     labs(x = "Nadir temperature (°C)", y = "Case-mix-standardised risk (%)",
-         caption = "Restricted cubic spline (3 knots); adjusted for case mix, procedure and centre volume; band: centre bootstrap.") +
+         caption = "Restricted cubic spline (3 knots); adjusted for case mix, procedure, centre (fixed effect) and centre volume; band: centre bootstrap.") +
     theme_pub() + theme(plot.background = element_rect(fill = "white", colour = NA))
   save_fig(p, SUB, "risk_by_nadir_temperature", 9, 10)
 }
@@ -353,7 +319,9 @@ wideB <- function(g, mod, fr) { x <- B[group == g & model == mod & from == fr]; 
   x[, cell := ci(or, lower, upper, p)]; w <- dcast(x, contrast ~ outcome, value.var = "cell"); setcolorder(w, c("contrast", intersect(names(OUTS), names(w)))); pr(w) }
 out <- c(sprintf("Temperature and outcome - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), paste("Groups:", GROUP_DEFS[[group_def()]]),
   "==== 0. Groepsindeling ====", capture.output(print(group_counts(co), row.names = FALSE)), "",
-  "OR (95%-BI); * P < .05 (ongecorrigeerd). Referentie temperatuur: high-moderate (24.1-28 C).", "",
+  "OR (95%-BI); * P < .05 (ongecorrigeerd). Referentie temperatuur: high-moderate (24.1-28 C).",
+  "PRIMAIRE UITKOMST artikel 3: eenjaarssterfte (d1y); primaire analyse: temperatuurcategorie en temperatuur continu, hoofdmodel (B1, C).",
+  "Overige uitkomsten zijn secundair. Secties D-G zijn verkennend; sectie E (instrument) is alleen hypothesevormend.", "",
   "==== A. Praktijk per groep en periode ====", pr(f3(A)), "",
   "==== A2. Ruwe uitkomst (%) per temperatuurcategorie ====",
   pr(dcast(A2[, .(group, temp4, outcome, cell = sprintf("%.1f (%d/%d)", pct, events, n))], group + temp4 ~ outcome, value.var = "cell")), "")
@@ -376,12 +344,7 @@ for (g in names(G)) out <- c(out, sprintf("######################## %s #########
 out <- c(out, "######################## ACUTE DISSECTIE MET CEREBRALE PERFUSIE GEREGISTREERD ########################",
   "==== H0. Aantallen per jaar en type ====", pr(Hn), "",
   "==== H. Temperatuurcategorie -> uitkomst, zonder en met correctie voor type cerebrale perfusie ====",
-  pr(if (nrow(H)) H[, .(outcome, cerebral_perfusion_in_model, contrast, n, events, OR = ci(or, lower, upper, p), p = signif(p, 3))] else NULL), "",
-  "######################## SUBGROEPEN: CHRONISCHE DISSECTIE EN INFECTIE ########################",
-  "==== S1. Beschrijving ====", pr(if (!is.null(S1)) f3(S1) else NULL), "",
-  "==== S1b. Ruwe uitkomst per temperatuurcategorie ====", pr(if (!is.null(S1)) f3(S1b) else NULL), "",
-  "==== S2. OR per 2 C kouder (leeftijd, geslacht, EuroSCORE II, jaar; CR2), waar >= 20 events ====",
-  pr(if (nrow(S2)) S2[, .(subgroup, outcome, n, events, OR = ci(or, lower, upper, p), p = signif(p, 3))] else NULL))
+  pr(if (nrow(H)) H[, .(outcome, cerebral_perfusion_in_model, contrast, n, events, OR = ci(or, lower, upper, p), p = signif(p, 3))] else NULL))
 f_out <- file.path(out_dir(SUB), "overzicht_temperatuur_uitkomst.txt")
 writeLines(out, f_out)
 cat("\n\n============ KLAAR ============\nOverzicht:", normalizePath(f_out), "\n")

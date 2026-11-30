@@ -34,8 +34,10 @@ log_msg <- function(...) {
 # descriptive and population outputs (01, 02, 03, 07) are shared.
 METHOD_SUBS <- c("04_outcomes", "05_organ_protection", "06_survival", "08_sensitivity", "11_centre_practice", "13_volume_outcome", "15_additional", "16_paper1_extra", "figures_paper1", "review_checks", "publication")
 MISSING_METHODS <- c("imputation", "complete_case")
+# Standalone analyses (v35/v36) also go to results/<missing_method>/<sub>
+STANDALONE_SUBS <- "^(sens_2018|cox_no_euroscore|period_cr2|dissection_groups|paper1_v36|checks_v36|volume_|sens_groups_|centre_perfusion_|perfusion_outcome_|perfusion_all_data_|temperature_outcome_)"
 res_path <- function(sub, method = CONFIG$missing_method) {
-  if (sub %in% METHOD_SUBS) file.path(CONFIG$results_dir, method, sub) else file.path(CONFIG$results_dir, sub)
+  if (sub %in% METHOD_SUBS || grepl(STANDALONE_SUBS, sub)) file.path(CONFIG$results_dir, method, sub) else file.path(CONFIG$results_dir, sub)
 }
 out_dir <- function(sub) {
   d <- res_path(sub)
@@ -183,8 +185,13 @@ harmonise_columns <- function(dt) {
     }
   }
   if (!"incl_cohort" %in% names(dt)) {
+    # v36: cohort membership must be verifiable. Set ARCH_ALLOW_NO_INCL=1 only for an extract
+    # that is known to be pre-selected on open aortic arch surgery.
+    if (!identical(Sys.getenv("ARCH_ALLOW_NO_INCL"), "1"))
+      stop("Required variable 'incl_cohort' is missing from the data file: cohort membership cannot be verified. ",
+           "If the extract is already restricted to the study cohort, set Sys.setenv(ARCH_ALLOW_NO_INCL = \"1\").")
     dt[, incl_cohort := "1"]
-    note("incl_cohort", "absent: all records treated as included; the explicit surgical selection in 02 still applies")
+    note("incl_cohort", "absent: all records treated as included (ARCH_ALLOW_NO_INCL = 1); the explicit surgical selection in 02 still applies")
   }
   for (v in c("pathologie_groep", "s1_via_bewijs", "excl_reden", "klasse", "overl120d")) {
     if (!v %in% names(dt)) { dt[, (v) := NA]; note(v, "absent: set to missing (descriptive variable only)") }
@@ -219,7 +226,8 @@ fmt_ci <- function(est, lo, hi, digits = 2) {
 }
 fmt_npct <- function(x) {
   n <- sum(x == 1, na.rm = TRUE); d <- sum(!is.na(x))
-  sprintf("%d (%.1f%%)", n, 100 * n / max(d, 1))
+  if (d == 0L) return(NA_character_)          # nothing recorded: not available, not "0 (0.0%)"
+  sprintf("%d (%.1f%%)", n, 100 * n / d)
 }
 fmt_med <- function(x) {
   if (all(is.na(x))) return(NA_character_)
@@ -239,7 +247,8 @@ smd <- function(x, g) {
   } else {
     s <- sqrt((var(x[g]) + var(x[!g])) / 2)
   }
-  if (s == 0) return(0)
+  if (!is.finite(s)) return(NA_real_)
+  if (s == 0) return(if (m1 == m0) 0 else sign(m1 - m0) * Inf)   # complete separation is not balance
   (m1 - m0) / s
 }
 

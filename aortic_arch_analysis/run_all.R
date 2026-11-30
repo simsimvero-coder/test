@@ -16,7 +16,7 @@ if (!file.exists("R/00_config.R")) stop("Run this script from the project folder
 
 methods <- trimws(strsplit(Sys.getenv("ARCH_METHODS", "complete_case"), ",")[[1]])
 required <- c("data.table", "ggplot2", "lme4", "survival", "splines", if ("imputation" %in% methods) "mice", "ordinal",
-              "clubSandwich", "MASS", "patchwork", "scales", "writexl", "readxl", "haven", "parallel")
+              "clubSandwich", "sandwich", "MASS", "patchwork", "scales", "writexl", "readxl", "haven", "parallel")
 missing <- required[!vapply(required, requireNamespace, logical(1), quietly = TRUE)]
 if (length(missing)) stop("Install the missing R packages first: ", paste(missing, collapse = ", "))
 

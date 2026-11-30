@@ -28,7 +28,7 @@ say("INFO", "Cores used for model fits (CONFIG$cores)", CONFIG$cores)
 
 # ---- packages ---------------------------------------------------------------------------
 # Minimum versions: functions used by this pipeline exist from these versions on.
-need <- c(data.table = "1.13.0", ggplot2 = "3.3.0", lme4 = "1.1-27", survival = "3.2-7",
+need <- c(data.table = "1.13.0", ggplot2 = "3.4.0", sandwich = "3.0-0", lme4 = "1.1-27", survival = "3.2-7",
           ordinal = "2019.12-10", clubSandwich = "0.5.0", MASS = "7.3-50",
           patchwork = "1.1.0", scales = "1.1.0", writexl = "1.3", readxl = "1.3.1", haven = "2.3.0",
           nloptr = "1.2.0", Matrix = "1.3-0")

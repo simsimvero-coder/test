@@ -254,7 +254,8 @@ setcolorder(kc, c("group", "exposure", intersect(KO, names(kc))))
 ka <- VA[period == "2013-2024" & outcome %in% KO, .(group, outcome, n, events, crude_pct = round(crude_pct, 1),
          mor = round(mor, 2), icc = round(icc, 3), p_centre_variance = signif(p_centre_variance, 3),
          practice_in_model, mor_after_practice = round(mor_after_practice, 2), variance_explained_pct = round(variance_explained_pct, 0))]
-out <- c(sprintf("Perfusion and outcome - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), paste("Groups:", GROUP_DEFS[[group_def()]]), "",
+out <- c(sprintf("Perfusion and outcome - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), paste("Groups:", GROUP_DEFS[[group_def()]]),
+  "PRIMAIRE UITKOMST artikel 3: eenjaarssterfte (d1y). Deze analyses zijn secundair/verkennend naast temperatuur_uitkomst.R en perfusie_alle_data.R.", "",
   "######## KERN (2013-2024) ########", "",
   "== K1. Verschil in uitkomst tussen centra: MOR (1 = geen verschil), en hoeveel daarvan door perfusiepraktijk ==",
   capture.output(print(ka, row.names = FALSE)), "",

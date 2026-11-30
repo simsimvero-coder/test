@@ -6,7 +6,9 @@
 # within 2 weeks of onset, so an elective operation with code 20 is probably a
 # chronic dissection (or the urgency is wrong). This script
 #   A. counts codes 30 and 40 per year, and dissection code 20 by urgency per year;
-#   B. compares six groups side by side on case mix, procedure, perfusion and outcome:
+#   B. (v36) compares the dissection-code groups 1-3 and the reference group 6; chronic
+#      dissection and infection (4, 5) are excluded from the study and only counted (A).
+#      Original list of groups:
 #        1 dissection code + emergency/salvage (urgentie 30/40)
 #        2 dissection code + urgent (urgentie 20)
 #        3 dissection code + elective (urgentie 10)   <- probable chronic dissection
@@ -72,7 +74,8 @@ row_block <- function(d) list(
   "In-hospital mortality" = pc(d$dzh), "30-day mortality" = pc(d$d30), "One-year mortality" = pc(d1y_ok(d)$d1y),
   "Stroke with permanent deficit" = pc(d$stroke_def), "Renal failure" = pc(d$renal), "Primary composite" = pc(d$comp_primary),
   "Survival at 1 year, % (95% CI)" = km(d, 1), "Survival at 5 years, % (95% CI)" = km(d, 5))
-cols <- c(setNames(lapply(GL, function(g) s[dg %in% g]), GL), list("3+4 Probable chronic dissection" = s[dg %in% GL[3:4]]))
+KEEP <- GL[c(1, 2, 3, 6)]      # v36: chronic dissection and infection are excluded from the study and not analysed
+cols <- setNames(lapply(KEEP, function(g) s[dg %in% g]), KEEP)
 B <- data.table(variable = names(row_block(cols[[1]])))
 for (g in names(cols)) B[, (g) := unlist(lapply(row_block(cols[[g]]), function(z) if (is.null(z) || is.na(z)) "-" else z))]
 write_out(B, SUB, "B_six_groups_side_by_side")
@@ -104,9 +107,9 @@ write_out(C, SUB, "C_paper1_sensitivity")
 out <- c(sprintf("Dissection groups, chronic dissection and infection - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
   "Codes 30 (chronic dissection) and 40 (infection) exist from handbook v22.2.0 (operations from 1 July 2022).", "",
   "==== A. Codes per jaar ====", capture.output(print(A1, row.names = FALSE)), "",
-  "==== B. Zes groepen naast elkaar; n/N (%) of mediaan [IQR] ====",
-  paste0("   G", c(1:6, "3+4"), " = ", sub("^[0-9+]+ ", "", names(cols))),
-  capture.output(print(setnames(copy(B), c("variable", paste0("G", c(1:6, "3+4")))), row.names = FALSE)), "",
+  "==== B. Dissectiecode naar urgentie, met electief aneurysma als referentie; n/N (%) of mediaan [IQR] ====",
+  paste0("   G", c(1, 2, 3, 6), " = ", sub("^[0-9+]+ ", "", names(cols))),
+  capture.output(print(setnames(copy(B), c("variable", paste0("G", c(1, 2, 3, 6)))), row.names = FALSE)), "",
   "==== C. Artikel 1, gevoeligheid: electieve operaties met dissectiecode uit de acute groep ====",
   capture.output(print(C[, .(estimate, outcome, set, n, events, OR = sprintf("%.3f (%.3f-%.3f)", or, lower, upper), p = signif(p, 3))][order(estimate, outcome)], row.names = FALSE)))
 f_out <- file.path(out_dir(SUB), "overzicht_dissectie_groepen.txt")

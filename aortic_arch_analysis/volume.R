@@ -35,8 +35,8 @@
 #      centre-level cluster bootstrap (whole centres resampled). A threshold is only
 #      labelled "supported" if the overall volume effect is significant, the curve
 #      decreases, and the bootstrap places it away from the edge of the data.
-#   6. Number needed to treat: standardised risk at 10 operations/year versus at the
-#      threshold (as in Kawczynski et al.).
+#   6. Absolute difference in standardised risk between about 10 operations/year and the
+#      threshold (percentage points; descriptive, not a causal number needed to treat).
 #   Outcomes: in-hospital (primary), 30-day and one-year mortality, primary composite,
 #   major complication, failure to rescue (adjusted for number of complications).
 #   7. Long-term survival: Cox models (robust SE by centre; gamma frailty
@@ -73,6 +73,7 @@ cohort <- copy(cohort)[, grp := grp_of(cohort)]
 d0[, grp := grp_of(d0)]
 log_msg("Groups (", GROUPS, "): ", paste(names(table(cohort$grp, useNA = "ifany")), table(cohort$grp, useNA = "ifany"), sep = " = ", collapse = "; "))
 rhs    <- paste(c("year_c", covar_terms(COVARS_M1, specs)), collapse = " + ")
+PRIMARY <- "d1y"       # primary outcome of paper 2 (statistical_analysis_plan_paper2.md)
 OUTS   <- c(dzh = "In-hospital mortality", d30 = "30-day mortality", comp_primary = "Primary composite",
             d1y = "One-year mortality", major_compl = "Major complication",
             ftr = "Failure to rescue (in-hospital death after major complication)")
@@ -250,7 +251,10 @@ for (gr in GRPS) for (v in intersect(c("dzh", "d30", "d1y", "comp_primary"), nam
   h0 <- hinge_fit(y, X, vol, ks); e0 <- elbow_fit(y, X, vol, kn, grid)
   std0 <- e0[grep("^std", names(e0))]
   r_at <- function(x) std0[which.min(abs(grid - x))]
-  nnt <- if (e0[["decreasing"]] == 1 && r_at(10) > r_at(e0[["elbow"]])) 1 / (r_at(10) - r_at(e0[["elbow"]])) else NA_real_
+  # v36: absolute difference in standardised risk between the lowest volume on the grid closest to
+  # 10 operations/year and the elbow (percentage points). Descriptive, not a causal number needed to treat.
+  low_ref <- grid[which.min(abs(grid - 10))]
+  ard <- 100 * (r_at(10) - r_at(e0[["elbow"]]))
   idx <- split(seq_len(nrow(d)), as.character(d$centrum))
   reps <- t(vapply(seq_len(B_BOOT), function(b) {
     rows <- unlist(idx[sample(names(idx), length(idx), replace = TRUE)], use.names = FALSE)
@@ -266,8 +270,8 @@ for (gr in GRPS) for (v in intersect(c("dzh", "d30", "d1y", "comp_primary"), nam
     centres = length(idx), replicates_ok = nrow(r),
     elbow = e0[["elbow"]], elbow_low = q(r[, "elbow"], .025), elbow_high = q(r[, "elbow"], .975),
     curve_decreasing = e0[["decreasing"]] == 1, share_reps_decreasing = mean(r[, "decreasing"] == 1),
-    std_risk_at_10 = r_at(10), std_risk_at_elbow = r_at(e0[["elbow"]]), nnt_10_vs_elbow = nnt,
-    hinge_threshold = h0[["k"]], hinge_low = q(r[r[, "edge"] == 0, "k"], .025), hinge_high = q(r[r[, "edge"] == 0, "k"], .975),
+    low_volume_reference = low_ref, std_risk_at_low_reference = r_at(10), std_risk_at_elbow = r_at(e0[["elbow"]]), risk_difference_pp = ard,
+    hinge_threshold = h0[["k"]], hinge_low = q(r[, "k"], .025), hinge_high = q(r[, "k"], .975),      # v36: all replicates, edge solutions included
     hinge_or_per_10_below = h0[["or10"]], hinge_or_low = q(r[, "or10"], .025), hinge_or_high = q(r[, "or10"], .975),
     share_reps_hinge_at_edge = mean(r[, "edge"] == 1),
     share_reps_hinge_better_than_linear = mean(r[, "lr_vs_linear"] > 3.84 & r[, "edge"] == 0 & r[, "or10"] < 1))
@@ -275,7 +279,8 @@ for (gr in GRPS) for (v in intersect(c("dzh", "d30", "d1y", "comp_primary"), nam
 TH <- rbindlist(thr)
 sp <- rbindlist(spl)[knots == 3, .(group, outcome, volume, p_overall_cr2, p_nonlinear_cr2)]
 TH <- merge(TH, sp, by = c("group", "outcome", "volume"), all.x = TRUE)
-TH[, threshold_supported := p_overall_cr2 < .05 & curve_decreasing & share_reps_decreasing >= .95 &
+# v36: a threshold needs evidence of a volume effect AND of non-linearity (a linear decline has no threshold)
+TH[, threshold_supported := p_overall_cr2 < .05 & p_nonlinear_cr2 < .05 & curve_decreasing & share_reps_decreasing >= .95 &
                             share_reps_hinge_at_edge < .5]
 write_out(TH, SUB, "thresholds_elbow_hinge_bootstrap")
 write_out(rbindlist(reps_all), SUB, "thresholds_bootstrap_replicates")
@@ -321,8 +326,8 @@ thr_env <- as.numeric(strsplit(Sys.getenv("ARCH_VOLUME_THRESHOLD", ""), ",")[[1]
 pick_x <- function(gr) {
   if (length(thr_env) == 2) return(list(x = thr_env[if (gr == "Acute") 1 else 2], source = "set by user"))
   if (length(thr_env) == 1 && !is.na(thr_env)) return(list(x = thr_env, source = "set by user"))
-  t <- TH[group == gr & outcome == "dzh" & volume == VOLS[["vol_mean"]]]
-  if (nrow(t) && isTRUE(t$threshold_supported)) return(list(x = t$elbow, source = "supported elbow, in-hospital mortality"))
+  t <- TH[group == gr & outcome == PRIMARY & volume == VOLS[["vol_mean"]]]
+  if (nrow(t) && isTRUE(t$threshold_supported)) return(list(x = t$elbow, source = "supported elbow, one-year mortality (primary outcome)"))
   list(x = median(cm[grp == gr, vol_mean]), source = "median centre volume (no supported threshold)")
 }
 PRAC_CONT <- c(temp_min = "Nadir temperature (C)", ca_min = "Circulatory arrest duration (min, arrest patients)",
@@ -363,8 +368,10 @@ for (gr in GRPS) {
     s <- dd[, .(n = .N, k = sum(get(vname) == 1)), by = side]
     pc <- suppressWarnings(chisq.test(table(dd$side, dd[[vname]]))$p.value)
     rhs_v <- if (vname %in% c("dzh", "d30", "d1y", "comp_primary", "major_compl", "ftr")) paste("+", rhs_for(vname)) else ""
-    m <- glm(as.formula(paste(vname, "~ side", rhs_v)), binomial, dd)
-    r <- tryCatch(cr2_term(m, dd, "sidehigh"), error = function(e) data.table(or = NA_real_, lower = NA_real_, upper = NA_real_, p = NA_real_))
+    fv <- as.formula(paste(vname, "~ side", rhs_v))
+    dm <- dd[complete.cases(dd[, intersect(c(all.vars(fv), "centrum"), names(dd)), with = FALSE])]   # v36: model rows = cluster rows
+    m <- glm(fv, binomial, dm); stopifnot(nobs(m) == nrow(dm))
+    r <- tryCatch(cr2_term(m, dm, "sidehigh"), error = function(e) data.table(or = NA_real_, lower = NA_real_, upper = NA_real_, p = NA_real_))
     cmp_rows[[length(cmp_rows) + 1]] <- data.table(group = gr, threshold = X, variable = PRAC_BIN[[vname]],
       type = if (rhs_v == "") "n (%); OR high vs low, unadjusted" else "n (%); OR high vs low, case-mix adjusted",
       below = sprintf("%d (%.1f)", s[side == "low", k], 100 * s[side == "low", k] / s[side == "low", n]),
@@ -408,6 +415,8 @@ sink(file.path(OUTD, "overzicht_volume.txt"), split = TRUE)
 cat("Volume-outcome, ", P0, "-", P1, " - groups: ", paste(GRPS, collapse = " / "), " (", GROUPS, ") - ", format(Sys.time()), "\n", sep = "")
 show("0. Groepsindeling (operaties 2018-2024)", "group_definition_counts.csv")
 show("1. Volumetertielen (centra)", "tertile_definitions.csv")
+cat("\nPRIMAIRE UITKOMST artikel 2: eenjaarssterfte (d1y); primaire analyse: continu verband (sectie 3 en 4), volume in dezelfde groep.\n",
+    "Overige uitkomsten zijn secundair; drempels (sectie 5) en vergelijking onder/boven drempel (sectie 8) zijn verkennend.\n", sep = "")
 show("2. Uitkomst per volumetertiel", "outcomes_by_volume_tertile.csv",
      c("group", "outcome", "tertile", "n", "events", "pct", "or_vs_T1", "lower", "upper", "p", "or_per_tertile", "p_trend"))
 show("3. Lineair (OR per 10 operaties/jaar)", "linear_models.csv",
@@ -416,9 +425,9 @@ show("4. Spline / niet-lineariteit", "spline_tests.csv",
      c("group", "outcome", "volume", "knots", "knot_values", "p_overall_cr2", "p_nonlinear_cr2", "p_nonlinear_lr", "aic_spline", "aic_linear"))
 if (file.exists(file.path(OUTD, "davies_test_breakpoint.csv")))
   show("4b. Davies-test (knikpunt in de volumehelling; patienten als onafhankelijk behandeld)", "davies_test_breakpoint.csv")
-show("5. Drempel (elbow + hinge, cluster-bootstrap) en NNT", "thresholds_elbow_hinge_bootstrap.csv",
+show("5. Drempel (elbow + hinge, cluster-bootstrap) en absoluut risicoverschil; VERKENNEND", "thresholds_elbow_hinge_bootstrap.csv",
      c("group", "outcome", "volume", "elbow", "elbow_low", "elbow_high", "curve_decreasing", "share_reps_decreasing",
-       "std_risk_at_10", "std_risk_at_elbow", "nnt_10_vs_elbow", "hinge_threshold", "hinge_low", "hinge_high",
+       "low_volume_reference", "std_risk_at_low_reference", "std_risk_at_elbow", "risk_difference_pp", "hinge_threshold", "hinge_low", "hinge_high",
        "hinge_or_per_10_below", "share_reps_hinge_better_than_linear", "p_overall_cr2", "p_nonlinear_cr2", "threshold_supported"))
 show("6. Binnen- vs tussen-centrum", "within_between_centre.csv")
 show("7. Overleving lange termijn (Cox)", "long_term_survival_cox.csv")

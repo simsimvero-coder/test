@@ -101,6 +101,8 @@ CONFIG <- list(
   # Default: complete-case analysis only (no imputation). Set ARCH_METHODS to
   # "imputation,complete_case" to add the multiple-imputation analysis.
   run_methods = trimws(strsplit(Sys.getenv("ARCH_METHODS", "complete_case"), ",")[[1]]),
+  # v36: the study uses complete-case analysis only (investigators' decision). The
+  # multiple-imputation route is disabled; see the check directly below CONFIG.
   n_imputations = as.integer(Sys.getenv("ARCH_M", "20")),
   mnar_var      = "euroscore2",    # covariate shifted in the MNAR sensitivity analysis
   mnar_delta    = 2,               # shift of imputed values (EuroSCORE II, percentage points)
@@ -248,3 +250,11 @@ COVARS_EXTENDED <- c("age", "female", "egfr", "lvef_cat", "prior_cs", "endocardi
                      "urg3", "path3")
 COVARS_OPERATIVE <- c("conc_cabg", "conc_valve", "root_inv", "desc_inv", "hybrid_fet",
                       "other_cardiac")
+
+
+# ---- v36: complete-case analysis only -----------------------------------------------------
+# Multiple imputation is not part of this study. Several standalone analyses use the
+# observed cohort only, so an imputation run would mix methods; it is therefore blocked.
+if (!identical(CONFIG$missing_method, "complete_case") || !identical(CONFIG$run_methods, "complete_case"))
+  stop("This version supports complete-case analysis only. Set ARCH_MISSING and ARCH_METHODS to \"complete_case\" ",
+       "(or leave them unset).")

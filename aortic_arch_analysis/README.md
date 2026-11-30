@@ -13,12 +13,26 @@ The analysis was developed independently. It is based only on the extract's vari
 
 > **Status.** The pipeline has not yet been run on the patient data. Nothing in this repository is a study result.
 
-## Version 35: run everything
+## Version 36: run everything
 
-`run_v35.R` runs the whole project in one go: the main pipeline (`run_all.R`, complete case) and then every standalone analysis for papers 1, 2 and 3, each in a fresh R process. In RGui: `source(file.choose())` and choose `run_v35.R`. If the main pipeline has already been run: `ALLEEN_NIEUW <- TRUE; source("run_v35.R")`. The status of every script is printed at the end and saved in `results/logs/v35_status.csv`; each standalone script has its own log `results/logs/v35_<script>.log`. Variable definitions are those of v34; v35 only adds analyses.
+`run_v36.R` runs the whole project in one go: the main pipeline (`run_all.R`) and then every standalone analysis for papers 1, 2 and 3, each in a fresh R process. In RGui: `source(file.choose())` and choose `run_v36.R`. If the main pipeline has already been run in this folder: `ALLEEN_NIEUW <- TRUE; source("run_v36.R")`. The status of every script is printed at the end and saved in `results/logs/v36_status.csv` (with a run id and the checksum of the cohort file); each standalone script has its own log in `results/logs/`.
+
+New in v36 (variable definitions unchanged since v34):
+
+* complete-case analysis only; the multiple-imputation route is disabled and stops with an error;
+* the run stops when the main pipeline fails, so old and new results cannot be mixed;
+* a missing `incl_cohort` variable stops the validation (override: `ARCH_ALLOW_NO_INCL=1`);
+* paper 1: three estimands for the year trend, selection versus adjustment, failure-to-rescue sensitivity (`paper1_v36.R`);
+* collinearity (GVIF), follow-up and unknown-pathology checks (`checks_v36.R`);
+* papers 2 and 3: primary outcome one-year mortality (`statistical_analysis_plan_paper2_3.md`); thresholds exploratory, edge replicates kept in the interval, non-linearity required, absolute risk difference instead of NNT; temperature risk curve from the same centre-fixed-effect model as the odds ratios; instrument analysis labelled hypothesis-generating;
+* chronic dissection and infection: excluded and only counted per year (no subgroup analyses);
+* all standalone output under `results/complete_case/`.
 
 | Standalone script | Paper | Content | Overview file |
 |---|---|---|---|
+| `checks_v36.R` | all | follow-up, unknown pathology, collinearity | `checks_v36/overzicht_checks_v36.txt` |
+| `paper1_v36.R` | 1 | three estimands, selection vs adjustment, FTR sensitivity | `paper1_v36/overzicht_paper1_v36.txt` |
+| `dissectie_groepen.R` | 1 | codes 30/40 per year; dissection code by urgency; sensitivity | `dissection_groups/overzicht_dissectie_groepen.txt` |
 | `review_checks.R` | 1 | review checks | `review_checks/overzicht_review.txt` |
 | `sens_2018.R` | 1 | sensitivity from 2018; unclassifiable procedures | `sens_2018/overzicht_2018.txt` |
 | `cox_no_euroscore.R` | 1 | piecewise and landmark Cox with and without EuroSCORE II | `cox_no_euroscore/overzicht_cox.txt` |

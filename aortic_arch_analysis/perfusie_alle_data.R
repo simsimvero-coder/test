@@ -157,6 +157,7 @@ tab <- function(an, mod, vol = FALSE, g = "All") {
 nn <- R[analysis == "a. separately" & model == "M1", .(n = n[1], events = events[1]), by = .(group, outcome, exposure)]
 out <- c(sprintf("Perfusion and outcome 2013-2024 - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), paste("Groups:", GROUP_DEFS[[group_def()]]),
   "OR (95%-BI); * P < .05 (ongecorrigeerd; P_BH per groep staat onderaan).",
+  "PRIMAIRE UITKOMST artikel 3: eenjaarssterfte (d1y); primair model: 1c (strategie samen). Bypass- en klemtijd (1a, 1b) zijn markers van complexiteit, geen strategie.",
   "Correctie altijd: case mix (leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie, jaar, acuut*, acute dissectie*) + procedure (wortel, descendens, klep, CABG, FET).",
   "   * weggelaten waar constant binnen de groep (acuut in Acuut en Electief; acute dissectie in Electief).",
   "HOOFDMODEL (1): centrum als vast effect + aantal operaties van het centrum in dat jaar; CR2 per centrum.",
