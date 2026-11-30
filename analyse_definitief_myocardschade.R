@@ -13,6 +13,7 @@
 #  D7  Subgroepen pre-op LVEF;  D8  Bijkomende procedures (CABG/klep)
 #  D9  Robuustheid: trend binnen techniek, overlappend klemtijdbereik, propensity-weging,
 #      ontbrekende echo's (IPOW/MI), figuur voorspelde lijnen, composiet, E-value, Bayes
+#  D10 Ischemietijd als blootstelling (KH-hybride onder cardioplegie; geïsoleerd KH = 0 min)
 #  Figuren: fig1 (klemtijd vs LVEF en CK), fig2 (biomarkers vs LVEF)
 #  Niet gecorrigeerd voor klemtijd/circulatiestilstand bij techniekvergelijkingen
 #  (onderdeel van de strategie). Alle analyses verkennend.
@@ -995,6 +996,87 @@ for (sp in list(list(u = "LVEF (pp per 30 min)", m = m, gunst = 1), list(u = "CK
 tab_D9h <- bind_rows(res_D9h); schrijf(tab_D9h, "D9h_bayes_interactie")
 
 ###############################################################################
+# D10. ISCHEMIETIJD ALS BLOOTSTELLING (mechanisme)
+#   Kloppend hart + CABG/klep = hybride: het CABG/klepdeel onder cardioplegie,
+#   dus de klemtijd telt als ischemietijd (conservatief: bovengrens).
+#   Kloppend hart, geïsoleerde boog, niet omgezet: geen ischemie (0 min).
+#   Cardioplegie (incl. omgezette patiënten; as-treated): klemtijd = ischemietijd.
+###############################################################################
+cat("\n>> D10. Ischemietijd ...\n"); flush.console()
+dc$strategie <- factor(with(dc, ifelse(is.na(tech_at) | is.na(bijk), NA,
+  ifelse(tech_at == "cardioplegie", "cardioplegie",
+  ifelse(bijk == 1, "KH_hybride", "KH_geisoleerd")))), levels = c("cardioplegie", "KH_hybride", "KH_geisoleerd"))
+dc$isch_tijd <- with(dc, ifelse(is.na(strategie), NA, ifelse(strategie == "KH_geisoleerd", 0, aox_duur)))
+dc$isch30 <- dc$isch_tijd / 30
+dc$kh_at <- as.integer(dc$tech_at == "kloppend_hart")
+
+tab_D10a <- dc %>% filter(!is.na(strategie)) %>% group_by(strategie) %>%
+  summarise(n = n(), omgezet = sum(omgezet, na.rm = TRUE), klemtijd = mq(aox_duur), ischemietijd = mq(isch_tijd),
+            circ_arrest = mq(circ_arrest_duur), es2 = mq(es2), n_echopaar = sum(!is.na(delta_lvef)), .groups = "drop")
+schrijf(tab_D10a, "D10a_ischemietijd_per_strategie")
+
+uitk <- list(
+  list(u = "LVEF-verandering (pp)", y = "delta_lvef", x = c("pre_lvef", "tdub", "es2"), lg = FALSE),
+  list(u = "piek CK (ratio)", y = "log_post_ck", x = "es2", lg = TRUE),
+  list(u = "piek CK-MB (ratio)", y = "log_post_ck_mb", x = "es2", lg = TRUE))
+res_D10b <- list(); res_D10c <- list()
+for (zonder_omgezet in c(FALSE, TRUE)) for (s in uitk) {
+  if (!s$y %in% names(dc)) next
+  dd <- dc[complete.cases(dc[, c(s$y, s$x, "isch30", "strategie")]), ]
+  if (zonder_omgezet) dd <- dd[is.na(dd$omgezet) | dd$omgezet == 0, ]
+  tf <- if (s$lg) exp else identity; cv <- paste(s$x, collapse = " + ")
+  lab_s <- if (zonder_omgezet) "zonder omgezette patiënten" else "alle (as-treated)"
+  # 1) totaal effect kloppend hart (zonder ischemietijd), 2) idem + ischemietijd, 3) gemeenschappelijke dosis-respons
+  m1 <- lm(as.formula(paste(s$y, "~ kh_at +", cv)), dd)
+  m2 <- lm(as.formula(paste(s$y, "~ kh_at + isch30 +", cv)), dd)
+  t1 <- tidy(m1, conf.int = TRUE) %>% filter(term == "kh_at"); t2 <- tidy(m2, conf.int = TRUE)
+  tk <- t2 %>% filter(term == "kh_at"); ti <- t2 %>% filter(term == "isch30")
+  # 4) zelfde helling per 30 min ischemie bij cardioplegie en hybride? (alleen patiënten met ischemie > 0)
+  d4 <- dd[dd$strategie != "KH_geisoleerd", ]; d4$hyb <- as.integer(d4$strategie == "KH_hybride")
+  p_sl <- NA; sl_cp <- NA; sl_hy <- NA
+  if (sum(d4$hyb) >= 5) {
+    m4 <- lm(as.formula(paste(s$y, "~ isch30 * hyb +", cv)), d4); cf <- coef(m4)
+    p_sl <- tidy(m4) %>% filter(term == "isch30:hyb") %>% pull(p.value)
+    sl_cp <- tf(cf[["isch30"]]); sl_hy <- tf(cf[["isch30"]] + cf[["isch30:hyb"]])
+  }
+  res_D10b[[length(res_D10b) + 1]] <- tibble(selectie = lab_s, uitkomst = s$u, n = nrow(dd),
+    KH_effect_totaal = tf(t1$estimate), KH_totaal_ci = sprintf("%.2f tot %.2f", tf(t1$conf.low), tf(t1$conf.high)), KH_totaal_p = t1$p.value,
+    KH_effect_na_ischemietijd = tf(tk$estimate), KH_na_isch_ci = sprintf("%.2f tot %.2f", tf(tk$conf.low), tf(tk$conf.high)), KH_na_isch_p = tk$p.value,
+    per_30min_ischemie = tf(ti$estimate), isch_ci = sprintf("%.2f tot %.2f", tf(ti$conf.low), tf(ti$conf.high)), isch_p = ti$p.value,
+    helling_cp = sl_cp, helling_hybride = sl_hy, p_gelijke_helling = p_sl)
+  # 5) drie strategieën naast elkaar (gecorrigeerd), t.o.v. cardioplegie
+  m5 <- lm(as.formula(paste(s$y, "~ strategie +", cv)), dd)
+  t5 <- tidy(m5, conf.int = TRUE) %>% filter(grepl("^strategie", term))
+  nn <- table(dd$strategie)
+  res_D10c[[length(res_D10c) + 1]] <- tibble(selectie = lab_s, uitkomst = s$u,
+    vergelijking = sub("strategie", "", t5$term), n_groep = as.integer(nn[sub("strategie", "", t5$term)]),
+    n_cardioplegie = as.integer(nn[["cardioplegie"]]),
+    verschil_of_ratio_vs_cp = tf(t5$estimate), ci_laag = tf(t5$conf.low), ci_hoog = tf(t5$conf.high), p = t5$p.value)
+}
+tab_D10b <- bind_rows(res_D10b); tab_D10c <- bind_rows(res_D10c)
+schrijf(tab_D10b, "D10b_ischemietijd_mechanisme"); schrijf(tab_D10c, "D10c_drie_strategieen")
+
+# D10d. Figuur: uitkomst tegen ischemietijd, gekleurd per strategie, met één gezamenlijke lijn
+ks <- c(cardioplegie = "#B2182B", KH_hybride = "#6A51A3", KH_geisoleerd = "#2166AC")
+ls <- c(cardioplegie = "Cardioplegic arrest", KH_hybride = "Beating heart + concomitant (hybrid)",
+        KH_geisoleerd = "Beating heart, isolated arch")
+f10a <- ggplot(dc %>% filter(!is.na(strategie), !is.na(delta_lvef)), aes(isch_tijd, delta_lvef)) +
+  geom_hline(yintercept = 0, linetype = 2, colour = "grey50") +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "black", fill = "grey70") +
+  geom_point(aes(colour = strategie), alpha = .75, size = 2) + scale_colour_manual(values = ks, labels = ls) +
+  labs(x = "Myocardial ischaemic time (min)", y = "Change in LVEF (percentage points)", title = "A") +
+  basis + guides(colour = guide_legend(nrow = 2))
+f10b <- ggplot(dc %>% filter(!is.na(strategie), !is.na(post_ck), post_ck > 0), aes(isch_tijd, post_ck)) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "black", fill = "grey70") +
+  geom_point(aes(colour = strategie), alpha = .75, size = 2) + scale_y_log10() +
+  scale_colour_manual(values = ks, labels = ls) +
+  labs(x = "Myocardial ischaemic time (min)", y = "Peak CK within 48 h (U/L, log scale)", title = "B") +
+  basis + guides(colour = guide_legend(nrow = 2))
+pdf(file.path(out_dir, "fig_D10_ischemietijd.pdf"), width = 7.5, height = 6); print(f10a); print(f10b); dev.off()
+ggsave(file.path(out_dir, "fig_D10A_ischemietijd_LVEF.png"), f10a, width = 7.5, height = 6, dpi = 300)
+ggsave(file.path(out_dir, "fig_D10B_ischemietijd_CK.png"), f10b, width = 7.5, height = 6, dpi = 300)
+
+###############################################################################
 # TONEN
 ###############################################################################
 toon(tab_M0, "D0. Omgezette patiënten vs kloppend hart zoals bedoeld")
@@ -1023,4 +1105,8 @@ toon(tab_D9f, "D9f. Composiet klinische myocarduitkomst (Firth, ES2)")
 toon(tab_D9g, "D9g. E-value bij 120 min klemtijd (benodigde sterkte onbekende confounder, RR-schaal)")
 toon(tab_D9h, "D9h. Bayesiaanse kans dat de klemtijd-helling bij kloppend hart gunstiger is")
 cat("\nFiguur D9e (voorspelde lijnen per techniek): fig_D9eA/B in de outputmap.\n")
+toon(tab_D10a, "D10a. Ischemietijd per strategie (as-treated; hybride = KH + CABG/klep onder cardioplegie)")
+toon(tab_D10b, "D10b. Mechanisme: effect kloppend hart zonder en met correctie voor ischemietijd; helling per 30 min ischemie")
+toon(tab_D10c, "D10c. Drie strategieën vs cardioplegie (gecorrigeerd; LVEF in pp, CK/CK-MB als ratio)")
+cat("\nFiguur D10 (uitkomst tegen ischemietijd): fig_D10A/B in de outputmap.\n")
 cat("\nAlle tabellen en figuren staan in:", out_pad, "\n")
