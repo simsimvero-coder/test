@@ -10,6 +10,9 @@
 #  D4  LVEF-verandering per techniek (+ 95%-BI per groep) en nieuwe LV-dysfunctie
 #  D5  Samenhang biomarkers <-> LVEF-verandering en nieuwe LV-dysfunctie
 #  D6  Gevoeligheidsanalyses LVEF (alleen MOD-biplane, tijdvensters echo's)
+#  D7  Subgroepen pre-op LVEF;  D8  Bijkomende procedures (CABG/klep)
+#  D9  Robuustheid: trend binnen techniek, overlappend klemtijdbereik, propensity-weging,
+#      ontbrekende echo's (IPOW/MI), figuur voorspelde lijnen, composiet, E-value, Bayes
 #  Figuren: fig1 (klemtijd vs LVEF en CK), fig2 (biomarkers vs LVEF)
 #  Niet gecorrigeerd voor klemtijd/circulatiestilstand bij techniekvergelijkingen
 #  (onderdeel van de strategie). Alle analyses verkennend.
@@ -755,6 +758,243 @@ ggsave(file.path(out_dir, "fig1A_klemtijd_LVEF.png"), f1a, width = 7, height = 5
 ggsave(file.path(out_dir, "fig1B_klemtijd_CK.png"), f1b, width = 7, height = 5.5, dpi = 300)
 
 ###############################################################################
+# D9. ROBUUSTHEID: periode-effect, overlap klemtijd, propensity-weging,
+#     ontbrekende echo's, figuur, composiet, E-value en Bayesiaanse kansen
+###############################################################################
+cat("\n>> D9. Robuustheidsanalyses ...\n"); flush.console()
+dc$ok_jaar_num <- if ("interv_datum" %in% names(dc)) as.numeric(format(dc$interv_datum, "%Y")) +
+  (as.numeric(format(dc$interv_datum, "%j")) - 1) / 365.25 else NA_real_
+lvef_basis <- c("delta_lvef", "pre_lvef", "tdub", "es2")
+
+## D9a. Trend in de tijd BINNEN elke techniek (ITT). Geen trend binnen het
+##      cardioplegie-tijdperk maakt een algemeen periode-effect minder waarschijnlijk.
+res_D9a <- list()
+for (tg in c("cardioplegie", "kloppend_hart")) {
+  d0 <- dc[!is.na(dc$tech_itt) & dc$tech_itt == tg & !is.na(dc$ok_jaar_num), ]
+  specs <- list(
+    list(u = "LVEF-verandering (pp per jaar)", y = "delta_lvef", x = "pre_lvef + tdub + es2", lg = FALSE),
+    list(u = "LVEF-verandering, + klemtijd (pp per jaar)", y = "delta_lvef", x = "pre_lvef + tdub + es2 + aox30", lg = FALSE),
+    list(u = "piek CK (ratio per jaar)", y = "log_post_ck", x = "es2", lg = TRUE),
+    list(u = "piek CK, + klemtijd (ratio per jaar)", y = "log_post_ck", x = "es2 + aox30", lg = TRUE),
+    list(u = "piek CK-MB (ratio per jaar)", y = "log_post_ck_mb", x = "es2", lg = TRUE),
+    list(u = "klemtijd (min per jaar)", y = "aox_duur", x = "1", lg = FALSE))
+  for (s in specs) {
+    if (!s$y %in% names(d0)) next
+    vv <- unique(c(s$y, "ok_jaar_num", setdiff(all.vars(as.formula(paste("~", s$x))), character(0))))
+    dd <- d0[complete.cases(d0[, vv]), ]
+    if (nrow(dd) < 10) next
+    tt <- tidy(lm(as.formula(paste(s$y, "~ ok_jaar_num +", s$x)), dd), conf.int = TRUE) %>% filter(term == "ok_jaar_num")
+    tf <- if (s$lg) exp else identity
+    res_D9a[[length(res_D9a) + 1]] <- tibble(techniek = tg, uitkomst = s$u, n = nrow(dd),
+      jaren = sprintf("%.0f-%.0f", floor(min(dd$ok_jaar_num)), floor(max(dd$ok_jaar_num))),
+      effect_per_jaar = tf(tt$estimate), ci_laag = tf(tt$conf.low), ci_hoog = tf(tt$conf.high), p = tt$p.value)
+  }
+  # veranderde de klemtijd-helling over de jaren? (interactie klemtijd x jaar)
+  dd <- d0[complete.cases(d0[, c(lvef_basis, "aox30", "ok_jaar_num")]), ]
+  if (nrow(dd) >= 15) {
+    tt <- tidy(lm(delta_lvef ~ aox30 * ok_jaar_num + pre_lvef + tdub + es2, dd)) %>% filter(term == "aox30:ok_jaar_num")
+    res_D9a[[length(res_D9a) + 1]] <- tibble(techniek = tg, uitkomst = "verandering klemtijd-LVEF-helling per jaar (interactie)",
+      n = nrow(dd), jaren = NA, effect_per_jaar = tt$estimate, ci_laag = NA, ci_hoog = NA, p = tt$p.value)
+  }
+}
+tab_D9a <- bind_rows(res_D9a); schrijf(tab_D9a, "D9a_trend_binnen_techniek")
+
+## D9b. Klemtijd x techniek alleen binnen het OVERLAPPENDE klemtijdbereik
+aox_cp <- dc$aox_duur[!is.na(dc$tech_itt) & dc$tech_itt == "cardioplegie"]
+aox_kh <- dc$aox_duur[!is.na(dc$tech_itt) & dc$tech_itt == "kloppend_hart"]
+bereiken <- list(
+  volledig = c(-Inf, Inf),
+  gedeeld_min_max = c(max(min(aox_cp, na.rm = TRUE), min(aox_kh, na.rm = TRUE)), min(max(aox_cp, na.rm = TRUE), max(aox_kh, na.rm = TRUE))),
+  gedeeld_p10_p90 = c(max(quantile(aox_cp, .10, na.rm = TRUE), quantile(aox_kh, .10, na.rm = TRUE)),
+                      min(quantile(aox_cp, .90, na.rm = TRUE), quantile(aox_kh, .90, na.rm = TRUE))),
+  klem_minstens_30min = c(30, Inf))
+res_D9b <- list()
+for (def in c("ITT", "AT")) for (bn in names(bereiken)) for (y in c("delta_lvef", "log_post_ck", "log_post_ck_mb")) {
+  if (!y %in% names(dc)) next
+  b <- bereiken[[bn]]; tv <- definities[[def]]; extra <- if (y == "delta_lvef") c("pre_lvef", "tdub") else character(0)
+  dd <- dc[complete.cases(dc[, c(y, "aox30", "aox_duur", "es2", tv, extra)]), ]
+  dd <- dd[dd$aox_duur >= b[1] & dd$aox_duur <= b[2], ]; dd$tech <- dd[[tv]]
+  if (nrow(dd) < 15 || length(unique(dd$tech)) < 2 || min(table(dd$tech)) < 5) next
+  r <- klem_fit(dd, y, extra); lg <- grepl("^log_", y); tf <- if (lg) exp else identity
+  res_D9b[[length(res_D9b) + 1]] <- tibble(definitie = def, bereik = bn,
+    min_max = if (is.finite(b[1]) || is.finite(b[2])) sprintf("%.0f-%.0f min", max(b[1], 0), min(b[2], max(dc$aox_duur, na.rm = TRUE))) else "alle",
+    uitkomst = if (lg) sub("log_post_", "piek ", y) else "LVEF-verandering",
+    n_cp = sum(dd$tech == "cardioplegie"), n_kh = sum(dd$tech == "kloppend_hart"),
+    helling_cp = tf(r$tr$aox30.trend[1]), helling_kh = tf(r$tr$aox30.trend[2]), p_interactie = r$p)
+}
+tab_D9b <- bind_rows(res_D9b); schrijf(tab_D9b, "D9b_klemtijd_overlappend_bereik")
+
+## D9c. Propensity-weging (overlap weights; ITT). Logistisch PS-model op preoperatieve kenmerken.
+ps_vars <- intersect(c("es2", "leeftijd_operatie", "geslacht", "bijk", "pre_lvef", "cardiochir_eerder"), names(dc))
+dp <- dc[!is.na(dc$tech_itt), ]
+for (v in ps_vars) if (is.numeric(dp[[v]])) {          # ontbrekende covariaten: mediaan (alleen voor het PS-model)
+  dp[[paste0(v, "_ps")]] <- ifelse(is.na(dp[[v]]), median(dp[[v]], na.rm = TRUE), dp[[v]]) } else {
+  x <- as.character(dp[[v]]); x[is.na(x)] <- names(which.max(table(x))); dp[[paste0(v, "_ps")]] <- factor(x) }
+dp$z <- as.integer(dp$tech_itt == "kloppend_hart")
+ps_f <- as.formula(paste("z ~", paste(paste0(ps_vars, "_ps"), collapse = " + ")))
+dp$ps <- fitted(glm(ps_f, family = binomial, data = dp))
+dp$w_ow <- ifelse(dp$z == 1, 1 - dp$ps, dp$ps)                     # overlap weights
+dp$w_iptw <- ifelse(dp$z == 1, mean(dp$z) / dp$ps, (1 - mean(dp$z)) / (1 - dp$ps))   # gestabiliseerde IPTW
+dp$w_iptw <- pmin(dp$w_iptw, quantile(dp$w_iptw, .99))           # afkappen op p99
+smd <- function(x, z, w) {
+  if (!is.numeric(x)) x <- as.numeric(x == names(which.max(table(x))))
+  m1 <- weighted.mean(x[z == 1], w[z == 1]); m0 <- weighted.mean(x[z == 0], w[z == 0])
+  s <- sqrt((var(x[z == 1]) + var(x[z == 0])) / 2); (m1 - m0) / s }
+tab_D9c_bal <- bind_rows(lapply(ps_vars, function(v) { x <- dp[[paste0(v, "_ps")]]
+  tibble(covariaat = v, SMD_ongewogen = smd(x, dp$z, rep(1, nrow(dp))),
+         SMD_overlap = smd(x, dp$z, dp$w_ow), SMD_IPTW = smd(x, dp$z, dp$w_iptw)) }))
+ess <- function(w) sum(w)^2 / sum(w^2)
+cat("\nPropensity score: bereik CP", sprintf("%.2f-%.2f", min(dp$ps[dp$z == 0]), max(dp$ps[dp$z == 0])),
+    "| KH", sprintf("%.2f-%.2f", min(dp$ps[dp$z == 1]), max(dp$ps[dp$z == 1])),
+    "| effectieve n (overlap) CP", round(ess(dp$w_ow[dp$z == 0]), 1), "KH", round(ess(dp$w_ow[dp$z == 1]), 1), "\n")
+wfit <- function(f, dd, wv, term) {
+  m <- lm(f, dd, weights = dd[[wv]])
+  V <- if (heeft("sandwich")) sandwich::vcovHC(m, type = "HC1") else vcov(m)
+  est <- coef(m)[[term]]; se <- sqrt(V[term, term]); dfr <- m$df.residual
+  c(est = est, l = est - qt(.975, dfr) * se, h = est + qt(.975, dfr) * se, p = 2 * pt(-abs(est / se), dfr))
+}
+dp$tech <- dp$tech_itt
+res_D9c <- list()
+for (wv in c("w_ow", "w_iptw")) {
+  wn <- c(w_ow = "overlap weights", w_iptw = "IPTW (gestabiliseerd)")[[wv]]
+  specs <- list(
+    list(u = "LVEF-verandering: verschil KH-CP (pp)", f = delta_lvef ~ tech + pre_lvef + tdub + es2, v = c(lvef_basis), t = kk, lg = FALSE),
+    list(u = "piek CK: ratio KH/CP", f = log_post_ck ~ tech + es2, v = c("log_post_ck", "es2"), t = kk, lg = TRUE),
+    list(u = "piek CK-MB: ratio KH/CP", f = log_post_ck_mb ~ tech + es2, v = c("log_post_ck_mb", "es2"), t = kk, lg = TRUE),
+    list(u = "LVEF: interactie klemtijd x techniek (pp per 30 min)", f = delta_lvef ~ aox30 * tech + pre_lvef + tdub + es2,
+         v = c(lvef_basis, "aox30"), t = "aox30:techkloppend_hart", lg = FALSE),
+    list(u = "CK: interactie klemtijd x techniek (ratio per 30 min)", f = log_post_ck ~ aox30 * tech + es2,
+         v = c("log_post_ck", "es2", "aox30"), t = "aox30:techkloppend_hart", lg = TRUE))
+  for (s in specs) {
+    if (!all(s$v %in% names(dp))) next
+    dd <- dp[complete.cases(dp[, s$v]), ]; r <- wfit(s$f, dd, wv, s$t); tf <- if (s$lg) exp else identity
+    res_D9c[[length(res_D9c) + 1]] <- tibble(weging = wn, analyse = s$u, n = nrow(dd),
+      schatting = tf(r[["est"]]), ci_laag = tf(r[["l"]]), ci_hoog = tf(r[["h"]]), p = r[["p"]])
+  }
+}
+tab_D9c <- bind_rows(res_D9c); schrijf(tab_D9c, "D9c_propensity_gewogen"); schrijf(tab_D9c_bal, "D9c_balans_covariaten")
+
+## D9d. Selectie door ontbrekende echo's
+dc$echopaar <- as.integer(!is.na(dc$delta_lvef))
+dc$dood30_i <- ja(dc$x30d_mortaliteit)
+dc$card_dysf_i <- if ("post_op_cardiale_dysfunctie" %in% names(dc)) ja(dc$post_op_cardiale_dysfunctie) else NA
+tab_D9d <- dc %>% filter(!is.na(tech_itt)) %>% group_by(tech_itt, echopaar) %>%
+  summarise(n = n(), es2 = mq(es2), klemtijd = mq(aox_duur), piek_ck = mq(post_ck),
+            dood30 = sprintf("%d (%.0f%%)", sum(dood30_i, na.rm = TRUE), 100 * mean(dood30_i, na.rm = TRUE)),
+            cardiale_dysfunctie = sprintf("%d (%.0f%%)", sum(card_dysf_i, na.rm = TRUE), 100 * mean(card_dysf_i, na.rm = TRUE)),
+            .groups = "drop")
+schrijf(tab_D9d, "D9d_met_vs_zonder_echopaar")
+# Gevoeligheid 1: inverse-probability-of-observation weighting (IPOW)
+mis_vars <- intersect(c("tech_itt", "es2", "aox30", "bijk", "leeftijd_operatie", "dood30_i", "card_dysf_i"), names(dc))
+dm <- dc[!is.na(dc$tech_itt), ]
+for (v in setdiff(mis_vars, "tech_itt")) dm[[v]][is.na(dm[[v]])] <- median(dm[[v]], na.rm = TRUE)
+p_obs <- fitted(glm(as.formula(paste("echopaar ~", paste(mis_vars, collapse = " + "))), family = binomial, data = dm))
+dm$w_obs <- pmin(1 / p_obs, quantile(1 / p_obs, .99)); dm$tech <- dm$tech_itt
+res_D9d2 <- list()
+dd <- dm[complete.cases(dm[, c(lvef_basis, "aox30")]) & dm$echopaar == 1, ]
+r1 <- wfit(delta_lvef ~ tech + pre_lvef + tdub + es2, dd, "w_obs", kk)
+r2 <- wfit(delta_lvef ~ aox30 * tech + pre_lvef + tdub + es2, dd, "w_obs", "aox30:techkloppend_hart")
+res_D9d2[[1]] <- tibble(methode = "IPOW (gewogen naar kans op echopaar)", analyse = "verschil KH-CP (pp)", n = nrow(dd),
+  schatting = r1[["est"]], ci_laag = r1[["l"]], ci_hoog = r1[["h"]], p = r1[["p"]])
+res_D9d2[[2]] <- tibble(methode = "IPOW (gewogen naar kans op echopaar)", analyse = "interactie klemtijd x techniek (pp per 30 min)",
+  n = nrow(dd), schatting = r2[["est"]], ci_laag = r2[["l"]], ci_hoog = r2[["h"]], p = r2[["p"]])
+# Gevoeligheid 2: multiple imputation (mice, pmm, m = 20) van de ontbrekende LVEF-verandering
+if (heeft("mice")) {
+  mi_d <- dc %>% filter(!is.na(tech_itt)) %>%
+    transmute(delta_lvef, pre_lvef, tdub = ifelse(is.na(tdub) & is.na(delta_lvef), ref_t, tdub),
+              tech = tech_itt, es2, aox30, bijk, log_post_ck, dood30_i, card_dysf_i = as.numeric(card_dysf_i))
+  imp <- tryCatch(suppressWarnings(mice::mice(mi_d, m = 20, method = "pmm", seed = 2022, printFlag = FALSE)), error = function(e) NULL)
+  if (!is.null(imp)) {
+    pl <- function(f, term) { s <- summary(mice::pool(with(imp, lm(as.formula(f)))), conf.int = TRUE)
+      s <- s[s$term == term, ]; c(est = s$estimate, l = s$`2.5 %`, h = s$`97.5 %`, p = s$p.value) }
+    m1 <- pl("delta_lvef ~ tech + pre_lvef + tdub + es2", kk)
+    m2 <- pl("delta_lvef ~ aox30 * tech + pre_lvef + tdub + es2", "aox30:techkloppend_hart")
+    res_D9d2[[3]] <- tibble(methode = "multiple imputation (m = 20)", analyse = "verschil KH-CP (pp)", n = nrow(mi_d),
+      schatting = m1[["est"]], ci_laag = m1[["l"]], ci_hoog = m1[["h"]], p = m1[["p"]])
+    res_D9d2[[4]] <- tibble(methode = "multiple imputation (m = 20)", analyse = "interactie klemtijd x techniek (pp per 30 min)",
+      n = nrow(mi_d), schatting = m2[["est"]], ci_laag = m2[["l"]], ci_hoog = m2[["h"]], p = m2[["p"]])
+  }
+}
+tab_D9d2 <- bind_rows(res_D9d2); schrijf(tab_D9d2, "D9d2_ontbrekende_echos_IPOW_MI")
+
+## D9e. Figuur: voorspelde waarde (95%-BI) tegen klemtijd per techniek (ITT), binnen het waargenomen bereik
+pred_lijn <- function(y, extra, lg) {
+  dd <- dc[complete.cases(dc[, c(y, "aox30", "aox_duur", "es2", "tech_itt", extra)]), ]; dd$tech <- dd$tech_itt
+  m <- lm(as.formula(paste(y, "~ aox30 * tech + es2", if (length(extra)) paste("+", paste(extra, collapse = " + ")) else "")), dd)
+  nd <- bind_rows(lapply(levels(dd$tech), function(tg) { r <- range(dd$aox_duur[dd$tech == tg])
+    tibble(tech = factor(tg, levels = levels(dd$tech)), aox_duur = seq(r[1], r[2], length.out = 60)) }))
+  nd$aox30 <- nd$aox_duur / 30; nd$es2 <- mean(dd$es2)
+  if ("pre_lvef" %in% extra) nd$pre_lvef <- mean(dd$pre_lvef)
+  if ("tdub" %in% extra) nd$tdub <- ref_t
+  pr <- predict(m, nd, interval = "confidence"); nd$fit <- pr[, 1]; nd$lwr <- pr[, 2]; nd$upr <- pr[, 3]
+  if (lg) nd[c("fit", "lwr", "upr")] <- lapply(nd[c("fit", "lwr", "upr")], exp)
+  list(nd = nd, dd = dd)
+}
+p1 <- pred_lijn("delta_lvef", c("pre_lvef", "tdub"), FALSE); p2 <- pred_lijn("log_post_ck", character(0), TRUE)
+f9a <- ggplot(p1$nd, aes(aox_duur, fit, colour = tech, fill = tech)) + geom_hline(yintercept = 0, linetype = 2, colour = "grey50") +
+  geom_ribbon(aes(ymin = lwr, ymax = upr), alpha = .15, colour = NA) + geom_line(linewidth = 1) +
+  geom_rug(data = p1$dd, aes(x = aox_duur, colour = tech), inherit.aes = FALSE, sides = "b", alpha = .6) +
+  scale_colour_manual(values = kl, labels = lab) + scale_fill_manual(values = kl, labels = lab) +
+  labs(x = "Aortic cross-clamp time (min)", y = "Adjusted change in LVEF (percentage points)", title = "A") + basis
+f9b <- ggplot(p2$nd, aes(aox_duur, fit, colour = tech, fill = tech)) +
+  geom_ribbon(aes(ymin = lwr, ymax = upr), alpha = .15, colour = NA) + geom_line(linewidth = 1) +
+  geom_rug(data = p2$dd, aes(x = aox_duur, colour = tech), inherit.aes = FALSE, sides = "b", alpha = .6) + scale_y_log10() +
+  scale_colour_manual(values = kl, labels = lab) + scale_fill_manual(values = kl, labels = lab) +
+  labs(x = "Aortic cross-clamp time (min)", y = "Adjusted peak CK within 48 h (U/L, log scale)", title = "B") + basis
+pdf(file.path(out_dir, "fig_D9e_voorspelde_lijnen.pdf"), width = 7, height = 5.5); print(f9a); print(f9b); dev.off()
+ggsave(file.path(out_dir, "fig_D9eA_klemtijd_LVEF_model.png"), f9a, width = 7, height = 5.5, dpi = 300)
+ggsave(file.path(out_dir, "fig_D9eB_klemtijd_CK_model.png"), f9b, width = 7, height = 5.5, dpi = 300)
+
+## D9f. Composiet klinische myocarduitkomst (cardiale dysfunctie, ECMO, postop-MI of 30-dagenmortaliteit)
+comp_v <- intersect(c("post_op_cardiale_dysfunctie", "ecmo_opname", "postop_mi", "x30d_mortaliteit"), names(dc))
+dc$composiet <- as.integer(rowSums(sapply(comp_v, function(v) ja(dc[[v]]) == 1), na.rm = TRUE) > 0)
+res_D9f <- list()
+for (def in names(definities)) {
+  tv <- definities[[def]]; dd <- dc[!is.na(dc[[tv]]) & !is.na(dc$es2), ]; dd$tech <- dd[[tv]]; dd$y <- dd$composiet
+  ev <- tapply(dd$y, dd$tech, sum); nn <- table(dd$tech); r <- firth(y ~ tech + es2, dd)
+  bq <- bayes(r$b[[kk]], r$se[[kk]], prior_sd_sceptisch)
+  res_D9f[[length(res_D9f) + 1]] <- tibble(definitie = def, componenten = paste(comp_v, collapse = " / "),
+    cp = sprintf("%d/%d (%.0f%%)", ev[["cardioplegie"]], nn[["cardioplegie"]], 100 * ev[["cardioplegie"]] / nn[["cardioplegie"]]),
+    kh = sprintf("%d/%d (%.0f%%)", ev[["kloppend_hart"]], nn[["kloppend_hart"]], 100 * ev[["kloppend_hart"]] / nn[["kloppend_hart"]]),
+    OR = exp(r$b[[kk]]), ci_laag = exp(r$ci_l[[kk]]), ci_hoog = exp(r$ci_h[[kk]]), p = r$p[[kk]],
+    P_OR_kl1_sceptisch = bq[["p_kleiner_0"]])
+}
+tab_D9f <- bind_rows(res_D9f); schrijf(tab_D9f, "D9f_composiet_klinisch")
+
+## D9g. E-value (VanderWeele & Ding 2017): hoe sterk moet onbekende confounding zijn
+##      om het techniekeffect bij een klemtijd van 120 min (mediaan cardioplegie) te verklaren?
+evalue_rr <- function(rr) { if (is.na(rr)) return(NA); if (rr < 1) rr <- 1 / rr; rr + sqrt(rr * (rr - 1)) }
+dd <- dc[complete.cases(dc[, c(lvef_basis, "aox30", "tech_itt")]), ]; dd$tech <- dd$tech_itt
+m <- lm(delta_lvef ~ aox30 * tech + pre_lvef + tdub + es2, dd)
+em <- as.data.frame(summary(emmeans(m, ~ tech, at = list(aox30 = 4, pre_lvef = mean(dd$pre_lvef), tdub = ref_t)), infer = TRUE))
+dif <- em$emmean[2] - em$emmean[1]; se_d <- sqrt(sum(em$SE^2)); sdy <- sigma(m)
+ci_dicht <- if (dif > 0) max(0, dif - 1.96 * se_d) else min(0, dif + 1.96 * se_d)
+dd2 <- dc[complete.cases(dc[, c("log_post_ck", "aox30", "es2", "tech_itt")]), ]; dd2$tech <- dd2$tech_itt
+m2 <- lm(log_post_ck ~ aox30 * tech + es2, dd2)
+c2 <- as.data.frame(summary(contrast(emmeans(m2, ~ tech, at = list(aox30 = 4)), "revpairwise"), infer = TRUE))
+rr_ck <- exp(c2$estimate); rr_ck_ci <- exp(c2$upper.CL)
+tab_D9g <- tibble(
+  uitkomst = c("LVEF-verandering bij 120 min klemtijd (KH - CP, pp)", "piek CK bij 120 min klemtijd (ratio KH/CP)"),
+  schatting = c(dif, rr_ck), ci_laag = c(dif - 1.96 * se_d, exp(c2$lower.CL)), ci_hoog = c(dif + 1.96 * se_d, exp(c2$upper.CL)),
+  E_value_schatting = c(evalue_rr(exp(0.91 * dif / sdy)), evalue_rr(rr_ck)),
+  E_value_BI_grens = c(if (ci_dicht == 0) 1 else evalue_rr(exp(0.91 * ci_dicht / sdy)), if (rr_ck_ci >= 1) 1 else evalue_rr(rr_ck_ci)))
+schrijf(tab_D9g, "D9g_E_value")
+
+## D9h. Bayesiaanse kans dat de klemtijd-helling bij kloppend hart gunstiger is (ITT, normale benadering)
+res_D9h <- list()
+for (sp in list(list(u = "LVEF (pp per 30 min)", m = m, gunst = 1), list(u = "CK (log-ratio per 30 min)", m = m2, gunst = -1))) {
+  tt <- tidy(sp$m) %>% filter(term == "aox30:techkloppend_hart")
+  priors <- c(vaag = 100, sceptisch = if (sp$gunst == 1) 2 else 0.15)
+  for (pn in names(priors)) {
+    bq <- bayes(tt$estimate, tt$std.error, priors[[pn]])
+    pg <- if (sp$gunst == 1) 1 - bq[["p_kleiner_0"]] else bq[["p_kleiner_0"]]
+    res_D9h[[length(res_D9h) + 1]] <- tibble(uitkomst = sp$u, prior = pn, prior_sd = priors[[pn]],
+      posterior = bq[["post"]], cri_laag = bq[["laag"]], cri_hoog = bq[["hoog"]], P_helling_KH_gunstiger = pg)
+  }
+}
+tab_D9h <- bind_rows(res_D9h); schrijf(tab_D9h, "D9h_bayes_interactie")
+
+###############################################################################
 # TONEN
 ###############################################################################
 toon(tab_M0, "D0. Omgezette patiënten vs kloppend hart zoals bedoeld")
@@ -773,4 +1013,14 @@ toon(tab_D8, "D8. Bijkomende procedures: gecorrigeerd, alleen geïsoleerde boog,
 toon(tab_D8b, "D8b. Interactie techniek x bijkomende procedure (verschilt het techniekeffect tussen geïsoleerde boog en boog + CABG/klep?)")
 toon(tab_D8c, "D8c. Kloppend hart (ITT), geïsoleerde boog: per patiënt (gesorteerd op jaar en LVEF-verandering)")
 toon(tab_D8d, "D8d. Kloppend hart (ITT): mediane LVEF-verandering per operatiejaar en bijkomende procedure (0 = geïsoleerde boog)")
+toon(tab_D9a, "D9a. Trend in de tijd binnen elke techniek (ITT): geen trend binnen cardioplegie = periode-effect minder waarschijnlijk")
+toon(tab_D9b, "D9b. Klemtijd x techniek binnen het overlappende klemtijdbereik (helling per 30 min; CK als ratio)")
+toon(tab_D9c_bal, "D9c. Balans covariaten (gestandaardiseerd verschil; < 0.1 = goed)")
+toon(tab_D9c, "D9c. Propensity-gewogen analyses (ITT; robuuste SE)")
+toon(tab_D9d, "D9d. Patiënten met vs zonder LVEF-echopaar, per techniek")
+toon(tab_D9d2, "D9d. Gevoeligheid ontbrekende echo's: IPOW en multiple imputation")
+toon(tab_D9f, "D9f. Composiet klinische myocarduitkomst (Firth, ES2)")
+toon(tab_D9g, "D9g. E-value bij 120 min klemtijd (benodigde sterkte onbekende confounder, RR-schaal)")
+toon(tab_D9h, "D9h. Bayesiaanse kans dat de klemtijd-helling bij kloppend hart gunstiger is")
+cat("\nFiguur D9e (voorspelde lijnen per techniek): fig_D9eA/B in de outputmap.\n")
 cat("\nAlle tabellen en figuren staan in:", out_pad, "\n")
