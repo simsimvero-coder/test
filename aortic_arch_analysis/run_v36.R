@@ -26,10 +26,15 @@
 #   ALLEEN_NIEUW <- TRUE     skip part 1 (the main pipeline has already been run)
 #   START <- "05"            resume part 1 at a script (see run_all.R)
 # =============================================================================
+# Project folder = the folder this script is in (works with source(file.choose()))
+local({
+  here <- tryCatch(dirname(normalizePath(sys.frame(1)$ofile)), error = function(e) NA_character_)
+  if (!file.exists(file.path("R", "00_config.R")) && !is.na(here) && file.exists(file.path(here, "R", "00_config.R"))) setwd(here)
+})
 if (!file.exists(file.path("R", "00_config.R"))) {
-  map <- if (.Platform$OS.type == "windows" && interactive()) utils::choose.dir(caption = "Kies de map aortic_arch_analysis") else NA
+  map <- if (.Platform$OS.type == "windows" && interactive()) utils::choose.dir(caption = "Kies de map waarin run_v36.R staat") else NA
   if (is.na(map) || !file.exists(file.path(map, "R", "00_config.R")))
-    stop("Zet de werkmap op de projectmap (aortic_arch_analysis): R/00_config.R is niet gevonden.")
+    stop("De projectmap is niet gevonden. Typ:  setwd(dirname(file.choose()))  , kies run_v36.R, en typ daarna:  source(\"run_v36.R\")")
   setwd(map)
 }
 VERSION <- "v36"
