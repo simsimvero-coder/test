@@ -48,6 +48,25 @@ if (nzchar(start_at)) {
   message("Resuming at ", steps[[first]]$script, " [", steps[[first]]$method, "]; earlier steps are not re-run.")
 }
 
+# Automatic resume (ARCH_AUTORESUME = 1, set by run_v36.R): after an interruption the pipeline continues
+# after the last completed step, provided the data file and the code version are the same.
+.prog_file <- file.path(Sys.getenv("ARCH_RESULTS", "results"), "logs", "pipeline_progress.txt")
+.raw <- Sys.getenv("ARCH_RAW_DATA")
+.sig <- paste(if (nzchar(.raw)) .raw else "default data file",
+              if (nzchar(.raw) && file.exists(.raw)) paste(file.size(.raw), format(file.mtime(.raw), "%Y%m%d%H%M%S")) else "",
+              if (file.exists("VERSION")) readLines("VERSION", warn = FALSE)[1] else "", length(steps), sep = " | ")
+if (first == 1L && identical(Sys.getenv("ARCH_AUTORESUME"), "1") && file.exists(.prog_file)) {
+  pg <- readLines(.prog_file, warn = FALSE)
+  if (length(pg) >= 2 && identical(pg[1], .sig) &&
+      file.exists(file.path(Sys.getenv("ARCH_DERIVED", "data/derived"), "cohort.rds"))) {
+    done <- suppressWarnings(as.integer(pg[-1])); done <- done[!is.na(done)]
+    k <- 0L; while ((k + 1L) %in% done) k <- k + 1L          # last step of the unbroken series 1..k
+    if (k >= 2L) { first <- k + 1L
+      message("Hervatten: stappen 1-", k, " van ", length(steps), " waren al klaar en worden niet opnieuw gedraaid.") }
+  }
+}
+if (first == 1L) { dir.create(dirname(.prog_file), recursive = TRUE, showWarnings = FALSE); writeLines(.sig, .prog_file) }
+
 # macOS: keep the computer awake while the pipeline runs (stops automatically afterwards)
 if (Sys.info()[["sysname"]] == "Darwin" && nzchar(Sys.which("caffeinate")))
   system2("caffeinate", c("-i", "-w", Sys.getpid()), wait = FALSE)
@@ -58,13 +77,14 @@ timing <- data.frame(script = vapply(steps, `[[`, "", "script"),
 timing$method[timing$script %in% c(shared, "10_compare_missing_data_methods.R")] <- "-"
 for (i in seq_along(steps)) {
   st <- steps[[i]]
-  if (i < first) { timing$status[i] <- "skipped (START)"; next }
+  if (i < first) { timing$status[i] <- "skipped (already done)"; next }
   Sys.setenv(ARCH_MISSING = st$method)      # inherited by the child R process
   message("\n==== ", st$script, if (st$script %in% adjusted) paste0("  [", st$method, "]") else "", " ====")
   t0 <- Sys.time()
   rc <- system2(rscript, shQuote(st$script))   # system2 quotes the command itself
   timing$seconds[i] <- round(as.numeric(difftime(Sys.time(), t0, units = "secs")))
   timing$status[i] <- if (rc == 0) "ok" else paste("failed (exit", rc, ")")
+  if (rc == 0) cat(i, "\n", file = .prog_file, append = TRUE)
   if (rc != 0) {
     print(timing)
     stop("Pipeline stopped: ", st$script, " failed. See results/logs/.\nAfter a fix, resume with:  START <- \"",

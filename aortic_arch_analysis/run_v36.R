@@ -24,6 +24,9 @@
 # Use in RGui:   source(file.choose())   and choose this file.
 # Options (set before sourcing):
 #   ALLEEN_NIEUW <- TRUE     skip part 1 (the main pipeline has already been run)
+#   OPNIEUW <- TRUE          forget an interrupted run and start from scratch
+# After an interruption (e.g. the workspace shut down): just source this file again.
+# The data file and options are remembered and completed steps are not repeated.
 #   START <- "05"            resume part 1 at a script (see run_all.R)
 # =============================================================================
 # Project folder = the folder this script is in (works with source(file.choose()))
@@ -61,6 +64,19 @@ Sys.setenv(ARCH_METHODS = "complete_case", ARCH_MISSING = "complete_case",
            ARCH_VOLUME_BOOT = Sys.getenv("ARCH_VOLUME_BOOT", "500"))
 .v36_t0 <- Sys.time()
 .v36_run_id <- format(.v36_t0, "v36_%Y%m%d_%H%M%S")
+# Resume after an interruption: settings and completed steps are remembered in the project folder.
+# To start completely from scratch:  OPNIEUW <- TRUE  before sourcing this file.
+.v36_fresh <- exists("OPNIEUW", envir = globalenv()) && isTRUE(get("OPNIEUW", envir = globalenv()))
+if (exists("OPNIEUW", envir = globalenv())) rm("OPNIEUW", envir = globalenv())
+.v36_logs <- file.path(Sys.getenv("ARCH_RESULTS", "results"), "logs")
+if (.v36_fresh) unlink(c("v36_instellingen.rds", file.path(.v36_logs, "pipeline_progress.txt"),
+                         list.files(.v36_logs, pattern = "^v36_done_", full.names = TRUE)))
+if (file.exists("v36_instellingen.rds")) local({
+  st <- readRDS("v36_instellingen.rds")
+  for (k in names(st)) if (!nzchar(Sys.getenv(k)) && nzchar(st[[k]])) do.call(Sys.setenv, setNames(list(st[[k]]), k))
+  cat("Eerdere instellingen teruggezet (dataset en opties).\n")
+})
+Sys.setenv(ARCH_AUTORESUME = "1")
 # Data file: found automatically on the desktop (name in R/00_config.R); otherwise ask for it once
 local({
   source(file.path("R", "00_config.R"), local = TRUE)
@@ -69,6 +85,7 @@ local({
     Sys.setenv(ARCH_RAW_DATA = normalizePath(file.choose(), winslash = "/"))
   }
   cat("Dataset:", if (nzchar(Sys.getenv("ARCH_RAW_DATA"))) Sys.getenv("ARCH_RAW_DATA") else CONFIG$raw_data_path, "\n")
+  saveRDS(list(ARCH_RAW_DATA = Sys.getenv("ARCH_RAW_DATA"), ARCH_ALLOW_NO_INCL = Sys.getenv("ARCH_ALLOW_NO_INCL")), "v36_instellingen.rds")
 })
 .v36_skip <- exists("ALLEEN_NIEUW", envir = globalenv()) && isTRUE(get("ALLEEN_NIEUW", envir = globalenv()))
 if (exists("ALLEEN_NIEUW", envir = globalenv())) rm("ALLEEN_NIEUW", envir = globalenv())
@@ -100,14 +117,21 @@ dir.create(file.path(.v36_res, "logs"), recursive = TRUE, showWarnings = FALSE)
                           status = c(.v36_main, rep(NA_character_, nrow(.v36_jobs))), minutes = NA_real_,
                           log = c("results/logs/", file.path(.v36_res, "logs", paste0("v36_", sub("\\.R$", "", .v36_jobs$script), "_", .v36_jobs$def, ".log"))),
                           stringsAsFactors = FALSE)
+.v36_md5 <- unname(tools::md5sum(.v36_derived))
 for (.i in seq_len(nrow(.v36_jobs))) {
   .s <- .v36_jobs$script[.i]; .lg <- .v36_status$log[.i + 1]
+  .dn <- file.path(.v36_res, "logs", paste0("v36_done_", sub("\\.R$", "", .s), "_", .v36_jobs$def[.i], ".txt"))
+  if (file.exists(.dn) && identical(readLines(.dn, warn = FALSE)[1], .v36_md5)) {      # finished in an earlier, interrupted run
+    .v36_status$status[.i + 1] <- "ok"; .v36_status$minutes[.i + 1] <- 0
+    cat("\nPart 2 (", .i, "/", nrow(.v36_jobs), "): ", .s, " [", .v36_jobs$def[.i], "] was al klaar - overgeslagen\n", sep = ""); next
+  }
   Sys.setenv(ARCH_GROUPDEF = .v36_jobs$def[.i])
   cat("\n\n############  Part 2 (", .i, "/", nrow(.v36_jobs), "): ", .s, " [", .v36_jobs$def[.i], "]  ############\n", sep = ""); flush.console()
   .t <- Sys.time()
   .rc <- if (!file.exists(.s)) NA else system2(.v36_rscript, shQuote(.s), stdout = .lg, stderr = .lg)
   .v36_status$minutes[.i + 1] <- round(as.numeric(difftime(Sys.time(), .t, units = "mins")), 1)
   .v36_status$status[.i + 1] <- if (is.na(.rc)) "FAILED: file not found" else if (.rc == 0) "ok" else paste0("FAILED (exit ", .rc, ")")
+  if (identical(.v36_status$status[.i + 1], "ok")) writeLines(.v36_md5, .dn)
   cat(.s, " [", .v36_jobs$def[.i], "]: ", .v36_status$status[.i + 1], " (", .v36_status$minutes[.i + 1], " min)\n", sep = "")
   if (!identical(.v36_status$status[.i + 1], "ok") && file.exists(.lg)) cat(tail(readLines(.lg, warn = FALSE), 8), sep = "\n")
 }
