@@ -28,7 +28,8 @@
 # =============================================================================
 # Project folder = the folder this script is in (works with source(file.choose()))
 local({
-  here <- tryCatch(dirname(normalizePath(sys.frame(1)$ofile)), error = function(e) NA_character_)
+  of <- NULL; for (i in rev(seq_len(sys.nframe()))) { of <- sys.frame(i)$ofile; if (!is.null(of)) break }
+  here <- if (is.null(of)) NA_character_ else dirname(normalizePath(of))
   if (!file.exists(file.path("R", "00_config.R")) && !is.na(here) && file.exists(file.path(here, "R", "00_config.R"))) setwd(here)
 })
 if (!file.exists(file.path("R", "00_config.R"))) {
