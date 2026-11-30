@@ -650,7 +650,7 @@ d8_set <- list(
   alleen_geisoleerde_boog = list(f = function(x) x$bijk == 0, extra = character(0)),
   alleen_boog_plus_CABG_klep = list(f = function(x) x$bijk == 1, extra = character(0)))
 res_D8 <- list()
-for (def in c("ITT", "AT")) for (sn in names(d8_set)) {
+for (def in c("ITT", "AT", "PP")) for (sn in names(d8_set)) {
   s <- d8_set[[sn]]; tv <- definities[[def]]
   d0 <- dc[!is.na(dc$bijk) & s$f(dc) & !is.na(dc[[tv]]), ]; d0$tech <- d0[[tv]]
   ex <- if (length(s$extra)) paste("+", s$extra) else ""
@@ -696,7 +696,7 @@ tab_D8 <- bind_rows(res_D8); schrijf(tab_D8, "D8_bijkomende_procedures")
 
 # D8b. Formele toets: verschilt het techniekeffect tussen geïsoleerde boog en boog + CABG/klep?
 res_D8b <- list()
-for (def in c("ITT", "AT")) {
+for (def in c("ITT", "AT", "PP")) {
   tv <- definities[[def]]; d0 <- dc[!is.na(dc$bijk) & !is.na(dc[[tv]]), ]; d0$tech <- d0[[tv]]
   dd <- d0[complete.cases(d0[, c("delta_lvef", "pre_lvef", "tdub", "es2")]), ]
   m <- lm(delta_lvef ~ tech * bijk + pre_lvef + tdub + es2, dd)
