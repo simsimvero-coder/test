@@ -30,8 +30,8 @@
 local({
   of <- NULL; for (i in rev(seq_len(sys.nframe()))) { of <- sys.frame(i)$ofile; if (!is.null(of)) break }
   here <- if (is.null(of)) NA_character_ else dirname(normalizePath(of))
-  if (!is.na(here) && !file.exists(file.path("R", "00_config.R")) &&
-      (file.exists(file.path(here, "R", "00_config.R")) || file.exists(file.path(here, "00_config.R")))) setwd(here)
+  # Always work in the folder of THIS script, also when R is still in another (older) project folder
+  if (!is.na(here) && file.exists(file.path(here, "run_all.R"))) setwd(here)
   # Files uploaded one by one (all in one folder): restore the sub-folders the project expects.
   # Each file is moved only when it lies loose in the project folder; files already in place stay.
   mv <- function(files, dir) for (f in files) if (file.exists(f) && !file.exists(file.path(dir, f))) {
