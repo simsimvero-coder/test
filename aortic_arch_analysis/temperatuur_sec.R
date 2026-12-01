@@ -43,11 +43,17 @@ fit <- function(f, d, ex) tryCatch({
   data.table(term = ct$Coef, cell = paste0(sprintf("%.2f (%.2f-%.2f)", exp(ct$beta), exp(ct$beta - tq * ct$SE), exp(ct$beta + tq * ct$SE)),
                                            fifelse(ct$p_Satt < .05, "*", "")), p = ct$p_Satt)
 }, error = function(e) NULL)
+rows <- list(); crude <- list(); crude_a <- list()
+d0[, arrest_cat := fcase(circ_arrest_b %in% 0, "No arrest", is.na(ca10), NA_character_, ca10 < 2, "Arrest <20 min", ca10 < 3, "Arrest 20-29 min",
+                         ca10 < 4, "Arrest 30-39 min", ca10 < 6, "Arrest 40-59 min", default = "Arrest >=60 min")]
+AC <- c("No arrest", "Arrest <20 min", "Arrest 20-29 min", "Arrest 30-39 min", "Arrest 40-59 min", "Arrest >=60 min")
 GR <- list("All patients" = d0, "Acute (D1)" = d0[acute == 1], "Non-acute (D1)" = d0[acute == 0])
-rows <- list(); crude <- list()
 for (g in names(GR)) for (v in names(OUTS)) {
   d <- GR[[g]][!is.na(get(v)) & year <= end_of(v)]
   crude[[length(crude) + 1]] <- d[!is.na(temp4), .(group = g, outcome = v, n = .N, events = sum(get(v) == 1), pct = 100 * mean(get(v) == 1)), by = temp4]
+  crude_a[[length(crude_a) + 1]] <- rbind(
+    d[!is.na(arrest), .(group = g, outcome = v, n = .N, events = sum(get(v) == 1), pct = 100 * mean(get(v) == 1)), by = .(cat = fifelse(arrest == 1, "Arrest (all)", "No arrest"))][cat == "Arrest (all)"],
+    d[!is.na(arrest_cat), .(group = g, outcome = v, n = .N, events = sum(get(v) == 1), pct = 100 * mean(get(v) == 1)), by = .(cat = arrest_cat)])
   for (ex in names(EXPO)) {
     da <- d[!is.na(get(ex))]; ds <- da[complete.cases(da[, ..adjv])]
     if (sum(ds[[v]] == 1) < 20) next
@@ -61,7 +67,8 @@ for (g in names(GR)) for (v in names(OUTS)) {
       adjusted_plus_centre = k2$cell, p_plus_centre = signif(k2$p, 3))
   }
 }
-R <- rbindlist(rows); CR <- rbindlist(crude)
+R <- rbindlist(rows); CR <- rbindlist(crude); CA <- rbindlist(crude_a)
+CA[, cell := sprintf("%.1f%% (%d/%d)", pct, events, n)]; write_out(CA, SUB, "crude_outcome_by_arrest")
 write_out(R, SUB, "crude_and_adjusted"); write_out(CR, SUB, "crude_outcome_by_temperature")
 CR[, cell := sprintf("%.1f%% (%d/%d)", pct, events, n)]
 out <- c(sprintf("Perfusion strategy and outcome, all centres together - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
@@ -73,7 +80,9 @@ out <- c(sprintf("Perfusion strategy and outcome, all centres together - %s", fo
 for (g in names(GR)) {
   out <- c(out, sprintf("######################## %s ########################", toupper(g)), "",
     "==== 1. Ruwe uitkomst per temperatuurcategorie ====",
-    capture.output(print(dcast(CR[group == g], temp4 ~ outcome, value.var = "cell")[match(TC[c(2, 3, 1, 4)], temp4)], row.names = FALSE)), "")
+    capture.output(print(dcast(CR[group == g], temp4 ~ outcome, value.var = "cell")[match(TC[c(2, 3, 1, 4)], temp4)], row.names = FALSE)), "",
+    "==== 1b. Ruwe uitkomst naar circulatoire arrest en arrestduur ====",
+    capture.output(print(dcast(CA[group == g], cat ~ outcome, value.var = "cell")[match(c(AC[1], "Arrest (all)", AC[-1]), cat)], row.names = FALSE)), "")
   for (v in names(OUTS)) { x <- R[group == g & outcome == v]; if (!nrow(x)) next
     out <- c(out, sprintf("==== 2. %s ====", OUTS[[v]]),
       capture.output(print(x[, .(contrast, n_crude, events_crude, "1_sec" = crude, n_adjusted, events_adjusted, "1_sec_zelfde_patienten" = crude_same_patients,
