@@ -1,0 +1,65 @@
+# =============================================================================
+# knikpunt_check.R  (standalone; run after run_all.R)
+# Robustness of the volume breakpoint for early mortality, per group definition,
+# operations 2018-2024, volume = centre-year volume in the same group.
+#   A. Leave-one-centre-out: breakpoint and slopes below/above with each centre
+#      left out in turn.
+#   B. Centre-permutation test of the breakpoint: the volume history of the
+#      centres (year by year) is shuffled between centres, which keeps the
+#      clustering of patients within centres. Statistic: gain in deviance of the
+#      segmented model over the linear model. Number of permutations:
+#      ARCH_PERM (default 500).
+# Adjustment: age (spline), sex, logit EuroSCORE II, previous cardiac surgery, year.
+# Output: results/complete_case/breakpoint_check/overzicht_knikpunt.txt
+# =============================================================================
+if (!file.exists(file.path("R", "00_config.R"))) setwd(dirname(file.choose()))
+source("R/00_config.R"); source("R/functions.R")
+suppressMessages({ library(data.table); library(splines) })
+SUB <- "breakpoint_check"; options(width = 220); set.seed(CONFIG$seed)
+NPERM <- as.integer(Sys.getenv("ARCH_PERM", "500")); P0 <- 2018L; P1 <- max(CONFIG$study_years)
+specs <- load_derived("specs.rds"); cohort <- load_derived("cohort.rds")
+d0 <- copy(analysis_datasets()[[1]]); d0[, centrum := as.character(centrum)]
+rhs <- paste(c("year_c", covar_terms(COVARS_M1, specs)), collapse = " + ")
+vars <- unique(c("centrum", all.vars(as.formula(paste("~", rhs)))))
+seg <- function(y, X, vol, ks) {
+  dev <- vapply(ks, function(k) suppressWarnings(glm.fit(cbind(X, pmin(vol, k), pmax(vol - k, 0)), y, family = binomial()))$deviance, 0)
+  i <- which.min(dev); f <- suppressWarnings(glm.fit(cbind(X, pmin(vol, ks[i]), pmax(vol - ks[i], 0)), y, family = binomial()))
+  b <- tail(f$coefficients, 2)
+  c(psi = ks[i], or_below = exp(10 * b[[1]]), or_above = exp(10 * b[[2]]),
+    gain = suppressWarnings(glm.fit(cbind(X, vol), y, family = binomial()))$deviance - dev[i])
+}
+A <- list(); B <- list()
+for (def in names(GROUP_DEFS)) {
+  cg <- copy(cohort)[, grp := group_of(cohort, def)][!is.na(grp)]
+  vg <- cg[, .(vol = .N), by = .(centrum = as.character(centrum), year, grp)]
+  d <- merge(copy(d0)[, grp := group_of(d0, def)], vg, by = c("centrum", "year", "grp"))[year >= P0 & year <= P1]
+  for (g in group_labels(def)) for (v in c("dzh", "d30")) {
+    x <- d[grp == g & !is.na(get(v))]; x <- x[complete.cases(x[, ..vars])]
+    if (sum(x[[v]] == 1) < 30) next
+    log_msg(def, " / ", g, " / ", v)
+    X <- model.matrix(as.formula(paste("~", rhs)), x); y <- x[[v]]; vol <- x$vol
+    ks <- unique(as.numeric(quantile(vol, seq(.10, .90, by = .02))))
+    s0 <- seg(y, X, vol, ks); cen <- sort(unique(x$centrum))
+    lo <- t(vapply(cen, function(cn) { r <- x$centrum != cn; tryCatch(seg(y[r], X[r, , drop = FALSE], vol[r], ks), error = function(e) rep(NA_real_, 4)) }, numeric(4)))
+    A[[length(A) + 1]] <- data.table(definition = def, group = g, outcome = v, n = nrow(x), events = sum(y == 1),
+      breakpoint = s0[["psi"]], or_per10_below = s0[["or_below"]], or_per10_above = s0[["or_above"]],
+      loco_breakpoint_min = min(lo[, 1], na.rm = TRUE), loco_breakpoint_max = max(lo[, 1], na.rm = TRUE),
+      loco_or_below_min = min(lo[, 2], na.rm = TRUE), loco_or_below_max = max(lo[, 2], na.rm = TRUE),
+      n_or_below_under_1 = sum(lo[, 2] < 1, na.rm = TRUE), n_fits = sum(!is.na(lo[, 1])))
+    # centre permutation: each centre gets the yearly volumes of another centre
+    vt <- vg[grp == g & year >= P0 & year <= P1]
+    pg <- vapply(seq_len(NPERM), function(i) { map <- setNames(sample(cen), cen)
+      vp <- vt[.(map[x$centrum], x$year), vol, on = c("centrum", "year")]
+      if (anyNA(vp)) vp[is.na(vp)] <- 0
+      kp <- unique(as.numeric(quantile(vp, seq(.10, .90, by = .02)))); if (length(kp) < 5) return(NA_real_)
+      tryCatch(seg(y, X, vp, kp)[["gain"]], error = function(e) NA_real_) }, 0)
+    B[[length(B) + 1]] <- data.table(definition = def, group = g, outcome = v, deviance_gain_vs_linear = s0[["gain"]],
+      permutations = sum(!is.na(pg)), p_permutation = (1 + sum(pg >= s0[["gain"]], na.rm = TRUE)) / (1 + sum(!is.na(pg))))
+  }
+}
+A <- rbindlist(A); B <- rbindlist(B); write_out(A, SUB, "A_leave_one_centre_out"); write_out(B, SUB, "B_centre_permutation")
+f3 <- function(x) { x <- copy(x); num <- names(x)[vapply(x, is.double, logical(1))]; x[, (num) := lapply(.SD, signif, 3), .SDcols = num][] }
+out <- c(sprintf("Breakpoint check, early mortality, %d-%d - %s", P0, P1, format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+  "==== A. Knikpunt en hellingen met telkens een centrum weggelaten ====", capture.output(print(f3(A), row.names = FALSE)), "",
+  "==== B. Permutatietoets op centrumniveau (knikpunt versus lineair) ====", capture.output(print(f3(B), row.names = FALSE)))
+writeLines(out, file.path(out_dir(SUB), "overzicht_knikpunt.txt")); cat(out, sep = "\n"); cat("\nKLAAR\n")
