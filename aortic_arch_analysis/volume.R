@@ -115,7 +115,7 @@ cr2_term <- function(m, d, term) {
   r <- clubSandwich::coef_test(m, vcov = "CR2", cluster = d$centrum, test = "Satterthwaite")
   r <- r[r$Coef == term, ]
   data.table(or = exp(r$beta), lower = exp(r$beta - qt(.975, r$df_Satt) * r$SE),
-             upper = exp(r$beta + qt(.975, r$df_Satt) * r$SE), p = r$p_Satt)
+             upper = exp(r$beta + qt(.975, r$df_Satt) * r$SE), p = r$p_Satt, df = r$df_Satt)
 }
 rcs_basis <- function(x, knots) {
   k <- length(knots); nrm <- (knots[k] - knots[1])^2
@@ -166,7 +166,7 @@ for (gr in GRPS) for (v in names(OUTS)) for (vv in names(VOLS)) {
   ri <- safe({ f <- fit_mixed(as.formula(paste(v, "~ vol10 +", rhs_for(v), "+ (1 | centrum)")), d, binomial())
                e <- summary(f$fit)$coefficients["vol10", ]; c(exp(e[1]), exp(e[1] - 1.96 * e[2]), exp(e[1] + 1.96 * e[2]), e[4]) }, "random intercept")
   if (is.null(ri)) ri <- rep(NA_real_, 4)
-  lin[[length(lin) + 1]] <- cbind(lab, or_per_10 = a$or, lower = a$lower, upper = a$upper, p_cr2 = a$p,
+  lin[[length(lin) + 1]] <- cbind(lab, or_per_10 = a$or, lower = a$lower, upper = a$upper, p_cr2 = a$p, df_satterthwaite = a$df,
                                   or_per_10_ri = ri[1], ri_lower = ri[2], ri_upper = ri[3], ri_p = ri[4], aic_linear = AIC(m_lin))
   for (nk in c(3, 4)) {
     kn <- knots_for(d$vol, nk); if (length(kn) < nk) next
@@ -297,7 +297,10 @@ elbow_fit <- function(y, X, vol, kn, grid) {
   f <- suppressWarnings(glm.fit(cbind(X, Bm), y, family = binomial()))
   cf <- f$coefficients; cf[is.na(cf)] <- 0
   std <- vapply(grid, function(g) mean(plogis(drop(cbind(X, rcs_basis(rep(g, length(vol)), kn)) %*% cf))), 0)
-  c(elbow = elbow(grid, std), r10 = std[which.min(abs(grid - 10))], decreasing = as.numeric(std[length(std)] < std[1]), std = std)
+  # net_decrease: the curve ends lower than it starts. monotone: it never rises more than 0.5 percentage
+  # point above its running minimum (a curve can fall, rise again and still end lower than it started).
+  c(elbow = elbow(grid, std), r10 = std[which.min(abs(grid - 10))], decreasing = as.numeric(std[length(std)] < std[1]),
+    monotone = as.numeric(max(std - cummin(std)) <= 0.005), std = std)
 }
 thr <- list(); reps_all <- list()
 for (gr in GRPS) for (v in intersect(c("dzh", "d30", "d1y", "comp_primary"), names(OUTS))) for (vv in c("vol_group", "vol_mean")) {
@@ -317,17 +320,18 @@ for (gr in GRPS) for (v in intersect(c("dzh", "d30", "d1y", "comp_primary"), nam
   reps <- t(vapply(seq_len(B_BOOT), function(b) {
     rows <- unlist(idx[sample(names(idx), length(idx), replace = TRUE)], use.names = FALSE)
     h <- tryCatch(hinge_fit(y[rows], X[rows, , drop = FALSE], vol[rows], ks), error = function(e) rep(NA_real_, 4))
-    e <- tryCatch(elbow_fit(y[rows], X[rows, , drop = FALSE], vol[rows], kn, grid)[1:3], error = function(e) rep(NA_real_, 3))
+    e <- tryCatch(elbow_fit(y[rows], X[rows, , drop = FALSE], vol[rows], kn, grid)[1:4], error = function(e) rep(NA_real_, 4))
     c(h, e)
-  }, numeric(7)))
-  colnames(reps) <- c("k", "or10", "lr_vs_linear", "edge", "elbow", "r10", "decreasing")
+  }, numeric(8)))
+  colnames(reps) <- c("k", "or10", "lr_vs_linear", "edge", "elbow", "r10", "decreasing", "monotone")
   r <- reps[stats::complete.cases(reps), , drop = FALSE]
   reps_all[[length(reps_all) + 1]] <- data.table(group = gr, outcome = v, volume = VOLS[[vv]], r)
   q <- function(x, p) if (length(x)) as.numeric(quantile(x, p)) else NA_real_
   thr[[length(thr) + 1]] <- data.table(group = gr, outcome = v, volume = VOLS[[vv]], n = nrow(d), events = sum(y == 1),
     centres = length(idx), replicates_ok = nrow(r),
     elbow = e0[["elbow"]], elbow_low = q(r[, "elbow"], .025), elbow_high = q(r[, "elbow"], .975),
-    curve_decreasing = e0[["decreasing"]] == 1, share_reps_decreasing = mean(r[, "decreasing"] == 1),
+    curve_net_decrease = e0[["decreasing"]] == 1, share_reps_net_decrease = mean(r[, "decreasing"] == 1),
+    curve_monotone = e0[["monotone"]] == 1, share_reps_monotone = mean(r[, "monotone"] == 1),
     low_volume_reference = low_ref, std_risk_at_low_reference = r_at(10), std_risk_at_elbow = r_at(e0[["elbow"]]), risk_difference_pp = ard,
     hinge_threshold = h0[["k"]], hinge_low = q(r[, "k"], .025), hinge_high = q(r[, "k"], .975),      # v36: all replicates, edge solutions included
     hinge_or_per_10_below = h0[["or10"]], hinge_or_low = q(r[, "or10"], .025), hinge_or_high = q(r[, "or10"], .975),
@@ -338,7 +342,8 @@ TH <- rbindlist(thr)
 sp <- rbindlist(spl)[knots == 3, .(group, outcome, volume, p_overall_cr2, p_nonlinear_cr2)]
 TH <- merge(TH, sp, by = c("group", "outcome", "volume"), all.x = TRUE)
 # v36: a threshold needs evidence of a volume effect AND of non-linearity (a linear decline has no threshold)
-TH[, threshold_supported := p_overall_cr2 < .05 & p_nonlinear_cr2 < .05 & curve_decreasing & share_reps_decreasing >= .95 &
+# and a curve that decreases monotonically (not merely a lower end than start) in at least 95% of the replicates
+TH[, threshold_supported := p_overall_cr2 < .05 & p_nonlinear_cr2 < .05 & curve_monotone & share_reps_monotone >= .95 &
                             share_reps_hinge_at_edge < .5]
 write_out(TH, SUB, "thresholds_elbow_hinge_bootstrap")
 write_out(rbindlist(reps_all), SUB, "thresholds_bootstrap_replicates")
@@ -422,7 +427,9 @@ for (gr in GRPS) {
       difference_mean = r$beta, p_centre_adjusted_cr2 = r$p_Satt)
   }
   for (vname in intersect(names(PRAC_BIN), names(d))) {
-    dd <- d[!is.na(get(vname))]; if (uniqueN(dd$side) < 2 || sum(dd[[vname]] == 1) < 5) next
+    # same year restriction as the primary analysis: one-year mortality only for operations with complete
+    # potential follow-up (otherwise early deaths of the last year are counted and its survivors are not)
+    dd <- d[!is.na(get(vname)) & year <= end_of(vname)]; if (uniqueN(dd$side) < 2 || sum(dd[[vname]] == 1) < 5) next
     s <- dd[, .(n = .N, k = sum(get(vname) == 1)), by = side]
     pc <- suppressWarnings(chisq.test(table(dd$side, dd[[vname]]))$p.value)
     rhs_v <- if (vname %in% c("dzh", "d30", "d1y", "comp_primary", "major_compl", "ftr")) paste("+", rhs_for(vname)) else ""
@@ -479,7 +486,7 @@ cat("\nPRIMAIRE UITKOMST artikel 2: eenjaarssterfte (d1y); primaire analyse: con
 show("2. Uitkomst per volumetertiel", "outcomes_by_volume_tertile.csv",
      c("group", "outcome", "tertile", "n", "events", "pct", "or_vs_T1", "lower", "upper", "p", "or_per_tertile", "p_trend"))
 show("3. Lineair (OR per 10 operaties/jaar)", "linear_models.csv",
-     c("group", "outcome", "volume", "n", "events", "vol_median", "or_per_10", "lower", "upper", "p_cr2", "or_per_10_ri", "ri_p"))
+     c("group", "outcome", "volume", "n", "events", "vol_median", "or_per_10", "lower", "upper", "p_cr2", "df_satterthwaite", "or_per_10_ri", "ri_p"))
 if (file.exists(file.path(OUTD, "leave_one_centre_out.csv")))
   show("3b. Leave-one-centre-out (OR per 10 operaties/jaar, volume in dezelfde groep)", "leave_one_centre_out.csv")
 show("4. Spline / niet-lineariteit", "spline_tests.csv",
@@ -487,9 +494,9 @@ show("4. Spline / niet-lineariteit", "spline_tests.csv",
 if (file.exists(file.path(OUTD, "davies_test_breakpoint.csv")))
   show("4b. Davies-test (knikpunt in de volumehelling; patienten als onafhankelijk behandeld)", "davies_test_breakpoint.csv")
 if (file.exists(file.path(OUTD, "segmented_model.csv")))
-  show("4c. Segmented model: knikpunt (centrum-bootstrap) en OR per 10 operaties onder en boven het knikpunt (CR2)", "segmented_model.csv")
+  show("4c. Segmented model: knikpunt (centrum-bootstrap) en OR per 10 onder/boven het knikpunt (CR2, GEGEVEN het geschatte knikpunt: onzekerheid over de locatie zit niet in deze intervallen)", "segmented_model.csv")
 show("5. Drempel (elbow + hinge, cluster-bootstrap) en absoluut risicoverschil; VERKENNEND", "thresholds_elbow_hinge_bootstrap.csv",
-     c("group", "outcome", "volume", "elbow", "elbow_low", "elbow_high", "curve_decreasing", "share_reps_decreasing",
+     c("group", "outcome", "volume", "elbow", "elbow_low", "elbow_high", "curve_net_decrease", "share_reps_net_decrease", "curve_monotone", "share_reps_monotone",
        "low_volume_reference", "std_risk_at_low_reference", "std_risk_at_elbow", "risk_difference_pp", "hinge_threshold", "hinge_low", "hinge_high",
        "hinge_or_per_10_below", "share_reps_hinge_better_than_linear", "p_overall_cr2", "p_nonlinear_cr2", "threshold_supported"))
 show("6. Binnen- vs tussen-centrum", "within_between_centre.csv")

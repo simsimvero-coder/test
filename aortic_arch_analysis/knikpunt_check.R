@@ -4,6 +4,9 @@
 # operations 2018-2024, volume = centre-year volume in the same group.
 #   A. Leave-one-centre-out: breakpoint and slopes below/above with each centre
 #      left out in turn.
+#   C. (added after review) Parametric bootstrap under the linear null model: tests "linear
+#      volume effect, no change in slope", which the permutation test (B) does not; B tests
+#      "no volume effect at all". Replicates: ARCH_NULLBOOT (default 500).
 #   B. Centre-permutation test of the breakpoint: the volume history of the
 #      centres (year by year) is shuffled between centres, which keeps the
 #      clustering of patients within centres. Statistic: gain in deviance of the
@@ -16,7 +19,8 @@ if (!file.exists(file.path("R", "00_config.R"))) setwd(dirname(file.choose()))
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages({ library(data.table); library(splines) })
 SUB <- "breakpoint_check"; options(width = 220); set.seed(CONFIG$seed)
-NPERM <- as.integer(Sys.getenv("ARCH_PERM", "500")); P0 <- 2018L; P1 <- max(CONFIG$study_years)
+NPERM <- as.integer(Sys.getenv("ARCH_PERM", "500")); NBOOT <- as.integer(Sys.getenv("ARCH_NULLBOOT", "500"))
+P0 <- 2018L; P1 <- max(CONFIG$study_years)
 specs <- load_derived("specs.rds"); cohort <- load_derived("cohort.rds")
 d0 <- copy(analysis_datasets()[[1]]); d0[, centrum := as.character(centrum)]
 rhs <- paste(c("year_c", covar_terms(COVARS_M1, specs)), collapse = " + ")
@@ -28,7 +32,7 @@ seg <- function(y, X, vol, ks) {
   c(psi = ks[i], or_below = exp(10 * b[[1]]), or_above = exp(10 * b[[2]]),
     gain = suppressWarnings(glm.fit(cbind(X, vol), y, family = binomial()))$deviance - dev[i])
 }
-A <- list(); B <- list()
+A <- list(); B <- list(); C <- list()
 for (def in names(GROUP_DEFS)) {
   cg <- copy(cohort)[, grp := group_of(cohort, def)][!is.na(grp)]
   vg <- cg[, .(vol = .N), by = .(centrum = as.character(centrum), year, grp)]
@@ -55,11 +59,29 @@ for (def in names(GROUP_DEFS)) {
       tryCatch(seg(y, X, vp, kp)[["gain"]], error = function(e) NA_real_) }, 0)
     B[[length(B) + 1]] <- data.table(definition = def, group = g, outcome = v, deviance_gain_vs_linear = s0[["gain"]],
       permutations = sum(!is.na(pg)), p_permutation = (1 + sum(pg >= s0[["gain"]], na.rm = TRUE)) / (1 + sum(!is.na(pg))))
+    # C. Parametric bootstrap under the LINEAR null model (a linear volume effect, no change in slope), with the
+    # centre structure kept: outcomes are simulated from the fitted linear model with a random centre intercept
+    # (new centre effects drawn in every replicate), and the best breakpoint is searched again in every replicate.
+    C[[length(C) + 1]] <- tryCatch({
+      x[, vol_lin := vol]
+      m0 <- lme4::glmer(as.formula(paste(v, "~ vol_lin +", rhs, "+ (1 | centrum)")), x, binomial,
+                        control = lme4::glmerControl(optimizer = "bobyqa", calc.derivs = FALSE))
+      ys <- simulate(m0, nsim = NBOOT, re.form = NA)
+      bg <- vapply(seq_len(NBOOT), function(i) tryCatch(seg(as.numeric(ys[[i]]), X, vol, ks)[["gain"]], error = function(e) NA_real_), 0)
+      data.table(definition = def, group = g, outcome = v, deviance_gain_vs_linear = s0[["gain"]],
+        or_per10_linear_null = exp(10 * lme4::fixef(m0)[["vol_lin"]]), sd_centre_intercept = sqrt(as.numeric(lme4::VarCorr(m0)$centrum)),
+        replicates = sum(!is.na(bg)), gain_p95_under_null = as.numeric(quantile(bg, .95, na.rm = TRUE)),
+        p_bootstrap_linear_null = (1 + sum(bg >= s0[["gain"]], na.rm = TRUE)) / (1 + sum(!is.na(bg))))
+    }, error = function(e) { log_msg("  bootstrap skipped: ", conditionMessage(e)); NULL })
   }
 }
-A <- rbindlist(A); B <- rbindlist(B); write_out(A, SUB, "A_leave_one_centre_out"); write_out(B, SUB, "B_centre_permutation")
+A <- rbindlist(A); B <- rbindlist(B); C <- rbindlist(C)
+write_out(A, SUB, "A_leave_one_centre_out"); write_out(B, SUB, "B_centre_permutation"); write_out(C, SUB, "C_bootstrap_linear_null")
 f3 <- function(x) { x <- copy(x); num <- names(x)[vapply(x, is.double, logical(1))]; x[, (num) := lapply(.SD, signif, 3), .SDcols = num][] }
 out <- c(sprintf("Breakpoint check, early mortality, %d-%d - %s", P0, P1, format(Sys.time(), "%Y-%m-%d %H:%M")), "",
   "==== A. Knikpunt en hellingen met telkens een centrum weggelaten ====", capture.output(print(f3(A), row.names = FALSE)), "",
-  "==== B. Permutatietoets op centrumniveau (knikpunt versus lineair) ====", capture.output(print(f3(B), row.names = FALSE)))
+  "==== B. Permutatietoets op centrumniveau (nulhypothese: GEEN volume-effect; volumegeschiedenis tussen centra verwisseld) ====",
+  capture.output(print(f3(B), row.names = FALSE)), "",
+  "==== C. Bootstrap onder het LINEAIRE nulmodel (nulhypothese: lineair volume-effect, geen verandering in helling); random intercept per centrum ====",
+  if (nrow(C)) capture.output(print(f3(C), row.names = FALSE)) else "(geen resultaten)")
 writeLines(out, file.path(out_dir(SUB), "overzicht_knikpunt.txt")); cat(out, sep = "\n"); cat("\nKLAAR\n")

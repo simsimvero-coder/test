@@ -100,8 +100,12 @@ fm <- function(v, rhs) as.formula(paste(v, "~", paste(rhs, collapse = " + ")), e
 cr2 <- function(m, d, pat) {
   ct <- clubSandwich::coef_test(m, vcov = "CR2", cluster = d$centrum, test = "Satterthwaite")
   ct <- ct[grepl(pat, ct$Coef), ]; tq <- qt(.975, ct$df_Satt)
-  data.table(term = ct$Coef, or = exp(ct$beta), lower = exp(ct$beta - tq * ct$SE), upper = exp(ct$beta + tq * ct$SE), p = ct$p_Satt)
+  data.table(term = ct$Coef, or = exp(ct$beta), lower = exp(ct$beta - tq * ct$SE), upper = exp(ct$beta + tq * ct$SE), p = ct$p_Satt,
+             df_satterthwaite = ct$df_Satt)
 }
+# Centres that carry a contrast between a temperature category and the reference: at least 5 patients in each
+informative <- function(d, lev) vapply(lev, function(l)
+  d[, sum(temp4 == l) >= 5 & sum(temp4 == TCAT[1]) >= 5, by = centrum][, sum(V1)], 0L)
 dsub <- function(g, v, from = 2013) G[[g]][!is.na(get(v)) & year >= from & year <= end_of(v)]
 ci <- function(o, l, u, p = NA) paste0(sprintf("%.2f (%.2f-%.2f)", o, l, u), fifelse(!is.na(p) & p < .05, "*", ""))
 rcs_basis <- function(x, kn) {
@@ -141,7 +145,8 @@ for (g in names(G)) for (v in names(OUTS)) for (from in c(2013, 2018)) {
   log_msg("B ", g, " / ", v, " / from ", from)
   f1 <- fm(v, c("temp4", base_terms(d), "vol10", "factor(centrum)")); d1 <- cc_rows(d, f1)
   r <- safe(cr2(suppressWarnings(glm(f1, binomial, d1)), d1, "^temp4"), paste("B M1", g, v))
-  if (!is.null(r)) B[[length(B) + 1]] <- cbind(group = g, outcome = v, from = from, model = "1. centre fixed + volume (CR2)", n = nrow(d1), events = sum(d1[[v]] == 1), r)
+  if (!is.null(r)) B[[length(B) + 1]] <- cbind(group = g, outcome = v, from = from, model = "1. centre fixed + volume (CR2)", n = nrow(d1), events = sum(d1[[v]] == 1), r,
+                                               centres = uniqueN(d1$centrum), centres_informative = informative(d1, sub("^temp4", "", r$term)))
   if (from == 2013) {
     f2 <- fm(v, c("temp4", base_terms(d), "volb10", "(1 | centrum)")); d2 <- cc_rows(d, f2)
     r <- safe({ m <- lme4::glmer(f2, d2, binomial, control = lme4::glmerControl(optimizer = "bobyqa", calc.derivs = FALSE))
@@ -151,7 +156,7 @@ for (g in names(G)) for (v in names(OUTS)) for (from in c(2013, 2018)) {
     if (!is.null(r)) B[[length(B) + 1]] <- cbind(group = g, outcome = v, from = from, model = "2. random intercept + volume", n = nrow(d2), events = sum(d2[[v]] == 1), r)
   }
 }
-B <- rbindlist(B); B[, contrast := paste(sub("^temp4", "", term), "vs high-moderate")]
+B <- rbindlist(B, fill = TRUE); B[, contrast := paste(sub("^temp4", "", term), "vs high-moderate")]
 B[, p_bh := p.adjust(p, "BH"), by = .(group, from, model)]
 write_out(B, SUB, "B_temperature_category_outcome")
 # Long-term survival
@@ -185,7 +190,13 @@ for (g in names(G)) for (v in names(OUTS)) {
       p_any_effect_spline = w_all$p_val, p_nonlinear = w_nl$p_val, aic_linear = AIC(ml), aic_spline = AIC(m))
     cf <- coef(m)[bn]; Vb <- as.matrix(V)[bn, bn]; b0 <- rcs_basis(TREF, kn)
     C2[[length(C2) + 1]] <- rbindlist(lapply(TGRID, function(t) { k <- drop(rcs_basis(t, kn) - b0); e <- sum(k * cf); se <- sqrt(drop(t(k) %*% Vb %*% k))
-      data.table(group = g, outcome = v, temperature = t, reference = TREF, or = exp(e), lower = exp(e - 1.96 * se), upper = exp(e + 1.96 * se)) }))
+      # Satterthwaite degrees of freedom of this contrast (single-constraint HTZ test), as for the categorical models
+      Vm <- as.matrix(V); Cm <- matrix(0, 1, nrow(Vm), dimnames = list(NULL, rownames(Vm))); Cm[1, bn] <- k
+      dfc <- tryCatch(clubSandwich::Wald_test(m, constraints = Cm, vcov = V, test = "HTZ")$df_denom, error = function(e) NA_real_)
+      if (is.na(dfc) || !is.finite(dfc)) dfc <- uniqueN(dd$centrum) - 1
+      tq <- qt(.975, dfc)
+      data.table(group = g, outcome = v, temperature = t, reference = TREF, or = exp(e), lower = exp(e - tq * se), upper = exp(e + tq * se),
+                 df_satterthwaite = dfc) }))
     # standardised risk curve from the SAME model as the odds ratios (centre fixed effect + volume), v36;
     # band: whole centres resampled
     if (v %in% c("dzh", "d1y", "stroke_def", "renal")) {
@@ -327,11 +338,14 @@ out <- c(sprintf("Temperature and outcome - %s", format(Sys.time(), "%Y-%m-%d %H
   pr(dcast(A2[, .(group, temp4, outcome, cell = sprintf("%.1f (%d/%d)", pct, events, n))], group + temp4 ~ outcome, value.var = "cell")), "")
 for (g in names(G)) out <- c(out, sprintf("######################## %s ########################", toupper(g)), "",
   sprintf("==== %s B1. Temperatuurcategorie -> uitkomst, HOOFDMODEL (centrum vast + volume, CR2), 2013-2024 ====", g), wideB(g, "1. centre fixed + volume (CR2)", 2013), "",
+  sprintf("==== %s B1b. Hoofdmodel: Satterthwaite-vrijheidsgraden en aantal informatieve centra (>= 5 patienten in de categorie en >= 5 in de referentie) ====", g),
+  pr(B[group == g & from == 2013 & grepl("^1\\.", model), .(outcome, contrast, n, events, OR = ci(or, lower, upper, p), p = signif(p, 3),
+       df_satterthwaite = round(df_satterthwaite, 1), centres, centres_informative)]), "",
   sprintf("==== %s B2. Zelfde, random intercept centrum ====", g), wideB(g, "2. random intercept + volume", 2013), "",
   sprintf("==== %s B3. Hoofdmodel, alleen vanaf 2018 ====", g), wideB(g, "1. centre fixed + volume (CR2)", 2018), "",
   sprintf("==== %s B4. Lange-termijnoverleving (Cox, HR) ====", g), pr(f3(BC[group == g, !"group"])), "",
   sprintf("==== %s C1. Temperatuur continu: OR per 2 C kouder, toets op enig effect en op niet-lineariteit ====", g), pr(f3(C1[group == g, !"group"])), "",
-  sprintf("==== %s C2. OR ten opzichte van 25 C (spline) ====", g),
+  sprintf("==== %s C2. OR ten opzichte van 25 C (spline; 95%%-BI met Satterthwaite-vrijheidsgraden, CR2) ====", g),
   pr(if (nrow(C2[group == g])) dcast(C2[group == g, .(temperature, outcome, cell = sprintf("%.2f (%.2f-%.2f)", or, lower, upper))], temperature ~ outcome, value.var = "cell") else NULL), "",
   sprintf("==== %s D1. Ruwe uitkomst (%%) naar arrestduur (min) binnen temperatuurstratum ====", g),
   pr(if (nrow(D1[group == g])) dcast(D1[group == g, .(outcome, tstr, caband, cell = sprintf("%.1f (%d/%d)", pct, events, n))], outcome + tstr ~ caband, value.var = "cell") else NULL), "",

@@ -41,7 +41,7 @@ fit <- function(f, d, ex) tryCatch({
   ct <- clubSandwich::coef_test(m, vcov = "CR2", cluster = d$centrum, test = "Satterthwaite"); ct <- ct[ct$Coef %in% names(EXPO[[ex]]), ]
   tq <- qt(.975, ct$df_Satt)
   data.table(term = ct$Coef, cell = paste0(sprintf("%.2f (%.2f-%.2f)", exp(ct$beta), exp(ct$beta - tq * ct$SE), exp(ct$beta + tq * ct$SE)),
-                                           fifelse(ct$p_Satt < .05, "*", "")), p = ct$p_Satt)
+                                           fifelse(ct$p_Satt < .05, "*", "")), p = ct$p_Satt, df = ct$df_Satt)
 }, error = function(e) NULL)
 rows <- list(); crude <- list(); crude_a <- list()
 d0[, arrest_cat := fcase(circ_arrest_b %in% 0, "No arrest", is.na(ca10), NA_character_, ca10 < 2, "Arrest <20 min", ca10 < 3, "Arrest 20-29 min",
@@ -61,10 +61,14 @@ for (g in names(GR)) for (v in names(OUTS)) {
     k <- fit(as.formula(paste(v, "~", ex, "+", paste(ADJ, collapse = " + "))), ds, ex)
     k2 <- fit(as.formula(paste(v, "~", ex, "+", paste(ADJ, collapse = " + "), "+ factor(centrum)")), ds, ex)
     if (is.null(a) || is.null(b) || is.null(k)) next
-    if (is.null(k2)) k2 <- data.table(cell = rep(NA_character_, nrow(k)), p = NA_real_)
+    if (is.null(k2)) k2 <- data.table(cell = rep(NA_character_, nrow(k)), p = NA_real_, df = NA_real_)
+    # centres that carry the within-centre comparison: >= 5 patients on each side of the contrast (all centres for continuous exposures)
+    inf <- if (ex == "temp4") vapply(sub("^temp4", "", a$term), function(l) ds[, sum(temp4 == l) >= 5 & sum(temp4 == TC[1]) >= 5, by = centrum][, sum(V1)], 0L) else
+           if (ex %in% c("deep", "arrest")) ds[, sum(get(ex) == 1) >= 5 & sum(get(ex) == 0) >= 5, by = centrum][, sum(V1)] else uniqueN(ds$centrum)
     rows[[length(rows) + 1]] <- data.table(group = g, outcome = v, contrast = EXPO[[ex]][a$term], n_crude = nrow(da), events_crude = sum(da[[v]] == 1),
       crude = a$cell, n_adjusted = nrow(ds), events_adjusted = sum(ds[[v]] == 1), crude_same_patients = b$cell, adjusted = k$cell, p_adjusted = signif(k$p, 3),
-      adjusted_plus_centre = k2$cell, p_plus_centre = signif(k2$p, 3))
+      adjusted_plus_centre = k2$cell, p_plus_centre = signif(k2$p, 3),
+      df_crude = round(a$df, 1), df_adjusted = round(k$df, 1), df_plus_centre = round(k2$df, 1), centres_informative = inf)
   }
 }
 R <- rbindlist(rows); CR <- rbindlist(crude); CA <- rbindlist(crude_a)
@@ -87,6 +91,9 @@ for (g in names(GR)) {
     out <- c(out, sprintf("==== 2. %s ====", OUTS[[v]]),
       capture.output(print(x[, .(contrast, n_crude, events_crude, "1_sec" = crude, n_adjusted, events_adjusted, "1_sec_zelfde_patienten" = crude_same_patients,
                                  "2_gecorrigeerd" = adjusted, p2 = p_adjusted, "3_gecorrigeerd_plus_centrum" = adjusted_plus_centre, p3 = p_plus_centre)], row.names = FALSE)), "") }
+  out <- c(out, "==== 3. Satterthwaite-vrijheidsgraden per analyse en aantal informatieve centra (analyse 3) ====",
+    capture.output(print(R[group == g & outcome %in% c("d1y", "dzh"), .(outcome, contrast, df_1_sec = df_crude, df_2 = df_adjusted, df_3 = df_plus_centre,
+                           centres_informative)], row.names = FALSE)), "")
 }
 f_out <- file.path(out_dir(SUB), "overzicht_temperatuur_sec.txt")
 writeLines(out, f_out); cat(out, sep = "\n")
