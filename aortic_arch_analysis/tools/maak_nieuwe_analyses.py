@@ -83,8 +83,8 @@ if (interactive()) try(file.show(.na_out), silent = TRUE)
 parts = [head]
 for s in scripts:
     code = (root / s).read_text()
-    assert ')=====' not in code
-    parts.append(f'.na_code[["{s}"]] <- r"=====(\n{code})====="\n')
+    assert ')-----"' not in code
+    parts.append(f'.na_code[["{s}"]] <- r"-----(\n{code})-----"\n')
 parts.append(tail)
 (root / "nieuwe_analyses.R").write_text("".join(parts))
 print("written", sum(len(p) for p in parts), "characters")

@@ -31,7 +31,7 @@ Sys.setenv(ARCH_METHODS = "complete_case", ARCH_MISSING = "complete_case", ARCH_
 .na_flag <- function(n) { v <- exists(n, envir = globalenv()) && isTRUE(get(n, envir = globalenv())); if (exists(n, envir = globalenv())) rm(list = n, envir = globalenv()); v }
 .na_snel <- .na_flag("SNEL"); .na_fresh <- .na_flag("OPNIEUW")
 .na_code <- list()
-.na_code[["temp_arrest.R"]] <- r"=====(
+.na_code[["temp_arrest.R"]] <- r"-----(
 # =============================================================================
 # temp_arrest.R  (standalone; run after run_all.R)   Paper 3, exploratory.
 # Nadir temperature and outcome in patients WITH and WITHOUT circulatory arrest.
@@ -161,8 +161,8 @@ for (g in names(GR)) {
 }
 f_out <- file.path(out_dir(SUB), "overzicht_temp_arrest.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
-)====="
-.na_code[["temperatuur_sec.R"]] <- r"=====(
+)-----"
+.na_code[["temperatuur_sec.R"]] <- r"-----(
 # =============================================================================
 # temperatuur_sec.R  (standalone; run after run_all.R)
 # All patients, all centres together: perfusion strategy and outcome, three analyses:
@@ -263,8 +263,8 @@ for (g in names(GR)) {
 f_out <- file.path(out_dir(SUB), "overzicht_temperatuur_sec.txt")
 writeLines(out, f_out); cat(out, sep = "\n")
 cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
-)====="
-.na_code[["knikpunt_check.R"]] <- r"=====(
+)-----"
+.na_code[["knikpunt_check.R"]] <- r"-----(
 # =============================================================================
 # knikpunt_check.R  (standalone; run after run_all.R)
 # Robustness of the volume breakpoint for early mortality, per group definition,
@@ -352,8 +352,8 @@ out <- c(sprintf("Breakpoint check, early mortality, %d-%d - %s", P0, P1, format
   "==== C. Bootstrap onder het LINEAIRE nulmodel (nulhypothese: lineair volume-effect, geen verandering in helling); random intercept per centrum ====",
   if (nrow(C)) capture.output(print(f3(C), row.names = FALSE)) else "(geen resultaten)")
 writeLines(out, file.path(out_dir(SUB), "overzicht_knikpunt.txt")); cat(out, sep = "\n"); cat("\nKLAAR\n")
-)====="
-.na_code[["temperatuur_uitkomst.R"]] <- r"=====(
+)-----"
+.na_code[["temperatuur_uitkomst.R"]] <- r"-----(
 # =============================================================================
 # temperatuur_uitkomst.R  (one file; run after run_all.R has created data/derived)
 # Paper 3: nadir temperature (and circulatory arrest) in relation to outcome.
@@ -719,8 +719,8 @@ f_out <- file.path(out_dir(SUB), "overzicht_temperatuur_uitkomst.txt")
 writeLines(out, f_out)
 cat("\n\n============ KLAAR ============\nOverzicht:", normalizePath(f_out), "\n")
 log_msg("Done. Overview in ", f_out)
-)====="
-.na_code[["volume.R"]] <- r"=====(
+)-----"
+.na_code[["volume.R"]] <- r"-----(
 # =============================================================================
 # volume.R  (standalone; not part of run_all.R)
 # Run from the project folder after the main pipeline has created data/derived:
@@ -1229,7 +1229,7 @@ show("8b. Centra < X versus >= X: perfusie, operatie, case-mix, uitkomst", "prac
      c("group", "variable", "below", "above", "p_patient", "difference_mean", "or_high_vs_low", "or_lower", "or_upper", "p_centre_adjusted_cr2"))
 sink()
 log_msg("Done. Results in ", OUTD)
-)====="
+)-----"
 
 # ---- write the scripts into the project folder --------------------------------------------
 .na_backup <- paste0("oude_scripts_", format(Sys.time(), "%Y%m%d_%H%M"))
