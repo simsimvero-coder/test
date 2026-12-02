@@ -7,8 +7,9 @@
 #   0. Who are the patients without circulatory arrest? Number per period and per
 #      centre, case mix, procedure, perfusion times; and a check of the registration
 #      (arrest = no but an arrest duration recorded).
-#   A. Four groups: arrest no/yes x nadir temperature >24 / <=24 C: numbers, crude
-#      outcomes, CPB and cross-clamp time.
+#   A. Four strategies: arrest no/yes x nadir temperature above / at or below a cut-off
+#      (24 C and 28 C): numbers, crude outcomes, CPB and cross-clamp time.
+#      A = arrest + colder, B = arrest + warmer, C = no arrest + colder, D = no arrest + warmer.
 #   B. Colder (<=24 vs >24 C) within no arrest and within arrest, with the
 #      interaction test. Adjusted for age (spline), sex, logit EuroSCORE II, previous
 #      cardiac surgery and year (acute presentation in "All"); CR2 by centre. Also
@@ -29,13 +30,13 @@ log_msg("Start temp_arrest")
 specs <- load_derived("specs.rds")
 d0 <- copy(analysis_datasets()[[1]])[!is.na(acute)]
 d0[, centrum := as.character(centrum)]
-d0[, `:=`(arrest = as.integer(circ_arrest_b), cold = fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min <= 24)), tlow2 = -temp_min / 2,
+CUTS <- c(24, 28)          # two splits: <=24 vs >24 C, and <=28 vs >28 C (mild hypothermia / normothermia)
+d0[, `:=`(arrest = as.integer(circ_arrest_b), tlow2 = -temp_min / 2,
           cpb = fifelse(ecc_min > 0, ecc_min, NA_real_), period = cut(year, c(2012, 2016, 2020, 2024), c("2013-2016", "2017-2020", "2021-2024")))]
 d0[, noarrest := 1L - arrest]
-d0[, g4 := factor(fcase(arrest == 0 & cold == 0, "1 No arrest, >24 C", arrest == 0 & cold == 1, "2 No arrest, <=24 C",
-                        arrest == 1 & cold == 0, "3 Arrest, >24 C", arrest == 1 & cold == 1, "4 Arrest, <=24 C"))]
 OUTS <- c(dzh = "In-hospital mortality", d30 = "30-day mortality", d1y = "One-year mortality", stroke_def = "Stroke with deficit",
-          renal = "Renal failure", comp_primary = "Primary composite")
+          renal = "Renal failure", gi = "GI complication", vent24 = "Ventilation >24 h", major_compl = "Major complication",
+          comp_primary = "Primary composite")
 OUTS <- OUTS[names(OUTS) %in% names(d0)]
 end_of <- function(v) if (v == "d1y") CONFIG$d1y_last_year else max(CONFIG$study_years)
 med <- function(x) if (all(is.na(x))) NA_character_ else sprintf("%.0f [%.0f-%.0f]", median(x, na.rm = TRUE), quantile(x, .25, na.rm = TRUE), quantile(x, .75, na.rm = TRUE))
@@ -68,11 +69,15 @@ for (g in names(GR)) {
   S0c[[g]] <- data.table(group = g, centres = nrow(pcn), centres_with_5_or_more_without_arrest = sum(pcn$no_arrest >= 5),
                          pct_without_arrest_min = min(pcn$pct), pct_median = median(pcn$pct), pct_max = max(pcn$pct),
                          share_of_no_arrest_in_largest_3_centres = 100 * sum(sort(pcn$no_arrest, decreasing = TRUE)[1:3]) / sum(pcn$no_arrest))
+  for (cut in CUTS) {
+  d[, cold := fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min <= cut))]
+  d[, g4 := factor(fcase(arrest == 0 & cold == 0, sprintf("D No arrest, >%d C", cut), arrest == 0 & cold == 1, sprintf("C No arrest, <=%d C", cut),
+                         arrest == 1 & cold == 0, sprintf("B Arrest, >%d C", cut), arrest == 1 & cold == 1, sprintf("A Arrest, <=%d C", cut)))]
   dt <- d[!is.na(g4)]
   for (v in names(OUTS)) {
     x <- dt[!is.na(get(v)) & year <= end_of(v)]
     # ---- A. four groups ----
-    A[[length(A) + 1]] <- x[, .(group = g, outcome = v, n = .N, events = sum(get(v) == 1), pct = 100 * mean(get(v) == 1),
+    A[[length(A) + 1]] <- x[, .(group = g, cut = cut, outcome = v, n = .N, events = sum(get(v) == 1), pct = 100 * mean(get(v) == 1),
                                 cpb_median = as.numeric(median(cpb, na.rm = TRUE)), clamp_median = as.numeric(median(aox_min, na.rm = TRUE))), by = g4][order(g4)]
     # ---- B. cold within no arrest / within arrest, interaction ----
     ev_no <- sum(x[arrest == 0][[v]] == 1)
@@ -81,16 +86,17 @@ for (g in names(GR)) {
       f1 <- as.formula(paste(v, "~ cold * arrest +", paste(adj, collapse = " + ")))          # 'cold' = effect without arrest
       f2 <- as.formula(paste(v, "~ cold * noarrest +", paste(adj, collapse = " + ")))        # 'cold' = effect with arrest
       xx <- cc(x, f1); r1 <- cr2(f1, xx, "cold"); r2 <- cr2(f2, xx, "cold"); ri <- cr2(f1, xx, "cold:arrest")
-      B[[length(B) + 1]] <- data.table(group = g, outcome = v, adjustment = set, n = nrow(xx), events = sum(xx[[v]] == 1),
+      B[[length(B) + 1]] <- data.table(group = g, cut = cut, outcome = v, adjustment = set, n = nrow(xx), events = sum(xx[[v]] == 1),
         n_no_arrest = sum(xx$arrest == 0), events_no_arrest = sum(xx[arrest == 0][[v]] == 1),
         or_cold_no_arrest = ci(r1), df_no_arrest = round(r1$df, 1), or_cold_arrest = ci(r2), ratio_of_or = ci(ri), p_interaction = signif(ri$p, 3))
     }
     # ---- C. continuous temperature within no arrest ----
     xn <- x[arrest == 0 & !is.na(temp_min)]
-    if (sum(xn[[v]] == 1) >= 20) { f <- as.formula(paste(v, "~ tlow2 +", paste(keep(covar_terms(COVARS_REDUCED, specs), xn), collapse = " + ")))
+    if (cut == CUTS[1] && sum(xn[[v]] == 1) >= 20) { f <- as.formula(paste(v, "~ tlow2 +", paste(keep(covar_terms(COVARS_REDUCED, specs), xn), collapse = " + ")))
       xx <- cc(xn, f); r <- cr2(f, xx, "tlow2")
       C[[length(C) + 1]] <- data.table(group = g, outcome = v, n = nrow(xx), events = sum(xx[[v]] == 1), centres = uniqueN(xx$centrum),
                                        or_per_2C_lower = ci(r), p = signif(r$p, 3), df = round(r$df, 1)) }
+  }
   }
   # ---- D. CPB time per 2 C lower ----
   for (a in 0:1) { x <- d[arrest == a & !is.na(cpb) & !is.na(temp_min)]; if (nrow(x) < 50) next
@@ -112,9 +118,10 @@ for (g in names(GR)) {
   for (a in t0$arrest) tt[, (a) := unlist(lapply(variable, function(vn) as.character(t0[arrest == a][[vn]])))]
   out <- c(out, sprintf("######################## %s ########################", toupper(g)), "",
     "==== 0. Patienten zonder en met circulatoire arrest ====", pr(tt), pr(f3(S0c[group == g, !"group"])), "",
-    "==== A. Vier groepen: ruwe uitkomst, n/N ====", pr(dcast(A[group == g], g4 ~ outcome, value.var = "cell")),
-    pr(unique(A[group == g & outcome == "dzh", .(g4, cpb_median, clamp_median)])), "",
-    "==== B. Kouder (<=24 vs >24 C) zonder arrest en met arrest; interactietoets (CR2) ====", pr(B[group == g, !"group"]), "",
+    unlist(lapply(CUTS, function(ct) c(sprintf("==== A. Vier strategieen bij grens %d C: ruwe uitkomst, n/N ====", ct),
+      pr(dcast(A[group == g & cut == ct], g4 ~ outcome, value.var = "cell")),
+      pr(unique(A[group == g & cut == ct & outcome == "dzh", .(g4, cpb_median = round(cpb_median), clamp_median = round(clamp_median))])), ""))),
+    "==== B. Kouder (onder vs boven de grens) zonder arrest en met arrest; interactietoets (CR2) ====", pr(B[group == g, !"group"]), "",
     "==== C. Temperatuur per 2 C kouder, alleen patienten zonder arrest ====", pr(C[group == g, !"group"]), "",
     "==== D. Bypasstijd (minuten) per 2 C lagere nadirtemperatuur ====", pr(D[group == g, !"group"]), "")
 }
