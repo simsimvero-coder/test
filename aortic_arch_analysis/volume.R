@@ -61,7 +61,17 @@ source("R/00_config.R"); source("R/functions.R")
 suppressMessages({ library(data.table); library(survival); library(ggplot2) })
 start_log("volume")
 log_msg("Missing-data method: ", method_label())
-SUB <- paste0("volume_", group_def())
+# Strict cohort of paper 2 (decided by the investigators, 6 December 2026): patients who also had coronary artery
+# bypass grafting or mitral, tricuspid or pulmonary valve surgery are left out of the ANALYSIS. Centre volume is
+# still counted over all operations in the group (the experience of a centre). ARCH_STRICT=0 gives the full cohort.
+STRICT <- !identical(Sys.getenv("ARCH_STRICT", "1"), "0")
+strict_flag <- function(d) {
+  miss <- setdiff(c("conc_cabg", "mklepchir", "tklepchir", "pklepchir"), names(d))
+  if (length(miss)) stop("Strict cohort: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written. (ARCH_STRICT=0 runs the full cohort.)")
+  is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
+  is1(d$conc_cabg) | is1(d$mklepchir) | is1(d$tklepchir) | is1(d$pklepchir)
+}
+SUB <- paste0(if (STRICT) "volume_strict_" else "volume_", group_def())
 P0 <- 2018; P1 <- max(CONFIG$study_years)
 B_BOOT <- as.integer(Sys.getenv("ARCH_VOLUME_BOOT", "500"))
 set.seed(CONFIG$seed)
@@ -75,13 +85,30 @@ GRPS   <- group_labels()
 grp_of <- function(d) group_of(d)
 cohort <- copy(cohort)[, grp := grp_of(cohort)]
 d0[, grp := grp_of(d0)]
+EXCL <- NULL
+if (STRICT) {
+  d0[, x_left_out := strict_flag(d0)]
+  EXCL <- d0[year >= 2018 & year <= max(CONFIG$study_years), .(patients = .N, left_out = sum(x_left_out), pct_left_out = round(100 * mean(x_left_out), 1),
+             analysed = sum(!x_left_out)), by = .(group = fifelse(is.na(grp), "Neither group", grp))][order(group)]
+  log_msg("Strict cohort: ", sum(d0$x_left_out), " of ", nrow(d0), " patients left out (CABG or mitral/tricuspid/pulmonary valve surgery)")
+  d0 <- d0[x_left_out == FALSE]
+}
 log_msg("Groups (", GROUPS, "): ", paste(names(table(cohort$grp, useNA = "ifany")), table(cohort$grp, useNA = "ifany"), sep = " = ", collapse = "; "))
 rhs    <- paste(c("year_c", covar_terms(COVARS_M1, specs)), collapse = " + ")
-PRIMARY <- "d1y"       # primary outcome of paper 2 (statistical_analysis_plan_paper2.md)
-OUTS   <- c(dzh = "In-hospital mortality", d30 = "30-day mortality", comp_primary = "Primary composite",
-            d1y = "One-year mortality", major_compl = "Major complication",
-            ftr = "Failure to rescue (in-hospital death after major complication)")
-d0[, ftr := fifelse(major_compl %in% 1, dzh, NA_integer_)]
+# Paper 2 definitions (investigators, 6 December 2026). Operative mortality: death during the index admission or
+# within 30 days of surgery. Major complication: stroke with or without residual deficit, gastrointestinal
+# complication or renal failure. Failure to rescue: operative mortality among patients with a major complication.
+any1 <- function(...) { m <- cbind(...); a <- rowSums(m == 1, na.rm = TRUE) > 0; fifelse(a, 1L, fifelse(rowSums(is.na(m)) > 0, NA_integer_, 0L)) }
+d0[, opmort := any1(dzh, d30)]
+d0[, major_compl := any1(stroke_def, stroke_nodef, renal, gi)]
+d0[, n_compl := rowSums(cbind(any1(stroke_def, stroke_nodef), renal, gi) == 1, na.rm = TRUE)]
+d0[, ftr := fifelse(major_compl %in% 1, opmort, NA_integer_)]
+N_OPMORT_NA <- sum(is.na(d0$opmort) & d0$year >= 2018)
+log_msg("Operative mortality: ", sum(d0$opmort == 1, na.rm = TRUE), " deaths; not determinable in ", N_OPMORT_NA, " patients from 2018 (left out of that analysis)")
+PRIMARY <- "opmort"    # primary outcome of paper 2 (statistical_analysis_plan_paper2_3.md)
+OUTS   <- c(opmort = "Operative mortality (in hospital or within 30 days)", d1y = "One-year mortality",
+            ftr = "Failure to rescue (operative death after major complication)",
+            dzh = "In-hospital mortality", d30 = "30-day mortality", comp_primary = "Primary composite", major_compl = "Major complication")
 OUTS   <- OUTS[names(OUTS) %in% names(d0)]
 rhs_for <- function(v) if (v == "ftr") paste(rhs, "+ n_compl") else rhs
 end_of <- function(v) if (v == "d1y") min(CONFIG$d1y_last_year, P1) else P1
@@ -103,6 +130,7 @@ write_out(cm[order(grp, -vol_mean)], SUB, "centre_mean_annual_volume")
 G0 <- cohort[year >= P0 & year <= P1, .(n = .N), by = .(grp = fifelse(is.na(grp), "Neither group", grp),
              paper1_group = as.character(urgency2), urgentie, dissection_code = seg_ad %in% TRUE)][order(grp, paper1_group, urgentie)]
 write_out(G0, SUB, "group_definition_counts")
+if (!is.null(EXCL)) write_out(EXCL, SUB, "strict_cohort_exclusions")
 
 VOLS <- c(vol_group = "Centre-year volume, same group", vol_mean = "Centre mean annual volume 2018-2024",
           vol_total = "Centre-year volume, all arch surgery", vol_prev = "Previous-year volume, same group")
@@ -232,7 +260,7 @@ DV <- rbindlist(dav); if (nrow(DV)) write_out(DV, SUB, "davies_test_breakpoint")
 
 # ---- 3b. Leave-one-centre-out: does one centre carry the linear association? ---------------------------
 loco <- list()
-for (gr in GRPS) for (v in intersect(c("d1y", "dzh", "d30"), names(OUTS))) {
+for (gr in GRPS) for (v in intersect(c("opmort", "d1y", "dzh", "d30"), names(OUTS))) {
   d <- model_data(gr, v); if (sum(d[[v]] == 1) < 30) next
   d[, vol10 := vol_group / 10]; f <- as.formula(paste(v, "~ vol10 +", rhs_for(v)))
   full <- cr2_term(glm(f, binomial, d), d, "vol10")
@@ -257,7 +285,7 @@ seg_profile <- function(y, X, vol, ks) {
   i <- which.min(dev); c(psi = ks[i], dev = dev[i], edge = as.numeric(i %in% c(1, length(ks))))
 }
 seg <- list()
-for (gr in GRPS) for (v in intersect(c("d1y", "dzh", "d30", "comp_primary"), names(OUTS))) for (vv in c("vol_group", "vol_mean")) {
+for (gr in GRPS) for (v in intersect(c("opmort", "d1y", "dzh", "d30", "comp_primary"), names(OUTS))) for (vv in c("vol_group", "vol_mean")) {
   d <- model_data(gr, v); if (sum(d[[v]] == 1) < 30) next
   log_msg("  segmented ", gr, " / ", v, " / ", vv)
   X <- model.matrix(as.formula(paste("~", rhs_for(v))), d); y <- d[[v]]; vol <- d[[vv]]
@@ -303,7 +331,7 @@ elbow_fit <- function(y, X, vol, kn, grid) {
     monotone = as.numeric(max(std - cummin(std)) <= 0.005), std = std)
 }
 thr <- list(); reps_all <- list()
-for (gr in GRPS) for (v in intersect(c("dzh", "d30", "d1y", "comp_primary"), names(OUTS))) for (vv in c("vol_group", "vol_mean")) {
+for (gr in GRPS) for (v in intersect(c("opmort", "dzh", "d30", "d1y", "comp_primary"), names(OUTS))) for (vv in c("vol_group", "vol_mean")) {
   d <- model_data(gr, v); if (sum(d[[v]] == 1) < 30) next
   log_msg("  thresholds ", gr, " / ", v, " / ", vv, " (", B_BOOT, " bootstrap replicates)")
   X <- model.matrix(as.formula(paste("~", rhs)), d); y <- d[[v]]; vol <- d[[vv]]
@@ -400,7 +428,7 @@ PRAC_BIN  <- c(deep = "Deep hypothermia (<=20 C)", circ_arrest_b = "Circulatory 
                root_inv = "Aortic root involved", desc_inv = "Descending aorta involved",
                hybrid_fet = "Combined open + endovascular (incl. FET)", conc_valve = "Concomitant valve surgery",
                acute_dissection = "Acute aortic dissection", female = "Female sex", prior_cs = "Previous cardiac surgery",
-               dzh = "In-hospital mortality", d30 = "30-day mortality", d1y = "One-year mortality", comp_primary = "Primary composite",
+               opmort = "Operative mortality", dzh = "In-hospital mortality", d30 = "30-day mortality", d1y = "One-year mortality", comp_primary = "Primary composite",
                major_compl = "Major complication", ftr = "Failure to rescue")
 d0[, deep := fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min <= 20))]
 if (!"acute_dissection" %in% names(d0) && "path3" %in% names(d0)) d0[, acute_dissection := as.integer(path3 == "Acute dissection")]
@@ -432,7 +460,7 @@ for (gr in GRPS) {
     dd <- d[!is.na(get(vname)) & year <= end_of(vname)]; if (uniqueN(dd$side) < 2 || sum(dd[[vname]] == 1) < 5) next
     s <- dd[, .(n = .N, k = sum(get(vname) == 1)), by = side]
     pc <- suppressWarnings(chisq.test(table(dd$side, dd[[vname]]))$p.value)
-    rhs_v <- if (vname %in% c("dzh", "d30", "d1y", "comp_primary", "major_compl", "ftr")) paste("+", rhs_for(vname)) else ""
+    rhs_v <- if (vname %in% c("opmort", "dzh", "d30", "d1y", "comp_primary", "major_compl", "ftr")) paste("+", rhs_for(vname)) else ""
     fv <- as.formula(paste(vname, "~ side", rhs_v))
     dm <- dd[complete.cases(dd[, intersect(c(all.vars(fv), "centrum"), names(dd)), with = FALSE])]   # v36: model rows = cluster rows
     m <- glm(fv, binomial, dm); stopifnot(nobs(m) == nrow(dm))
@@ -451,8 +479,8 @@ CMP <- rbindlist(cmp_rows, fill = TRUE); write_out(CMP, SUB, "practice_below_vs_
 # ---- Figures --------------------------------------------------------------------------------------
 GC <- setNames(c("#1B5E4B", "#5FAE88"), GRPS)
 if (nrow(CV)) {
-  cvp <- CV[volume == VOLS[["vol_group"]] & outcome %in% c("dzh", "d30", "d1y")]
-  ths <- TH[volume == VOLS[["vol_group"]] & outcome %in% c("dzh", "d30", "d1y")]
+  cvp <- CV[volume == VOLS[["vol_group"]] & outcome %in% c("opmort", "dzh", "d30", "d1y")]
+  ths <- TH[volume == VOLS[["vol_group"]] & outcome %in% c("opmort", "dzh", "d30", "d1y")]
   p <- ggplot(cvp, aes(vol, 100 * std_risk, colour = group)) + geom_line(linewidth = .9) +
     geom_vline(data = ths[threshold_supported == TRUE], aes(xintercept = elbow, colour = group), linetype = "22") +
     facet_wrap(~ outcome, scales = "free_y", labeller = as_labeller(OUTS)) + scale_colour_manual(values = GC, name = NULL) +
@@ -478,9 +506,14 @@ options(width = 250)
 while (sink.number() > 0) sink()
 sink(file.path(OUTD, "overzicht_volume.txt"), split = TRUE)
 cat("Volume-outcome, ", P0, "-", P1, " - groups: ", paste(GRPS, collapse = " / "), " (", GROUPS, ") - ", format(Sys.time()), "\n", sep = "")
+if (STRICT) { cat("\nSTRIKT COHORT: zonder patienten met CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie.\n",
+  "Volume is geteld over ALLE operaties in de groep (sectie 0 en 1 tonen dus het volledige cohort).\n==== 0a. Patienten buiten de analyse (2018-", P1, ") ====\n", sep = "")
+  print(EXCL, row.names = FALSE) } else cat("\nVOLLEDIG COHORT (ARCH_STRICT=0).\n")
 show("0. Groepsindeling (operaties 2018-2024)", "group_definition_counts.csv")
 show("1. Volumetertielen (centra)", "tertile_definitions.csv")
-cat("\nPRIMAIRE UITKOMST artikel 2: eenjaarssterfte (d1y); primaire analyse: continu verband (sectie 3 en 4), volume in dezelfde groep.\n",
+cat("\nPRIMAIRE UITKOMST artikel 2: operatieve sterfte (opmort: in het ziekenhuis of binnen 30 dagen; niet te bepalen bij ", N_OPMORT_NA, " patienten).\n",
+    "Secundair: eenjaarssterfte (d1y) en failure to rescue (operatieve sterfte na majeure complicatie; majeure complicatie = CVA met of\n",
+    "zonder restverschijnselen, gastro-intestinale complicatie of nierfalen). Primaire analyse: continu verband (sectie 3 en 4), volume in dezelfde groep.\n",
     "Knikpunt: cluster-robuuste spline (4), Davies-test (4b) en segmented model (4c). Overige uitkomsten zijn secundair;\n",
     "elbow/hinge (sectie 5) en de vergelijking onder/boven een drempel (sectie 8) zijn verkennend.\n", sep = "")
 show("2. Uitkomst per volumetertiel", "outcomes_by_volume_tertile.csv",

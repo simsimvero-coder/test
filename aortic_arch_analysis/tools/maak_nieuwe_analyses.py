@@ -32,7 +32,7 @@ if (!file.exists(file.path("data", "derived", "cohort.rds"))) stop("data/derived
 if (!any(grepl("group_of <- function", readLines(file.path("R", "functions.R"), warn = FALSE))))
   stop("R/functions.R is niet de versie van v36 (de groepsdefinities ontbreken). Gebruik de map van v36.")
 cat("==== Nieuwe analyses na review v36 ====\nProjectmap:", getwd(), "\n")
-Sys.setenv(ARCH_METHODS = "complete_case", ARCH_MISSING = "complete_case", ARCH_VOLUME_BOOT = Sys.getenv("ARCH_VOLUME_BOOT", "500"))
+Sys.setenv(ARCH_STRICT = "0", ARCH_METHODS = "complete_case", ARCH_MISSING = "complete_case", ARCH_VOLUME_BOOT = Sys.getenv("ARCH_VOLUME_BOOT", "500"))
 .na_flag <- function(n) { v <- exists(n, envir = globalenv()) && isTRUE(get(n, envir = globalenv())); if (exists(n, envir = globalenv())) rm(list = n, envir = globalenv()); v }
 .na_snel <- .na_flag("SNEL"); .na_fresh <- .na_flag("OPNIEUW")
 .na_code <- list()
