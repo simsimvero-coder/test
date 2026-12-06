@@ -695,7 +695,7 @@ GROUP_DEFS <- c(D1 = "D1: acute = urgentie 30/40 or dissection code; non-acute =
                 D2 = "D2: acute = urgentie 30/40 (dissection or aneurysm); elective = urgentie 10 without dissection code",
                 D3 = "D3: acute = urgentie 30/40 and dissection code; elective = urgentie 10 without dissection code")
 group_def <- function() {
-  x <- toupper(Sys.getenv("ARCH_GROUPDEF", "D2"))
+  x <- toupper(Sys.getenv("ARCH_GROUPDEF", "D1"))
   if (!x %in% names(GROUP_DEFS)) stop("ARCH_GROUPDEF must be D1, D2 or D3")
   x
 }
