@@ -5,15 +5,15 @@ scripts = ["volume.R", "knikpunt_check.R"]
 head = r'''# =============================================================================
 # artikel2_strikt.R - ONE file: paper 2 (volume and outcome) in the STRICT cohort,
 # i.e. without patients who also had coronary artery bypass grafting or mitral,
-# tricuspid or pulmonary valve surgery. Centre volume is still counted over all
-# operations in the group. It contains volume.R and knikpunt_check.R, writes them into
+# tricuspid or pulmonary valve surgery. Centre volume is counted over these same
+# isolated arch operations (ARCH_VOL_ALL=1 before sourcing: over all arch operations). It contains volume.R and knikpunt_check.R, writes them into
 # the project folder (an existing, different version is first copied to the folder
 # oude_scripts_<date>), runs each in a fresh R process and puts the overviews together
 # in artikel2_strikt_resultaten.txt.
 #   1. volume.R          D1 (primary definition)
 #   2. knikpunt_check.R  breakpoint: leave-one-centre-out, bootstrap under the linear null
 #   3. volume.R          D2          4. volume.R  D3     (sensitivity definitions)
-# Earlier results in the full cohort are NOT overwritten (they stay in volume_D1 etc.).
+# Earlier results in the full cohort are NOT overwritten (they stay in volume_D1 and volume_strict_D1 etc.).
 # Needs: the v36 project folder in which run_v36.R has been run (data/derived exists).
 # Use in RGui:   source(file.choose())   and choose this file.
 #   SNEL <- TRUE     before sourcing: only steps 1 and 2 (definition D1)
@@ -68,7 +68,7 @@ for (.i in seq_len(nrow(.na_jobs))) {
   if (.rc != 0) cat(tail(readLines(.lg, warn = FALSE), 8), sep = "\n")
 }
 # ---- collect the overviews -----------------------------------------------------------------------
-.na_pat <- "(breakpoint_check_strict|volume_strict_D[123])[/\\\\]overzicht.*\\.txt$"
+.na_pat <- "(breakpoint_check_isolated|volume_isolated_D[123])[/\\\\]overzicht.*\\.txt$"
 .na_all <- list.files("results", pattern = "^overzicht.*\\.txt$", recursive = TRUE, full.names = TRUE)
 .na_all <- sort(.na_all[grepl(.na_pat, .na_all)])
 .na_out <- "artikel2_strikt_resultaten.txt"

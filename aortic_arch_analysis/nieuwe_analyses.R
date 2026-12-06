@@ -296,7 +296,8 @@ strict_flag <- function(d) {
   is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
   is1(d$conc_cabg) | is1(d$mklepchir) | is1(d$tklepchir) | is1(d$pklepchir)
 }
-SUB <- if (STRICT) "breakpoint_check_strict" else "breakpoint_check"; options(width = 220); set.seed(CONFIG$seed)
+VOL_ISO <- STRICT && !identical(Sys.getenv("ARCH_VOL_ALL", "0"), "1")
+SUB <- if (VOL_ISO) "breakpoint_check_isolated" else if (STRICT) "breakpoint_check_strict" else "breakpoint_check"; options(width = 220); set.seed(CONFIG$seed)
 NPERM <- as.integer(Sys.getenv("ARCH_PERM", "500")); NBOOT <- as.integer(Sys.getenv("ARCH_NULLBOOT", "500"))
 P0 <- 2018L; P1 <- max(CONFIG$study_years)
 specs <- load_derived("specs.rds"); cohort <- load_derived("cohort.rds")
@@ -306,6 +307,7 @@ d0 <- copy(analysis_datasets()[[1]]); d0[, centrum := as.character(centrum)]
 # complication or renal failure. Failure to rescue: operative mortality among patients with a major complication.
 any1 <- function(...) { m <- cbind(...); a <- rowSums(m == 1, na.rm = TRUE) > 0; fifelse(a, 1L, fifelse(rowSums(is.na(m)) > 0, NA_integer_, 0L)) }
 d0[, opmort := any1(dzh, d30)]
+if (VOL_ISO) cohort <- cohort[!strict_flag(cohort)]          # volume counted over isolated arch operations only
 N_ALL <- nrow(d0[year >= 2018]); if (STRICT) d0 <- d0[!strict_flag(d0)]
 log_msg(if (STRICT) "Strict cohort" else "Full cohort", ": ", nrow(d0[year >= 2018]), " of ", N_ALL, " patients from 2018 analysed")
 rhs <- paste(c("year_c", covar_terms(COVARS_M1, specs)), collapse = " + ")
@@ -364,7 +366,7 @@ A <- rbindlist(A); B <- rbindlist(B); C <- rbindlist(C)
 write_out(A, SUB, "A_leave_one_centre_out"); write_out(B, SUB, "B_centre_permutation"); write_out(C, SUB, "C_bootstrap_linear_null")
 f3 <- function(x) { x <- copy(x); num <- names(x)[vapply(x, is.double, logical(1))]; x[, (num) := lapply(.SD, signif, 3), .SDcols = num][] }
 out <- c(sprintf("Breakpoint check, early mortality, %d-%d - %s", P0, P1, format(Sys.time(), "%Y-%m-%d %H:%M")),
-  if (STRICT) sprintf("STRIKT COHORT: zonder CABG en zonder mitralis-, tricuspidalis- of pulmonalisklepchirurgie (%d van %d patienten vanaf 2018). Volume geteld over alle operaties.", nrow(d0[year >= 2018]), N_ALL) else "VOLLEDIG COHORT (ARCH_STRICT=0).", "",
+  if (STRICT) sprintf("STRIKT COHORT: zonder CABG en zonder mitralis-, tricuspidalis- of pulmonalisklepchirurgie (%d van %d patienten vanaf 2018). %s", nrow(d0[year >= 2018]), N_ALL, if (VOL_ISO) "Volume geteld over dezelfde geisoleerde boogoperaties." else "Volume geteld over alle operaties.") else "VOLLEDIG COHORT (ARCH_STRICT=0).", "",
   "==== A. Knikpunt en hellingen met telkens een centrum weggelaten ====", capture.output(print(f3(A), row.names = FALSE)), "",
   "==== B. Permutatietoets op centrumniveau (nulhypothese: GEEN volume-effect; volumegeschiedenis tussen centra verwisseld) ====",
   capture.output(print(f3(B), row.names = FALSE)), "",
@@ -813,7 +815,10 @@ strict_flag <- function(d) {
   is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
   is1(d$conc_cabg) | is1(d$mklepchir) | is1(d$tklepchir) | is1(d$pklepchir)
 }
-SUB <- paste0(if (STRICT) "volume_strict_" else "volume_", group_def())
+# Volume is counted over the same isolated arch operations as the analysis (investigators, 7 December 2026).
+# ARCH_VOL_ALL=1 counts volume over all arch operations in the group, including those with CABG or other valve surgery.
+VOL_ISO <- STRICT && !identical(Sys.getenv("ARCH_VOL_ALL", "0"), "1")
+SUB <- paste0(if (VOL_ISO) "volume_isolated_" else if (STRICT) "volume_strict_" else "volume_", group_def())
 P0 <- 2018; P1 <- max(CONFIG$study_years)
 B_BOOT <- as.integer(Sys.getenv("ARCH_VOLUME_BOOT", "500"))
 set.seed(CONFIG$seed)
@@ -826,6 +831,8 @@ GROUPS <- GROUP_DEFS[[group_def()]]
 GRPS   <- group_labels()
 grp_of <- function(d) group_of(d)
 cohort <- copy(cohort)[, grp := grp_of(cohort)]
+cohort_vol <- if (VOL_ISO) cohort[!strict_flag(cohort)] else cohort          # operations that count towards centre volume
+if (VOL_ISO && all(c("conc_cabg", "mklepchir", "tklepchir", "pklepchir") %in% names(surg))) surg <- surg[!strict_flag(surg)]
 d0[, grp := grp_of(d0)]
 EXCL <- NULL
 if (STRICT) {
@@ -858,7 +865,7 @@ safe   <- function(expr, what) tryCatch(expr, error = function(e) { log_msg("  s
 
 # ---- 1. Volume measures --------------------------------------------------------------------
 d0[, centrum_chr := as.character(centrum)]
-vg <- cohort[!is.na(grp), .N, by = .(centrum_chr = as.character(centrum), year, grp)]
+vg <- cohort_vol[!is.na(grp), .N, by = .(centrum_chr = as.character(centrum), year, grp)]
 vt <- surg[, .(vol_total = .N), by = .(centrum_chr = as.character(centrum), year)]
 vp <- copy(vg)[, year := year + 1L][, .(centrum_chr, year, grp, vol_prev = N)]
 d0 <- merge(d0, vg[, .(centrum_chr, year, grp, vol_group = N)], by = c("centrum_chr", "year", "grp"), all.x = TRUE)
@@ -1249,7 +1256,7 @@ while (sink.number() > 0) sink()
 sink(file.path(OUTD, "overzicht_volume.txt"), split = TRUE)
 cat("Volume-outcome, ", P0, "-", P1, " - groups: ", paste(GRPS, collapse = " / "), " (", GROUPS, ") - ", format(Sys.time()), "\n", sep = "")
 if (STRICT) { cat("\nSTRIKT COHORT: zonder patienten met CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie.\n",
-  "Volume is geteld over ALLE operaties in de groep (sectie 0 en 1 tonen dus het volledige cohort).\n==== 0a. Patienten buiten de analyse (2018-", P1, ") ====\n", sep = "")
+  if (VOL_ISO) "Volume is geteld over dezelfde geisoleerde boogoperaties (zonder CABG/andere klep); de indexoperatie telt mee.\n" else "Volume is geteld over ALLE operaties in de groep.\n", "Sectie 0 toont het volledige cohort.\n==== 0a. Patienten buiten de analyse (2018-", P1, ") ====\n", sep = "")
   print(EXCL, row.names = FALSE) } else cat("\nVOLLEDIG COHORT (ARCH_STRICT=0).\n")
 show("0. Groepsindeling (operaties 2018-2024)", "group_definition_counts.csv")
 show("1. Volumetertielen (centra)", "tertile_definitions.csv")

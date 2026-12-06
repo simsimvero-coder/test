@@ -71,7 +71,10 @@ strict_flag <- function(d) {
   is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
   is1(d$conc_cabg) | is1(d$mklepchir) | is1(d$tklepchir) | is1(d$pklepchir)
 }
-SUB <- paste0(if (STRICT) "volume_strict_" else "volume_", group_def())
+# Volume is counted over the same isolated arch operations as the analysis (investigators, 7 December 2026).
+# ARCH_VOL_ALL=1 counts volume over all arch operations in the group, including those with CABG or other valve surgery.
+VOL_ISO <- STRICT && !identical(Sys.getenv("ARCH_VOL_ALL", "0"), "1")
+SUB <- paste0(if (VOL_ISO) "volume_isolated_" else if (STRICT) "volume_strict_" else "volume_", group_def())
 P0 <- 2018; P1 <- max(CONFIG$study_years)
 B_BOOT <- as.integer(Sys.getenv("ARCH_VOLUME_BOOT", "500"))
 set.seed(CONFIG$seed)
@@ -84,6 +87,8 @@ GROUPS <- GROUP_DEFS[[group_def()]]
 GRPS   <- group_labels()
 grp_of <- function(d) group_of(d)
 cohort <- copy(cohort)[, grp := grp_of(cohort)]
+cohort_vol <- if (VOL_ISO) cohort[!strict_flag(cohort)] else cohort          # operations that count towards centre volume
+if (VOL_ISO && all(c("conc_cabg", "mklepchir", "tklepchir", "pklepchir") %in% names(surg))) surg <- surg[!strict_flag(surg)]
 d0[, grp := grp_of(d0)]
 EXCL <- NULL
 if (STRICT) {
@@ -116,7 +121,7 @@ safe   <- function(expr, what) tryCatch(expr, error = function(e) { log_msg("  s
 
 # ---- 1. Volume measures --------------------------------------------------------------------
 d0[, centrum_chr := as.character(centrum)]
-vg <- cohort[!is.na(grp), .N, by = .(centrum_chr = as.character(centrum), year, grp)]
+vg <- cohort_vol[!is.na(grp), .N, by = .(centrum_chr = as.character(centrum), year, grp)]
 vt <- surg[, .(vol_total = .N), by = .(centrum_chr = as.character(centrum), year)]
 vp <- copy(vg)[, year := year + 1L][, .(centrum_chr, year, grp, vol_prev = N)]
 d0 <- merge(d0, vg[, .(centrum_chr, year, grp, vol_group = N)], by = c("centrum_chr", "year", "grp"), all.x = TRUE)
@@ -507,7 +512,7 @@ while (sink.number() > 0) sink()
 sink(file.path(OUTD, "overzicht_volume.txt"), split = TRUE)
 cat("Volume-outcome, ", P0, "-", P1, " - groups: ", paste(GRPS, collapse = " / "), " (", GROUPS, ") - ", format(Sys.time()), "\n", sep = "")
 if (STRICT) { cat("\nSTRIKT COHORT: zonder patienten met CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie.\n",
-  "Volume is geteld over ALLE operaties in de groep (sectie 0 en 1 tonen dus het volledige cohort).\n==== 0a. Patienten buiten de analyse (2018-", P1, ") ====\n", sep = "")
+  if (VOL_ISO) "Volume is geteld over dezelfde geisoleerde boogoperaties (zonder CABG/andere klep); de indexoperatie telt mee.\n" else "Volume is geteld over ALLE operaties in de groep.\n", "Sectie 0 toont het volledige cohort.\n==== 0a. Patienten buiten de analyse (2018-", P1, ") ====\n", sep = "")
   print(EXCL, row.names = FALSE) } else cat("\nVOLLEDIG COHORT (ARCH_STRICT=0).\n")
 show("0. Groepsindeling (operaties 2018-2024)", "group_definition_counts.csv")
 show("1. Volumetertielen (centra)", "tertile_definitions.csv")
