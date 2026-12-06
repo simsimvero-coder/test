@@ -907,14 +907,24 @@ if (heeft("mice")) {
               tech = tech_itt, es2, aox30, bijk, log_post_ck, dood30_i, card_dysf_i = as.numeric(card_dysf_i))
   imp <- tryCatch(suppressWarnings(mice::mice(mi_d, m = 20, method = "pmm", seed = 2022, printFlag = FALSE)), error = function(e) NULL)
   if (!is.null(imp)) {
-    pl <- function(f, term) { s <- summary(mice::pool(with(imp, lm(as.formula(f)))), conf.int = TRUE)
-      s <- s[s$term == term, ]; c(est = s$estimate, l = s$`2.5 %`, h = s$`97.5 %`, p = s$p.value) }
-    m1 <- pl("delta_lvef ~ tech + pre_lvef + tdub + es2", kk)
-    m2 <- pl("delta_lvef ~ aox30 * tech + pre_lvef + tdub + es2", "aox30:techkloppend_hart")
-    res_D9d2[[3]] <- tibble(methode = "multiple imputation (m = 20)", analyse = "verschil KH-CP (pp)", n = nrow(mi_d),
-      schatting = m1[["est"]], ci_laag = m1[["l"]], ci_hoog = m1[["h"]], p = m1[["p"]])
-    res_D9d2[[4]] <- tibble(methode = "multiple imputation (m = 20)", analyse = "interactie klemtijd x techniek (pp per 30 min)",
-      n = nrow(mi_d), schatting = m2[["est"]], ci_laag = m2[["l"]], ci_hoog = m2[["h"]], p = m2[["p"]])
+    # pooling via Rubin's rules; BI zelf berekend (kolomnamen verschillen tussen mice-versies)
+    pl <- function(f, term) {
+      s <- as.data.frame(summary(mice::pool(with(imp, lm(as.formula(f))))))
+      s <- s[as.character(s$term) == term, ][1, ]
+      est <- as.numeric(s$estimate); se <- as.numeric(s$std.error)
+      dfr <- if ("df" %in% names(s)) as.numeric(s$df) else Inf
+      q <- if (is.finite(dfr) && dfr > 0) qt(.975, dfr) else qnorm(.975)
+      c(est = est, l = est - q * se, h = est + q * se, p = as.numeric(s$p.value)) }
+    mi_res <- tryCatch(list(m1 = pl("delta_lvef ~ tech + pre_lvef + tdub + es2", kk),
+                            m2 = pl("delta_lvef ~ aox30 * tech + pre_lvef + tdub + es2", "aox30:techkloppend_hart")),
+                       error = function(e) { cat("Multiple imputation overgeslagen:", conditionMessage(e), "\n"); NULL })
+    if (!is.null(mi_res)) {
+      m1 <- mi_res$m1; m2 <- mi_res$m2
+      res_D9d2[[3]] <- tibble(methode = "multiple imputation (m = 20)", analyse = "verschil KH-CP (pp)", n = nrow(mi_d),
+        schatting = m1[["est"]], ci_laag = m1[["l"]], ci_hoog = m1[["h"]], p = m1[["p"]])
+      res_D9d2[[4]] <- tibble(methode = "multiple imputation (m = 20)", analyse = "interactie klemtijd x techniek (pp per 30 min)",
+        n = nrow(mi_d), schatting = m2[["est"]], ci_laag = m2[["l"]], ci_hoog = m2[["h"]], p = m2[["p"]])
+    }
   }
 }
 tab_D9d2 <- bind_rows(res_D9d2); schrijf(tab_D9d2, "D9d2_ontbrekende_echos_IPOW_MI")
