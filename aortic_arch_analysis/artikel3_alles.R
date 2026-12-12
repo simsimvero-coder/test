@@ -913,6 +913,7 @@ for (.i in seq_len(nrow(.na_jobs))) {
 .na_pat <- "(paper3_overview|temp_arrest_isolated|temp_within_centre_isolated|temperature_outcome_D1_isolated)[/\\\\]overzicht.*\\.txt$"
 .na_all <- list.files("results", pattern = "^overzicht.*\\.txt$", recursive = TRUE, full.names = TRUE)
 .na_all <- sort(.na_all[grepl(.na_pat, .na_all)])
+.na_all <- .na_all[order(!grepl("paper3_overview", .na_all), !grepl("temp_arrest", .na_all), !grepl("temp_within", .na_all))]
 .na_out <- "artikel3_resultaten.txt"
 writeLines(c(paste("Artikel 3, geisoleerde boogoperaties -", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
              capture.output(print(cbind(.na_jobs, status = .na_st, minuten = .na_min), row.names = FALSE)), "",
