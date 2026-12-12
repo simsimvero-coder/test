@@ -10,11 +10,12 @@
 # Periods 2013-2024 and 2018-2024; groups by definition D1 (acute / non-acute).
 # MAIN ANALYSIS: isolated arch operations (without concomitant CABG or mitral, tricuspid
 #   or pulmonary valve surgery; aortic valve surgery allowed). Adjusted for age (spline),
-#   sex, logit EuroSCORE II, previous cardiac surgery, type of procedure (root,
-#   descending aorta, aortic valve, FET/hybrid) and centre-year volume in the same group.
+#   sex, logit EuroSCORE II and previous cardiac surgery.
 # SENSITIVITY 1: main analysis plus year of operation.
-# SENSITIVITY 2: all arch operations, including those with CABG or other valve surgery
-#   (CABG added to the type of procedure).
+# SENSITIVITY 2: main analysis plus type of procedure (root, descending aorta, aortic
+#   valve, FET/hybrid).
+# SENSITIVITY 3: main analysis plus centre-year volume in the same group.
+# SENSITIVITY 4: all arch operations, including those with CABG or other valve surgery.
 # Exposures: nadir temperature (per 2 C colder; <=20 C versus warmer), circulatory arrest
 # (yes/no), arrest duration (per 10 min, arrest patients), bypass time and cross-clamp
 # time (per 30 min).
@@ -57,19 +58,11 @@ OUTS <- c(opmort = "Operatieve sterfte", dzh = "Ziekenhuissterfte", d30 = "30-da
           delirium22 = "Delier (operaties vanaf 2022)", log_los = "Opnameduur (ratio; levend ontslagen)")
 OUTS <- OUTS[names(OUTS) %in% names(d0)]
 BASE <- covar_terms(COVARS_M1, specs); PROC <- intersect(c("root_inv", "desc_inv", "conc_valve", "hybrid_fet"), names(d0))
-VARIANTS <- list(list(name = "HOOFDANALYSE: geisoleerde boogoperaties; leeftijd, geslacht, EuroSCORE II, redo, type ingreep, centrumvolume", iso = TRUE, adj = c(BASE, PROC, "vol10")),
-                 list(name = "GEVOELIGHEIDSANALYSE 1: als hoofdanalyse, plus operatiejaar", iso = TRUE, adj = c(BASE, PROC, "vol10", "year_c")),
-                 list(name = "GEVOELIGHEIDSANALYSE 2: alle boogoperaties, ook met CABG of andere klepchirurgie", iso = FALSE, adj = c(BASE, PROC, "conc_cabg", "vol10")))
-end_of <- function(v) if (v == "d1y") min(CONFIG$d1y_last_year, P1) else P1
-fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
-fmt <- function(b, lo, hi, p) if (is.na(b)) c("-", "-") else c(sprintf("%.2f (%.2f-%.2f)", exp(b), exp(lo), exp(hi)), fp(p))
-keep <- function(t, x) t[vapply(t, function(z) { v <- all.vars(as.formula(paste("~", z))); all(v %in% names(x)) && all(vapply(v, function(q) uniqueN(x[[q]][!is.na(x[[q]])]) > 1, logical(1))) }, logical(1))]
-fit <- function(f, x, term, lin, robust) tryCatch({
-  m <- suppressWarnings(if (lin) lm(f, x) else glm(f, binomial, x))
-  if (robust) { r <- clubSandwich::coef_test(m, vcov = "CR2", cluster = x$centrum, test = "Satterthwaite"); r <- r[r$Coef == term, ]; tq <- qt(.975, r$df_Satt)
-    fmt(r$beta, r$beta - tq * r$SE, r$beta + tq * r$SE, r$p_Satt)
-  } else { e <- summary(m)$coefficients[term, ]; fmt(e[1], e[1] - 1.96 * e[2], e[1] + 1.96 * e[2], e[4]) } }, error = function(e) c("-", "-"))
-
+VARIANTS <- list(list(name = "HOOFDANALYSE: geisoleerde boogoperaties; leeftijd, geslacht, EuroSCORE II, eerdere hartoperatie", iso = TRUE, adj = BASE),
+                 list(name = "GEVOELIGHEIDSANALYSE 1: als hoofdanalyse, plus operatiejaar", iso = TRUE, adj = c(BASE, "year_c")),
+                 list(name = "GEVOELIGHEIDSANALYSE 2: als hoofdanalyse, plus type ingreep (wortel, descendens, aortaklep, FET)", iso = TRUE, adj = c(BASE, PROC)),
+                 list(name = "GEVOELIGHEIDSANALYSE 3: als hoofdanalyse, plus centrumvolume", iso = TRUE, adj = c(BASE, "vol10")),
+                 list(name = "GEVOELIGHEIDSANALYSE 4: alle boogoperaties, ook met CABG of andere klepchirurgie", iso = FALSE, adj = BASE))
 RES <- list(); DESC <- list()
 for (V in seq_along(VARIANTS)) { dv <- if (VARIANTS[[V]]$iso) d0[isolated == TRUE] else copy(d0); ADJ <- VARIANTS[[V]]$adj
   dv[, vol10 := .N / 10, by = .(centrum, year, grp)]
