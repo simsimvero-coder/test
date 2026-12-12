@@ -20,7 +20,7 @@
 # ratio of geometric means).
 # Case mix: age (spline), sex, logit EuroSCORE II, previous cardiac surgery, year.
 # Models only with >= 20 events. Exploratory; no adjustment for multiple testing.
-# Output: results/complete_case/paper3_overview/
+# Output: results/paper3_overview/overzicht_artikel3.txt
 # =============================================================================
 if (!file.exists(file.path("R", "00_config.R"))) {
   .of <- NULL; for (.i in rev(seq_len(sys.nframe()))) { .o <- sys.frame(.i)$ofile; if (!is.null(.o)) { .of <- .o; break } }
