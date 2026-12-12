@@ -63,7 +63,10 @@ GR <- list(All = d0)
 for (def in names(GROUP_DEFS)) { gg <- group_of(d0, def); for (l in group_labels(def)) GR[[paste(def, l)]] <- d0[gg %in% l] }
 if ("D3 Elective" %in% names(GR)) { GR[["D2/D3 Elective"]] <- GR[["D3 Elective"]]; GR[["D2 Elective"]] <- NULL; GR[["D3 Elective"]] <- NULL }   # same group
 
-S0 <- list(); S0c <- list(); A <- list(); B <- list(); C <- list(); D <- list(); A2 <- list()
+S0 <- list(); S0c <- list(); A <- list(); B <- list(); C <- list(); D <- list(); A2 <- list(); A3 <- list(); A3n <- list()
+KOUD_ONDER <- as.numeric(Sys.getenv("ARCH_KOUD", "20")); WARM_BOVEN <- as.numeric(Sys.getenv("ARCH_WARM", "27"))     # cold: nadir < 20 C; warm: nadir > 27 C
+T3LAB <- c(sprintf("koud (<%g C)", KOUD_ONDER), sprintf("midden (%g-%g C)", KOUD_ONDER, WARM_BOVEN), sprintf("warm (>%g C)", WARM_BOVEN))
+S6LAB <- c(paste("Stilstand,", T3LAB), paste("Geen stilstand,", T3LAB))
 for (g in names(GR)) {
   d <- GR[[g]][!is.na(arrest)]
   log_msg(g, ": ", nrow(d), " patients, ", sum(d$arrest == 0), " without arrest")
@@ -119,6 +122,22 @@ for (g in names(GR)) {
                                        or_per_2C_lower = ci(r), p = signif(r$p, 3), df = round(r$df, 1)) }
   }
   }
+  # ---- A3. Strategies with cold = nadir below KOUD_ONDER and warm = nadir above WARM_BOVEN (the rest = middle) ----
+  d[, t3 := fcase(temp_min < KOUD_ONDER, 1L, temp_min > WARM_BOVEN, 3L, !is.na(temp_min), 2L)]
+  d[, s6 := factor(fifelse(is.na(t3), NA_integer_, (1L - arrest) * 3L + t3), 1:6, S6LAB)]
+  A3n[[g]] <- data.table(group = g, kenmerk = c(sprintf("Nadir precies %g C", KOUD_ONDER), sprintf("Nadir precies %g C", WARM_BOVEN), "Temperatuur niet geregistreerd"),
+                         n = c(sum(d$temp_min == KOUD_ONDER, na.rm = TRUE), sum(d$temp_min == WARM_BOVEN, na.rm = TRUE), sum(is.na(d$temp_min))))
+  for (v in names(OUTS)) { x <- d[!is.na(s6) & !is.na(get(v)) & year <= end_of(v)]; if (!nrow(x)) next
+    adj3 <- keep(c(YEAR, covar_terms(COVARS_M1, specs), if (g == "All") "acute"), x); x[, s6 := droplevels(s6)]
+    f6 <- as.formula(paste(v, "~ s6 +", paste(adj3, collapse = " + "))); x6 <- cc(x, f6); ev6 <- x6[, .(ev = sum(get(v) == 1)), by = s6]
+    ok <- sum(x6[[v]] == 1) >= 20 && S6LAB[1] %in% levels(x6$s6) && nrow(ev6[s6 == S6LAB[1]]) && ev6[s6 == S6LAB[1], ev] >= 5
+    p_all <- if (!ok) NA_real_ else tryCatch({ m6 <- suppressWarnings(glm(f6, binomial, x6)); cf <- grep("^s6", names(coef(m6)), value = TRUE)
+      clubSandwich::Wald_test(m6, constraints = clubSandwich::constrain_zero(cf), vcov = clubSandwich::vcovCR(m6, cluster = x6$centrum, type = "CR2"), test = "HTZ")$p_val }, error = function(e) NA_real_)
+    for (lv in levels(x$s6)) { e <- ev6[s6 == lv]
+      r <- if (lv == S6LAB[1]) NULL else if (ok && nrow(e) && e$ev >= 5) cr2(f6, x6, paste0("s6", lv)) else data.table(or = NA_real_, lower = NA_real_, upper = NA_real_, p = NA_real_, df = NA_real_)
+      A3[[length(A3) + 1]] <- data.table(group = g, uitkomst = OUTS[[v]], strategie = lv, `n/N (%)` = pc(x[s6 == lv][[v]]),
+        `OR t.o.v. stilstand + koud` = if (is.null(r)) "referentie" else ci(r), P = if (is.null(r)) NA_real_ else signif(r$p, 3), `P alle strategieen` = signif(p_all, 3)) }
+  }
   # ---- D. CPB time per 2 C lower ----
   for (a in 0:1) { x <- d[arrest == a & !is.na(cpb) & !is.na(temp_min)]; if (nrow(x) < 50) next
     adj <- keep(c(YEAR, covar_terms(COVARS_M1, specs), if (g == "All") "acute", "root_inv", "desc_inv", "conc_valve", "conc_cabg", "hybrid_fet"), x)
@@ -127,7 +146,7 @@ for (g in names(GR)) {
       tq <- qt(.975, ct$df_Satt); sprintf("%.1f (%.1f to %.1f); P=%.3f", ct$beta, ct$beta - tq * ct$SE, ct$beta + tq * ct$SE, ct$p_Satt) }, error = function(e) "-")
     D[[length(D) + 1]] <- data.table(group = g, arrest = c("No arrest", "Arrest")[a + 1], n = nrow(xx), cpb_minutes_per_2C_lower = r) }
 }
-A2 <- rbindlist(A2, fill = TRUE); S0 <- rbindlist(S0); S0c <- rbindlist(S0c); A <- rbindlist(A); B <- rbindlist(B); C <- rbindlist(C); D <- rbindlist(D)
+A2 <- rbindlist(A2, fill = TRUE); A3 <- rbindlist(A3, fill = TRUE); A3n <- rbindlist(A3n); if (nrow(A3)) write_out(A3, SUB, "A3_strategies_cold_below_warm_above"); S0 <- rbindlist(S0); S0c <- rbindlist(S0c); A <- rbindlist(A); B <- rbindlist(B); C <- rbindlist(C); D <- rbindlist(D)
 write_out(S0, SUB, "0_patients_without_arrest"); write_out(S0c, SUB, "0b_no_arrest_per_centre"); write_out(A, SUB, "A_four_groups")
 if (nrow(A2)) write_out(A2, SUB, "A2_four_groups_adjusted"); write_out(B, SUB, "B_cold_by_arrest_interaction"); write_out(C, SUB, "C_temperature_within_no_arrest"); write_out(D, SUB, "D_cpb_time_by_temperature")
 A[, cell := sprintf("%.1f%% (%d/%d)", pct, events, n)]
@@ -139,6 +158,8 @@ for (g in names(GR)) {
   for (a in t0$arrest) tt[, (a) := unlist(lapply(variable, function(vn) as.character(t0[arrest == a][[vn]])))]
   out <- c(out, sprintf("######################## %s ########################", toupper(g)), "",
     "==== 0. Patienten zonder en met circulatoire arrest ====", pr(tt), pr(f3(S0c[group == g, !"group"])), "",
+    sprintf("==== STRATEGIEEN: stilstand ja/nee x koud (<%g C) / midden / warm (>%g C); ruwe uitkomst en gecorrigeerde OR t.o.v. stilstand + koud (CR2) ====", KOUD_ONDER, WARM_BOVEN),
+    pr(if (nrow(A3)) A3[group == g, !"group"] else NULL), pr(A3n[group == g, !"group"]), "",
     unlist(lapply(CUTS, function(ct) c(sprintf("==== A. Vier strategieen bij grens %d C: ruwe uitkomst, n/N ====", ct),
       pr(dcast(A[group == g & cut == ct], g4 ~ outcome, value.var = "cell")),
       pr(unique(A[group == g & cut == ct & outcome == "dzh", .(g4, cpb_median = round(cpb_median), clamp_median = round(clamp_median))])), ""))),

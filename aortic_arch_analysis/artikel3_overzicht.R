@@ -153,6 +153,39 @@ TK <- rbindlist(lapply(group_labels("D1"), function(g) { x <- dp[grp == g]
              `2013-2016` = sum(periode == "2013-2016"), `2017-2020` = sum(periode == "2017-2020"), `2021-2024` = sum(periode == "2021-2024")), by = .(Temperatuur = tk)][order(Temperatuur)]
   cbind(Groep = g, r) }))
 write_out(TK, SUB, "temperature_recorded_or_not")
+# ---- Curves: case-mix standardised mortality (%) against nadir temperature and against arrest duration ----
+# Restricted cubic spline (3 knots); adjusted for age, sex, logit EuroSCORE II and previous cardiac surgery; once with the centre
+# ignored and once within centres (centre fixed effect). 95% interval from a bootstrap of centres (ARCH_CURVE_BOOT, default 200).
+B_CURVE <- as.integer(Sys.getenv("ARCH_CURVE_BOOT", "200")); set.seed(CONFIG$seed)
+rcs_basis <- function(x, knots) { k <- length(knots); nrm <- (knots[k] - knots[1])^2
+  b <- sapply(seq_len(k - 2), function(j) (pmax(x - knots[j], 0)^3 - pmax(x - knots[k - 1], 0)^3 * (knots[k] - knots[j]) / (knots[k] - knots[k - 1]) +
+         pmax(x - knots[k], 0)^3 * (knots[k - 1] - knots[j]) / (knots[k] - knots[k - 1])) / nrm)
+  m <- cbind(x, matrix(b, ncol = k - 2)); colnames(m) <- paste0("cs", seq_len(ncol(m))); m }
+std_curve <- function(x, v, xv, kn, at, fe) { B <- rcs_basis(x[[xv]], kn); x <- copy(x)[, (colnames(B)) := as.data.table(B)]
+  rhs <- c(colnames(B), keep(BASE, x), if (fe && uniqueN(x$centrum) > 1) "factor(centrum)")
+  m <- suppressWarnings(glm(as.formula(paste(v, "~", paste(rhs, collapse = " + "))), binomial, x))
+  vapply(at, function(a) { nd <- copy(x); Bn <- rcs_basis(rep(a, nrow(nd)), kn); nd[, (colnames(Bn)) := as.data.table(Bn)]; mean(predict(m, nd, type = "response")) }, 0) }
+CM <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte"); CM <- CM[names(CM) %in% names(dp)]
+CX <- list(temp_min = list("Nadirtemperatuur (C)", seq(16, 32, 2)), ca_dur = list("Duur circulatiestilstand (min)", seq(10, 80, 10)))
+CUR <- list()
+for (g in group_labels("D1")) for (xv in names(CX)) for (v in names(CM)) {
+  x <- dp[grp == g & !is.na(get(xv)) & !is.na(get(v)) & year <= end_of(v)]
+  x <- x[complete.cases(x[, intersect(c(all.vars(as.formula(paste("~", paste(BASE, collapse = " + ")))), "centrum"), names(x)), with = FALSE])]
+  if (sum(x[[v]] == 1) < 30) next
+  kn <- unique(as.numeric(quantile(x[[xv]], c(.10, .50, .90)))); if (length(kn) < 3) next
+  at <- CX[[xv]][[2]]; at <- at[at >= quantile(x[[xv]], .05) & at <= quantile(x[[xv]], .95)]; if (length(at) < 2) next
+  log_msg("Curve: ", g, " / ", xv, " / ", v, " (", B_CURVE, " bootstrap replicates)")
+  idx <- split(seq_len(nrow(x)), x$centrum)
+  for (fe in c(FALSE, TRUE)) { est <- tryCatch(std_curve(x, v, xv, kn, at, fe), error = function(e) rep(NA_real_, length(at)))
+    bs <- t(vapply(seq_len(B_CURVE), function(i) { rows <- unlist(idx[sample(names(idx), length(idx), replace = TRUE)], use.names = FALSE); xb <- x[rows]
+      tryCatch(std_curve(xb, v, xv, kn, at, fe), error = function(e) rep(NA_real_, length(at))) }, numeric(length(at))))
+    CUR[[length(CUR) + 1]] <- data.table(Groep = g, Blootstelling = CX[[xv]][[1]], Uitkomst = CM[[v]], Analyse = if (fe) "Binnen centrum" else "Patienten (centrum genegeerd)",
+      n = nrow(x), Events = sum(x[[v]] == 1), Waarde = at, `Sterfte %` = sprintf("%.1f", 100 * est),
+      `95%-interval` = sprintf("%.1f-%.1f", 100 * apply(bs, 2, quantile, .025, na.rm = TRUE), 100 * apply(bs, 2, quantile, .975, na.rm = TRUE))) }
+}
+CUR <- rbindlist(CUR); if (nrow(CUR)) write_out(CUR, SUB, "curves_standardised_mortality")
+CURW <- if (nrow(CUR)) dcast(CUR[, .(Groep, Blootstelling, Analyse, Waarde, Uitkomst, cel = paste0(`Sterfte %`, " (", `95%-interval`, ")"))],
+                             Groep + Blootstelling + Analyse + Waarde ~ Uitkomst, value.var = "cel")[, c("Groep", "Blootstelling", "Analyse", "Waarde", intersect(unname(CM), unique(CUR$Uitkomst))), with = FALSE] else NULL
 write_out(RES, SUB, "associations_four_ways"); write_out(DESC, SUB, "description")
 pr <- function(x) capture.output(print(x, nrows = 500, row.names = FALSE, class = FALSE))
 out <- c(sprintf("ARTIKEL 3: PERFUSIE EN UITKOMST (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
@@ -160,7 +193,8 @@ out <- c(sprintf("ARTIKEL 3: PERFUSIE EN UITKOMST (D1) - %s", format(Sys.time(),
          "B. VARIATIE TUSSEN CENTRA, 2013-2024", pr(VAR), "",
          "C. RUWE UITKOMSTEN PER TEMPERATUURCATEGORIE, 2013-2024: n/N (%)", pr(CR_T), "",
          "D. RUWE UITKOMSTEN PER DUUR VAN DE CIRCULATIESTILSTAND, 2013-2024: n/N (%)", pr(CR_A), "",
-         "E. PATIENTEN MET EN ZONDER GEREGISTREERDE TEMPERATUUR, 2013-2024", pr(TK), "")
+         "E. PATIENTEN MET EN ZONDER GEREGISTREERDE TEMPERATUUR, 2013-2024", pr(TK), "",
+         "F. CURVES: GESTANDAARDISEERDE STERFTE % (95%-INTERVAL) NAAR TEMPERATUUR EN DUUR VAN DE STILSTAND, 2013-2024", if (is.null(CURW)) "(geen rijen)" else pr(CURW), "")
 for (V in seq_along(VARIANTS)) {
   out <- c(out, strrep("=", 120), VARIANTS[[V]]$name, strrep("=", 120), "", "0. Beschrijving", pr(DESC[Analyse == V, !"Analyse"]), "")
   for (per in unique(RES$Periode)) for (g in unique(RES$Groep)) {
