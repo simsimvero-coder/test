@@ -97,7 +97,7 @@ for (g in names(GR)) {
       x[, s4 := factor(substr(as.character(g4), 1, 1), c("A", "B", "C", "D"))]; x[, s4 := droplevels(s4)]
       f4 <- as.formula(paste(v, "~ s4 +", paste(adj2, collapse = " + "))); x4 <- cc(x, f4)
       ev4 <- x4[, .(n = .N, ev = sum(get(v) == 1)), by = s4]
-      p_all <- tryCatch({ m4 <- suppressWarnings(glm(f4, binomial, x4)); cf <- grep("^s4", names(coef(m4)), value = TRUE)
+      p_all <- if (any(ev4$ev < 5)) NA_real_ else tryCatch({ m4 <- suppressWarnings(glm(f4, binomial, x4)); cf <- grep("^s4", names(coef(m4)), value = TRUE)
         clubSandwich::Wald_test(m4, constraints = clubSandwich::constrain_zero(cf), vcov = clubSandwich::vcovCR(m4, cluster = x4$centrum, type = "CR2"), test = "HTZ")$p_val }, error = function(e) NA_real_)
       for (lv in setdiff(levels(x4$s4), "A")) { e <- ev4[s4 == lv]; r <- if ("A" %in% levels(x4$s4) && nrow(e) && e$ev >= 5 && ev4[s4 == "A", ev] >= 5) cr2(f4, x4, paste0("s4", lv)) else data.table(or = NA_real_, lower = NA_real_, upper = NA_real_, p = NA_real_, df = NA_real_)
         A2[[length(A2) + 1]] <- data.table(group = g, cut = cut, outcome = OUTS[[v]], strategy = levels(dt$g4)[substr(levels(dt$g4), 1, 1) == lv][1], n = e$n, events = e$ev,
@@ -131,7 +131,7 @@ for (g in names(GR)) {
     adj3 <- keep(c(YEAR, covar_terms(COVARS_M1, specs), if (g == "All") "acute"), x); x[, s6 := droplevels(s6)]
     f6 <- as.formula(paste(v, "~ s6 +", paste(adj3, collapse = " + "))); x6 <- cc(x, f6); ev6 <- x6[, .(ev = sum(get(v) == 1)), by = s6]
     ok <- sum(x6[[v]] == 1) >= 20 && S6LAB[1] %in% levels(x6$s6) && nrow(ev6[s6 == S6LAB[1]]) && ev6[s6 == S6LAB[1], ev] >= 5
-    p_all <- if (!ok) NA_real_ else tryCatch({ m6 <- suppressWarnings(glm(f6, binomial, x6)); cf <- grep("^s6", names(coef(m6)), value = TRUE)
+    p_all <- if (!ok || any(ev6$ev < 5)) NA_real_ else tryCatch({ m6 <- suppressWarnings(glm(f6, binomial, x6)); cf <- grep("^s6", names(coef(m6)), value = TRUE)
       clubSandwich::Wald_test(m6, constraints = clubSandwich::constrain_zero(cf), vcov = clubSandwich::vcovCR(m6, cluster = x6$centrum, type = "CR2"), test = "HTZ")$p_val }, error = function(e) NA_real_)
     for (lv in levels(x$s6)) { e <- ev6[s6 == lv]
       r <- if (lv == S6LAB[1]) NULL else if (ok && nrow(e) && e$ev >= 5) cr2(f6, x6, paste0("s6", lv)) else data.table(or = NA_real_, lower = NA_real_, upper = NA_real_, p = NA_real_, df = NA_real_)

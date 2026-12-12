@@ -1,12 +1,12 @@
-# Builds artikel3_alles.R: one file with the four scripts of paper 3 (isolated arch operations).
+# Builds artikel3_alles.R: one file with the five scripts of paper 3 (isolated arch operations).
 import pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-scripts = ["artikel3_overzicht.R", "temp_arrest.R", "temp_binnen_centrum.R", "temperatuur_uitkomst.R"]
+scripts = ["artikel3_overzicht.R", "temp_arrest.R", "temp_binnen_centrum.R", "temperatuur_uitkomst.R", "artikel3_vervolg.R"]
 head = r'''# =============================================================================
 # artikel3_alles.R - ONE file: paper 3 (perfusion strategy and outcome), main settings:
 # isolated arch operations (without concomitant CABG or mitral, tricuspid or pulmonary
 # valve surgery; aortic valve allowed), groups D1, adjustment for age, sex, logit
-# EuroSCORE II and previous cardiac surgery. It contains four scripts, writes them into
+# EuroSCORE II and previous cardiac surgery. It contains five scripts, writes them into
 # the project folder (an existing, different version is first copied to the folder
 # oude_scripts_<date>), runs each in a fresh R process and puts the overviews together
 # in artikel3_resultaten.txt.
@@ -17,6 +17,9 @@ head = r'''# ===================================================================
 #   3. temp_binnen_centrum.R   who is operated colder than usual in the own centre, and
 #                              what remains after stepwise adjustment
 #   4. temperatuur_uitkomst.R  temperature categories, smooth curve, long-term survival
+#   5. artikel3_vervolg.R      patients without arrest, late deaths, warm and stroke, arrest
+#                              duration by temperature, complete centre-years, subgroups,
+#                              combined distal organ outcome, broader adjustment
 # Needs: the v36 project folder in which run_v36.R has been run (data/derived exists).
 # Use in RGui:   source(file.choose())   and choose this file.
 #   OPNIEUW <- TRUE  before sourcing: also rerun what already finished
@@ -50,7 +53,7 @@ for (.f in names(.na_code)) {
   writeLines(.new, .f)
 }
 # ---- run ---------------------------------------------------------------------------------------
-.na_jobs <- data.frame(script = c("artikel3_overzicht.R", "temp_arrest.R", "temp_binnen_centrum.R", "temperatuur_uitkomst.R"), def = "D1", stringsAsFactors = FALSE)
+.na_jobs <- data.frame(script = c("artikel3_overzicht.R", "temp_arrest.R", "temp_binnen_centrum.R", "temperatuur_uitkomst.R", "artikel3_vervolg.R"), def = "D1", stringsAsFactors = FALSE)
 dir.create(file.path("results", "logs"), recursive = TRUE, showWarnings = FALSE)
 .na_md5 <- unname(tools::md5sum(file.path("data", "derived", "cohort.rds")))
 .na_st <- character(nrow(.na_jobs)); .na_min <- numeric(nrow(.na_jobs))
@@ -69,7 +72,7 @@ for (.i in seq_len(nrow(.na_jobs))) {
   if (.rc != 0) cat(tail(readLines(.lg, warn = FALSE), 8), sep = "\n")
 }
 # ---- collect the overviews -----------------------------------------------------------------------
-.na_pat <- "(paper3_overview|temp_arrest_isolated|temp_within_centre_isolated|temperature_outcome_D1_isolated)[/\\\\]overzicht.*\\.txt$"
+.na_pat <- "(paper3_overview|paper3_followup|temp_arrest_isolated|temp_within_centre_isolated|temperature_outcome_D1_isolated)[/\\\\]overzicht.*\\.txt$"
 .na_all <- list.files("results", pattern = "^overzicht.*\\.txt$", recursive = TRUE, full.names = TRUE)
 .na_all <- sort(.na_all[grepl(.na_pat, .na_all)])
 .na_all <- .na_all[order(!grepl("paper3_overview", .na_all), !grepl("temp_arrest", .na_all), !grepl("temp_within", .na_all))]
