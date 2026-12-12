@@ -63,6 +63,16 @@ VARIANTS <- list(list(name = "HOOFDANALYSE: geisoleerde boogoperaties; leeftijd,
                  list(name = "GEVOELIGHEIDSANALYSE 2: als hoofdanalyse, plus type ingreep (wortel, descendens, aortaklep, FET)", iso = TRUE, adj = c(BASE, PROC)),
                  list(name = "GEVOELIGHEIDSANALYSE 3: als hoofdanalyse, plus centrumvolume", iso = TRUE, adj = c(BASE, "vol10")),
                  list(name = "GEVOELIGHEIDSANALYSE 4: alle boogoperaties, ook met CABG of andere klepchirurgie", iso = FALSE, adj = BASE))
+end_of <- function(v) if (v == "d1y") min(CONFIG$d1y_last_year, P1) else P1
+fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
+fmt <- function(b, lo, hi, p) if (is.na(b)) c("-", "-") else c(sprintf("%.2f (%.2f-%.2f)", exp(b), exp(lo), exp(hi)), fp(p))
+keep <- function(t, x) t[vapply(t, function(z) { v <- all.vars(as.formula(paste("~", z))); all(v %in% names(x)) && all(vapply(v, function(q) uniqueN(x[[q]][!is.na(x[[q]])]) > 1, logical(1))) }, logical(1))]
+fit <- function(f, x, term, lin, robust) tryCatch({
+  m <- suppressWarnings(if (lin) lm(f, x) else glm(f, binomial, x))
+  if (robust) { r <- clubSandwich::coef_test(m, vcov = "CR2", cluster = x$centrum, test = "Satterthwaite"); r <- r[r$Coef == term, ]; tq <- qt(.975, r$df_Satt)
+    fmt(r$beta, r$beta - tq * r$SE, r$beta + tq * r$SE, r$p_Satt)
+  } else { e <- summary(m)$coefficients[term, ]; fmt(e[1], e[1] - 1.96 * e[2], e[1] + 1.96 * e[2], e[4]) } }, error = function(e) c("-", "-"))
+
 RES <- list(); DESC <- list()
 for (V in seq_along(VARIANTS)) { dv <- if (VARIANTS[[V]]$iso) d0[isolated == TRUE] else copy(d0); ADJ <- VARIANTS[[V]]$adj
   dv[, vol10 := .N / 10, by = .(centrum, year, grp)]
