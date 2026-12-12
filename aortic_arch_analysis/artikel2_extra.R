@@ -47,11 +47,15 @@ vg <- dcast(cohort[!is.na(grp), .N, by = .(centrum, year, grp)], centrum + year 
 setnames(vg, c(ACU, NON), c("vol_acute", "vol_nonacute"))
 d0 <- merge(d0[!is.na(grp)], vg, by = c("centrum", "year"), all.x = TRUE)
 d0[, vol_own := fifelse(grp == ACU, vol_acute, vol_nonacute)]
-OUTS <- c(opmort = "Operative mortality", dzh = "In-hospital mortality", d30 = "30-day mortality", d1y = "One-year mortality")
-rhs <- paste(c("year_c", covar_terms(COVARS_M1, specs)), collapse = " + ")
-end_of <- function(v) if (v == "d1y") min(CONFIG$d1y_last_year, P1) else P1
+d0[, major_p2 := any1(stroke_def, stroke_nodef, renal, gi)]
+d0[, n_compl := rowSums(cbind(any1(stroke_def, stroke_nodef), renal, gi) == 1, na.rm = TRUE)]
+d0[, `:=`(ftr_dzh = fifelse(major_p2 %in% 1, dzh, NA_integer_), ftr_d30 = fifelse(major_p2 %in% 1, d30, NA_integer_), ftr_d1y = fifelse(major_p2 %in% 1, d1y, NA_integer_))]
+OUTS <- c(opmort = "Operative mortality", dzh = "In-hospital mortality", d30 = "30-day mortality", d1y = "One-year mortality",
+          ftr_dzh = "Failure to rescue, in hospital", ftr_d30 = "Failure to rescue, 30 days", ftr_d1y = "Failure to rescue, one year")
+rhs0 <- paste(c("year_c", covar_terms(COVARS_M1, specs)), collapse = " + ")
+end_of <- function(v) if (v %in% c("d1y", "ftr_d1y")) min(CONFIG$d1y_last_year, P1) else P1
 mdata <- function(g, v, p0) { d <- d0[grp == g & year >= p0 & year <= end_of(v) & !is.na(get(v))]
-  d[complete.cases(d[, c(COVARS_M1, "year_c", "centrum"), with = FALSE])] }
+  d[complete.cases(d[, c(COVARS_M1, "year_c", "centrum", if (startsWith(v, "ftr")) "n_compl"), with = FALSE])] }
 cr2 <- function(m, d, term) tryCatch({ r <- clubSandwich::coef_test(m, vcov = "CR2", cluster = d$centrum, test = "Satterthwaite"); r <- r[r$Coef == term, ]
   tq <- qt(.975, r$df_Satt); c(exp(r$beta), exp(r$beta - tq * r$SE), exp(r$beta + tq * r$SE), r$p_Satt, r$df_Satt) }, error = function(e) rep(NA_real_, 5))
 ci <- function(x) if (is.na(x[1])) "-" else sprintf("%.2f (%.2f-%.2f)", x[1], x[2], x[3])
@@ -68,6 +72,7 @@ seg <- function(y, X, vol, ks) { dev <- vapply(ks, function(k) suppressWarnings(
 # ---- 1. Period 2013-2024 next to 2018-2024 --------------------------------------------------------
 S1 <- list(); S1b <- list()
 for (p0 in c(2018L, PMIN)) for (g in GR) for (v in names(OUTS)) {
+  rhs <- if (startsWith(v, "ftr")) paste(rhs0, "+ n_compl") else rhs0
   d <- mdata(g, v, p0); ev <- sum(d[[v]] == 1); if (ev < 20) next
   log_msg("1. ", p0, " / ", g, " / ", v)
   d[, vol10 := vol_own / 10]; f <- as.formula(paste(v, "~ vol10 +", rhs)); m <- glm(f, binomial, d)
@@ -97,6 +102,7 @@ cmn <- d0[, .(x = 1), by = .(centrum)][, x := NULL]
 S2 <- list()
 for (p0 in c(2018L, PMIN)) { vm <- vg[year >= p0 & year <= P1, .(nonacute_mean = sum(vol_nonacute) / (P1 - p0 + 1)), by = centrum]
   for (v in names(OUTS)) {
+  rhs <- if (startsWith(v, "ftr")) paste(rhs0, "+ n_compl") else rhs0
     d <- merge(mdata(ACU, v, p0), vm, by = "centrum", all.x = TRUE); ev <- sum(d[[v]] == 1); if (ev < 20) next
     log_msg("2. ", p0, " / ", v)
     d[, `:=`(non10 = vol_nonacute / 10, acu10 = vol_acute / 10, nonm10 = nonacute_mean / 10)]
@@ -115,6 +121,7 @@ std_risk <- function(d, v, kn, at) { B <- rcs_basis(d$vol_own, kn); d <- copy(d)
   m <- suppressWarnings(glm(as.formula(paste(v, "~", paste(colnames(B), collapse = " + "), "+", rhs)), binomial, d))
   vapply(at, function(a) { nd <- copy(d); Bn <- rcs_basis(rep(a, nrow(nd)), kn); nd[, (colnames(Bn)) := as.data.table(Bn)]; mean(predict(m, nd, type = "response")) }, 0) }
 for (g in GR) for (v in names(OUTS)) {
+  rhs <- if (startsWith(v, "ftr")) paste(rhs0, "+ n_compl") else rhs0
   d <- mdata(g, v, 2018L); ev <- sum(d[[v]] == 1); if (ev < 30) next
   kn <- unique(as.numeric(quantile(d$vol_own, c(.10, .50, .90)))); if (length(kn) < 3) next
   at <- VOLS[VOLS >= quantile(d$vol_own, .05) & VOLS <= quantile(d$vol_own, .95)]; if (!length(at)) next
