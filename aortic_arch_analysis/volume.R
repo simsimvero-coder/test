@@ -196,11 +196,13 @@ for (gr in GRPS) for (v in names(OUTS)) for (vv in names(VOLS)) {
                     vol_p10 = quantile(d$vol, .1), vol_median = median(d$vol), vol_p90 = quantile(d$vol, .9))
   m_lin <- glm(as.formula(paste(v, "~ vol10 +", rhs_for(v))), binomial, d)
   a <- cr2_term(m_lin, d, "vol10")
+  nv <- summary(m_lin)$coefficients["vol10", ]                 # sensitivity: centre ignored (patients treated as independent)
   ri <- safe({ f <- fit_mixed(as.formula(paste(v, "~ vol10 +", rhs_for(v), "+ (1 | centrum)")), d, binomial())
                e <- summary(f$fit)$coefficients["vol10", ]; c(exp(e[1]), exp(e[1] - 1.96 * e[2]), exp(e[1] + 1.96 * e[2]), e[4]) }, "random intercept")
   if (is.null(ri)) ri <- rep(NA_real_, 4)
   lin[[length(lin) + 1]] <- cbind(lab, or_per_10 = a$or, lower = a$lower, upper = a$upper, p_cr2 = a$p, df_satterthwaite = a$df,
-                                  or_per_10_ri = ri[1], ri_lower = ri[2], ri_upper = ri[3], ri_p = ri[4], aic_linear = AIC(m_lin))
+                                  or_per_10_ri = ri[1], ri_lower = ri[2], ri_upper = ri[3], ri_p = ri[4],
+                                  naive_lower = exp(nv[1] - 1.96 * nv[2]), naive_upper = exp(nv[1] + 1.96 * nv[2]), p_naive_centre_ignored = nv[4], aic_linear = AIC(m_lin))
   for (nk in c(3, 4)) {
     kn <- knots_for(d$vol, nk); if (length(kn) < nk) next
     bn <- add_basis(d, d$vol, kn)

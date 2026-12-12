@@ -268,7 +268,7 @@ cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
 # =============================================================================
 # knikpunt_check.R  (standalone; run after run_all.R)
 # Robustness of the volume breakpoint for operative mortality (in hospital or within 30 days;
-# primary outcome of paper 2), in-hospital and 30-day mortality, per group definition,
+# primary outcome of paper 2), in-hospital, 30-day and one-year mortality (to 2023), per group definition,
 # operations 2018-2024, volume = centre-year volume in the same group.
 #   A. Leave-one-centre-out: breakpoint and slopes below/above with each centre
 #      left out in turn.
@@ -324,8 +324,8 @@ for (def in names(GROUP_DEFS)) {
   cg <- copy(cohort)[, grp := group_of(cohort, def)][!is.na(grp)]
   vg <- cg[, .(vol = .N), by = .(centrum = as.character(centrum), year, grp)]
   d <- merge(copy(d0)[, grp := group_of(d0, def)], vg, by = c("centrum", "year", "grp"))[year >= P0 & year <= P1]
-  for (g in group_labels(def)) for (v in c("opmort", "dzh", "d30")) {
-    x <- d[grp == g & !is.na(get(v))]; x <- x[complete.cases(x[, ..vars])]
+  for (g in group_labels(def)) for (v in c("opmort", "dzh", "d30", "d1y")) {
+    x <- d[grp == g & !is.na(get(v)) & year <= (if (v == "d1y") min(CONFIG$d1y_last_year, P1) else P1)]; x <- x[complete.cases(x[, ..vars])]
     if (sum(x[[v]] == 1) < 30) next
     log_msg(def, " / ", g, " / ", v)
     X <- model.matrix(as.formula(paste("~", rhs)), x); y <- x[[v]]; vol <- x$vol
@@ -355,10 +355,14 @@ for (def in names(GROUP_DEFS)) {
                         control = lme4::glmerControl(optimizer = "bobyqa", calc.derivs = FALSE))
       ys <- simulate(m0, nsim = NBOOT, re.form = NA)
       bg <- vapply(seq_len(NBOOT), function(i) tryCatch(seg(as.numeric(ys[[i]]), X, vol, ks)[["gain"]], error = function(e) NA_real_), 0)
+      # Sensitivity: the same test with the centre IGNORED (ordinary logistic model as null; patients independent)
+      m00 <- glm(as.formula(paste(v, "~ vol_lin +", rhs)), binomial, x); ys0 <- simulate(m00, nsim = NBOOT)
+      bg0 <- vapply(seq_len(NBOOT), function(i) tryCatch(seg(as.numeric(ys0[[i]]), X, vol, ks)[["gain"]], error = function(e) NA_real_), 0)
       data.table(definition = def, group = g, outcome = v, deviance_gain_vs_linear = s0[["gain"]],
         or_per10_linear_null = exp(10 * lme4::fixef(m0)[["vol_lin"]]), sd_centre_intercept = sqrt(as.numeric(lme4::VarCorr(m0)$centrum)),
         replicates = sum(!is.na(bg)), gain_p95_under_null = as.numeric(quantile(bg, .95, na.rm = TRUE)),
-        p_bootstrap_linear_null = (1 + sum(bg >= s0[["gain"]], na.rm = TRUE)) / (1 + sum(!is.na(bg))))
+        p_bootstrap_linear_null = (1 + sum(bg >= s0[["gain"]], na.rm = TRUE)) / (1 + sum(!is.na(bg))),
+        p_bootstrap_centre_ignored = (1 + sum(bg0 >= s0[["gain"]], na.rm = TRUE)) / (1 + sum(!is.na(bg0))))
     }, error = function(e) { log_msg("  bootstrap skipped: ", conditionMessage(e)); NULL })
   }
 }
@@ -371,6 +375,7 @@ out <- c(sprintf("Breakpoint check, early mortality, %d-%d - %s", P0, P1, format
   "==== B. Permutatietoets op centrumniveau (nulhypothese: GEEN volume-effect; volumegeschiedenis tussen centra verwisseld) ====",
   capture.output(print(f3(B), row.names = FALSE)), "",
   "==== C. Bootstrap onder het LINEAIRE nulmodel (nulhypothese: lineair volume-effect, geen verandering in helling); random intercept per centrum ====",
+  "(p_bootstrap_linear_null = hoofdtoets, met centrum; p_bootstrap_centre_ignored = gevoeligheidsanalyse ZONDER rekening te houden met centrum)",
   if (nrow(C)) capture.output(print(f3(C), row.names = FALSE)) else "(geen resultaten)")
 writeLines(out, file.path(out_dir(SUB), "overzicht_knikpunt.txt")); cat(out, sep = "\n"); cat("\nKLAAR\n")
 )-----"
@@ -940,11 +945,13 @@ for (gr in GRPS) for (v in names(OUTS)) for (vv in names(VOLS)) {
                     vol_p10 = quantile(d$vol, .1), vol_median = median(d$vol), vol_p90 = quantile(d$vol, .9))
   m_lin <- glm(as.formula(paste(v, "~ vol10 +", rhs_for(v))), binomial, d)
   a <- cr2_term(m_lin, d, "vol10")
+  nv <- summary(m_lin)$coefficients["vol10", ]                 # sensitivity: centre ignored (patients treated as independent)
   ri <- safe({ f <- fit_mixed(as.formula(paste(v, "~ vol10 +", rhs_for(v), "+ (1 | centrum)")), d, binomial())
                e <- summary(f$fit)$coefficients["vol10", ]; c(exp(e[1]), exp(e[1] - 1.96 * e[2]), exp(e[1] + 1.96 * e[2]), e[4]) }, "random intercept")
   if (is.null(ri)) ri <- rep(NA_real_, 4)
   lin[[length(lin) + 1]] <- cbind(lab, or_per_10 = a$or, lower = a$lower, upper = a$upper, p_cr2 = a$p, df_satterthwaite = a$df,
-                                  or_per_10_ri = ri[1], ri_lower = ri[2], ri_upper = ri[3], ri_p = ri[4], aic_linear = AIC(m_lin))
+                                  or_per_10_ri = ri[1], ri_lower = ri[2], ri_upper = ri[3], ri_p = ri[4],
+                                  naive_lower = exp(nv[1] - 1.96 * nv[2]), naive_upper = exp(nv[1] + 1.96 * nv[2]), p_naive_centre_ignored = nv[4], aic_linear = AIC(m_lin))
   for (nk in c(3, 4)) {
     kn <- knots_for(d$vol, nk); if (length(kn) < nk) next
     bn <- add_basis(d, d$vol, kn)

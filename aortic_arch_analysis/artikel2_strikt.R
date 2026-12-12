@@ -8,11 +8,13 @@
 # in artikel2_strikt_resultaten.txt.
 #   1. volume.R          D1 (primary definition)
 #   2. knikpunt_check.R  breakpoint: leave-one-centre-out, bootstrap under the linear null
-#   3. volume.R          D2          4. volume.R  D3     (sensitivity definitions)
+#   3. artikel2_extra.R  2013-2024, non-acute volume as predictor for acute, absolute risks
+#   4. volume.R          D2          5. volume.R  D3     (sensitivity definitions)
+# The results file starts with a short summary (SAMENVATTING).
 # Earlier results in the full cohort are NOT overwritten (they stay in volume_D1 and volume_strict_D1 etc.).
 # Needs: the v36 project folder in which run_v36.R has been run (data/derived exists).
 # Use in RGui:   source(file.choose())   and choose this file.
-#   SNEL <- TRUE     before sourcing: only steps 1 and 2 (definition D1)
+#   SNEL <- TRUE     before sourcing: only steps 1 to 3 (definition D1)
 #   OPNIEUW <- TRUE  before sourcing: also rerun what already finished
 # After an interruption: source the file again; finished parts are skipped.
 # =============================================================================
@@ -230,11 +232,13 @@ for (gr in GRPS) for (v in names(OUTS)) for (vv in names(VOLS)) {
                     vol_p10 = quantile(d$vol, .1), vol_median = median(d$vol), vol_p90 = quantile(d$vol, .9))
   m_lin <- glm(as.formula(paste(v, "~ vol10 +", rhs_for(v))), binomial, d)
   a <- cr2_term(m_lin, d, "vol10")
+  nv <- summary(m_lin)$coefficients["vol10", ]                 # sensitivity: centre ignored (patients treated as independent)
   ri <- safe({ f <- fit_mixed(as.formula(paste(v, "~ vol10 +", rhs_for(v), "+ (1 | centrum)")), d, binomial())
                e <- summary(f$fit)$coefficients["vol10", ]; c(exp(e[1]), exp(e[1] - 1.96 * e[2]), exp(e[1] + 1.96 * e[2]), e[4]) }, "random intercept")
   if (is.null(ri)) ri <- rep(NA_real_, 4)
   lin[[length(lin) + 1]] <- cbind(lab, or_per_10 = a$or, lower = a$lower, upper = a$upper, p_cr2 = a$p, df_satterthwaite = a$df,
-                                  or_per_10_ri = ri[1], ri_lower = ri[2], ri_upper = ri[3], ri_p = ri[4], aic_linear = AIC(m_lin))
+                                  or_per_10_ri = ri[1], ri_lower = ri[2], ri_upper = ri[3], ri_p = ri[4],
+                                  naive_lower = exp(nv[1] - 1.96 * nv[2]), naive_upper = exp(nv[1] + 1.96 * nv[2]), p_naive_centre_ignored = nv[4], aic_linear = AIC(m_lin))
   for (nk in c(3, 4)) {
     kn <- knots_for(d$vol, nk); if (length(kn) < nk) next
     bn <- add_basis(d, d$vol, kn)
@@ -583,7 +587,7 @@ log_msg("Done. Results in ", OUTD)
 # =============================================================================
 # knikpunt_check.R  (standalone; run after run_all.R)
 # Robustness of the volume breakpoint for operative mortality (in hospital or within 30 days;
-# primary outcome of paper 2), in-hospital and 30-day mortality, per group definition,
+# primary outcome of paper 2), in-hospital, 30-day and one-year mortality (to 2023), per group definition,
 # operations 2018-2024, volume = centre-year volume in the same group.
 #   A. Leave-one-centre-out: breakpoint and slopes below/above with each centre
 #      left out in turn.
@@ -639,8 +643,8 @@ for (def in names(GROUP_DEFS)) {
   cg <- copy(cohort)[, grp := group_of(cohort, def)][!is.na(grp)]
   vg <- cg[, .(vol = .N), by = .(centrum = as.character(centrum), year, grp)]
   d <- merge(copy(d0)[, grp := group_of(d0, def)], vg, by = c("centrum", "year", "grp"))[year >= P0 & year <= P1]
-  for (g in group_labels(def)) for (v in c("opmort", "dzh", "d30")) {
-    x <- d[grp == g & !is.na(get(v))]; x <- x[complete.cases(x[, ..vars])]
+  for (g in group_labels(def)) for (v in c("opmort", "dzh", "d30", "d1y")) {
+    x <- d[grp == g & !is.na(get(v)) & year <= (if (v == "d1y") min(CONFIG$d1y_last_year, P1) else P1)]; x <- x[complete.cases(x[, ..vars])]
     if (sum(x[[v]] == 1) < 30) next
     log_msg(def, " / ", g, " / ", v)
     X <- model.matrix(as.formula(paste("~", rhs)), x); y <- x[[v]]; vol <- x$vol
@@ -670,10 +674,14 @@ for (def in names(GROUP_DEFS)) {
                         control = lme4::glmerControl(optimizer = "bobyqa", calc.derivs = FALSE))
       ys <- simulate(m0, nsim = NBOOT, re.form = NA)
       bg <- vapply(seq_len(NBOOT), function(i) tryCatch(seg(as.numeric(ys[[i]]), X, vol, ks)[["gain"]], error = function(e) NA_real_), 0)
+      # Sensitivity: the same test with the centre IGNORED (ordinary logistic model as null; patients independent)
+      m00 <- glm(as.formula(paste(v, "~ vol_lin +", rhs)), binomial, x); ys0 <- simulate(m00, nsim = NBOOT)
+      bg0 <- vapply(seq_len(NBOOT), function(i) tryCatch(seg(as.numeric(ys0[[i]]), X, vol, ks)[["gain"]], error = function(e) NA_real_), 0)
       data.table(definition = def, group = g, outcome = v, deviance_gain_vs_linear = s0[["gain"]],
         or_per10_linear_null = exp(10 * lme4::fixef(m0)[["vol_lin"]]), sd_centre_intercept = sqrt(as.numeric(lme4::VarCorr(m0)$centrum)),
         replicates = sum(!is.na(bg)), gain_p95_under_null = as.numeric(quantile(bg, .95, na.rm = TRUE)),
-        p_bootstrap_linear_null = (1 + sum(bg >= s0[["gain"]], na.rm = TRUE)) / (1 + sum(!is.na(bg))))
+        p_bootstrap_linear_null = (1 + sum(bg >= s0[["gain"]], na.rm = TRUE)) / (1 + sum(!is.na(bg))),
+        p_bootstrap_centre_ignored = (1 + sum(bg0 >= s0[["gain"]], na.rm = TRUE)) / (1 + sum(!is.na(bg0))))
     }, error = function(e) { log_msg("  bootstrap skipped: ", conditionMessage(e)); NULL })
   }
 }
@@ -686,8 +694,156 @@ out <- c(sprintf("Breakpoint check, early mortality, %d-%d - %s", P0, P1, format
   "==== B. Permutatietoets op centrumniveau (nulhypothese: GEEN volume-effect; volumegeschiedenis tussen centra verwisseld) ====",
   capture.output(print(f3(B), row.names = FALSE)), "",
   "==== C. Bootstrap onder het LINEAIRE nulmodel (nulhypothese: lineair volume-effect, geen verandering in helling); random intercept per centrum ====",
+  "(p_bootstrap_linear_null = hoofdtoets, met centrum; p_bootstrap_centre_ignored = gevoeligheidsanalyse ZONDER rekening te houden met centrum)",
   if (nrow(C)) capture.output(print(f3(C), row.names = FALSE)) else "(geen resultaten)")
 writeLines(out, file.path(out_dir(SUB), "overzicht_knikpunt.txt")); cat(out, sep = "\n"); cat("\nKLAAR\n")
+)-----"
+.na_code[["artikel2_extra.R"]] <- r"-----(
+# =============================================================================
+# artikel2_extra.R  (standalone; run after run_all.R)   Paper 2, additional analyses.
+# Cohort and definitions as in the main analysis of paper 2: isolated arch operations
+# (without concomitant CABG or mitral, tricuspid or pulmonary valve surgery), groups
+# by definition D1 (acute = emergency/salvage urgency or dissection code; non-acute =
+# rest), centre volume counted over the same isolated arch operations.
+# Outcomes: operative mortality (in hospital or within 30 days), in-hospital, 30-day
+# and one-year mortality (one-year: operations up to 2023).
+#   1. Period 2013-2024 next to 2018-2024 (sensitivity): OR per 10 operations/year
+#      with three kinds of uncertainty - CR2 by centre (main), random centre intercept,
+#      and centre ignored - plus non-linearity (spline) and the segmented model.
+#      Note: before 2018 the dissection code was rarely recorded, so in 2013-2017 some
+#      acute dissections with non-emergency urgency sit in the non-acute group.
+#   2. Does the NON-ACUTE volume of a centre predict the outcome of its ACUTE patients?
+#      Exposure: non-acute operations in the same centre and year; alone, and together
+#      with the acute volume. Also the mean annual non-acute volume of the centre.
+#   3. Absolute risks: case-mix standardised mortality at 5, 10, 15, 20, 25 and 30
+#      operations per year (3-knot spline; only volumes inside the observed 5th-95th
+#      percentile), with 95% intervals from a bootstrap of centres (ARCH_ABS_BOOT, 300).
+# Adjustment: age (spline), sex, logit EuroSCORE II, previous cardiac surgery, year.
+# Exploratory; no adjustment for multiple testing. Output: results/complete_case/volume_extra/
+# =============================================================================
+if (!file.exists(file.path("R", "00_config.R"))) {
+  .of <- NULL; for (.i in rev(seq_len(sys.nframe()))) { .o <- sys.frame(.i)$ofile; if (!is.null(.o)) { .of <- .o; break } }
+  if (!is.null(.of) && file.exists(file.path(dirname(.of), "R", "00_config.R"))) setwd(dirname(.of)) else setwd(dirname(file.choose()))
+}
+source("R/00_config.R"); source("R/functions.R")
+suppressMessages(library(data.table))
+SUB <- "volume_extra"; options(width = 230); set.seed(CONFIG$seed)
+log_msg("Start artikel2_extra")
+B_ABS <- as.integer(Sys.getenv("ARCH_ABS_BOOT", "300"))
+P1 <- max(CONFIG$study_years); PMIN <- min(CONFIG$study_years)
+specs <- load_derived("specs.rds")
+d0 <- copy(analysis_datasets()[[1]]); cohort <- copy(load_derived("cohort.rds"))
+need <- c("conc_cabg", "mklepchir", "tklepchir", "pklepchir")
+for (nm in c("d0", "cohort")) { miss <- setdiff(need, names(get(nm)))
+  if (length(miss)) stop("artikel2_extra: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written.") }
+is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
+iso <- function(d) !(is1(d$conc_cabg) | is1(d$mklepchir) | is1(d$tklepchir) | is1(d$pklepchir))
+any1 <- function(...) { m <- cbind(...); a <- rowSums(m == 1, na.rm = TRUE) > 0; fifelse(a, 1L, fifelse(rowSums(is.na(m)) > 0, NA_integer_, 0L)) }
+N_ALL <- nrow(d0); d0 <- d0[iso(d0)]; cohort <- cohort[iso(cohort)]
+log_msg("Isolated arch operations: ", nrow(d0), " of ", N_ALL, " patients analysed")
+d0[, `:=`(grp = group_of(d0, "D1"), centrum = as.character(centrum), opmort = any1(dzh, d30))]
+cohort[, `:=`(grp = group_of(cohort, "D1"), centrum = as.character(centrum))]
+GR <- group_labels("D1"); ACU <- "Acute"; NON <- setdiff(GR, ACU)
+vg <- dcast(cohort[!is.na(grp), .N, by = .(centrum, year, grp)], centrum + year ~ grp, value.var = "N", fill = 0)
+setnames(vg, c(ACU, NON), c("vol_acute", "vol_nonacute"))
+d0 <- merge(d0[!is.na(grp)], vg, by = c("centrum", "year"), all.x = TRUE)
+d0[, vol_own := fifelse(grp == ACU, vol_acute, vol_nonacute)]
+OUTS <- c(opmort = "Operative mortality", dzh = "In-hospital mortality", d30 = "30-day mortality", d1y = "One-year mortality")
+rhs <- paste(c("year_c", covar_terms(COVARS_M1, specs)), collapse = " + ")
+end_of <- function(v) if (v == "d1y") min(CONFIG$d1y_last_year, P1) else P1
+mdata <- function(g, v, p0) { d <- d0[grp == g & year >= p0 & year <= end_of(v) & !is.na(get(v))]
+  d[complete.cases(d[, c(COVARS_M1, "year_c", "centrum"), with = FALSE])] }
+cr2 <- function(m, d, term) tryCatch({ r <- clubSandwich::coef_test(m, vcov = "CR2", cluster = d$centrum, test = "Satterthwaite"); r <- r[r$Coef == term, ]
+  tq <- qt(.975, r$df_Satt); c(exp(r$beta), exp(r$beta - tq * r$SE), exp(r$beta + tq * r$SE), r$p_Satt, r$df_Satt) }, error = function(e) rep(NA_real_, 5))
+ci <- function(x) if (is.na(x[1])) "-" else sprintf("%.2f (%.2f-%.2f)", x[1], x[2], x[3])
+ri <- function(f, d, term) tryCatch({ m <- fit_mixed(f, d, binomial()); e <- summary(m$fit)$coefficients[term, ]
+  c(exp(e[1]), exp(e[1] - 1.96 * e[2]), exp(e[1] + 1.96 * e[2]), e[4]) }, error = function(e) rep(NA_real_, 4))
+naive <- function(m, term) { e <- summary(m)$coefficients[term, ]; c(exp(e[1]), exp(e[1] - 1.96 * e[2]), exp(e[1] + 1.96 * e[2]), e[4]) }
+rcs_basis <- function(x, knots) { k <- length(knots); nrm <- (knots[k] - knots[1])^2
+  b <- sapply(seq_len(k - 2), function(j) (pmax(x - knots[j], 0)^3 - pmax(x - knots[k - 1], 0)^3 * (knots[k] - knots[j]) / (knots[k] - knots[k - 1]) +
+         pmax(x - knots[k], 0)^3 * (knots[k - 1] - knots[j]) / (knots[k] - knots[k - 1])) / nrm)
+  m <- cbind(x, matrix(b, ncol = k - 2)); colnames(m) <- paste0("vs", seq_len(ncol(m))); m }
+seg <- function(y, X, vol, ks) { dev <- vapply(ks, function(k) suppressWarnings(glm.fit(cbind(X, pmin(vol, k), pmax(vol - k, 0)), y, family = binomial()))$deviance, 0)
+  i <- which.min(dev); c(psi = ks[i], dev = dev[i]) }
+
+# ---- 1. Period 2013-2024 next to 2018-2024 --------------------------------------------------------
+S1 <- list(); S1b <- list()
+for (p0 in c(2018L, PMIN)) for (g in GR) for (v in names(OUTS)) {
+  d <- mdata(g, v, p0); ev <- sum(d[[v]] == 1); if (ev < 20) next
+  log_msg("1. ", p0, " / ", g, " / ", v)
+  d[, vol10 := vol_own / 10]; f <- as.formula(paste(v, "~ vol10 +", rhs)); m <- glm(f, binomial, d)
+  a <- cr2(m, d, "vol10"); r <- ri(as.formula(paste(v, "~ vol10 +", rhs, "+ (1 | centrum)")), d, "vol10"); nv <- naive(m, "vol10")
+  S1[[length(S1) + 1]] <- data.table(period = sprintf("%d-%d", p0, end_of(v)), group = g, outcome = OUTS[[v]], n = nrow(d), events = ev,
+    or_per_10_cr2 = ci(a), p_cr2 = signif(a[4], 3), df = round(a[5], 1), or_random_intercept = ci(r), p_ri = signif(r[4], 3),
+    or_centre_ignored = ci(nv), p_centre_ignored = signif(nv[4], 3))
+  kn <- unique(as.numeric(quantile(d$vol_own, c(.10, .50, .90)))); p_nl <- NA_real_
+  if (length(kn) == 3) { B <- rcs_basis(d$vol_own, kn); d[, (colnames(B)) := as.data.table(B)]
+    ms <- glm(as.formula(paste(v, "~", paste(colnames(B), collapse = " + "), "+", rhs)), binomial, d)
+    p_nl <- tryCatch(clubSandwich::Wald_test(ms, constraints = clubSandwich::constrain_zero(colnames(B)[-1]),
+                     vcov = clubSandwich::vcovCR(ms, cluster = d$centrum, type = "CR2"), test = "HTZ")$p_val, error = function(e) NA_real_) }
+  if (ev < 30) next
+  X <- model.matrix(as.formula(paste("~", rhs)), d); y <- d[[v]]; vol <- d$vol_own
+  ks <- unique(as.numeric(quantile(vol, seq(.10, .90, by = .02)))); if (length(ks) < 5) next
+  s0 <- seg(y, X, vol, ks); dev_lin <- suppressWarnings(glm.fit(cbind(X, vol), y, family = binomial()))$deviance
+  d[, `:=`(v_below = pmin(vol, s0[["psi"]]) / 10, v_above = pmax(vol - s0[["psi"]], 0) / 10)]
+  m2 <- glm(as.formula(paste(v, "~ v_below + v_above +", rhs)), binomial, d)
+  S1b[[length(S1b) + 1]] <- data.table(period = sprintf("%d-%d", p0, end_of(v)), group = g, outcome = OUTS[[v]], n = nrow(d), events = ev,
+    p_nonlinear_spline = signif(p_nl, 3), breakpoint = round(s0[["psi"]], 1), or_per_10_below = ci(cr2(m2, d, "v_below")), or_per_10_above = ci(cr2(m2, d, "v_above")),
+    deviance_gain_vs_linear = round(dev_lin - s0[["dev"]], 2), patients_below = sum(vol < s0[["psi"]]), events_below = sum(y[vol < s0[["psi"]]] == 1))
+}
+S1 <- rbindlist(S1); S1b <- rbindlist(S1b)
+
+# ---- 2. Non-acute volume as predictor of the outcome of acute patients ------------------------------------
+cmn <- d0[, .(x = 1), by = .(centrum)][, x := NULL]
+S2 <- list()
+for (p0 in c(2018L, PMIN)) { vm <- vg[year >= p0 & year <= P1, .(nonacute_mean = sum(vol_nonacute) / (P1 - p0 + 1)), by = centrum]
+  for (v in names(OUTS)) {
+    d <- merge(mdata(ACU, v, p0), vm, by = "centrum", all.x = TRUE); ev <- sum(d[[v]] == 1); if (ev < 20) next
+    log_msg("2. ", p0, " / ", v)
+    d[, `:=`(non10 = vol_nonacute / 10, acu10 = vol_acute / 10, nonm10 = nonacute_mean / 10)]
+    row <- data.table(period = sprintf("%d-%d", p0, end_of(v)), outcome = OUTS[[v]], n = nrow(d), events = ev, correlation_acute_nonacute_volume = round(cor(d$vol_acute, d$vol_nonacute), 2))
+    for (mod in list(c("Non-acute volume in the same year", "non10", "non10"), c("Non-acute volume, adjusted for acute volume", "non10", "non10 + acu10"),
+                     c("Acute volume, adjusted for non-acute volume", "acu10", "non10 + acu10"), c("Mean annual non-acute volume of the centre", "nonm10", "nonm10"))) {
+      f <- as.formula(paste(v, "~", mod[3], "+", rhs)); m <- glm(f, binomial, d); a <- cr2(m, d, mod[2])
+      r <- ri(as.formula(paste(v, "~", mod[3], "+", rhs, "+ (1 | centrum)")), d, mod[2])
+      S2[[length(S2) + 1]] <- cbind(row, exposure = mod[1], or_per_10_cr2 = ci(a), p_cr2 = signif(a[4], 3), df = round(a[5], 1), or_random_intercept = ci(r), p_ri = signif(r[4], 3)) }
+  } }
+S2 <- rbindlist(S2)
+
+# ---- 3. Absolute risks: standardised mortality at fixed volumes, 2018-2024 ----------------------------------
+VOLS <- c(5, 10, 15, 20, 25, 30); S3 <- list()
+std_risk <- function(d, v, kn, at) { B <- rcs_basis(d$vol_own, kn); d <- copy(d)[, (colnames(B)) := as.data.table(B)]
+  m <- suppressWarnings(glm(as.formula(paste(v, "~", paste(colnames(B), collapse = " + "), "+", rhs)), binomial, d))
+  vapply(at, function(a) { nd <- copy(d); Bn <- rcs_basis(rep(a, nrow(nd)), kn); nd[, (colnames(Bn)) := as.data.table(Bn)]; mean(predict(m, nd, type = "response")) }, 0) }
+for (g in GR) for (v in names(OUTS)) {
+  d <- mdata(g, v, 2018L); ev <- sum(d[[v]] == 1); if (ev < 30) next
+  kn <- unique(as.numeric(quantile(d$vol_own, c(.10, .50, .90)))); if (length(kn) < 3) next
+  at <- VOLS[VOLS >= quantile(d$vol_own, .05) & VOLS <= quantile(d$vol_own, .95)]; if (!length(at)) next
+  log_msg("3. ", g, " / ", v, " (", B_ABS, " bootstrap replicates)")
+  est <- std_risk(d, v, kn, at); idx <- split(seq_len(nrow(d)), d$centrum)
+  bs <- t(vapply(seq_len(B_ABS), function(i) { rows <- unlist(idx[sample(names(idx), length(idx), replace = TRUE)], use.names = FALSE)
+    tryCatch(c(std_risk(d[rows], v, kn, at), NA)[seq_along(at)], error = function(e) rep(NA_real_, length(at))) }, numeric(length(at))))
+  if (length(at) == 1) bs <- matrix(bs, ncol = 1)
+  ref <- which.max(at); dif <- bs - bs[, ref]
+  S3[[length(S3) + 1]] <- data.table(group = g, outcome = OUTS[[v]], n = nrow(d), events = ev, crude_pct = round(100 * ev / nrow(d), 1), volume_per_year = at,
+    standardised_risk_pct = sprintf("%.1f (%.1f-%.1f)", 100 * est, 100 * apply(bs, 2, quantile, .025, na.rm = TRUE), 100 * apply(bs, 2, quantile, .975, na.rm = TRUE)),
+    difference_vs_highest_volume_pp = sprintf("%+.1f (%+.1f to %+.1f)", 100 * (est - est[ref]), 100 * apply(dif, 2, quantile, .025, na.rm = TRUE), 100 * apply(dif, 2, quantile, .975, na.rm = TRUE)),
+    replicates_ok = sum(!is.na(bs[, 1])))
+}
+S3 <- rbindlist(S3)
+
+write_out(S1, SUB, "1_linear_by_period"); write_out(S1b, SUB, "1b_shape_by_period"); write_out(S2, SUB, "2_nonacute_volume_acute_outcome"); write_out(S3, SUB, "3_absolute_risks")
+pr <- function(x) if (is.null(x) || !nrow(x)) "(geen rijen)" else capture.output(print(x, nrows = 500, row.names = FALSE))
+out <- c(sprintf("Paper 2, additional analyses (isolated arch operations, definition D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
+  sprintf("Geanalyseerd: %d van %d patienten (zonder CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie); volume over dezelfde operaties.", nrow(d0), N_ALL), "",
+  "==== 1. Lineair, 2018-2024 naast 2013-2024: OR per 10 operaties/jaar; CR2 (hoofd), random intercept, centrum genegeerd ====", pr(S1), "",
+  "==== 1b. Vorm: niet-lineariteit en segmented model per periode (intervallen GEGEVEN het knikpunt) ====", pr(S1b), "",
+  "==== 2. Voorspelt het NIET-ACUTE volume van een centrum de uitkomst van zijn ACUTE patienten? ====", pr(S2), "",
+  "==== 3. Absolute risico's: gestandaardiseerde sterfte (%) bij vaste volumes, 2018-2024; 95%-interval uit centrum-bootstrap ====",
+  "(verschil = procentpunten ten opzichte van het hoogste getoonde volume)", pr(S3), "",
+  "Let op: voor 2018 is de dissectiecode zelden geregistreerd; in 2013-2017 zitten daardoor acute dissecties met niet-spoed-urgentie in de niet-acute groep.")
+f_out <- file.path(out_dir(SUB), "overzicht_artikel2_extra.txt")
+writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
 )-----"
 
 # ---- write the scripts into the project folder --------------------------------------------
@@ -701,8 +857,8 @@ for (.f in names(.na_code)) {
   writeLines(.new, .f)
 }
 # ---- run ---------------------------------------------------------------------------------------
-.na_jobs <- data.frame(script = c("volume.R", "knikpunt_check.R", if (!.na_snel) c("volume.R", "volume.R")),
-                       def = c("D1", "D1", if (!.na_snel) c("D2", "D3")), stringsAsFactors = FALSE)
+.na_jobs <- data.frame(script = c("volume.R", "knikpunt_check.R", "artikel2_extra.R", if (!.na_snel) c("volume.R", "volume.R")),
+                       def = c("D1", "D1", "D1", if (!.na_snel) c("D2", "D3")), stringsAsFactors = FALSE)
 dir.create(file.path("results", "logs"), recursive = TRUE, showWarnings = FALSE)
 .na_md5 <- unname(tools::md5sum(file.path("data", "derived", "cohort.rds")))
 .na_st <- character(nrow(.na_jobs)); .na_min <- numeric(nrow(.na_jobs))
@@ -721,11 +877,43 @@ for (.i in seq_len(nrow(.na_jobs))) {
   if (.rc != 0) cat(tail(readLines(.lg, warn = FALSE), 8), sep = "\n")
 }
 # ---- collect the overviews -----------------------------------------------------------------------
-.na_pat <- "(breakpoint_check_isolated|volume_isolated_D[123])[/\\\\]overzicht.*\\.txt$"
+.na_pat <- "(volume_extra|breakpoint_check_isolated|volume_isolated_D[123])[/\\\\]overzicht.*\\.txt$"
 .na_all <- list.files("results", pattern = "^overzicht.*\\.txt$", recursive = TRUE, full.names = TRUE)
 .na_all <- sort(.na_all[grepl(.na_pat, .na_all)])
 .na_out <- "artikel2_strikt_resultaten.txt"
-writeLines(c(paste("Artikel 2, strikt cohort -", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+# ---- short summary (definition D1, volume = operations in the same group per centre per year) ---------
+.na_sum <- tryCatch({
+  suppressMessages(library(data.table)); .ow <- options(width = 200); rd <- function(...) { f <- file.path(...); if (file.exists(f)) fread(f) else NULL }
+  vd <- file.path("results", "complete_case", "volume_isolated_D1"); bd <- file.path("results", "breakpoint_check_isolated")
+  lab <- c(opmort = "Operatieve sterfte", dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", ftr = "Failure to rescue")
+  VOL <- "Centre-year volume, same group"; f2 <- function(a, b, c) ifelse(is.na(a), "-", sprintf("%.2f (%.2f-%.2f)", a, b, c)); fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
+  ord <- function(x) x[order(match(group, c("Acute", "Non-acute", "Elective")), match(outcome, names(lab)))]
+  pr <- function(x) if (is.null(x) || !nrow(x)) "(nog niet beschikbaar)" else capture.output(print(x, nrows = 200, row.names = FALSE, class = FALSE))
+  ex <- rd(vd, "strict_cohort_exclusions.csv"); li <- rd(vd, "linear_models.csv"); sp <- rd(vd, "spline_tests.csv"); sg <- rd(vd, "segmented_model.csv"); bc <- rd(bd, "C_bootstrap_linear_null.csv")
+  t1 <- if (!is.null(ex)) ex[, .(Groep = group, Patienten = patients, `Buiten analyse` = left_out, `%` = pct_left_out, Geanalyseerd = analysed)]
+  t2 <- if (!is.null(li)) ord(li[volume == VOL & outcome %in% names(lab)])[, .(Groep = group, Uitkomst = lab[outcome], n, Overl. = events,
+          `%` = sprintf("%.1f", 100 * events / n), `OR per 10 (hoofd)` = f2(or_per_10, lower, upper), P = fp(p_cr2),
+          `Random intercept` = f2(or_per_10_ri, ri_lower, ri_upper), `P ` = fp(ri_p), `Zonder centrum` = f2(or_per_10, naive_lower, naive_upper), `P  ` = fp(p_naive_centre_ignored))]
+  t3 <- if (!is.null(sg)) { x <- sg[volume == VOL & outcome %in% names(lab)]
+    if (!is.null(sp)) x <- merge(x, sp[volume == VOL & knots == 3, .(group, outcome, p_nl = p_nonlinear_cr2)], by = c("group", "outcome"), all.x = TRUE) else x[, p_nl := NA_real_]
+    if (!is.null(bc)) x <- merge(x, bc[definition == "D1", .(group, outcome, pb = p_bootstrap_linear_null, pb0 = p_bootstrap_centre_ignored)], by = c("group", "outcome"), all.x = TRUE) else x[, `:=`(pb = NA_real_, pb0 = NA_real_)]
+    ord(x)[, .(Groep = group, Uitkomst = lab[outcome], `Niet-lin. P` = fp(p_nl), `Knikpunt` = sprintf("%.0f (%.0f-%.0f)", breakpoint, bp_low, bp_high),
+               `OR/10 onder knik` = f2(or_per_10_below, below_lower, below_upper), `OR/10 boven knik` = f2(or_per_10_above, above_lower, above_upper),
+               `Knik P` = fp(pb), `Knik P zonder centrum` = fp(pb0), `Davies P` = fp(p_davies))] }
+  c(strrep("=", 110), "SAMENVATTING ARTIKEL 2 - volume en uitkomst, 2018-2024", strrep("=", 110),
+    "Cohort: geisoleerde boogoperaties (zonder CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie).",
+    "Groepen: definitie D1 (acuut = spoed/redding of dissectiecode; niet-acuut = de rest).",
+    "Volume: aantal van deze operaties in dezelfde groep, per centrum per jaar. OR per 10 = per 10 operaties per jaar meer.",
+    "Gecorrigeerd voor leeftijd, geslacht, EuroSCORE II, eerdere hartoperatie en jaar. Eenjaarssterfte: operaties t/m 2023.", "",
+    "---- 1. Cohort ----", pr(t1), "",
+    "---- 2. Rechtlijnig verband: wordt de sterfte lager bij meer volume? (OR onder 1 = lagere sterfte) ----",
+    "     Hoofdanalyse = rekening gehouden met de centra (CR2). Daarnaast: random intercept per centrum, en centrum genegeerd.", pr(t2), "",
+    "---- 3. Vorm van het verband: is er een knik? ----",
+    "     Knik P = hoofdtoets (rekening gehouden met centrum). Operatieve sterfte = in het ziekenhuis of binnen 30 dagen.",
+    "     Knikpunt met 95%-interval; de intervallen van de OR gelden gegeven het geschatte knikpunt.", pr(t3), "",
+    "Meer detail (2013-2024, niet-acuut volume als voorspeller voor acuut, absolute risico's) staat in het eerste overzicht hieronder.", "", "")
+}, error = function(e) c("SAMENVATTING niet gemaakt: ", conditionMessage(e), ""))
+writeLines(c(paste("Artikel 2, strikt cohort -", format(Sys.time(), "%Y-%m-%d %H:%M")), "", .na_sum,
              capture.output(print(cbind(.na_jobs, status = .na_st, minuten = .na_min), row.names = FALSE)), "",
              unlist(lapply(.na_all, function(f) c(strrep("#", 110), paste("#", f), strrep("#", 110), readLines(f, warn = FALSE), "", "")))), .na_out)
 cat("\n============ KLAAR ============\n"); print(cbind(.na_jobs, status = .na_st, minuten = .na_min), row.names = FALSE)

@@ -1,7 +1,7 @@
 # Builds artikel2_strikt.R: one file with volume.R and knikpunt_check.R for the strict cohort of paper 2.
 import pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-scripts = ["volume.R", "knikpunt_check.R"]
+scripts = ["volume.R", "knikpunt_check.R", "artikel2_extra.R"]
 head = r'''# =============================================================================
 # artikel2_strikt.R - ONE file: paper 2 (volume and outcome) in the STRICT cohort,
 # i.e. without patients who also had coronary artery bypass grafting or mitral,
@@ -12,11 +12,13 @@ head = r'''# ===================================================================
 # in artikel2_strikt_resultaten.txt.
 #   1. volume.R          D1 (primary definition)
 #   2. knikpunt_check.R  breakpoint: leave-one-centre-out, bootstrap under the linear null
-#   3. volume.R          D2          4. volume.R  D3     (sensitivity definitions)
+#   3. artikel2_extra.R  2013-2024, non-acute volume as predictor for acute, absolute risks
+#   4. volume.R          D2          5. volume.R  D3     (sensitivity definitions)
+# The results file starts with a short summary (SAMENVATTING).
 # Earlier results in the full cohort are NOT overwritten (they stay in volume_D1 and volume_strict_D1 etc.).
 # Needs: the v36 project folder in which run_v36.R has been run (data/derived exists).
 # Use in RGui:   source(file.choose())   and choose this file.
-#   SNEL <- TRUE     before sourcing: only steps 1 and 2 (definition D1)
+#   SNEL <- TRUE     before sourcing: only steps 1 to 3 (definition D1)
 #   OPNIEUW <- TRUE  before sourcing: also rerun what already finished
 # After an interruption: source the file again; finished parts are skipped.
 # =============================================================================
@@ -48,8 +50,8 @@ for (.f in names(.na_code)) {
   writeLines(.new, .f)
 }
 # ---- run ---------------------------------------------------------------------------------------
-.na_jobs <- data.frame(script = c("volume.R", "knikpunt_check.R", if (!.na_snel) c("volume.R", "volume.R")),
-                       def = c("D1", "D1", if (!.na_snel) c("D2", "D3")), stringsAsFactors = FALSE)
+.na_jobs <- data.frame(script = c("volume.R", "knikpunt_check.R", "artikel2_extra.R", if (!.na_snel) c("volume.R", "volume.R")),
+                       def = c("D1", "D1", "D1", if (!.na_snel) c("D2", "D3")), stringsAsFactors = FALSE)
 dir.create(file.path("results", "logs"), recursive = TRUE, showWarnings = FALSE)
 .na_md5 <- unname(tools::md5sum(file.path("data", "derived", "cohort.rds")))
 .na_st <- character(nrow(.na_jobs)); .na_min <- numeric(nrow(.na_jobs))
@@ -68,11 +70,43 @@ for (.i in seq_len(nrow(.na_jobs))) {
   if (.rc != 0) cat(tail(readLines(.lg, warn = FALSE), 8), sep = "\n")
 }
 # ---- collect the overviews -----------------------------------------------------------------------
-.na_pat <- "(breakpoint_check_isolated|volume_isolated_D[123])[/\\\\]overzicht.*\\.txt$"
+.na_pat <- "(volume_extra|breakpoint_check_isolated|volume_isolated_D[123])[/\\\\]overzicht.*\\.txt$"
 .na_all <- list.files("results", pattern = "^overzicht.*\\.txt$", recursive = TRUE, full.names = TRUE)
 .na_all <- sort(.na_all[grepl(.na_pat, .na_all)])
 .na_out <- "artikel2_strikt_resultaten.txt"
-writeLines(c(paste("Artikel 2, strikt cohort -", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+# ---- short summary (definition D1, volume = operations in the same group per centre per year) ---------
+.na_sum <- tryCatch({
+  suppressMessages(library(data.table)); .ow <- options(width = 200); rd <- function(...) { f <- file.path(...); if (file.exists(f)) fread(f) else NULL }
+  vd <- file.path("results", "complete_case", "volume_isolated_D1"); bd <- file.path("results", "breakpoint_check_isolated")
+  lab <- c(opmort = "Operatieve sterfte", dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", ftr = "Failure to rescue")
+  VOL <- "Centre-year volume, same group"; f2 <- function(a, b, c) ifelse(is.na(a), "-", sprintf("%.2f (%.2f-%.2f)", a, b, c)); fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
+  ord <- function(x) x[order(match(group, c("Acute", "Non-acute", "Elective")), match(outcome, names(lab)))]
+  pr <- function(x) if (is.null(x) || !nrow(x)) "(nog niet beschikbaar)" else capture.output(print(x, nrows = 200, row.names = FALSE, class = FALSE))
+  ex <- rd(vd, "strict_cohort_exclusions.csv"); li <- rd(vd, "linear_models.csv"); sp <- rd(vd, "spline_tests.csv"); sg <- rd(vd, "segmented_model.csv"); bc <- rd(bd, "C_bootstrap_linear_null.csv")
+  t1 <- if (!is.null(ex)) ex[, .(Groep = group, Patienten = patients, `Buiten analyse` = left_out, `%` = pct_left_out, Geanalyseerd = analysed)]
+  t2 <- if (!is.null(li)) ord(li[volume == VOL & outcome %in% names(lab)])[, .(Groep = group, Uitkomst = lab[outcome], n, Overl. = events,
+          `%` = sprintf("%.1f", 100 * events / n), `OR per 10 (hoofd)` = f2(or_per_10, lower, upper), P = fp(p_cr2),
+          `Random intercept` = f2(or_per_10_ri, ri_lower, ri_upper), `P ` = fp(ri_p), `Zonder centrum` = f2(or_per_10, naive_lower, naive_upper), `P  ` = fp(p_naive_centre_ignored))]
+  t3 <- if (!is.null(sg)) { x <- sg[volume == VOL & outcome %in% names(lab)]
+    if (!is.null(sp)) x <- merge(x, sp[volume == VOL & knots == 3, .(group, outcome, p_nl = p_nonlinear_cr2)], by = c("group", "outcome"), all.x = TRUE) else x[, p_nl := NA_real_]
+    if (!is.null(bc)) x <- merge(x, bc[definition == "D1", .(group, outcome, pb = p_bootstrap_linear_null, pb0 = p_bootstrap_centre_ignored)], by = c("group", "outcome"), all.x = TRUE) else x[, `:=`(pb = NA_real_, pb0 = NA_real_)]
+    ord(x)[, .(Groep = group, Uitkomst = lab[outcome], `Niet-lin. P` = fp(p_nl), `Knikpunt` = sprintf("%.0f (%.0f-%.0f)", breakpoint, bp_low, bp_high),
+               `OR/10 onder knik` = f2(or_per_10_below, below_lower, below_upper), `OR/10 boven knik` = f2(or_per_10_above, above_lower, above_upper),
+               `Knik P` = fp(pb), `Knik P zonder centrum` = fp(pb0), `Davies P` = fp(p_davies))] }
+  c(strrep("=", 110), "SAMENVATTING ARTIKEL 2 - volume en uitkomst, 2018-2024", strrep("=", 110),
+    "Cohort: geisoleerde boogoperaties (zonder CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie).",
+    "Groepen: definitie D1 (acuut = spoed/redding of dissectiecode; niet-acuut = de rest).",
+    "Volume: aantal van deze operaties in dezelfde groep, per centrum per jaar. OR per 10 = per 10 operaties per jaar meer.",
+    "Gecorrigeerd voor leeftijd, geslacht, EuroSCORE II, eerdere hartoperatie en jaar. Eenjaarssterfte: operaties t/m 2023.", "",
+    "---- 1. Cohort ----", pr(t1), "",
+    "---- 2. Rechtlijnig verband: wordt de sterfte lager bij meer volume? (OR onder 1 = lagere sterfte) ----",
+    "     Hoofdanalyse = rekening gehouden met de centra (CR2). Daarnaast: random intercept per centrum, en centrum genegeerd.", pr(t2), "",
+    "---- 3. Vorm van het verband: is er een knik? ----",
+    "     Knik P = hoofdtoets (rekening gehouden met centrum). Operatieve sterfte = in het ziekenhuis of binnen 30 dagen.",
+    "     Knikpunt met 95%-interval; de intervallen van de OR gelden gegeven het geschatte knikpunt.", pr(t3), "",
+    "Meer detail (2013-2024, niet-acuut volume als voorspeller voor acuut, absolute risico's) staat in het eerste overzicht hieronder.", "", "")
+}, error = function(e) c("SAMENVATTING niet gemaakt: ", conditionMessage(e), ""))
+writeLines(c(paste("Artikel 2, strikt cohort -", format(Sys.time(), "%Y-%m-%d %H:%M")), "", .na_sum,
              capture.output(print(cbind(.na_jobs, status = .na_st, minuten = .na_min), row.names = FALSE)), "",
              unlist(lapply(.na_all, function(f) c(strrep("#", 110), paste("#", f), strrep("#", 110), readLines(f, warn = FALSE), "", "")))), .na_out)
 cat("\n============ KLAAR ============\n"); print(cbind(.na_jobs, status = .na_st, minuten = .na_min), row.names = FALSE)
