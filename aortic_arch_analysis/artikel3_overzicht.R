@@ -157,7 +157,7 @@ TK <- rbindlist(lapply(group_labels("D1"), function(g) { x <- dp[grp == g]
              Circulatiestilstand = cell(arrest), `Operatieve sterfte` = cell(opmort), Eenjaarssterfte = cell(d1y[year <= end_of("d1y")]),
              `2013-2016` = sum(periode == "2013-2016"), `2017-2020` = sum(periode == "2017-2020"), `2021-2024` = sum(periode == "2021-2024")), by = .(Temperatuur = tk)][order(Temperatuur)]
   pw <- function(v) fp(tryCatch(wilcox.test(x[[v]] ~ x$tk)$p.value, error = function(e) NA_real_))
-  pq <- function(y, sub = rep(TRUE, nrow(x))) fp(tryCatch(suppressWarnings(chisq.test(table(x$tk[sub], y[sub]))$p.value), error = function(e) NA_real_))
+  pq <- function(y, sub = rep(TRUE, nrow(x))) if (uniqueN(x$tk[sub]) < 2) "-" else fp(tryCatch(suppressWarnings(chisq.test(table(x$tk[sub], y[sub]))$p.value), error = function(e) NA_real_))
   r[, Temperatuur := as.character(Temperatuur)][, n := as.character(n)]
   pr_ <- data.table(Temperatuur = "P", n = "", Leeftijd = pw("age"), `EuroSCORE II` = pw("euroscore2"), Circulatiestilstand = pq(x$arrest), `Operatieve sterfte` = pq(x$opmort),
                     Eenjaarssterfte = pq(x$d1y, x$year <= end_of("d1y")), `2013-2016` = pq(as.character(x$periode)), `2017-2020` = "", `2021-2024` = "")
