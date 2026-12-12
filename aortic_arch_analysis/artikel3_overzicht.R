@@ -23,6 +23,8 @@
 # 2023); stroke with deficit, any stroke; renal failure; gastrointestinal complication;
 # ventilation >24 h; delirium (operations from 2022); length of stay (discharged alive;
 # ratio of geometric means).
+# The file starts with perfusion practice per period (2013-2016, 2017-2020, 2021-2024) with a
+# test for trend over the years (CR2 by centre).
 # Models only with >= 20 events. Exploratory; no adjustment for multiple testing.
 # Output: results/paper3_overview/overzicht_artikel3.txt
 # =============================================================================
@@ -73,6 +75,7 @@ fit <- function(f, x, term, lin, robust) tryCatch({
     fmt(r$beta, r$beta - tq * r$SE, r$beta + tq * r$SE, r$p_Satt)
   } else { e <- summary(m)$coefficients[term, ]; fmt(e[1], e[1] - 1.96 * e[2], e[1] + 1.96 * e[2], e[4]) } }, error = function(e) c("-", "-"))
 
+if (nzchar(Sys.getenv("ARCH_A3_ONLY"))) VARIANTS <- VARIANTS[as.integer(strsplit(Sys.getenv("ARCH_A3_ONLY"), ",")[[1]])]      # for testing: run only some analyses
 RES <- list(); DESC <- list()
 for (V in seq_along(VARIANTS)) { dv <- if (VARIANTS[[V]]$iso) d0[isolated == TRUE] else copy(d0); ADJ <- VARIANTS[[V]]$adj
   dv[, vol10 := .N / 10, by = .(centrum, year, grp)]
@@ -101,9 +104,29 @@ for (p0 in c(PMIN, 2018L)) for (g in group_labels("D1")) {
   }
 } }
 RES <- rbindlist(RES); DESC <- rbindlist(DESC)
+# ---- Perfusion practice per period (isolated arch operations), with a test for trend over the years ----
+dp <- d0[isolated == TRUE & year >= PMIN & year <= P1]
+dp[, periode := cut(year, c(2012, 2016, 2020, 2024), c("2013-2016", "2017-2020", "2021-2024"))]
+dp[, `:=`(temp_known = as.numeric(!is.na(temp_min)), warm28 = fifelse(is.na(temp_min), NA_real_, as.numeric(temp_min > 28)), ca_dur = ca10 * 10, cpb = cpb30 * 30, clamp = clamp30 * 30,
+          ca40 = fifelse(is.na(ca10), NA_real_, as.numeric(ca10 >= 4)))]
+PC <- c(temp_min = "Nadirtemperatuur (C)", ca_dur = "Duur circulatiestilstand (min)", cpb = "ECC-duur (min)", clamp = "Klemtijd (min)")
+PB <- c(temp_known = "Temperatuur geregistreerd", deep = "Diepe hypothermie (<=20 C)", warm28 = "Nadir >28 C", arrest = "Circulatiestilstand", ca40 = "Stilstand >=40 min", hybrid_fet = "FET / hybride")
+PB <- PB[names(PB) %in% names(dp)]
+trend <- function(v, x, lin) tryCatch({ if (uniqueN(x[[v]]) < 2) return(c("-", "-")); m <- suppressWarnings(if (lin) lm(as.formula(paste(v, "~ year")), x) else glm(as.formula(paste(v, "~ year")), binomial, x))
+  r <- clubSandwich::coef_test(m, vcov = "CR2", cluster = x$centrum, test = "Satterthwaite"); r <- r[r$Coef == "year", ]; tq <- qt(.975, r$df_Satt)
+  c(if (lin) sprintf("%+.2f (%+.2f tot %+.2f)", r$beta, r$beta - tq * r$SE, r$beta + tq * r$SE) else sprintf("OR %.2f (%.2f-%.2f)", exp(r$beta), exp(r$beta - tq * r$SE), exp(r$beta + tq * r$SE)), fp(r$p_Satt)) },
+  error = function(e) c("-", "-"))
+PER <- rbindlist(lapply(group_labels("D1"), function(g) { x <- dp[grp == g]
+  rbind(data.table(Groep = g, Kenmerk = "Patienten", t(setNames(as.character(table(x$periode)), levels(x$periode))), `Per jaar` = "", P = ""),
+    rbindlist(lapply(names(PC), function(v) { xx <- x[!is.na(get(v))]; tr <- trend(v, xx, TRUE)
+      data.table(Groep = g, Kenmerk = PC[[v]], t(sapply(levels(x$periode), function(l) { z <- xx[periode == l][[v]]; if (!length(z)) "-" else sprintf("%.1f [%.1f-%.1f]", median(z), quantile(z, .25), quantile(z, .75)) })), `Per jaar` = tr[1], P = tr[2]) })),
+    rbindlist(lapply(names(PB), function(v) { xx <- x[!is.na(get(v))]; tr <- trend(v, xx, FALSE)
+      data.table(Groep = g, Kenmerk = PB[[v]], t(sapply(levels(x$periode), function(l) { z <- xx[periode == l][[v]]; if (!length(z)) "-" else sprintf("%d/%d (%.1f)", sum(z == 1), length(z), 100 * mean(z == 1)) })), `Per jaar` = tr[1], P = tr[2]) }))) }))
+write_out(PER, SUB, "practice_by_period")
 write_out(RES, SUB, "associations_four_ways"); write_out(DESC, SUB, "description")
 pr <- function(x) capture.output(print(x, nrows = 500, row.names = FALSE, class = FALSE))
-out <- c(sprintf("ARTIKEL 3: PERFUSIE EN UITKOMST (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "")
+out <- c(sprintf("ARTIKEL 3: PERFUSIE EN UITKOMST (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+         "PERFUSIEPRAKTIJK PER PERIODE (geisoleerde boogoperaties; trend per jaar, CR2)", pr(PER), "")
 for (V in seq_along(VARIANTS)) {
   out <- c(out, strrep("=", 120), VARIANTS[[V]]$name, strrep("=", 120), "", "0. Beschrijving", pr(DESC[Analyse == V, !"Analyse"]), "")
   for (per in unique(RES$Periode)) for (g in unique(RES$Groep)) {
