@@ -128,9 +128,11 @@ write_out(PER, SUB, "practice_by_period")
 # ---- Variation between centres (centres with >= 10 patients; lowest, median and highest centre value) ----
 VAR <- rbindlist(lapply(group_labels("D1"), function(g) { x <- dp[grp == g]
   rbind(rbindlist(lapply(names(PC), function(v) { z <- x[!is.na(get(v)), .(n = .N, val = as.numeric(median(get(v)))), by = centrum][n >= 10]
-      data.table(Groep = g, Kenmerk = paste(PC[[v]], "- mediaan per centrum"), Centra = nrow(z), Laagste = sprintf("%.1f", min(z$val)), Mediaan = sprintf("%.1f", median(z$val)), Hoogste = sprintf("%.1f", max(z$val))) })),
+      pv <- tryCatch(kruskal.test(x[!is.na(get(v))][[v]], factor(x[!is.na(get(v))]$centrum))$p.value, error = function(e) NA_real_)
+      data.table(Groep = g, Kenmerk = paste(PC[[v]], "- mediaan per centrum"), Centra = nrow(z), Laagste = sprintf("%.1f", min(z$val)), Mediaan = sprintf("%.1f", median(z$val)), Hoogste = sprintf("%.1f", max(z$val)), `P verschil tussen centra` = fp(pv)) })),
     rbindlist(lapply(setdiff(names(PB), "temp_known"), function(v) { z <- x[!is.na(get(v)), .(n = .N, val = 100 * mean(get(v))), by = centrum][n >= 10]
-      data.table(Groep = g, Kenmerk = paste(PB[[v]], "- % per centrum"), Centra = nrow(z), Laagste = sprintf("%.0f%%", min(z$val)), Mediaan = sprintf("%.0f%%", median(z$val)), Hoogste = sprintf("%.0f%%", max(z$val))) }))) }))
+      pv <- tryCatch(suppressWarnings(chisq.test(table(x[!is.na(get(v))]$centrum, x[!is.na(get(v))][[v]]))$p.value), error = function(e) NA_real_)
+      data.table(Groep = g, Kenmerk = paste(PB[[v]], "- % per centrum"), Centra = nrow(z), Laagste = sprintf("%.0f%%", min(z$val)), Mediaan = sprintf("%.0f%%", median(z$val)), Hoogste = sprintf("%.0f%%", max(z$val)), `P verschil tussen centra` = fp(pv)) }))) }))
 write_out(VAR, SUB, "variation_between_centres")
 # ---- Crude outcomes by temperature category and by duration of circulatory arrest ----
 CO <- c(opmort = "Operatieve sterfte", d1y = "Eenjaarssterfte", stroke_def = "Beroerte met restverschijnselen", renal = "Nierfalen", gi = "GI-complicatie", vent24 = "Beademing >24 uur")
@@ -142,7 +144,10 @@ dp[, tk := factor(fifelse(is.na(temp_min), "Temperatuur niet geregistreerd", "Te
 cell <- function(z) { z <- z[!is.na(z)]; if (!length(z)) "-" else sprintf("%d/%d (%.1f)", sum(z == 1), length(z), 100 * mean(z == 1)) }
 crude <- function(by) rbindlist(lapply(group_labels("D1"), function(g) { x <- dp[grp == g & !is.na(get(by))]; if (!nrow(x)) return(NULL)
   r <- x[, c(.(n = .N), lapply(names(CO), function(v) cell(get(v)[year <= end_of(v)]))), by = by][order(get(by))]
-  setnames(r, c("Categorie", "n", unname(CO))); cbind(Groep = g, r) }))
+  setnames(r, c("Categorie", "n", unname(CO))); r[, Categorie := as.character(Categorie)][, n := as.character(n)]
+  pr_ <- as.data.table(c(list(Categorie = "P (chi2)", n = ""), setNames(lapply(names(CO), function(v) { xx <- x[!is.na(get(v)) & year <= end_of(v)]
+    fp(tryCatch(suppressWarnings(chisq.test(table(droplevels(factor(xx[[by]])), xx[[v]]))$p.value), error = function(e) NA_real_)) }), unname(CO))))
+  cbind(Groep = g, rbind(r, pr_)) }))
 CR_T <- crude("tcat"); CR_A <- crude("acat")
 write_out(CR_T, SUB, "crude_outcomes_by_temperature"); write_out(CR_A, SUB, "crude_outcomes_by_arrest_duration")
 # ---- Patients with and without a recorded temperature ----
@@ -151,7 +156,12 @@ TK <- rbindlist(lapply(group_labels("D1"), function(g) { x <- dp[grp == g]
              `EuroSCORE II` = sprintf("%.1f [%.1f-%.1f]", median(euroscore2, na.rm = TRUE), quantile(euroscore2, .25, na.rm = TRUE), quantile(euroscore2, .75, na.rm = TRUE)),
              Circulatiestilstand = cell(arrest), `Operatieve sterfte` = cell(opmort), Eenjaarssterfte = cell(d1y[year <= end_of("d1y")]),
              `2013-2016` = sum(periode == "2013-2016"), `2017-2020` = sum(periode == "2017-2020"), `2021-2024` = sum(periode == "2021-2024")), by = .(Temperatuur = tk)][order(Temperatuur)]
-  cbind(Groep = g, r) }))
+  pw <- function(v) fp(tryCatch(wilcox.test(x[[v]] ~ x$tk)$p.value, error = function(e) NA_real_))
+  pq <- function(y, sub = rep(TRUE, nrow(x))) fp(tryCatch(suppressWarnings(chisq.test(table(x$tk[sub], y[sub]))$p.value), error = function(e) NA_real_))
+  r[, Temperatuur := as.character(Temperatuur)][, n := as.character(n)]
+  pr_ <- data.table(Temperatuur = "P", n = "", Leeftijd = pw("age"), `EuroSCORE II` = pw("euroscore2"), Circulatiestilstand = pq(x$arrest), `Operatieve sterfte` = pq(x$opmort),
+                    Eenjaarssterfte = pq(x$d1y, x$year <= end_of("d1y")), `2013-2016` = pq(as.character(x$periode)), `2017-2020` = "", `2021-2024` = "")
+  cbind(Groep = g, rbind(r[, `:=`(`2013-2016` = as.character(`2013-2016`), `2017-2020` = as.character(`2017-2020`), `2021-2024` = as.character(`2021-2024`))], pr_)) }))
 write_out(TK, SUB, "temperature_recorded_or_not")
 # ---- Curves: case-mix standardised mortality (%) against nadir temperature and against arrest duration ----
 # Restricted cubic spline (3 knots); adjusted for age, sex, logit EuroSCORE II and previous cardiac surgery; once with the centre
@@ -167,7 +177,7 @@ std_curve <- function(x, v, xv, kn, at, fe) { B <- rcs_basis(x[[xv]], kn); x <- 
   vapply(at, function(a) { nd <- copy(x); Bn <- rcs_basis(rep(a, nrow(nd)), kn); nd[, (colnames(Bn)) := as.data.table(Bn)]; mean(predict(m, nd, type = "response")) }, 0) }
 CM <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte"); CM <- CM[names(CM) %in% names(dp)]
 CX <- list(temp_min = list("Nadirtemperatuur (C)", seq(16, 32, 2)), ca_dur = list("Duur circulatiestilstand (min)", seq(10, 80, 10)))
-CUR <- list()
+CUR <- list(); CURP <- list()
 for (g in group_labels("D1")) for (xv in names(CX)) for (v in names(CM)) {
   x <- dp[grp == g & !is.na(get(xv)) & !is.na(get(v)) & year <= end_of(v)]
   x <- x[complete.cases(x[, intersect(c(all.vars(as.formula(paste("~", paste(BASE, collapse = " + ")))), "centrum"), names(x)), with = FALSE])]
@@ -177,6 +187,13 @@ for (g in group_labels("D1")) for (xv in names(CX)) for (v in names(CM)) {
   log_msg("Curve: ", g, " / ", xv, " / ", v, " (", B_CURVE, " bootstrap replicates)")
   idx <- split(seq_len(nrow(x)), x$centrum)
   for (fe in c(FALSE, TRUE)) { est <- tryCatch(std_curve(x, v, xv, kn, at, fe), error = function(e) rep(NA_real_, length(at)))
+    pp <- tryCatch({ Bx <- rcs_basis(x[[xv]], kn); xm <- copy(x)[, (colnames(Bx)) := as.data.table(Bx)]
+      mm <- suppressWarnings(glm(as.formula(paste(v, "~", paste(c(colnames(Bx), keep(BASE, xm), if (fe) "factor(centrum)"), collapse = " + "))), binomial, xm))
+      Vm <- clubSandwich::vcovCR(mm, cluster = xm$centrum, type = "CR2")
+      c(clubSandwich::Wald_test(mm, constraints = clubSandwich::constrain_zero(colnames(Bx)), vcov = Vm, test = "HTZ")$p_val,
+        clubSandwich::Wald_test(mm, constraints = clubSandwich::constrain_zero(colnames(Bx)[-1]), vcov = Vm, test = "HTZ")$p_val) }, error = function(e) c(NA_real_, NA_real_))
+    CURP[[length(CURP) + 1]] <- data.table(Groep = g, Blootstelling = CX[[xv]][[1]], Uitkomst = CM[[v]], Analyse = if (fe) "Binnen centrum" else "Patienten (centrum genegeerd)",
+      n = nrow(x), Events = sum(x[[v]] == 1), `P verband` = fp(pp[1]), `P niet-lineair` = fp(pp[2]))
     bs <- t(vapply(seq_len(B_CURVE), function(i) { rows <- unlist(idx[sample(names(idx), length(idx), replace = TRUE)], use.names = FALSE); xb <- x[rows]
       tryCatch(std_curve(xb, v, xv, kn, at, fe), error = function(e) rep(NA_real_, length(at))) }, numeric(length(at))))
     CUR[[length(CUR) + 1]] <- data.table(Groep = g, Blootstelling = CX[[xv]][[1]], Uitkomst = CM[[v]], Analyse = if (fe) "Binnen centrum" else "Patienten (centrum genegeerd)",
@@ -184,6 +201,7 @@ for (g in group_labels("D1")) for (xv in names(CX)) for (v in names(CM)) {
       `95%-interval` = sprintf("%.1f-%.1f", 100 * apply(bs, 2, quantile, .025, na.rm = TRUE), 100 * apply(bs, 2, quantile, .975, na.rm = TRUE))) }
 }
 CUR <- rbindlist(CUR); if (nrow(CUR)) write_out(CUR, SUB, "curves_standardised_mortality")
+CURP <- rbindlist(CURP); if (nrow(CURP)) write_out(CURP, SUB, "curves_p_values")
 CURW <- if (nrow(CUR)) dcast(CUR[, .(Groep, Blootstelling, Analyse, Waarde, Uitkomst, cel = paste0(`Sterfte %`, " (", `95%-interval`, ")"))],
                              Groep + Blootstelling + Analyse + Waarde ~ Uitkomst, value.var = "cel")[, c("Groep", "Blootstelling", "Analyse", "Waarde", intersect(unname(CM), unique(CUR$Uitkomst))), with = FALSE] else NULL
 write_out(RES, SUB, "associations_four_ways"); write_out(DESC, SUB, "description")
@@ -194,7 +212,8 @@ out <- c(sprintf("ARTIKEL 3: PERFUSIE EN UITKOMST (D1) - %s", format(Sys.time(),
          "C. RUWE UITKOMSTEN PER TEMPERATUURCATEGORIE, 2013-2024: n/N (%)", pr(CR_T), "",
          "D. RUWE UITKOMSTEN PER DUUR VAN DE CIRCULATIESTILSTAND, 2013-2024: n/N (%)", pr(CR_A), "",
          "E. PATIENTEN MET EN ZONDER GEREGISTREERDE TEMPERATUUR, 2013-2024", pr(TK), "",
-         "F. CURVES: GESTANDAARDISEERDE STERFTE % (95%-INTERVAL) NAAR TEMPERATUUR EN DUUR VAN DE STILSTAND, 2013-2024", if (is.null(CURW)) "(geen rijen)" else pr(CURW), "")
+         "F. CURVES: GESTANDAARDISEERDE STERFTE % (95%-INTERVAL) NAAR TEMPERATUUR EN DUUR VAN DE STILSTAND, 2013-2024", if (is.null(CURW)) "(geen rijen)" else pr(CURW), "",
+         "G. CURVES: P-WAARDEN (CR2; verband = enig verband met de sterfte; niet-lineair = afwijking van een rechte lijn)", if (nrow(CURP)) pr(CURP) else "(geen rijen)", "")
 for (V in seq_along(VARIANTS)) {
   out <- c(out, strrep("=", 120), VARIANTS[[V]]$name, strrep("=", 120), "", "0. Beschrijving", pr(DESC[Analyse == V, !"Analyse"]), "")
   for (per in unique(RES$Periode)) for (g in unique(RES$Groep)) {
