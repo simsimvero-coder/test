@@ -117,16 +117,50 @@ trend <- function(v, x, lin) tryCatch({ if (uniqueN(x[[v]]) < 2) return(c("-", "
   c(if (lin) sprintf("%+.2f (%+.2f tot %+.2f)", r$beta, r$beta - tq * r$SE, r$beta + tq * r$SE) else sprintf("OR %.2f (%.2f-%.2f)", exp(r$beta), exp(r$beta - tq * r$SE), exp(r$beta + tq * r$SE)), fp(r$p_Satt)) },
   error = function(e) c("-", "-"))
 PER <- rbindlist(lapply(group_labels("D1"), function(g) { x <- dp[grp == g]
-  rbind(data.table(Groep = g, Kenmerk = "Patienten", t(setNames(as.character(table(x$periode)), levels(x$periode))), `Per jaar` = "", P = ""),
+  rbind(data.table(Groep = g, Kenmerk = "Patienten", `2013-2024` = as.character(nrow(x)), t(setNames(as.character(table(x$periode)), levels(x$periode))), `Per jaar` = "", P = ""),
     rbindlist(lapply(names(PC), function(v) { xx <- x[!is.na(get(v))]; tr <- trend(v, xx, TRUE)
-      data.table(Groep = g, Kenmerk = PC[[v]], t(sapply(levels(x$periode), function(l) { z <- xx[periode == l][[v]]; if (!length(z)) "-" else sprintf("%.1f [%.1f-%.1f]", median(z), quantile(z, .25), quantile(z, .75)) })), `Per jaar` = tr[1], P = tr[2]) })),
+      data.table(Groep = g, Kenmerk = PC[[v]], `2013-2024` = sprintf("%.1f [%.1f-%.1f]", median(xx[[v]]), quantile(xx[[v]], .25), quantile(xx[[v]], .75)),
+                 t(sapply(levels(x$periode), function(l) { z <- xx[periode == l][[v]]; if (!length(z)) "-" else sprintf("%.1f [%.1f-%.1f]", median(z), quantile(z, .25), quantile(z, .75)) })), `Per jaar` = tr[1], P = tr[2]) })),
     rbindlist(lapply(names(PB), function(v) { xx <- x[!is.na(get(v))]; tr <- trend(v, xx, FALSE)
-      data.table(Groep = g, Kenmerk = PB[[v]], t(sapply(levels(x$periode), function(l) { z <- xx[periode == l][[v]]; if (!length(z)) "-" else sprintf("%d/%d (%.1f)", sum(z == 1), length(z), 100 * mean(z == 1)) })), `Per jaar` = tr[1], P = tr[2]) }))) }))
+      data.table(Groep = g, Kenmerk = PB[[v]], `2013-2024` = sprintf("%d/%d (%.1f)", sum(xx[[v]] == 1), nrow(xx), 100 * mean(xx[[v]] == 1)),
+                 t(sapply(levels(x$periode), function(l) { z <- xx[periode == l][[v]]; if (!length(z)) "-" else sprintf("%d/%d (%.1f)", sum(z == 1), length(z), 100 * mean(z == 1)) })), `Per jaar` = tr[1], P = tr[2]) }))) }))
 write_out(PER, SUB, "practice_by_period")
+# ---- Variation between centres (centres with >= 10 patients; lowest, median and highest centre value) ----
+VAR <- rbindlist(lapply(group_labels("D1"), function(g) { x <- dp[grp == g]
+  rbind(rbindlist(lapply(names(PC), function(v) { z <- x[!is.na(get(v)), .(n = .N, val = as.numeric(median(get(v)))), by = centrum][n >= 10]
+      data.table(Groep = g, Kenmerk = paste(PC[[v]], "- mediaan per centrum"), Centra = nrow(z), Laagste = sprintf("%.1f", min(z$val)), Mediaan = sprintf("%.1f", median(z$val)), Hoogste = sprintf("%.1f", max(z$val))) })),
+    rbindlist(lapply(setdiff(names(PB), "temp_known"), function(v) { z <- x[!is.na(get(v)), .(n = .N, val = 100 * mean(get(v))), by = centrum][n >= 10]
+      data.table(Groep = g, Kenmerk = paste(PB[[v]], "- % per centrum"), Centra = nrow(z), Laagste = sprintf("%.0f%%", min(z$val)), Mediaan = sprintf("%.0f%%", median(z$val)), Hoogste = sprintf("%.0f%%", max(z$val))) }))) }))
+write_out(VAR, SUB, "variation_between_centres")
+# ---- Crude outcomes by temperature category and by duration of circulatory arrest ----
+CO <- c(opmort = "Operatieve sterfte", d1y = "Eenjaarssterfte", stroke_def = "Beroerte met restverschijnselen", renal = "Nierfalen", gi = "GI-complicatie", vent24 = "Beademing >24 uur")
+CO <- CO[names(CO) %in% names(dp)]
+dp[, tcat := cut(temp_min, c(-Inf, 20, 24, 28, Inf), c("<=20 C", "20.1-24 C", "24.1-28 C", ">28 C"))]
+dp[, acat := fifelse(arrest == 0, "Geen stilstand", as.character(cut(ca_dur, c(0, 19.999, 29.999, 39.999, 59.999, Inf), c("<20 min", "20-29 min", "30-39 min", "40-59 min", ">=60 min"))))]
+dp[, acat := factor(acat, c("Geen stilstand", "<20 min", "20-29 min", "30-39 min", "40-59 min", ">=60 min"))]
+dp[, tk := factor(fifelse(is.na(temp_min), "Temperatuur niet geregistreerd", "Temperatuur geregistreerd"))]
+cell <- function(z) { z <- z[!is.na(z)]; if (!length(z)) "-" else sprintf("%d/%d (%.1f)", sum(z == 1), length(z), 100 * mean(z == 1)) }
+crude <- function(by) rbindlist(lapply(group_labels("D1"), function(g) { x <- dp[grp == g & !is.na(get(by))]; if (!nrow(x)) return(NULL)
+  r <- x[, c(.(n = .N), lapply(names(CO), function(v) cell(get(v)[year <= end_of(v)]))), by = by][order(get(by))]
+  setnames(r, c("Categorie", "n", unname(CO))); cbind(Groep = g, r) }))
+CR_T <- crude("tcat"); CR_A <- crude("acat")
+write_out(CR_T, SUB, "crude_outcomes_by_temperature"); write_out(CR_A, SUB, "crude_outcomes_by_arrest_duration")
+# ---- Patients with and without a recorded temperature ----
+TK <- rbindlist(lapply(group_labels("D1"), function(g) { x <- dp[grp == g]
+  r <- x[, .(n = .N, Leeftijd = sprintf("%.0f [%.0f-%.0f]", median(age, na.rm = TRUE), quantile(age, .25, na.rm = TRUE), quantile(age, .75, na.rm = TRUE)),
+             `EuroSCORE II` = sprintf("%.1f [%.1f-%.1f]", median(euroscore2, na.rm = TRUE), quantile(euroscore2, .25, na.rm = TRUE), quantile(euroscore2, .75, na.rm = TRUE)),
+             Circulatiestilstand = cell(arrest), `Operatieve sterfte` = cell(opmort), Eenjaarssterfte = cell(d1y[year <= end_of("d1y")]),
+             `2013-2016` = sum(periode == "2013-2016"), `2017-2020` = sum(periode == "2017-2020"), `2021-2024` = sum(periode == "2021-2024")), by = .(Temperatuur = tk)][order(Temperatuur)]
+  cbind(Groep = g, r) }))
+write_out(TK, SUB, "temperature_recorded_or_not")
 write_out(RES, SUB, "associations_four_ways"); write_out(DESC, SUB, "description")
 pr <- function(x) capture.output(print(x, nrows = 500, row.names = FALSE, class = FALSE))
 out <- c(sprintf("ARTIKEL 3: PERFUSIE EN UITKOMST (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
-         "PERFUSIEPRAKTIJK PER PERIODE (geisoleerde boogoperaties; trend per jaar, CR2)", pr(PER), "")
+         "A. PERFUSIEPRAKTIJK 2013-2024 EN PER PERIODE (geisoleerde boogoperaties; trend per jaar, CR2)", pr(PER), "",
+         "B. VARIATIE TUSSEN CENTRA, 2013-2024", pr(VAR), "",
+         "C. RUWE UITKOMSTEN PER TEMPERATUURCATEGORIE, 2013-2024: n/N (%)", pr(CR_T), "",
+         "D. RUWE UITKOMSTEN PER DUUR VAN DE CIRCULATIESTILSTAND, 2013-2024: n/N (%)", pr(CR_A), "",
+         "E. PATIENTEN MET EN ZONDER GEREGISTREERDE TEMPERATUUR, 2013-2024", pr(TK), "")
 for (V in seq_along(VARIANTS)) {
   out <- c(out, strrep("=", 120), VARIANTS[[V]]$name, strrep("=", 120), "", "0. Beschrijving", pr(DESC[Analyse == V, !"Analyse"]), "")
   for (per in unique(RES$Periode)) for (g in unique(RES$Groep)) {
