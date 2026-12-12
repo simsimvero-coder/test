@@ -32,10 +32,19 @@ if (!file.exists(file.path("R", "00_config.R"))) {            # started with sou
 }
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages({ library(data.table); library(splines) })
-SUB <- "temp_within_centre"; options(width = 230)
+# Paper 3 main settings (ARCH_A3=1): isolated arch operations (without concomitant CABG or mitral, tricuspid or pulmonary
+# valve surgery; aortic valve surgery allowed) and adjustment for age, sex, logit EuroSCORE II and previous cardiac surgery only.
+A3 <- identical(Sys.getenv("ARCH_A3", "0"), "1")
+a3_isolated <- function(d) { miss <- setdiff(c("conc_cabg", "mklepchir", "tklepchir", "pklepchir"), names(d))
+  if (length(miss)) stop("ARCH_A3: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written.")
+  is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
+  d[!(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir))] }
+YEAR <- if (A3) NULL else "year_c"
+SUB <- if (A3) "temp_within_centre_isolated" else "temp_within_centre"; options(width = 230)
 log_msg("Start temp_binnen_centrum")
 specs <- load_derived("specs.rds")
 d0 <- copy(analysis_datasets()[[1]])[!is.na(acute) & !is.na(temp_min)]
+if (A3) d0 <- a3_isolated(d0)
 d0[, centrum := as.character(centrum)]
 d0[, `:=`(arrest = as.integer(circ_arrest_b), tlow2 = -temp_min / 2, cpb = fifelse(ecc_min > 0, ecc_min, NA_real_),
           clamp = fifelse(aox_min > 0, aox_min, NA_real_), ca_dur = fifelse(circ_arrest_b == 1 & ca_min > 0, ca_min, NA_real_))]
@@ -87,11 +96,11 @@ for (g in names(GR)) {
   bin <- c(arrest = "Circulatory arrest", hybrid_fet = "FET / hybrid", desc_inv = "Descending aorta", root_inv = "Root",
            prior_cs = "Previous cardiac surgery", if (g == "All") c(acute = "Acute presentation"))
   for (v in names(cont)) { x <- d[!is.na(get(v))]; if (nrow(x) < 50) next
-    f <- as.formula(paste(v, "~ tlow2 + year_c + factor(centrum)")); r <- cr2(f, x, "tlow2", "gaussian")
+    f <- as.formula(paste(v, "~", paste(c("tlow2", YEAR, "factor(centrum)"), collapse = " + "))); r <- cr2(f, x, "tlow2", "gaussian")
     B[[length(B) + 1]] <- data.table(group = g, characteristic = cont[[v]], n = nrow(x), measure = if (v == "log_es2") "ratio" else "difference",
                                      per_2C_colder_within_centre = ci(r, ex = v == "log_es2", dig = if (v == "log_es2") 2 else 1), p = signif(r$p, 3), df = round(r$df, 1)) }
   for (v in names(bin)) { if (!v %in% names(d)) next; x <- d[!is.na(get(v))]; if (min(table(factor(x[[v]], 0:1))) < 10) next
-    f <- as.formula(paste(v, "~ tlow2 + year_c + factor(centrum)")); r <- cr2(f, x, "tlow2")
+    f <- as.formula(paste(v, "~", paste(c("tlow2", YEAR, "factor(centrum)"), collapse = " + "))); r <- cr2(f, x, "tlow2")
     B[[length(B) + 1]] <- data.table(group = g, characteristic = bin[[v]], n = nrow(x), measure = "odds ratio",
                                      per_2C_colder_within_centre = ci(r), p = signif(r$p, 3), df = round(r$df, 1)) }
   # ---- C. within-centre temperature and outcome, without and with arrest ----
@@ -109,7 +118,7 @@ for (g in names(GR)) {
         informative_centres = informative(xx, v), adjustment = s, or_per_2C_colder = ci(r), p = signif(r$p, 3), df = round(r$df, 1)) }
   }
   # ---- D. stepwise: what remains of the within-centre association ----
-  m1 <- keep(c("year_c", covar_terms(COVARS_M1, specs), if (g == "All") "acute"), d)
+  m1 <- keep(c(YEAR, covar_terms(COVARS_M1, specs), if (g == "All") "acute"), d)
   for (v in names(OUTS)) {
     x <- d[!is.na(get(v)) & year <= end_of(v) & !is.na(arrest)]; if (sum(x[[v]] == 1) < 20) next
     steps <- list("0 centre only" = "factor(centrum)", "1 + case mix" = c("factor(centrum)", m1), "2 + procedure" = c("factor(centrum)", m1, keep(PROC, x)),

@@ -56,7 +56,16 @@ source(file.path("R", "00_config.R")); source(file.path("R", "functions.R"))
 suppressMessages({ library(data.table); library(splines); library(survival); library(ggplot2) })
 cat("Projectmap:", getwd(), "\nGebruikt cohort: data/derived/cohort.rds, gemaakt op",
     format(file.mtime(file.path(CONFIG$derived_dir, "cohort.rds")), "%Y-%m-%d %H:%M"), "\n")
-SUB <- paste0("temperature_outcome_", group_def())
+# Paper 3 main settings (ARCH_A3=1): isolated arch operations (without concomitant CABG or mitral, tricuspid or pulmonary
+# valve surgery; aortic valve surgery allowed) and adjustment for age, sex, logit EuroSCORE II and previous cardiac surgery only.
+A3 <- identical(Sys.getenv("ARCH_A3", "0"), "1")
+a3_isolated <- function(d) { miss <- setdiff(c("conc_cabg", "mklepchir", "tklepchir", "pklepchir"), names(d))
+  if (length(miss)) stop("ARCH_A3: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written.")
+  is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
+  d[!(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir))] }
+YEAR <- if (A3) NULL else "year_c"
+VOL <- if (A3) NULL else "vol10"; VOLB <- if (A3) NULL else "volb10"
+SUB <- paste0("temperature_outcome_", group_def(), if (A3) "_isolated" else "")
 options(width = 250)
 B_BOOT <- as.integer(Sys.getenv("ARCH_TEMP_BOOT", "200"))
 set.seed(CONFIG$seed)
@@ -77,6 +86,7 @@ prep <- function(d) {
   d
 }
 co <- prep(load_derived("cohort.rds"))
+if (A3) co <- a3_isolated(co)
 co[, grp := group_of(co)]
 G <- setNames(lapply(group_labels(), function(g) co[grp %in% g]), group_labels())
 for (g in names(G)) {                       # centre-year volume in the same group
@@ -93,7 +103,7 @@ end_of <- function(v) if (v == "d1y") CONFIG$d1y_last_year else max(CONFIG$study
 safe <- function(expr, what) tryCatch(expr, error = function(e) { log_msg("  skipped (", what, "): ", conditionMessage(e)); NULL })
 keep_terms <- function(t, d) t[vapply(t, function(x) { v <- all.vars(as.formula(paste("~", x)))
   all(v %in% names(d)) && all(vapply(v, function(z) uniqueN(d[[z]][!is.na(d[[z]])]) > 1, logical(1))) }, logical(1))]
-base_terms <- function(d) keep_terms(c("year_c", covar_terms(COVARS_M1, specs), "salvage", "acute_dissection",
+base_terms <- function(d) if (A3) keep_terms(covar_terms(COVARS_M1, specs), d) else keep_terms(c("year_c", covar_terms(COVARS_M1, specs), "salvage", "acute_dissection",
                                        "root_inv", "desc_inv", "conc_valve", "conc_cabg", "hybrid_fet"), d)
 cc_rows <- function(d, f) d[complete.cases(d[, intersect(all.vars(f), names(d)), with = FALSE])]
 fm <- function(v, rhs) as.formula(paste(v, "~", paste(rhs, collapse = " + ")), env = globalenv())
@@ -143,12 +153,12 @@ for (g in names(G)) for (v in names(OUTS)) for (from in c(2013, 2018)) {
   d <- dsub(g, v, from)[!is.na(temp4)]
   if (sum(d[[v]] == 1) < 20) next
   log_msg("B ", g, " / ", v, " / from ", from)
-  f1 <- fm(v, c("temp4", base_terms(d), "vol10", "factor(centrum)")); d1 <- cc_rows(d, f1)
+  f1 <- fm(v, c("temp4", base_terms(d), VOL, "factor(centrum)")); d1 <- cc_rows(d, f1)
   r <- safe(cr2(suppressWarnings(glm(f1, binomial, d1)), d1, "^temp4"), paste("B M1", g, v))
   if (!is.null(r)) B[[length(B) + 1]] <- cbind(group = g, outcome = v, from = from, model = "1. centre fixed + volume (CR2)", n = nrow(d1), events = sum(d1[[v]] == 1), r,
                                                centres = uniqueN(d1$centrum), centres_informative = informative(d1, sub("^temp4", "", r$term)))
   if (from == 2013) {
-    f2 <- fm(v, c("temp4", base_terms(d), "volb10", "(1 | centrum)")); d2 <- cc_rows(d, f2)
+    f2 <- fm(v, c("temp4", base_terms(d), VOLB, "(1 | centrum)")); d2 <- cc_rows(d, f2)
     r <- safe({ m <- lme4::glmer(f2, d2, binomial, control = lme4::glmerControl(optimizer = "bobyqa", calc.derivs = FALSE))
                 cf <- summary(m)$coefficients; k <- grep("^temp4", rownames(cf), value = TRUE)
                 data.table(term = k, or = exp(cf[k, 1]), lower = exp(cf[k, 1] - 1.96 * cf[k, 2]), upper = exp(cf[k, 1] + 1.96 * cf[k, 2]), p = cf[k, 4]) },
@@ -162,7 +172,7 @@ write_out(B, SUB, "B_temperature_category_outcome")
 # Long-term survival
 BC <- rbindlist(lapply(names(G), function(g) safe({
   d <- G[[g]][!is.na(time_d) & !is.na(status) & !is.na(temp4)][, t_years := pmax(time_d, .5) / 365.25]
-  f <- as.formula(paste("Surv(t_years, status) ~", paste(c("temp4", base_terms(d), "vol10", "strata(centrum)"), collapse = " + ")))
+  f <- as.formula(paste("Surv(t_years, status) ~", paste(c("temp4", base_terms(d), VOL, "strata(centrum)"), collapse = " + ")))
   d <- cc_rows(d, f); m <- coxph(f, d, cluster = centrum); s <- summary(m)$coefficients; k <- grep("^temp4", rownames(s), value = TRUE)
   data.table(group = g, contrast = paste(sub("^temp4", "", k), "vs high-moderate"), n = m$n, deaths = m$nevent,
              hr = exp(s[k, "coef"]), lower = exp(s[k, "coef"] - 1.96 * s[k, "robust se"]), upper = exp(s[k, "coef"] + 1.96 * s[k, "robust se"]),
@@ -178,9 +188,9 @@ for (g in names(G)) for (v in names(OUTS)) {
   log_msg("C ", g, " / ", v)
   kn <- unique(as.numeric(quantile(d$temp_min, c(.10, .50, .90)))); if (length(kn) < 3) next
   Bm <- rcs_basis(d$temp_min, kn); d[, (colnames(Bm)) := as.data.table(Bm)]; bn <- colnames(Bm)
-  f <- fm(v, c(bn, base_terms(d), "vol10", "factor(centrum)")); dd <- cc_rows(d, f)
+  f <- fm(v, c(bn, base_terms(d), VOL, "factor(centrum)")); dd <- cc_rows(d, f)
   r <- safe({
-    m <- suppressWarnings(glm(f, binomial, dd)); ml <- suppressWarnings(glm(fm(v, c("tlow2", base_terms(dd), "vol10", "factor(centrum)")), binomial, dd))
+    m <- suppressWarnings(glm(f, binomial, dd)); ml <- suppressWarnings(glm(fm(v, c("tlow2", base_terms(dd), VOL, "factor(centrum)")), binomial, dd))
     V <- clubSandwich::vcovCR(m, cluster = dd$centrum, type = "CR2")
     w_all <- clubSandwich::Wald_test(m, constraints = clubSandwich::constrain_zero(bn), vcov = V, test = "HTZ")
     w_nl  <- clubSandwich::Wald_test(m, constraints = clubSandwich::constrain_zero(bn[-1]), vcov = V, test = "HTZ")
@@ -200,7 +210,7 @@ for (g in names(G)) for (v in names(OUTS)) {
     # standardised risk curve from the SAME model as the odds ratios (centre fixed effect + volume), v36;
     # band: whole centres resampled
     if (v %in% c("dzh", "d1y", "stroke_def", "renal")) {
-      Xb <- model.matrix(fm(v, c(base_terms(dd), "vol10", "factor(centrum)"))[-2], dd); y <- dd[[v]]; tt <- dd$temp_min
+      Xb <- model.matrix(fm(v, c(base_terms(dd), VOL, "factor(centrum)"))[-2], dd); y <- dd[[v]]; tt <- dd$temp_min
       grid <- seq(quantile(tt, .05), quantile(tt, .95), length.out = 25)
       curve_of <- function(rows) { X <- Xb[rows, , drop = FALSE]
         ft <- suppressWarnings(glm.fit(cbind(X, rcs_basis(tt[rows], kn)), y[rows], family = binomial())); b <- ft$coefficients; b[is.na(b)] <- 0
@@ -224,9 +234,9 @@ for (g in names(G)) for (v in names(OUTS)) {
   d[, caband := cut(ca10 * 10, c(0, 20, 30, 40, 60, Inf), c("<20", "20-29", "30-39", "40-59", ">=60"), right = FALSE)]
   if (sum(d[[v]] == 1) < 30) next
   D1[[length(D1) + 1]] <- d[, .(group = g, outcome = v, n = .N, events = sum(get(v) == 1), pct = 100 * mean(get(v) == 1)), by = .(tstr, caband)][order(tstr, caband)]
-  f <- fm(v, c("ca10:tstr", "tstr", base_terms(d), "vol10", "factor(centrum)")); dd <- cc_rows(d, f)
+  f <- fm(v, c("ca10:tstr", "tstr", base_terms(d), VOL, "factor(centrum)")); dd <- cc_rows(d, f)
   r <- safe({ m <- suppressWarnings(glm(f, binomial, dd)); a <- cr2(m, dd, "ca10")
-    fi <- fm(v, c("ca10", "ca10:tstr", "tstr", base_terms(dd), "vol10", "factor(centrum)")); mi <- suppressWarnings(glm(fi, binomial, dd))
+    fi <- fm(v, c("ca10", "ca10:tstr", "tstr", base_terms(dd), VOL, "factor(centrum)")); mi <- suppressWarnings(glm(fi, binomial, dd))
     pint <- cr2(mi, dd, "^ca10:tstr|^tstr.*:ca10")$p
     data.table(group = g, outcome = v, n = nrow(dd), events = sum(dd[[v]] == 1), stratum = sub(".*tstr", "", a$term),
                or_per_10min = a$or, lower = a$lower, upper = a$upper, p = a$p, p_interaction = pint[1]) }, paste("D", g, v))
@@ -242,7 +252,7 @@ for (g in names(G)) {
   dg <- merge(G[[g]], pref, by = c("centrum", "year"))
   for (v in intersect(c("dzh", "d30", "d1y", "stroke_def", "renal"), names(OUTS))) {
     d <- dg[!is.na(get(v)) & year <= end_of(v) & !is.na(temp_min)]
-    W <- c(base_terms(d), "volb10"); f1 <- as.formula(paste("tlow2 ~", paste(c("zlow2", W), collapse = " + ")), env = globalenv())
+    W <- c(base_terms(d), VOLB); f1 <- as.formula(paste("tlow2 ~", paste(c("zlow2", W), collapse = " + ")), env = globalenv())
     d <- cc_rows(d, update(f1, as.formula(paste(". ~ . +", v)))); if (sum(d[[v]] == 1) < 30 || uniqueN(d$centrum) < 6) next
     r <- safe({
       s1 <- lm(f1, d); fs <- clubSandwich::coef_test(s1, vcov = "CR2", cluster = d$centrum, test = "Satterthwaite"); fs <- fs[fs$Coef == "zlow2", ]
@@ -273,7 +283,7 @@ for (g in names(G)) for (v in names(OUTS)) {
   d <- dsub(g, v)[!is.na(temp_min)]; if (sum(d[[v]] == 1) < 30) next
   d[, tc := mean(tlow2), by = centrum]; d[, tcy := mean(tlow2), by = .(centrum, year)]
   d[, `:=`(t_centre = tc, t_centre_year = tcy - tc, t_patient = tlow2 - tcy)]
-  f <- fm(v, c("t_centre", "t_centre_year", "t_patient", base_terms(d), "volb10")); dd <- cc_rows(d, f)
+  f <- fm(v, c("t_centre", "t_centre_year", "t_patient", base_terms(d), VOLB)); dd <- cc_rows(d, f)
   r <- safe(cr2(suppressWarnings(glm(f, binomial, dd)), dd, "^t_"), paste("F", g, v))
   if (!is.null(r)) F2[[length(F2) + 1]] <- cbind(group = g, outcome = v, n = nrow(dd), events = sum(dd[[v]] == 1), r)
 }
@@ -303,7 +313,7 @@ if ("sacp_group" %in% names(co)) {
   for (v in names(OUTS)) {
     d <- dh0[!is.na(get(v)) & year <= end_of(v) & !is.na(temp4)]; if (sum(d[[v]] == 1) < 20) next
     for (adj in c("without", "with")) {
-      f <- fm(v, c("temp4", if (adj == "with") "sacp_group", base_terms(d), "volb10")); dd <- cc_rows(d, f)
+      f <- fm(v, c("temp4", if (adj == "with") "sacp_group", base_terms(d), VOLB)); dd <- cc_rows(d, f)
       r <- safe(cr2(suppressWarnings(glm(f, binomial, dd)), dd, "^temp4"), paste("H", v, adj))
       if (!is.null(r)) H[[length(H) + 1]] <- cbind(outcome = v, cerebral_perfusion_in_model = adj, n = nrow(dd), events = sum(dd[[v]] == 1), r)
     }

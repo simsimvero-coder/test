@@ -25,10 +25,19 @@
 if (!file.exists(file.path("R", "00_config.R"))) setwd(dirname(file.choose()))
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages({ library(data.table); library(splines) })
-SUB <- "temp_arrest"; options(width = 230)
+# Paper 3 main settings (ARCH_A3=1): isolated arch operations (without concomitant CABG or mitral, tricuspid or pulmonary
+# valve surgery; aortic valve surgery allowed) and adjustment for age, sex, logit EuroSCORE II and previous cardiac surgery only.
+A3 <- identical(Sys.getenv("ARCH_A3", "0"), "1")
+a3_isolated <- function(d) { miss <- setdiff(c("conc_cabg", "mklepchir", "tklepchir", "pklepchir"), names(d))
+  if (length(miss)) stop("ARCH_A3: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written.")
+  is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
+  d[!(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir))] }
+YEAR <- if (A3) NULL else "year_c"
+SUB <- if (A3) "temp_arrest_isolated" else "temp_arrest"; options(width = 230)
 log_msg("Start temp_arrest")
 specs <- load_derived("specs.rds")
 d0 <- copy(analysis_datasets()[[1]])[!is.na(acute)]
+if (A3) d0 <- a3_isolated(d0)
 d0[, centrum := as.character(centrum)]
 CUTS <- c(24, 28)          # two splits: <=24 vs >24 C, and <=28 vs >28 C (mild hypothermia / normothermia)
 d0[, `:=`(arrest = as.integer(circ_arrest_b), tlow2 = -temp_min / 2,
@@ -82,7 +91,7 @@ for (g in names(GR)) {
     # ---- B. cold within no arrest / within arrest, interaction ----
     ev_no <- sum(x[arrest == 0][[v]] == 1)
     if (sum(x[[v]] == 1) >= 20 && ev_no >= 8 && uniqueN(x[arrest == 0, cold]) == 2) for (set in c("case mix", "case mix + centre")) {
-      adj <- keep(c("year_c", covar_terms(COVARS_M1, specs), if (g == "All") "acute"), x); if (set != "case mix") adj <- c(adj, "factor(centrum)")
+      adj <- keep(c(YEAR, covar_terms(COVARS_M1, specs), if (g == "All") "acute"), x); if (set != "case mix") adj <- c(adj, "factor(centrum)")
       f1 <- as.formula(paste(v, "~ cold * arrest +", paste(adj, collapse = " + ")))          # 'cold' = effect without arrest
       f2 <- as.formula(paste(v, "~ cold * noarrest +", paste(adj, collapse = " + ")))        # 'cold' = effect with arrest
       xx <- cc(x, f1); r1 <- cr2(f1, xx, "cold"); r2 <- cr2(f2, xx, "cold"); ri <- cr2(f1, xx, "cold:arrest")
@@ -100,7 +109,7 @@ for (g in names(GR)) {
   }
   # ---- D. CPB time per 2 C lower ----
   for (a in 0:1) { x <- d[arrest == a & !is.na(cpb) & !is.na(temp_min)]; if (nrow(x) < 50) next
-    adj <- keep(c("year_c", covar_terms(COVARS_M1, specs), if (g == "All") "acute", "root_inv", "desc_inv", "conc_valve", "conc_cabg", "hybrid_fet"), x)
+    adj <- keep(c(YEAR, covar_terms(COVARS_M1, specs), if (g == "All") "acute", "root_inv", "desc_inv", "conc_valve", "conc_cabg", "hybrid_fet"), x)
     f <- as.formula(paste("cpb ~ tlow2 +", paste(adj, collapse = " + "))); xx <- cc(x, f)
     r <- tryCatch({ ct <- clubSandwich::coef_test(lm(f, xx), vcov = "CR2", cluster = xx$centrum, test = "Satterthwaite"); ct <- ct[ct$Coef == "tlow2", ]
       tq <- qt(.975, ct$df_Satt); sprintf("%.1f (%.1f to %.1f); P=%.3f", ct$beta, ct$beta - tq * ct$SE, ct$beta + tq * ct$SE, ct$p_Satt) }, error = function(e) "-")
