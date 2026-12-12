@@ -340,14 +340,11 @@ wideB <- function(g, mod, fr) { x <- B[group == g & model == mod & from == fr]; 
   x[, cell := ci(or, lower, upper, p)]; w <- dcast(x, contrast ~ outcome, value.var = "cell"); setcolorder(w, c("contrast", intersect(names(OUTS), names(w)))); pr(w) }
 out <- c(sprintf("Temperature and outcome - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), paste("Groups:", GROUP_DEFS[[group_def()]]),
   "==== 0. Groepsindeling ====", capture.output(print(group_counts(co), row.names = FALSE)), "",
-  "OR (95%-BI); * P < .05 (ongecorrigeerd). Referentie temperatuur: high-moderate (24.1-28 C).",
-  "PRIMAIRE UITKOMST artikel 3: eenjaarssterfte (d1y); primaire analyse: temperatuurcategorie en temperatuur continu, hoofdmodel (B1, C).",
-  "Overige uitkomsten zijn secundair. Secties D-G zijn verkennend; sectie E (instrument) is alleen hypothesevormend.", "",
   "==== A. Praktijk per groep en periode ====", pr(f3(A)), "",
   "==== A2. Ruwe uitkomst (%) per temperatuurcategorie ====",
   pr(dcast(A2[, .(group, temp4, outcome, cell = sprintf("%.1f (%d/%d)", pct, events, n))], group + temp4 ~ outcome, value.var = "cell")), "")
 for (g in names(G)) out <- c(out, sprintf("######################## %s ########################", toupper(g)), "",
-  sprintf("==== %s B1. Temperatuurcategorie -> uitkomst, HOOFDMODEL (centrum vast + volume, CR2), 2013-2024 ====", g), wideB(g, "1. centre fixed + volume (CR2)", 2013), "",
+  sprintf("==== %s B1. Temperatuurcategorie -> uitkomst, HOOFDMODEL (centrum vast%s, CR2), 2013-2024 ====", g, if (A3) "" else " + volume"), wideB(g, "1. centre fixed + volume (CR2)", 2013), "",
   sprintf("==== %s B1b. Hoofdmodel: Satterthwaite-vrijheidsgraden en aantal informatieve centra (>= 5 patienten in de categorie en >= 5 in de referentie) ====", g),
   pr(B[group == g & from == 2013 & grepl("^1\\.", model), .(outcome, contrast, n, events, OR = ci(or, lower, upper, p), p = signif(p, 3),
        df_satterthwaite = round(df_satterthwaite, 1), centres, centres_informative)]), "",

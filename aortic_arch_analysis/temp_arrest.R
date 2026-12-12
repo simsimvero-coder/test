@@ -64,8 +64,8 @@ for (def in names(GROUP_DEFS)) { gg <- group_of(d0, def); for (l in group_labels
 if ("D3 Elective" %in% names(GR)) { GR[["D2/D3 Elective"]] <- GR[["D3 Elective"]]; GR[["D2 Elective"]] <- NULL; GR[["D3 Elective"]] <- NULL }   # same group
 
 S0 <- list(); S0c <- list(); A <- list(); B <- list(); C <- list(); D <- list(); A2 <- list(); A3 <- list(); A3n <- list()
-KOUD_ONDER <- as.numeric(Sys.getenv("ARCH_KOUD", "20")); WARM_BOVEN <- as.numeric(Sys.getenv("ARCH_WARM", "27"))     # cold: nadir < 20 C; warm: nadir > 27 C
-T3LAB <- c(sprintf("koud (<%g C)", KOUD_ONDER), sprintf("midden (%g-%g C)", KOUD_ONDER, WARM_BOVEN), sprintf("warm (>%g C)", WARM_BOVEN))
+KOUD_ONDER <- as.numeric(Sys.getenv("ARCH_KOUD", "20")); WARM_BOVEN <- as.numeric(Sys.getenv("ARCH_WARM", "28"))     # cold: nadir <= 20 C; warm: nadir > 28 C
+T3LAB <- c(sprintf("koud (<=%g C)", KOUD_ONDER), sprintf("midden (>%g-%g C)", KOUD_ONDER, WARM_BOVEN), sprintf("warm (>%g C)", WARM_BOVEN))
 S6LAB <- c(paste("Stilstand,", T3LAB), paste("Geen stilstand,", T3LAB))
 for (g in names(GR)) {
   d <- GR[[g]][!is.na(arrest)]
@@ -122,8 +122,8 @@ for (g in names(GR)) {
                                        or_per_2C_lower = ci(r), p = signif(r$p, 3), df = round(r$df, 1)) }
   }
   }
-  # ---- A3. Strategies with cold = nadir below KOUD_ONDER and warm = nadir above WARM_BOVEN (the rest = middle) ----
-  d[, t3 := fcase(temp_min < KOUD_ONDER, 1L, temp_min > WARM_BOVEN, 3L, !is.na(temp_min), 2L)]
+  # ---- A3. Strategies with cold = nadir at or below KOUD_ONDER and warm = nadir above WARM_BOVEN (the rest = middle) ----
+  d[, t3 := fcase(temp_min <= KOUD_ONDER, 1L, temp_min > WARM_BOVEN, 3L, !is.na(temp_min), 2L)]
   d[, s6 := factor(fifelse(is.na(t3), NA_integer_, (1L - arrest) * 3L + t3), 1:6, S6LAB)]
   A3n[[g]] <- data.table(group = g, kenmerk = c(sprintf("Nadir precies %g C", KOUD_ONDER), sprintf("Nadir precies %g C", WARM_BOVEN), "Temperatuur niet geregistreerd"),
                          n = c(sum(d$temp_min == KOUD_ONDER, na.rm = TRUE), sum(d$temp_min == WARM_BOVEN, na.rm = TRUE), sum(is.na(d$temp_min))))
@@ -158,7 +158,7 @@ for (g in names(GR)) {
   for (a in t0$arrest) tt[, (a) := unlist(lapply(variable, function(vn) as.character(t0[arrest == a][[vn]])))]
   out <- c(out, sprintf("######################## %s ########################", toupper(g)), "",
     "==== 0. Patienten zonder en met circulatoire arrest ====", pr(tt), pr(f3(S0c[group == g, !"group"])), "",
-    sprintf("==== STRATEGIEEN: stilstand ja/nee x koud (<%g C) / midden / warm (>%g C); ruwe uitkomst en gecorrigeerde OR t.o.v. stilstand + koud (CR2) ====", KOUD_ONDER, WARM_BOVEN),
+    sprintf("==== STRATEGIEEN: stilstand ja/nee x koud (<=%g C) / midden / warm (>%g C); ruwe uitkomst en gecorrigeerde OR t.o.v. stilstand + koud (CR2) ====", KOUD_ONDER, WARM_BOVEN),
     pr(if (nrow(A3)) A3[group == g, !"group"] else NULL), pr(A3n[group == g, !"group"]), "",
     unlist(lapply(CUTS, function(ct) c(sprintf("==== A. Vier strategieen bij grens %d C: ruwe uitkomst, n/N ====", ct),
       pr(dcast(A[group == g & cut == ct], g4 ~ outcome, value.var = "cell")),

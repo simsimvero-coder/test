@@ -329,8 +329,8 @@ for (def in names(GROUP_DEFS)) { gg <- group_of(d0, def); for (l in group_labels
 if ("D3 Elective" %in% names(GR)) { GR[["D2/D3 Elective"]] <- GR[["D3 Elective"]]; GR[["D2 Elective"]] <- NULL; GR[["D3 Elective"]] <- NULL }   # same group
 
 S0 <- list(); S0c <- list(); A <- list(); B <- list(); C <- list(); D <- list(); A2 <- list(); A3 <- list(); A3n <- list()
-KOUD_ONDER <- as.numeric(Sys.getenv("ARCH_KOUD", "20")); WARM_BOVEN <- as.numeric(Sys.getenv("ARCH_WARM", "27"))     # cold: nadir < 20 C; warm: nadir > 27 C
-T3LAB <- c(sprintf("koud (<%g C)", KOUD_ONDER), sprintf("midden (%g-%g C)", KOUD_ONDER, WARM_BOVEN), sprintf("warm (>%g C)", WARM_BOVEN))
+KOUD_ONDER <- as.numeric(Sys.getenv("ARCH_KOUD", "20")); WARM_BOVEN <- as.numeric(Sys.getenv("ARCH_WARM", "28"))     # cold: nadir <= 20 C; warm: nadir > 28 C
+T3LAB <- c(sprintf("koud (<=%g C)", KOUD_ONDER), sprintf("midden (>%g-%g C)", KOUD_ONDER, WARM_BOVEN), sprintf("warm (>%g C)", WARM_BOVEN))
 S6LAB <- c(paste("Stilstand,", T3LAB), paste("Geen stilstand,", T3LAB))
 for (g in names(GR)) {
   d <- GR[[g]][!is.na(arrest)]
@@ -387,8 +387,8 @@ for (g in names(GR)) {
                                        or_per_2C_lower = ci(r), p = signif(r$p, 3), df = round(r$df, 1)) }
   }
   }
-  # ---- A3. Strategies with cold = nadir below KOUD_ONDER and warm = nadir above WARM_BOVEN (the rest = middle) ----
-  d[, t3 := fcase(temp_min < KOUD_ONDER, 1L, temp_min > WARM_BOVEN, 3L, !is.na(temp_min), 2L)]
+  # ---- A3. Strategies with cold = nadir at or below KOUD_ONDER and warm = nadir above WARM_BOVEN (the rest = middle) ----
+  d[, t3 := fcase(temp_min <= KOUD_ONDER, 1L, temp_min > WARM_BOVEN, 3L, !is.na(temp_min), 2L)]
   d[, s6 := factor(fifelse(is.na(t3), NA_integer_, (1L - arrest) * 3L + t3), 1:6, S6LAB)]
   A3n[[g]] <- data.table(group = g, kenmerk = c(sprintf("Nadir precies %g C", KOUD_ONDER), sprintf("Nadir precies %g C", WARM_BOVEN), "Temperatuur niet geregistreerd"),
                          n = c(sum(d$temp_min == KOUD_ONDER, na.rm = TRUE), sum(d$temp_min == WARM_BOVEN, na.rm = TRUE), sum(is.na(d$temp_min))))
@@ -423,7 +423,7 @@ for (g in names(GR)) {
   for (a in t0$arrest) tt[, (a) := unlist(lapply(variable, function(vn) as.character(t0[arrest == a][[vn]])))]
   out <- c(out, sprintf("######################## %s ########################", toupper(g)), "",
     "==== 0. Patienten zonder en met circulatoire arrest ====", pr(tt), pr(f3(S0c[group == g, !"group"])), "",
-    sprintf("==== STRATEGIEEN: stilstand ja/nee x koud (<%g C) / midden / warm (>%g C); ruwe uitkomst en gecorrigeerde OR t.o.v. stilstand + koud (CR2) ====", KOUD_ONDER, WARM_BOVEN),
+    sprintf("==== STRATEGIEEN: stilstand ja/nee x koud (<=%g C) / midden / warm (>%g C); ruwe uitkomst en gecorrigeerde OR t.o.v. stilstand + koud (CR2) ====", KOUD_ONDER, WARM_BOVEN),
     pr(if (nrow(A3)) A3[group == g, !"group"] else NULL), pr(A3n[group == g, !"group"]), "",
     unlist(lapply(CUTS, function(ct) c(sprintf("==== A. Vier strategieen bij grens %d C: ruwe uitkomst, n/N ====", ct),
       pr(dcast(A[group == g & cut == ct], g4 ~ outcome, value.var = "cell")),
@@ -933,14 +933,11 @@ wideB <- function(g, mod, fr) { x <- B[group == g & model == mod & from == fr]; 
   x[, cell := ci(or, lower, upper, p)]; w <- dcast(x, contrast ~ outcome, value.var = "cell"); setcolorder(w, c("contrast", intersect(names(OUTS), names(w)))); pr(w) }
 out <- c(sprintf("Temperature and outcome - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), paste("Groups:", GROUP_DEFS[[group_def()]]),
   "==== 0. Groepsindeling ====", capture.output(print(group_counts(co), row.names = FALSE)), "",
-  "OR (95%-BI); * P < .05 (ongecorrigeerd). Referentie temperatuur: high-moderate (24.1-28 C).",
-  "PRIMAIRE UITKOMST artikel 3: eenjaarssterfte (d1y); primaire analyse: temperatuurcategorie en temperatuur continu, hoofdmodel (B1, C).",
-  "Overige uitkomsten zijn secundair. Secties D-G zijn verkennend; sectie E (instrument) is alleen hypothesevormend.", "",
   "==== A. Praktijk per groep en periode ====", pr(f3(A)), "",
   "==== A2. Ruwe uitkomst (%) per temperatuurcategorie ====",
   pr(dcast(A2[, .(group, temp4, outcome, cell = sprintf("%.1f (%d/%d)", pct, events, n))], group + temp4 ~ outcome, value.var = "cell")), "")
 for (g in names(G)) out <- c(out, sprintf("######################## %s ########################", toupper(g)), "",
-  sprintf("==== %s B1. Temperatuurcategorie -> uitkomst, HOOFDMODEL (centrum vast + volume, CR2), 2013-2024 ====", g), wideB(g, "1. centre fixed + volume (CR2)", 2013), "",
+  sprintf("==== %s B1. Temperatuurcategorie -> uitkomst, HOOFDMODEL (centrum vast%s, CR2), 2013-2024 ====", g, if (A3) "" else " + volume"), wideB(g, "1. centre fixed + volume (CR2)", 2013), "",
   sprintf("==== %s B1b. Hoofdmodel: Satterthwaite-vrijheidsgraden en aantal informatieve centra (>= 5 patienten in de categorie en >= 5 in de referentie) ====", g),
   pr(B[group == g & from == 2013 & grepl("^1\\.", model), .(outcome, contrast, n, events, OR = ci(or, lower, upper, p), p = signif(p, 3),
        df_satterthwaite = round(df_satterthwaite, 1), centres, centres_informative)]), "",
