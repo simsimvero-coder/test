@@ -108,15 +108,19 @@ d0[, opmort := any1(dzh, d30)]
 d0[, major_compl := any1(stroke_def, stroke_nodef, renal, gi)]
 d0[, n_compl := rowSums(cbind(any1(stroke_def, stroke_nodef), renal, gi) == 1, na.rm = TRUE)]
 d0[, ftr := fifelse(major_compl %in% 1, opmort, NA_integer_)]
+d0[, `:=`(ftr_dzh = fifelse(major_compl %in% 1, dzh, NA_integer_), ftr_d30 = fifelse(major_compl %in% 1, d30, NA_integer_),
+          ftr_d1y = fifelse(major_compl %in% 1, d1y, NA_integer_))]      # failure to rescue per mortality definition
 N_OPMORT_NA <- sum(is.na(d0$opmort) & d0$year >= 2018)
 log_msg("Operative mortality: ", sum(d0$opmort == 1, na.rm = TRUE), " deaths; not determinable in ", N_OPMORT_NA, " patients from 2018 (left out of that analysis)")
 PRIMARY <- "opmort"    # primary outcome of paper 2 (statistical_analysis_plan_paper2_3.md)
 OUTS   <- c(opmort = "Operative mortality (in hospital or within 30 days)", d1y = "One-year mortality",
             ftr = "Failure to rescue (operative death after major complication)",
+            ftr_dzh = "Failure to rescue (in-hospital death after major complication)", ftr_d30 = "Failure to rescue (30-day death after major complication)",
+            ftr_d1y = "Failure to rescue (one-year death after major complication)",
             dzh = "In-hospital mortality", d30 = "30-day mortality", comp_primary = "Primary composite", major_compl = "Major complication")
 OUTS   <- OUTS[names(OUTS) %in% names(d0)]
-rhs_for <- function(v) if (v == "ftr") paste(rhs, "+ n_compl") else rhs
-end_of <- function(v) if (v == "d1y") min(CONFIG$d1y_last_year, P1) else P1
+rhs_for <- function(v) if (startsWith(v, "ftr")) paste(rhs, "+ n_compl") else rhs
+end_of <- function(v) if (v %in% c("d1y", "ftr_d1y")) min(CONFIG$d1y_last_year, P1) else P1
 safe   <- function(expr, what) tryCatch(expr, error = function(e) { log_msg("  skipped (", what, "): ", conditionMessage(e)); NULL })
 
 # ---- 1. Volume measures --------------------------------------------------------------------
@@ -142,7 +146,7 @@ VOLS <- c(vol_group = "Centre-year volume, same group", vol_mean = "Centre mean 
 
 model_data <- function(gr, v) {
   d <- d0[grp == gr & year <= end_of(v) & !is.na(get(v))]
-  d[complete.cases(d[, c(COVARS_M1, "year_c", "centrum", if (v == "ftr") "n_compl"), with = FALSE])]
+  d[complete.cases(d[, c(COVARS_M1, "year_c", "centrum", if (startsWith(v, "ftr")) "n_compl"), with = FALSE])]
 }
 cr2_term <- function(m, d, term) {
   r <- clubSandwich::coef_test(m, vcov = "CR2", cluster = d$centrum, test = "Satterthwaite")
@@ -436,7 +440,8 @@ PRAC_BIN  <- c(deep = "Deep hypothermia (<=20 C)", circ_arrest_b = "Circulatory 
                hybrid_fet = "Combined open + endovascular (incl. FET)", conc_valve = "Concomitant valve surgery",
                acute_dissection = "Acute aortic dissection", female = "Female sex", prior_cs = "Previous cardiac surgery",
                opmort = "Operative mortality", dzh = "In-hospital mortality", d30 = "30-day mortality", d1y = "One-year mortality", comp_primary = "Primary composite",
-               major_compl = "Major complication", ftr = "Failure to rescue")
+               major_compl = "Major complication", ftr = "Failure to rescue (operative)", ftr_dzh = "Failure to rescue (in hospital)",
+               ftr_d30 = "Failure to rescue (30 days)", ftr_d1y = "Failure to rescue (one year)")
 d0[, deep := fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min <= 20))]
 if (!"acute_dissection" %in% names(d0) && "path3" %in% names(d0)) d0[, acute_dissection := as.integer(path3 == "Acute dissection")]
 cmp_rows <- list(); xinfo <- list()
@@ -467,7 +472,7 @@ for (gr in GRPS) {
     dd <- d[!is.na(get(vname)) & year <= end_of(vname)]; if (uniqueN(dd$side) < 2 || sum(dd[[vname]] == 1) < 5) next
     s <- dd[, .(n = .N, k = sum(get(vname) == 1)), by = side]
     pc <- suppressWarnings(chisq.test(table(dd$side, dd[[vname]]))$p.value)
-    rhs_v <- if (vname %in% c("opmort", "dzh", "d30", "d1y", "comp_primary", "major_compl", "ftr")) paste("+", rhs_for(vname)) else ""
+    rhs_v <- if (vname %in% c("opmort", "dzh", "d30", "d1y", "comp_primary", "major_compl", "ftr", "ftr_dzh", "ftr_d30", "ftr_d1y")) paste("+", rhs_for(vname)) else ""
     fv <- as.formula(paste(vname, "~ side", rhs_v))
     dm <- dd[complete.cases(dd[, intersect(c(all.vars(fv), "centrum"), names(dd)), with = FALSE])]   # v36: model rows = cluster rows
     m <- glm(fv, binomial, dm); stopifnot(nobs(m) == nrow(dm))

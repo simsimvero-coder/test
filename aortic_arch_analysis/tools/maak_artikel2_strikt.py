@@ -78,7 +78,7 @@ for (.i in seq_len(nrow(.na_jobs))) {
 .na_sum <- tryCatch({
   suppressMessages(library(data.table)); .ow <- options(width = 200); rd <- function(...) { f <- file.path(...); if (file.exists(f)) fread(f) else NULL }
   vd <- file.path("results", "complete_case", "volume_isolated_D1"); bd <- file.path("results", "breakpoint_check_isolated")
-  lab <- c(opmort = "Operatieve sterfte", dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", ftr = "Failure to rescue")
+  lab <- c(opmort = "Operatieve sterfte", dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", ftr_dzh = "FTR, ziekenhuissterfte", ftr_d30 = "FTR, 30 dagen", ftr_d1y = "FTR, een jaar", ftr = "FTR, operatieve sterfte")
   VOL <- "Centre-year volume, same group"; f2 <- function(a, b, c) ifelse(is.na(a), "-", sprintf("%.2f (%.2f-%.2f)", a, b, c)); fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
   ord <- function(x) x[order(match(group, c("Acute", "Non-acute", "Elective")), match(outcome, names(lab)))]
   pr <- function(x) if (is.null(x) || !nrow(x)) "(nog niet beschikbaar)" else capture.output(print(x, nrows = 200, row.names = FALSE, class = FALSE))
