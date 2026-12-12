@@ -513,16 +513,9 @@ options(width = 250)
 while (sink.number() > 0) sink()
 sink(file.path(OUTD, "overzicht_volume.txt"), split = TRUE)
 cat("Volume-outcome, ", P0, "-", P1, " - groups: ", paste(GRPS, collapse = " / "), " (", GROUPS, ") - ", format(Sys.time()), "\n", sep = "")
-if (STRICT) { cat("\nSTRIKT COHORT: zonder patienten met CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie.\n",
-  if (VOL_ISO) "Volume is geteld over dezelfde geisoleerde boogoperaties (zonder CABG/andere klep); de indexoperatie telt mee.\n" else "Volume is geteld over ALLE operaties in de groep.\n", "Sectie 0 toont het volledige cohort.\n==== 0a. Patienten buiten de analyse (2018-", P1, ") ====\n", sep = "")
-  print(EXCL, row.names = FALSE) } else cat("\nVOLLEDIG COHORT (ARCH_STRICT=0).\n")
+if (STRICT) { cat("\n==== 0a. Patienten buiten de analyse ====\n"); print(EXCL, row.names = FALSE) }
 show("0. Groepsindeling (operaties 2018-2024)", "group_definition_counts.csv")
 show("1. Volumetertielen (centra)", "tertile_definitions.csv")
-cat("\nPRIMAIRE UITKOMST artikel 2: operatieve sterfte (opmort: in het ziekenhuis of binnen 30 dagen; niet te bepalen bij ", N_OPMORT_NA, " patienten).\n",
-    "Secundair: eenjaarssterfte (d1y) en failure to rescue (operatieve sterfte na majeure complicatie; majeure complicatie = CVA met of\n",
-    "zonder restverschijnselen, gastro-intestinale complicatie of nierfalen). Primaire analyse: continu verband (sectie 3 en 4), volume in dezelfde groep.\n",
-    "Knikpunt: cluster-robuuste spline (4), Davies-test (4b) en segmented model (4c). Overige uitkomsten zijn secundair;\n",
-    "elbow/hinge (sectie 5) en de vergelijking onder/boven een drempel (sectie 8) zijn verkennend.\n", sep = "")
 show("2. Uitkomst per volumetertiel", "outcomes_by_volume_tertile.csv",
      c("group", "outcome", "tertile", "n", "events", "pct", "or_vs_T1", "lower", "upper", "p", "or_per_tertile", "p_trend"))
 show("3. Lineair (OR per 10 operaties/jaar)", "linear_models.csv",

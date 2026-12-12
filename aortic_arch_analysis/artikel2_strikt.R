@@ -549,16 +549,9 @@ options(width = 250)
 while (sink.number() > 0) sink()
 sink(file.path(OUTD, "overzicht_volume.txt"), split = TRUE)
 cat("Volume-outcome, ", P0, "-", P1, " - groups: ", paste(GRPS, collapse = " / "), " (", GROUPS, ") - ", format(Sys.time()), "\n", sep = "")
-if (STRICT) { cat("\nSTRIKT COHORT: zonder patienten met CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie.\n",
-  if (VOL_ISO) "Volume is geteld over dezelfde geisoleerde boogoperaties (zonder CABG/andere klep); de indexoperatie telt mee.\n" else "Volume is geteld over ALLE operaties in de groep.\n", "Sectie 0 toont het volledige cohort.\n==== 0a. Patienten buiten de analyse (2018-", P1, ") ====\n", sep = "")
-  print(EXCL, row.names = FALSE) } else cat("\nVOLLEDIG COHORT (ARCH_STRICT=0).\n")
+if (STRICT) { cat("\n==== 0a. Patienten buiten de analyse ====\n"); print(EXCL, row.names = FALSE) }
 show("0. Groepsindeling (operaties 2018-2024)", "group_definition_counts.csv")
 show("1. Volumetertielen (centra)", "tertile_definitions.csv")
-cat("\nPRIMAIRE UITKOMST artikel 2: operatieve sterfte (opmort: in het ziekenhuis of binnen 30 dagen; niet te bepalen bij ", N_OPMORT_NA, " patienten).\n",
-    "Secundair: eenjaarssterfte (d1y) en failure to rescue (operatieve sterfte na majeure complicatie; majeure complicatie = CVA met of\n",
-    "zonder restverschijnselen, gastro-intestinale complicatie of nierfalen). Primaire analyse: continu verband (sectie 3 en 4), volume in dezelfde groep.\n",
-    "Knikpunt: cluster-robuuste spline (4), Davies-test (4b) en segmented model (4c). Overige uitkomsten zijn secundair;\n",
-    "elbow/hinge (sectie 5) en de vergelijking onder/boven een drempel (sectie 8) zijn verkennend.\n", sep = "")
 show("2. Uitkomst per volumetertiel", "outcomes_by_volume_tertile.csv",
      c("group", "outcome", "tertile", "n", "events", "pct", "or_vs_T1", "lower", "upper", "p", "or_per_tertile", "p_trend"))
 show("3. Lineair (OR per 10 operaties/jaar)", "linear_models.csv",
@@ -689,12 +682,11 @@ A <- rbindlist(A); B <- rbindlist(B); C <- rbindlist(C)
 write_out(A, SUB, "A_leave_one_centre_out"); write_out(B, SUB, "B_centre_permutation"); write_out(C, SUB, "C_bootstrap_linear_null")
 f3 <- function(x) { x <- copy(x); num <- names(x)[vapply(x, is.double, logical(1))]; x[, (num) := lapply(.SD, signif, 3), .SDcols = num][] }
 out <- c(sprintf("Breakpoint check, early mortality, %d-%d - %s", P0, P1, format(Sys.time(), "%Y-%m-%d %H:%M")),
-  if (STRICT) sprintf("STRIKT COHORT: zonder CABG en zonder mitralis-, tricuspidalis- of pulmonalisklepchirurgie (%d van %d patienten vanaf 2018). %s", nrow(d0[year >= 2018]), N_ALL, if (VOL_ISO) "Volume geteld over dezelfde geisoleerde boogoperaties." else "Volume geteld over alle operaties.") else "VOLLEDIG COHORT (ARCH_STRICT=0).", "",
+  "",
   "==== A. Knikpunt en hellingen met telkens een centrum weggelaten ====", capture.output(print(f3(A), row.names = FALSE)), "",
   "==== B. Permutatietoets op centrumniveau (nulhypothese: GEEN volume-effect; volumegeschiedenis tussen centra verwisseld) ====",
   capture.output(print(f3(B), row.names = FALSE)), "",
   "==== C. Bootstrap onder het LINEAIRE nulmodel (nulhypothese: lineair volume-effect, geen verandering in helling); random intercept per centrum ====",
-  "(p_bootstrap_linear_null = hoofdtoets, met centrum; p_bootstrap_centre_ignored = gevoeligheidsanalyse ZONDER rekening te houden met centrum)",
   if (nrow(C)) capture.output(print(f3(C), row.names = FALSE)) else "(geen resultaten)")
 writeLines(out, file.path(out_dir(SUB), "overzicht_knikpunt.txt")); cat(out, sep = "\n"); cat("\nKLAAR\n")
 )-----"
@@ -834,14 +826,11 @@ S3 <- rbindlist(S3)
 
 write_out(S1, SUB, "1_linear_by_period"); write_out(S1b, SUB, "1b_shape_by_period"); write_out(S2, SUB, "2_nonacute_volume_acute_outcome"); write_out(S3, SUB, "3_absolute_risks")
 pr <- function(x) if (is.null(x) || !nrow(x)) "(geen rijen)" else capture.output(print(x, nrows = 500, row.names = FALSE))
-out <- c(sprintf("Paper 2, additional analyses (isolated arch operations, definition D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
-  sprintf("Geanalyseerd: %d van %d patienten (zonder CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie); volume over dezelfde operaties.", nrow(d0), N_ALL), "",
-  "==== 1. Lineair, 2018-2024 naast 2013-2024: OR per 10 operaties/jaar; CR2 (hoofd), random intercept, centrum genegeerd ====", pr(S1), "",
-  "==== 1b. Vorm: niet-lineariteit en segmented model per periode (intervallen GEGEVEN het knikpunt) ====", pr(S1b), "",
-  "==== 2. Voorspelt het NIET-ACUTE volume van een centrum de uitkomst van zijn ACUTE patienten? ====", pr(S2), "",
-  "==== 3. Absolute risico's: gestandaardiseerde sterfte (%) bij vaste volumes, 2018-2024; 95%-interval uit centrum-bootstrap ====",
-  "(verschil = procentpunten ten opzichte van het hoogste getoonde volume)", pr(S3), "",
-  "Let op: voor 2018 is de dissectiecode zelden geregistreerd; in 2013-2017 zitten daardoor acute dissecties met niet-spoed-urgentie in de niet-acute groep.")
+out <- c(sprintf("ARTIKEL 2, EXTRA ANALYSES (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+  "1. OR per 10 operaties per jaar, per periode", pr(S1), "",
+  "1b. Knikpunt per periode", pr(S1b), "",
+  "2. Niet-acuut volume en uitkomst van acute patienten", pr(S2), "",
+  "3. Gestandaardiseerde sterfte (%) bij vaste volumes, 2018-2024", pr(S3))
 f_out <- file.path(out_dir(SUB), "overzicht_artikel2_extra.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
 )-----"
@@ -900,18 +889,10 @@ for (.i in seq_len(nrow(.na_jobs))) {
     ord(x)[, .(Groep = group, Uitkomst = lab[outcome], `Niet-lin. P` = fp(p_nl), `Knikpunt` = sprintf("%.0f (%.0f-%.0f)", breakpoint, bp_low, bp_high),
                `OR/10 onder knik` = f2(or_per_10_below, below_lower, below_upper), `OR/10 boven knik` = f2(or_per_10_above, above_lower, above_upper),
                `Knik P` = fp(pb), `Knik P zonder centrum` = fp(pb0), `Davies P` = fp(p_davies))] }
-  c(strrep("=", 110), "SAMENVATTING ARTIKEL 2 - volume en uitkomst, 2018-2024", strrep("=", 110),
-    "Cohort: geisoleerde boogoperaties (zonder CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie).",
-    "Groepen: definitie D1 (acuut = spoed/redding of dissectiecode; niet-acuut = de rest).",
-    "Volume: aantal van deze operaties in dezelfde groep, per centrum per jaar. OR per 10 = per 10 operaties per jaar meer.",
-    "Gecorrigeerd voor leeftijd, geslacht, EuroSCORE II, eerdere hartoperatie en jaar. Eenjaarssterfte: operaties t/m 2023.", "",
-    "---- 1. Cohort ----", pr(t1), "",
-    "---- 2. Rechtlijnig verband: wordt de sterfte lager bij meer volume? (OR onder 1 = lagere sterfte) ----",
-    "     Hoofdanalyse = rekening gehouden met de centra (CR2). Daarnaast: random intercept per centrum, en centrum genegeerd.", pr(t2), "",
-    "---- 3. Vorm van het verband: is er een knik? ----",
-    "     Knik P = hoofdtoets (rekening gehouden met centrum). Operatieve sterfte = in het ziekenhuis of binnen 30 dagen.",
-    "     Knikpunt met 95%-interval; de intervallen van de OR gelden gegeven het geschatte knikpunt.", pr(t3), "",
-    "Meer detail (2013-2024, niet-acuut volume als voorspeller voor acuut, absolute risico's) staat in het eerste overzicht hieronder.", "", "")
+  c("SAMENVATTING ARTIKEL 2 (D1, 2018-2024)", "",
+    "1. Cohort", pr(t1), "",
+    "2. OR per 10 operaties per jaar", pr(t2), "",
+    "3. Knikpunt", pr(t3), "", "")
 }, error = function(e) c("SAMENVATTING niet gemaakt: ", conditionMessage(e), ""))
 writeLines(c(paste("Artikel 2, strikt cohort -", format(Sys.time(), "%Y-%m-%d %H:%M")), "", .na_sum,
              capture.output(print(cbind(.na_jobs, status = .na_st, minuten = .na_min), row.names = FALSE)), "",

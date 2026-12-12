@@ -93,18 +93,10 @@ for (.i in seq_len(nrow(.na_jobs))) {
     ord(x)[, .(Groep = group, Uitkomst = lab[outcome], `Niet-lin. P` = fp(p_nl), `Knikpunt` = sprintf("%.0f (%.0f-%.0f)", breakpoint, bp_low, bp_high),
                `OR/10 onder knik` = f2(or_per_10_below, below_lower, below_upper), `OR/10 boven knik` = f2(or_per_10_above, above_lower, above_upper),
                `Knik P` = fp(pb), `Knik P zonder centrum` = fp(pb0), `Davies P` = fp(p_davies))] }
-  c(strrep("=", 110), "SAMENVATTING ARTIKEL 2 - volume en uitkomst, 2018-2024", strrep("=", 110),
-    "Cohort: geisoleerde boogoperaties (zonder CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie).",
-    "Groepen: definitie D1 (acuut = spoed/redding of dissectiecode; niet-acuut = de rest).",
-    "Volume: aantal van deze operaties in dezelfde groep, per centrum per jaar. OR per 10 = per 10 operaties per jaar meer.",
-    "Gecorrigeerd voor leeftijd, geslacht, EuroSCORE II, eerdere hartoperatie en jaar. Eenjaarssterfte: operaties t/m 2023.", "",
-    "---- 1. Cohort ----", pr(t1), "",
-    "---- 2. Rechtlijnig verband: wordt de sterfte lager bij meer volume? (OR onder 1 = lagere sterfte) ----",
-    "     Hoofdanalyse = rekening gehouden met de centra (CR2). Daarnaast: random intercept per centrum, en centrum genegeerd.", pr(t2), "",
-    "---- 3. Vorm van het verband: is er een knik? ----",
-    "     Knik P = hoofdtoets (rekening gehouden met centrum). Operatieve sterfte = in het ziekenhuis of binnen 30 dagen.",
-    "     Knikpunt met 95%-interval; de intervallen van de OR gelden gegeven het geschatte knikpunt.", pr(t3), "",
-    "Meer detail (2013-2024, niet-acuut volume als voorspeller voor acuut, absolute risico's) staat in het eerste overzicht hieronder.", "", "")
+  c("SAMENVATTING ARTIKEL 2 (D1, 2018-2024)", "",
+    "1. Cohort", pr(t1), "",
+    "2. OR per 10 operaties per jaar", pr(t2), "",
+    "3. Knikpunt", pr(t3), "", "")
 }, error = function(e) c("SAMENVATTING niet gemaakt: ", conditionMessage(e), ""))
 writeLines(c(paste("Artikel 2, strikt cohort -", format(Sys.time(), "%Y-%m-%d %H:%M")), "", .na_sum,
              capture.output(print(cbind(.na_jobs, status = .na_st, minuten = .na_min), row.names = FALSE)), "",

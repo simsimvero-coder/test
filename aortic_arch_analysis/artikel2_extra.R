@@ -133,13 +133,10 @@ S3 <- rbindlist(S3)
 
 write_out(S1, SUB, "1_linear_by_period"); write_out(S1b, SUB, "1b_shape_by_period"); write_out(S2, SUB, "2_nonacute_volume_acute_outcome"); write_out(S3, SUB, "3_absolute_risks")
 pr <- function(x) if (is.null(x) || !nrow(x)) "(geen rijen)" else capture.output(print(x, nrows = 500, row.names = FALSE))
-out <- c(sprintf("Paper 2, additional analyses (isolated arch operations, definition D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
-  sprintf("Geanalyseerd: %d van %d patienten (zonder CABG of mitralis-, tricuspidalis- of pulmonalisklepchirurgie); volume over dezelfde operaties.", nrow(d0), N_ALL), "",
-  "==== 1. Lineair, 2018-2024 naast 2013-2024: OR per 10 operaties/jaar; CR2 (hoofd), random intercept, centrum genegeerd ====", pr(S1), "",
-  "==== 1b. Vorm: niet-lineariteit en segmented model per periode (intervallen GEGEVEN het knikpunt) ====", pr(S1b), "",
-  "==== 2. Voorspelt het NIET-ACUTE volume van een centrum de uitkomst van zijn ACUTE patienten? ====", pr(S2), "",
-  "==== 3. Absolute risico's: gestandaardiseerde sterfte (%) bij vaste volumes, 2018-2024; 95%-interval uit centrum-bootstrap ====",
-  "(verschil = procentpunten ten opzichte van het hoogste getoonde volume)", pr(S3), "",
-  "Let op: voor 2018 is de dissectiecode zelden geregistreerd; in 2013-2017 zitten daardoor acute dissecties met niet-spoed-urgentie in de niet-acute groep.")
+out <- c(sprintf("ARTIKEL 2, EXTRA ANALYSES (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+  "1. OR per 10 operaties per jaar, per periode", pr(S1), "",
+  "1b. Knikpunt per periode", pr(S1b), "",
+  "2. Niet-acuut volume en uitkomst van acute patienten", pr(S2), "",
+  "3. Gestandaardiseerde sterfte (%) bij vaste volumes, 2018-2024", pr(S3))
 f_out <- file.path(out_dir(SUB), "overzicht_artikel2_extra.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
