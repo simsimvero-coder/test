@@ -63,7 +63,7 @@ GR <- list(All = d0)
 for (def in names(GROUP_DEFS)) { gg <- group_of(d0, def); for (l in group_labels(def)) GR[[paste(def, l)]] <- d0[gg %in% l] }
 if ("D3 Elective" %in% names(GR)) { GR[["D2/D3 Elective"]] <- GR[["D3 Elective"]]; GR[["D2 Elective"]] <- NULL; GR[["D3 Elective"]] <- NULL }   # same group
 
-S0 <- list(); S0c <- list(); A <- list(); B <- list(); C <- list(); D <- list()
+S0 <- list(); S0c <- list(); A <- list(); B <- list(); C <- list(); D <- list(); A2 <- list()
 for (g in names(GR)) {
   d <- GR[[g]][!is.na(arrest)]
   log_msg(g, ": ", nrow(d), " patients, ", sum(d$arrest == 0), " without arrest")
@@ -88,6 +88,18 @@ for (g in names(GR)) {
     # ---- A. four groups ----
     A[[length(A) + 1]] <- x[, .(group = g, cut = cut, outcome = v, n = .N, events = sum(get(v) == 1), pct = 100 * mean(get(v) == 1),
                                 cpb_median = as.numeric(median(cpb, na.rm = TRUE)), clamp_median = as.numeric(median(aox_min, na.rm = TRUE))), by = g4][order(g4)]
+    # ---- A2. four strategies against each other: adjusted OR versus A (arrest + colder), CR2; overall test of the four groups ----
+    if (sum(x[[v]] == 1) >= 20 && uniqueN(x$g4) >= 2) {
+      adj2 <- keep(c(YEAR, covar_terms(COVARS_M1, specs), if (g == "All") "acute"), x)
+      x[, s4 := factor(substr(as.character(g4), 1, 1), c("A", "B", "C", "D"))]; x[, s4 := droplevels(s4)]
+      f4 <- as.formula(paste(v, "~ s4 +", paste(adj2, collapse = " + "))); x4 <- cc(x, f4)
+      ev4 <- x4[, .(n = .N, ev = sum(get(v) == 1)), by = s4]
+      p_all <- tryCatch({ m4 <- suppressWarnings(glm(f4, binomial, x4)); cf <- grep("^s4", names(coef(m4)), value = TRUE)
+        clubSandwich::Wald_test(m4, constraints = clubSandwich::constrain_zero(cf), vcov = clubSandwich::vcovCR(m4, cluster = x4$centrum, type = "CR2"), test = "HTZ")$p_val }, error = function(e) NA_real_)
+      for (lv in setdiff(levels(x4$s4), "A")) { e <- ev4[s4 == lv]; r <- if ("A" %in% levels(x4$s4) && nrow(e) && e$ev >= 5 && ev4[s4 == "A", ev] >= 5) cr2(f4, x4, paste0("s4", lv)) else data.table(or = NA_real_, lower = NA_real_, upper = NA_real_, p = NA_real_, df = NA_real_)
+        A2[[length(A2) + 1]] <- data.table(group = g, cut = cut, outcome = OUTS[[v]], strategy = levels(dt$g4)[substr(levels(dt$g4), 1, 1) == lv][1], n = e$n, events = e$ev,
+          or_vs_A_arrest_colder = ci(r), p = signif(r$p, 3), p_four_groups = signif(p_all, 3)) }
+    }
     # ---- B. cold within no arrest / within arrest, interaction ----
     ev_no <- sum(x[arrest == 0][[v]] == 1)
     if (sum(x[[v]] == 1) >= 20 && ev_no >= 8 && uniqueN(x[arrest == 0, cold]) == 2) for (set in c("case mix", "case mix + centre")) {
@@ -115,9 +127,9 @@ for (g in names(GR)) {
       tq <- qt(.975, ct$df_Satt); sprintf("%.1f (%.1f to %.1f); P=%.3f", ct$beta, ct$beta - tq * ct$SE, ct$beta + tq * ct$SE, ct$p_Satt) }, error = function(e) "-")
     D[[length(D) + 1]] <- data.table(group = g, arrest = c("No arrest", "Arrest")[a + 1], n = nrow(xx), cpb_minutes_per_2C_lower = r) }
 }
-S0 <- rbindlist(S0); S0c <- rbindlist(S0c); A <- rbindlist(A); B <- rbindlist(B); C <- rbindlist(C); D <- rbindlist(D)
+A2 <- rbindlist(A2, fill = TRUE); S0 <- rbindlist(S0); S0c <- rbindlist(S0c); A <- rbindlist(A); B <- rbindlist(B); C <- rbindlist(C); D <- rbindlist(D)
 write_out(S0, SUB, "0_patients_without_arrest"); write_out(S0c, SUB, "0b_no_arrest_per_centre"); write_out(A, SUB, "A_four_groups")
-write_out(B, SUB, "B_cold_by_arrest_interaction"); write_out(C, SUB, "C_temperature_within_no_arrest"); write_out(D, SUB, "D_cpb_time_by_temperature")
+if (nrow(A2)) write_out(A2, SUB, "A2_four_groups_adjusted"); write_out(B, SUB, "B_cold_by_arrest_interaction"); write_out(C, SUB, "C_temperature_within_no_arrest"); write_out(D, SUB, "D_cpb_time_by_temperature")
 A[, cell := sprintf("%.1f%% (%d/%d)", pct, events, n)]
 f3 <- function(x) { x <- copy(x); num <- names(x)[vapply(x, is.double, logical(1))]; if (length(num)) x[, (num) := lapply(.SD, signif, 3), .SDcols = num]; x[] }
 pr <- function(x) if (is.null(x) || !nrow(x)) "(te weinig patienten of events)" else capture.output(print(x, nrows = 500, row.names = FALSE))
@@ -130,6 +142,8 @@ for (g in names(GR)) {
     unlist(lapply(CUTS, function(ct) c(sprintf("==== A. Vier strategieen bij grens %d C: ruwe uitkomst, n/N ====", ct),
       pr(dcast(A[group == g & cut == ct], g4 ~ outcome, value.var = "cell")),
       pr(unique(A[group == g & cut == ct & outcome == "dzh", .(g4, cpb_median = round(cpb_median), clamp_median = round(clamp_median))])), ""))),
+    "==== A2. Vier strategieen onderling: gecorrigeerde OR ten opzichte van A (stilstand + kouder); P per strategie en P voor de vier groepen samen (CR2) ====",
+    pr(if (nrow(A2)) A2[group == g, !"group"] else NULL), "",
     "==== B. Kouder (onder vs boven de grens) zonder arrest en met arrest; interactietoets (CR2) ====", pr(B[group == g, !"group"]), "",
     "==== C. Temperatuur per 2 C kouder, alleen patienten zonder arrest ====", pr(C[group == g, !"group"]), "",
     "==== D. Bypasstijd (minuten) per 2 C lagere nadirtemperatuur ====", pr(D[group == g, !"group"]), "")
