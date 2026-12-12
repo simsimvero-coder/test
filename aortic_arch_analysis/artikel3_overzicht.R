@@ -2,15 +2,19 @@
 # artikel3_overzicht.R  (standalone; run after run_all.R)   Paper 3, overview tables.
 # Perfusion strategy and outcome, each association estimated in four ways:
 #   Ruw            individual patients, no adjustment, centre ignored
-#   Patienten      individual patients, adjusted for case mix, centre ignored
-#   Binnen centrum adjusted for case mix, centre as fixed effect (patients compared
-#                  within their own centre); CR2 by centre
+#   Patienten      individual patients, adjusted, centre ignored
+#   Binnen centrum adjusted, centre as fixed effect (patients compared within their
+#                  own centre); CR2 by centre
 #   Tussen centra  the centre mean of the exposure as exposure (centres compared with
-#                  each other), adjusted for case mix; CR2 by centre
+#                  each other), adjusted; CR2 by centre
 # Periods 2013-2024 and 2018-2024; groups by definition D1 (acute / non-acute).
-# Cohort: all open arch operations of the study cohort (chronic dissection and infection
-# excluded). ISOLATED <- TRUE before sourcing: only isolated arch operations (without
-# concomitant CABG or mitral, tricuspid or pulmonary valve surgery).
+# MAIN ANALYSIS: isolated arch operations (without concomitant CABG or mitral, tricuspid
+#   or pulmonary valve surgery; aortic valve surgery allowed). Adjusted for age (spline),
+#   sex, logit EuroSCORE II, previous cardiac surgery, type of procedure (root,
+#   descending aorta, aortic valve, FET/hybrid) and centre-year volume in the same group.
+# SENSITIVITY 1: main analysis plus year of operation.
+# SENSITIVITY 2: all arch operations, including those with CABG or other valve surgery
+#   (CABG added to the type of procedure).
 # Exposures: nadir temperature (per 2 C colder; <=20 C versus warmer), circulatory arrest
 # (yes/no), arrest duration (per 10 min, arrest patients), bypass time and cross-clamp
 # time (per 30 min).
@@ -18,7 +22,6 @@
 # 2023); stroke with deficit, any stroke; renal failure; gastrointestinal complication;
 # ventilation >24 h; delirium (operations from 2022); length of stay (discharged alive;
 # ratio of geometric means).
-# Case mix: age (spline), sex, logit EuroSCORE II, previous cardiac surgery, year.
 # Models only with >= 20 events. Exploratory; no adjustment for multiple testing.
 # Output: results/paper3_overview/overzicht_artikel3.txt
 # =============================================================================
@@ -28,16 +31,15 @@ if (!file.exists(file.path("R", "00_config.R"))) {
 }
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages(library(data.table))
-ISO <- exists("ISOLATED") && isTRUE(ISOLATED)
-SUB <- if (ISO) "paper3_overview_isolated" else "paper3_overview"; options(width = 200)
+SUB <- "paper3_overview"; options(width = 200)
 log_msg("Start artikel3_overzicht")
 P1 <- max(CONFIG$study_years); PMIN <- min(CONFIG$study_years)
 specs <- load_derived("specs.rds")
 d0 <- copy(analysis_datasets()[[1]])
-if (ISO) { need <- c("conc_cabg", "mklepchir", "tklepchir", "pklepchir"); miss <- setdiff(need, names(d0))
-  if (length(miss)) stop("artikel3_overzicht: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written.")
-  is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
-  d0 <- d0[!(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir))] }
+need <- c("conc_cabg", "mklepchir", "tklepchir", "pklepchir"); miss <- setdiff(need, names(d0))
+if (length(miss)) stop("artikel3_overzicht: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written.")
+is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
+d0[, isolated := !(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir))]
 any1 <- function(...) { m <- cbind(...); a <- rowSums(m == 1, na.rm = TRUE) > 0; fifelse(a, 1L, fifelse(rowSums(is.na(m)) > 0, NA_integer_, 0L)) }
 d0[, `:=`(grp = group_of(d0, "D1"), centrum = as.character(centrum), opmort = any1(dzh, d30))]
 d0 <- d0[!is.na(grp)]
@@ -54,7 +56,10 @@ OUTS <- c(opmort = "Operatieve sterfte", dzh = "Ziekenhuissterfte", d30 = "30-da
           stroke_any = "Beroerte, alle", renal = "Nierfalen", gi = "Gastro-intestinale complicatie", vent24 = "Beademing >24 uur",
           delirium22 = "Delier (operaties vanaf 2022)", log_los = "Opnameduur (ratio; levend ontslagen)")
 OUTS <- OUTS[names(OUTS) %in% names(d0)]
-ADJ <- c("year_c", covar_terms(COVARS_M1, specs))
+BASE <- covar_terms(COVARS_M1, specs); PROC <- intersect(c("root_inv", "desc_inv", "conc_valve", "hybrid_fet"), names(d0))
+VARIANTS <- list(list(name = "HOOFDANALYSE: geisoleerde boogoperaties; leeftijd, geslacht, EuroSCORE II, redo, type ingreep, centrumvolume", iso = TRUE, adj = c(BASE, PROC, "vol10")),
+                 list(name = "GEVOELIGHEIDSANALYSE 1: als hoofdanalyse, plus operatiejaar", iso = TRUE, adj = c(BASE, PROC, "vol10", "year_c")),
+                 list(name = "GEVOELIGHEIDSANALYSE 2: alle boogoperaties, ook met CABG of andere klepchirurgie", iso = FALSE, adj = c(BASE, PROC, "conc_cabg", "vol10")))
 end_of <- function(v) if (v == "d1y") min(CONFIG$d1y_last_year, P1) else P1
 fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
 fmt <- function(b, lo, hi, p) if (is.na(b)) c("-", "-") else c(sprintf("%.2f (%.2f-%.2f)", exp(b), exp(lo), exp(hi)), fp(p))
@@ -66,10 +71,12 @@ fit <- function(f, x, term, lin, robust) tryCatch({
   } else { e <- summary(m)$coefficients[term, ]; fmt(e[1], e[1] - 1.96 * e[2], e[1] + 1.96 * e[2], e[4]) } }, error = function(e) c("-", "-"))
 
 RES <- list(); DESC <- list()
+for (V in seq_along(VARIANTS)) { dv <- if (VARIANTS[[V]]$iso) d0[isolated == TRUE] else copy(d0); ADJ <- VARIANTS[[V]]$adj
+  dv[, vol10 := .N / 10, by = .(centrum, year, grp)]
 for (p0 in c(PMIN, 2018L)) for (g in group_labels("D1")) {
-  dg <- d0[grp == g & year >= p0 & year <= P1]; per <- sprintf("%d-%d", p0, P1)
-  log_msg(per, " / ", g, ": ", nrow(dg), " patients")
-  DESC[[length(DESC) + 1]] <- data.table(Periode = per, Groep = g, Patienten = nrow(dg), Centra = uniqueN(dg$centrum), `Temperatuur bekend` = sum(!is.na(dg$temp_min)),
+  dg <- dv[grp == g & year >= p0 & year <= P1]; per <- sprintf("%d-%d", p0, P1)
+  log_msg("Variant ", V, " / ", per, " / ", g, ": ", nrow(dg), " patients")
+  DESC[[length(DESC) + 1]] <- data.table(Analyse = V, Periode = per, Groep = g, Patienten = nrow(dg), Centra = uniqueN(dg$centrum), `Temperatuur bekend` = sum(!is.na(dg$temp_min)),
     `Nadir, mediaan [IQR]` = sprintf("%.1f [%.1f-%.1f]", median(dg$temp_min, na.rm = TRUE), quantile(dg$temp_min, .25, na.rm = TRUE), quantile(dg$temp_min, .75, na.rm = TRUE)),
     `Diepe hypothermie` = sprintf("%.1f%%", 100 * mean(dg$deep, na.rm = TRUE)), Circulatiestilstand = sprintf("%.1f%%", 100 * mean(dg$arrest, na.rm = TRUE)),
     `Duur stilstand (min)` = sprintf("%.0f", 10 * median(dg$ca10, na.rm = TRUE)), `ECC (min)` = sprintf("%.0f", 30 * median(dg$cpb30, na.rm = TRUE)),
@@ -79,7 +86,7 @@ for (p0 in c(PMIN, 2018L)) for (g in group_labels("D1")) {
     de[, xbar := mean(get(e)) * as.numeric(EXPO[[e]][3]), by = centrum]
     for (v in names(OUTS)) {
       x <- de[!is.na(get(v)) & year <= end_of(v)]; lin <- v == "log_los"; ev <- if (lin) NA_integer_ else sum(x[[v]] == 1)
-      row <- data.table(Periode = per, Groep = g, Blootstelling = EXPO[[e]][1], Tussen = EXPO[[e]][2], Uitkomst = OUTS[[v]], n = nrow(x), Events = ev)
+      row <- data.table(Analyse = V, Periode = per, Groep = g, Blootstelling = EXPO[[e]][1], Tussen = EXPO[[e]][2], Uitkomst = OUTS[[v]], n = nrow(x), Events = ev)
       if ((!lin && (ev < 20 || nrow(x) - ev < 20)) || nrow(x) < 100 || uniqueN(x[[e]]) < 2) {
         RES[[length(RES) + 1]] <- cbind(row, Ruw = "-", `P ` = "-", Patienten = "-", `P  ` = "-", `Binnen centrum` = "-", `P   ` = "-", `Tussen centra` = "-", `P    ` = "-"); next }
       adj <- keep(ADJ, x); fa <- function(t) as.formula(paste(v, "~", paste(t, collapse = " + ")))
@@ -89,16 +96,18 @@ for (p0 in c(PMIN, 2018L)) for (g in group_labels("D1")) {
       RES[[length(RES) + 1]] <- cbind(row, Ruw = a0[1], `P ` = a0[2], Patienten = a1[1], `P  ` = a1[2], `Binnen centrum` = a2[1], `P   ` = a2[2], `Tussen centra` = a3[1], `P    ` = a3[2])
     }
   }
-}
+} }
 RES <- rbindlist(RES); DESC <- rbindlist(DESC)
 write_out(RES, SUB, "associations_four_ways"); write_out(DESC, SUB, "description")
 pr <- function(x) capture.output(print(x, nrows = 500, row.names = FALSE, class = FALSE))
-out <- c(sprintf("ARTIKEL 3: PERFUSIE EN UITKOMST (D1%s) - %s", if (ISO) ", geisoleerde boogoperaties" else "", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
-         "0. Beschrijving", pr(DESC), "")
-for (per in unique(RES$Periode)) for (g in unique(RES$Groep)) {
-  out <- c(out, strrep("#", 40), sprintf("%s  -  %s", toupper(g), per), strrep("#", 40), "")
-  for (b in unique(RES$Blootstelling)) { t <- RES[Periode == per & Groep == g & Blootstelling == b]; if (!nrow(t)) next
-    out <- c(out, sprintf("%s   (tussen centra: %s)", b, t$Tussen[1]), pr(t[, !c("Periode", "Groep", "Blootstelling", "Tussen")]), "") }
+out <- c(sprintf("ARTIKEL 3: PERFUSIE EN UITKOMST (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "")
+for (V in seq_along(VARIANTS)) {
+  out <- c(out, strrep("=", 120), VARIANTS[[V]]$name, strrep("=", 120), "", "0. Beschrijving", pr(DESC[Analyse == V, !"Analyse"]), "")
+  for (per in unique(RES$Periode)) for (g in unique(RES$Groep)) {
+    out <- c(out, strrep("#", 40), sprintf("%s  -  %s", toupper(g), per), strrep("#", 40), "")
+    for (b in unique(RES$Blootstelling)) { t <- RES[Analyse == V & Periode == per & Groep == g & Blootstelling == b]; if (!nrow(t)) next
+      out <- c(out, sprintf("%s   (tussen centra: %s)", b, t$Tussen[1]), pr(t[, !c("Analyse", "Periode", "Groep", "Blootstelling", "Tussen")]), "") }
+  }
 }
 f_out <- file.path(out_dir(SUB), "overzicht_artikel3.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
