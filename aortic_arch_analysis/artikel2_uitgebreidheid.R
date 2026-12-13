@@ -149,7 +149,7 @@ for (g in GR) { dg <- d0[grp == g & year >= P0 & year <= P1]; lo <- dg[high == 0
         `Onder mediaan FET-volume: n/N (%)` = pc(xf[lowf == 1][[v]]), `Vanaf mediaan: n/N (%)` = pc(xf[lowf == 0][[v]]), `OR per extra FET per jaar (leeftijd, EuroSCORE II; CR2)` = if (is.na(a[1])) "-" else sprintf("%.2f (%.2f-%.2f)", a[1], a[2], a[3]), P = fp(a[4])) } }
   # ---- 7. combinations of components (arch plus ascending, root, aortic valve, descending, FET/hybrid) ----
   dg[, cmb := combi]; big <- dg[, .N, by = cmb][, cmb]; dg[!cmb %in% big, cmb := "overige combinaties (elk < 30 patienten)"]
-  ord <- dg[, .N, by = cmb][order(-N), cmb]; ord <- c(intersect("boog", ord), setdiff(ord, c("boog", "overige combinaties (elk < 30 patienten)")), intersect("overige combinaties (elk < 30 patienten)", ord))
+  ord <- dg[, .N, by = cmb][order(-N), cmb]     # the most frequent combination is the reference
   dg[, cmb := factor(cmb, ord)]
   T7[[g]] <- dg[, .(Groep = g, n = .N, `% van groep` = sprintf("%.1f", 100 * .N / nrow(dg)), `In centra onder mediaan volume n (%)` = sprintf("%d (%.1f)", sum(high == 0), 100 * sum(high == 0) / sum(dg$high == 0)),
                     `In centra vanaf mediaan n (%)` = sprintf("%d (%.1f)", sum(high == 1), 100 * sum(high == 1) / sum(dg$high == 1)),
@@ -189,7 +189,7 @@ out <- c(sprintf("ARTIKEL 2: UITGEBREIDHEID VAN DE INGREEP (D1, geisoleerde boog
   "5. VOLUME GEWOGEN NAAR AANTAL SEGMENTEN", pr(TT$T5), "",
   "6a. FET / HYBRIDE: AANTALLEN EN RUWE UITKOMST PER PERIODE", pr(TT$T6), "", "6b. FET / HYBRIDE VERSUS GEEN: GECORRIGEERDE OR", pr(TT$T6b), "", "6c. FET-VOLUME EN UITKOMST BIJ FET / HYBRIDE PATIENTEN", pr(TT$T6c), "",
   "7a. COMBINATIES VAN ONDERDELEN (BOOG PLUS ASCENDENS, WORTEL, AORTAKLEP, DESCENDENS, FET/HYBRIDE): AANTALLEN, TIJDEN EN RUWE STERFTE", pr(TT$T7), "",
-  "7b. COMBINATIES ONDERLING: GECORRIGEERDE OR TEN OPZICHTE VAN DE REFERENTIE (CR2)", pr(TT$T7b))
+  "7b. COMBINATIES ONDERLING: GECORRIGEERDE OR TEN OPZICHTE VAN DE MEEST VOORKOMENDE COMBINATIE (CR2)", pr(TT$T7b))
 f_out <- file.path(out_dir(SUB), "overzicht_artikel2_uitgebreidheid.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
 if (interactive()) try(file.show(f_out), silent = TRUE)
