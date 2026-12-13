@@ -142,7 +142,7 @@ for (g in GR) { dg <- d0[grp == g & year >= P0 & year <= P1]; lo <- dg[high == 0
       T6c[[length(T6c) + 1]] <- data.table(Groep = g, Uitkomst = MAIN[[v]], `FET / hybride patienten` = nrow(xf), Events = ef, `Mediaan FET-volume centrumjaar` = median(xf$fetvol),
         `Onder mediaan FET-volume: n/N (%)` = pc(xf[lowf == 1][[v]]), `Vanaf mediaan: n/N (%)` = pc(xf[lowf == 0][[v]]), `OR per extra FET per jaar (leeftijd, EuroSCORE II; CR2)` = if (is.na(a[1])) "-" else sprintf("%.2f (%.2f-%.2f)", a[1], a[2], a[3]), P = fp(a[4])) } }
   # ---- 7. combinations of components (arch plus ascending, root, aortic valve, descending, FET/hybrid) ----
-  dg[, cmb := combi]; big <- dg[, .N, by = cmb][N >= 30, cmb]; dg[!cmb %in% big, cmb := "overige combinaties (elk < 30 patienten)"]
+  dg[, cmb := combi]; big <- dg[, .N, by = cmb][, cmb]; dg[!cmb %in% big, cmb := "overige combinaties (elk < 30 patienten)"]
   ord <- dg[, .N, by = cmb][order(-N), cmb]; ord <- c(intersect("boog", ord), setdiff(ord, c("boog", "overige combinaties (elk < 30 patienten)")), intersect("overige combinaties (elk < 30 patienten)", ord))
   dg[, cmb := factor(cmb, ord)]
   T7[[g]] <- dg[, .(Groep = g, n = .N, `% van groep` = sprintf("%.1f", 100 * .N / nrow(dg)), `In centra onder mediaan volume n (%)` = sprintf("%d (%.1f)", sum(high == 0), 100 * sum(high == 0) / sum(dg$high == 0)),
@@ -166,11 +166,13 @@ for (g in GR) { dg <- d0[grp == g & year >= P0 & year <= P1]; lo <- dg[high == 0
            `Beroerte met restverschijnselen` = pc(stroke_def), Nierfalen = pc(renal), `Duur stilstand (min)` = med(fifelse(ca_min > 0, ca_min, NA_real_)), `ECC-duur (min)` = med(fifelse(ecc_min > 0, ecc_min, NA_real_))),
        by = .(Periode = as.character(cut(year, c(2012, 2016, 2020, 2024), c("2013-2016", "2017-2020", "2021-2024"))))][order(Periode)], fill = TRUE)
 }
+T0 <- if ("aorta_asc" %in% names(d0)) d0[year >= P0 & year <= P1, .(n = .N, wortel = sum(z0(root_inv)), ascendens = sum(z0(asc_inv))), by = .(Groep = grp, `Code aorta_asc` = aorta_asc)][order(Groep, `Code aorta_asc`)] else data.table()
 bind <- function(l) rbindlist(l, fill = TRUE)
 TT <- list(T1 = bind(T1), T1b = bind(T1b), T1c = bind(T1c), T2 = bind(T2), T3 = bind(T3), T4 = bind(T4), T5 = bind(T5), T6 = bind(T6), T6b = bind(T6b), T6c = bind(T6c), T7 = bind(T7), T7b = bind(T7b))
 for (n in names(TT)) if (nrow(TT[[n]])) write_out(TT[[n]], SUB, paste0("uitgebreidheid_", n))
-pr <- function(x) if (!nrow(x)) "(geen resultaten)" else capture.output(print(x, nrows = 3000, row.names = FALSE, justify = "left"))
+pr <- function(x) if (is.null(x) || !nrow(x)) "(niet beschikbaar)" else capture.output(print(x, nrows = 3000, row.names = FALSE, justify = "left"))
 out <- c(sprintf("ARTIKEL 2: UITGEBREIDHEID VAN DE INGREEP (D1, geisoleerde boogoperaties, %d-%d) - %s", P0, P1, format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+  "0. CODES VAN aorta_asc EN HOE ZE ZIJN INGEDEELD (wortel = code 10 of 20; ascendens = elke code boven 0)", pr(T0), "",
   "1a. SEGMENTEN EN UITGEBREIDHEID, NAAR CENTRUMVOLUME", pr(TT$T1), "", "1b. PATRONEN VAN SEGMENTEN: TIJDEN EN RUWE STERFTE", pr(TT$T1b), "", "1c. UITGEBREIDHEID IN DRIE NIVEAUS: TIJDEN EN RUWE STERFTE", pr(TT$T1c), "",
   "2. UITKOMST NAAR UITGEBREIDHEID: GECORRIGEERDE OR (CR2)", pr(TT$T2), "",
   "3. VOLUME EN UITKOMST MET CORRECTIE VOOR UITGEBREIDHEID", pr(TT$T3), "",
