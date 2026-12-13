@@ -109,33 +109,42 @@ def fig1():
     o.append("</svg>"); open("figure1_volume_outcome.svg", "w").write("\n".join(o))
 
 # ---------------------------------------------------------------- Figure 2
+# The segmented model on the relative scale: odds of death relative to the change-point.
+# For a volume v the fitted odds ratio is slope_below^(v - cp) below and slope_above^(v - cp) above the change-point,
+# so line and band follow exactly from the reported slopes and their confidence intervals (no patient-level data needed).
 def fig2():
     import math
-    W, H = 1130, 430; o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#ffffff"/>']
-    P = [("A", "30-day mortality", "Change-point 10 operations per year (95% CI 6-23)", "Segmented versus linear model: p = .026",
-          [("Below change-point", 0.80, 0.72, 0.89, 0.44, 0.96), ("Above change-point", 1.02, 0.98, 1.06, 0.94, 1.13)]),
-         ("B", "In-hospital mortality", "Change-point 12 operations per year (95% CI 6-26)", "Segmented versus linear model: p = .026",
-          [("Below change-point", 0.83, 0.78, 0.89, 0.50, 0.93), ("Above change-point", 1.03, 0.98, 1.08, 0.97, 1.46)])]
-    lo, hi = math.log(0.4), math.log(1.6)
-    for k, (let, ttl, cp, tst, rows) in enumerate(P):
-        x0 = 60 + k * 560; x1 = x0 + 170; pw = 230; top = 150
-        X = lambda v: x1 + pw * (math.log(v) - lo) / (hi - lo)
-        o.append(T(x0 - 30, 46, let, 17, weight="bold")); o.append(T(x0 - 10, 46, ttl, 15, weight="bold"))
-        o.append(T(x0 - 10, 72, cp, 12.5)); o.append(T(x0 - 10, 90, tst, 12.5, fill=MUTE))
-        for v in (0.5, 0.75, 1.0, 1.5):
-            o.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top-22}" y2="{top+150}" stroke="{GRID if v != 1 else MUTE}" stroke-width="{1 if v != 1 else 1.2}"/>'); o.append(T(X(v), top + 168, f"{v:g}", 12, "middle", MUTE))
-        o.append(T(x1 + pw / 2, top + 190, "OR per additional operation per year", 12.5, "middle"))
-        for i, (lab, e, a, b, c, d) in enumerate(rows):
-            y = top + 20 + i * 76
-            o.append(T(x0 - 10, y + 4, lab, 12.5, weight="bold")); o.append(T(x0 - 10, y + 21, f"OR {e:.2f}", 12))
-            o.append(f'<line x1="{X(a):.1f}" x2="{X(b):.1f}" y1="{y-7}" y2="{y-7}" stroke="{BLUE}" stroke-width="5" stroke-linecap="butt"/>')
-            o.append(f'<line x1="{X(c):.1f}" x2="{X(d):.1f}" y1="{y+11}" y2="{y+11}" stroke="{PT}" stroke-width="1.6"/>')
-            for q in (c, d): o.append(f'<line x1="{X(q):.1f}" x2="{X(q):.1f}" y1="{y+6}" y2="{y+16}" stroke="{PT}" stroke-width="1.6"/>')
-            o.append(f'<circle cx="{X(e):.1f}" cy="{y-7}" r="5.5" fill="{BLUE}" stroke="#fff" stroke-width="2"/><circle cx="{X(e):.1f}" cy="{y+11}" r="4" fill="#fff" stroke="{PT}" stroke-width="1.6"/>')
-            o.append(T(x1 + pw + 8, y - 3, f"{a:.2f}-{b:.2f}", 11.5, fill=BLUE)); o.append(T(x1 + pw + 8, y + 15, f"{c:.2f}-{d:.2f}", 11.5, fill=PT))
-    y = H - 30
-    o.append(f'<line x1="60" x2="90" y1="{y-4}" y2="{y-4}" stroke="{BLUE}" stroke-width="5"/><circle cx="75" cy="{y-4}" r="5.5" fill="{BLUE}" stroke="#fff" stroke-width="2"/>'); o.append(T(98, y, "95% CI conditional on the estimated change-point (CR2)", 12))
-    o.append(f'<line x1="520" x2="550" y1="{y-4}" y2="{y-4}" stroke="{PT}" stroke-width="1.6"/><circle cx="535" cy="{y-4}" r="4" fill="#fff" stroke="{PT}" stroke-width="1.6"/>'); o.append(T(558, y, "95% CI with the change-point estimated again in each bootstrap sample", 12))
+    W, H = 1040, 560; PW, PH = 400, 320; TOP = 96; XM = 30; lo, hi = math.log(0.5), math.log(16)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#ffffff"/>']
+    P = [("A", "30-day mortality", 10, (6, 23), (0.80, 0.72, 0.89, "0.44-0.96"), (1.02, 0.98, 1.06, "0.94-1.13"), 2, ".026"),
+         ("B", "In-hospital mortality", 12, (6, 26), (0.83, 0.78, 0.89, "0.50-0.93"), (1.03, 0.98, 1.08, "0.97-1.46"), 2, ".026")]
+    for k, (let, ttl, cp, cpci, bl, ab, vmin, pt) in enumerate(P):
+        x0 = 90 + k * 500; X = lambda v: x0 + PW * v / XM; Y = lambda r: TOP + PH * (1 - (math.log(r) - lo) / (hi - lo))
+        o.append(T(x0 - 52, TOP - 40, let, 17, weight="bold")); o.append(T(x0 - 32, TOP - 40, ttl, 15, weight="bold"))
+        o.append(f'<rect x="{X(cpci[0]):.1f}" y="{TOP}" width="{X(cpci[1])-X(cpci[0]):.1f}" height="{PH}" fill="#EEF1F0"/>')
+        for r in (0.5, 1, 2, 4, 8, 16):
+            o.append(f'<line x1="{x0}" x2="{x0+PW}" y1="{Y(r):.1f}" y2="{Y(r):.1f}" stroke="{"#FFFFFF" if False else GRID}" stroke-width="1"/>'); o.append(T(x0 - 9, Y(r) + 4, f"{r:g}", 12, "end", MUTE))
+        o.append(f'<line x1="{x0}" x2="{x0+PW}" y1="{Y(1):.1f}" y2="{Y(1):.1f}" stroke="{MUTE}" stroke-width="1.1"/>')
+        for v in (0, 10, 20, 30):
+            o.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{TOP+PH}" y2="{TOP+PH+5}" stroke="{MUTE}" stroke-width="1"/>'); o.append(T(X(v), TOP + PH + 20, str(v), 12, "middle", MUTE))
+        o.append(f'<line x1="{x0}" x2="{x0+PW}" y1="{TOP+PH}" y2="{TOP+PH}" stroke="{MUTE}" stroke-width="1"/>')
+        vs = [vmin + i * 0.5 for i in range(int((XM - vmin) / 0.5) + 1)]
+        f = lambda v, b, a: (b if v < cp else a) ** (v - cp)
+        clip = lambda r: min(max(r, 0.5), 16)
+        up = [(v, max(f(v, bl[1], ab[1]), f(v, bl[2], ab[2]))) for v in vs]; dn = [(v, min(f(v, bl[1], ab[1]), f(v, bl[2], ab[2]))) for v in vs]
+        o.append('<polygon points="' + " ".join(f"{X(v):.1f},{Y(clip(r)):.1f}" for v, r in up) + " " + " ".join(f"{X(v):.1f},{Y(clip(r)):.1f}" for v, r in reversed(dn)) + f'" fill="{BAND}"/>')
+        o.append(f'<line x1="{X(cp):.1f}" x2="{X(cp):.1f}" y1="{TOP}" y2="{TOP+PH}" stroke="{INK}" stroke-width="1.4" stroke-dasharray="5 4"/>')
+        o.append('<polyline points="' + " ".join(f"{X(v):.1f},{Y(f(v, bl[0], ab[0])):.1f}" for v in vs) + f'" fill="none" stroke="{BLUE}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>')
+        o.append(f'<circle cx="{X(cp):.1f}" cy="{Y(1):.1f}" r="4.5" fill="#fff" stroke="{BLUE}" stroke-width="2.2"/>')
+        o.append(T(X(cp) + 7, TOP + 14, f"Change-point {cp}", 11.5, weight="bold")); o.append(T(X(cp) + 7, TOP + 29, f"(95% CI {cpci[0]}-{cpci[1]}, shaded)", 11.5, fill=MUTE))
+        o.append(T(X(cp) + 7, TOP + 52, "Below: OR " + f"{bl[0]:.2f}" + " per operation", 11.5)); o.append(T(X(cp) + 7, TOP + 67, f"95% CI {bl[1]:.2f}-{bl[2]:.2f}; bootstrap {bl[3]}", 11.5, fill=MUTE))
+        o.append(T(X(cp) + 7, TOP + 90, "Above: OR " + f"{ab[0]:.2f}" + " per operation", 11.5)); o.append(T(X(cp) + 7, TOP + 105, f"95% CI {ab[1]:.2f}-{ab[2]:.2f}; bootstrap {ab[3]}", 11.5, fill=MUTE))
+        o.append(T(x0 + PW - 6, TOP + PH - 12, f"Segmented versus linear model: p = {pt}", 11.5, "end", MUTE, style="italic"))
+        o.append(T(x0 + PW / 2, TOP + PH + 42, "Annual institutional volume (operations per year)", 12.5, "middle"))
+    o.append(T(30, TOP + PH / 2, "Odds of death relative to the change-point (log scale)", 12.5, "middle", rot=-90))
+    y = H - 34; x = 90
+    o.append(f'<rect x="{x}" y="{y-9}" width="30" height="12" fill="{BAND}"/><line x1="{x}" x2="{x+30}" y1="{y-3}" y2="{y-3}" stroke="{BLUE}" stroke-width="2.6"/>'); o.append(T(x + 38, y + 1, "Segmented model with 95% CI (conditional on the change-point)", 12))
+    x = 560; o.append(f'<line x1="{x+8}" x2="{x+8}" y1="{y-12}" y2="{y+6}" stroke="{INK}" stroke-width="1.4" stroke-dasharray="5 4"/>'); o.append(T(x + 22, y + 1, "Estimated change-point", 12))
     o.append("</svg>"); open("figure2_segmented.svg", "w").write("\n".join(o))
 
 # ---------------------------------------------------------------- Figure 4 (forest)
