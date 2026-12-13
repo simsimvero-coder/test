@@ -175,4 +175,69 @@ def fig4():
         o.append(T(x1 + pw + 20, y + 4, f"{kind} {e:.2f} ({a:.2f}-{b:.2f})", 12.5)); o.append(T(W - 40, y + 4, p, 12.5, "end"))
     o.append("</svg>"); open("figure4_forest.svg", "w").write("\n".join(o))
 
+# ---------------------------------------------------------------- Figure 1 with the centres
+# Observed 30-day mortality per centre at its mean annual volume (volume, patients, deaths); centres are not labelled.
+C_NON = [(2.4, 17, 1), (2.9, 20, 3), (3.3, 23, 4), (4.7, 25, 2), (5.4, 38, 2), (5.9, 41, 1), (8.0, 56, 8), (9.7, 68, 3), (10.9, 73, 3), (12.0, 84, 2), (13.0, 91, 2), (16.0, 112, 3), (18.3, 127, 3), (27.0, 180, 14), (28.9, 201, 7)]
+C_ACU = [(10.1, 57, 6), (10.3, 72, 6), (10.3, 71, 10), (11.4, 80, 8), (11.6, 81, 17), (11.9, 81, 22), (13.9, 87, 11), (15.0, 103, 14), (17.7, 124, 12), (19.9, 136, 9), (21.0, 130, 15), (22.0, 102, 12), (27.3, 190, 29), (27.6, 156, 14), (34.1, 238, 31)]
+def fig1c():
+    import math
+    W, H = 1040, 520; PW, PH = 400, 330; L = [90, 590]; TOP = 86; XM, YM = 40, 30
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#ffffff"/>']
+    def panel(x0, letter, title, curve, cen, ptxt):
+        X = lambda v: x0 + PW * v / XM; Y = lambda p: TOP + PH * (1 - p / YM)
+        o.append(T(x0 - 52, TOP - 34, letter, 17, weight="bold")); o.append(T(x0 - 32, TOP - 34, title, 15, weight="bold"))
+        for p in (0, 5, 10, 15, 20, 25, 30):
+            o.append(f'<line x1="{x0}" x2="{x0+PW}" y1="{Y(p):.1f}" y2="{Y(p):.1f}" stroke="{GRID}" stroke-width="1"/>'); o.append(T(x0 - 9, Y(p) + 4, str(p), 12, "end", MUTE))
+        for v in (0, 10, 20, 30, 40):
+            o.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{TOP+PH}" y2="{TOP+PH+5}" stroke="{MUTE}" stroke-width="1"/>'); o.append(T(X(v), TOP + PH + 20, str(v), 12, "middle", MUTE))
+        o.append(f'<line x1="{x0}" x2="{x0+PW}" y1="{TOP+PH}" y2="{TOP+PH}" stroke="{MUTE}" stroke-width="1"/>')
+        up = " ".join(f"{X(v):.1f},{Y(min(u, YM)):.1f}" for v, p, l, u in curve); lo = " ".join(f"{X(v):.1f},{Y(l):.1f}" for v, p, l, u in reversed(curve))
+        o.append(f'<polygon points="{up} {lo}" fill="{BAND}"/>')
+        for v, n, dth in sorted(cen, key=lambda z: -z[1]):
+            o.append(f'<circle cx="{X(v):.1f}" cy="{Y(100 * dth / n):.1f}" r="{0.62 * math.sqrt(n):.1f}" fill="{LIGHT}" fill-opacity="0.75" stroke="#FFFFFF" stroke-width="1.5"/>')
+        o.append(f'<polyline points="{" ".join(f"{X(v):.1f},{Y(p):.1f}" for v, p, l, u in curve)}" fill="none" stroke="{BLUE}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>')
+        for i, s in enumerate(ptxt): o.append(T(x0 + PW - 6, TOP + 13 + 15 * i, s, 11.5, "end", MUTE, style="italic"))
+        o.append(T(x0 + PW / 2, TOP + PH + 42, "Annual institutional volume (operations per year)", 12.5, "middle"))
+    panel(L[0], "A", "Non-acute surgery", tab(NON), C_NON, ["p for non-linearity = .011", "p for overall association = .087"])
+    panel(L[1], "B", "Acute surgery", tab(ACU), C_ACU, ["p for non-linearity = .44", "p for overall association = .65"])
+    o.append(T(30, TOP + PH / 2, "30-day mortality (%)", 12.5, "middle", rot=-90))
+    y = H - 34; x = 90
+    o.append(f'<rect x="{x}" y="{y-9}" width="30" height="12" fill="{BAND}"/><line x1="{x}" x2="{x+30}" y1="{y-3}" y2="{y-3}" stroke="{BLUE}" stroke-width="2.4"/>'); o.append(T(x + 38, y + 1, "Case-mix-standardised mortality (spline) with 95% CI", 12))
+    x = 470
+    for n, dx in ((20, 0), (100, 16), (200, 38)): o.append(f'<circle cx="{x+dx}" cy="{y-3}" r="{0.62 * math.sqrt(n):.1f}" fill="{LIGHT}" fill-opacity="0.75" stroke="#FFFFFF" stroke-width="1.5"/>')
+    o.append(T(x + 56, y + 1, "Observed mortality per centre (area: 20, 100 and 200 patients)", 12))
+    o.append("</svg>"); open("figure1_volume_outcome_centres.svg", "w").write("\n".join(o))
+
+fig1c()
+# ---------------------------------------------------------------- Figure: centres with the fitted segmented model (non-acute, 30-day mortality)
+# Case-mix-standardised mortality along the fitted segmented line, as printed by artikel2_figuur.R (volume, %).
+SEGLINE = [(2.2, 14.41), (2.7, 13.01), (3.9, 10.54), (5.1, 8.48), (6.2, 6.78), (6.8, 6.05), (8.0, 4.80), (9.2, 3.79), (10.0, 3.18), (10.9, 3.24), (12.1, 3.32), (13.2, 3.40), (13.8, 3.44), (15.0, 3.52),
+           (16.1, 3.60), (16.7, 3.64), (17.9, 3.73), (19.1, 3.81), (20.2, 3.90), (20.8, 3.95), (22.0, 4.04), (23.1, 4.13), (23.7, 4.18), (24.9, 4.28), (26.0, 4.38), (27.2, 4.48), (27.8, 4.53), (28.9, 4.63),
+           (30.1, 4.74), (31.3, 4.85), (31.9, 4.91), (33.0, 5.02), (34.2, 5.13), (34.8, 5.19)]
+def figc():
+    import math
+    W, H = 860, 600; x0, TOP, PW, PH = 90, 60, 720, 430; XM, YM = 36, 20
+    X = lambda v: x0 + PW * v / XM; Y = lambda p: TOP + PH * (1 - p / YM)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="#ffffff"/>']
+    for p in (0, 5, 10, 15, 20):
+        o.append(f'<line x1="{x0}" x2="{x0+PW}" y1="{Y(p):.1f}" y2="{Y(p):.1f}" stroke="{GRID}" stroke-width="1"/>'); o.append(T(x0 - 10, Y(p) + 4, str(p), 12.5, "end", MUTE))
+    for v in (0, 10, 20, 30):
+        o.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{TOP+PH}" y2="{TOP+PH+5}" stroke="{MUTE}" stroke-width="1"/>'); o.append(T(X(v), TOP + PH + 21, str(v), 12.5, "middle", MUTE))
+    o.append(f'<line x1="{x0}" x2="{x0+PW}" y1="{TOP+PH}" y2="{TOP+PH}" stroke="{MUTE}" stroke-width="1"/>')
+    o.append(f'<line x1="{x0}" x2="{x0+PW}" y1="{Y(5.0):.1f}" y2="{Y(5.0):.1f}" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="2 4"/>')
+    o.append(T(x0 + PW - 4, Y(5.0) - 7, "Overall mortality 5.0%", 11.5, "end", MUTE))
+    o.append(f'<line x1="{X(10):.1f}" x2="{X(10):.1f}" y1="{TOP}" y2="{TOP+PH}" stroke="{INK}" stroke-width="1.5" stroke-dasharray="6 4"/>')
+    o.append(T(X(10) + 9, TOP + 14, "Change-point 10 per year", 12.5, weight="bold")); o.append(T(X(10) + 9, TOP + 31, "(95% CI 6-23)", 12, fill=MUTE))
+    o.append(T(X(10) + 9, TOP + 52, "Segmented versus linear model: p = .026", 12, fill=MUTE, style="italic"))
+    for v, n, dth in sorted(C_NON, key=lambda z: -z[1]):
+        o.append(f'<circle cx="{X(v):.1f}" cy="{Y(100 * dth / n):.1f}" r="{0.95 * math.sqrt(n):.1f}" fill="{LIGHT}" fill-opacity="0.7" stroke="{BLUE}" stroke-opacity="0.55" stroke-width="1.2"/>')
+    o.append('<polyline points="' + " ".join(f"{X(v):.1f},{Y(p):.1f}" for v, p in SEGLINE) + f'" fill="none" stroke="{BLUE}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>')
+    o.append(T(x0 + PW / 2, TOP + PH + 46, "Annual non-acute volume (operations per year)", 13, "middle"))
+    o.append(T(28, TOP + PH / 2, "30-day mortality (%)", 13, "middle", rot=-90))
+    lx, ly = x0 + PW - 300, TOP + 96
+    o.append(f'<line x1="{lx}" x2="{lx+30}" y1="{ly}" y2="{ly}" stroke="{BLUE}" stroke-width="3"/>'); o.append(T(lx + 40, ly + 4, "Segmented model (case-mix-standardised)", 12))
+    o.append(f'<circle cx="{lx+15}" cy="{ly+22}" r="7" fill="{LIGHT}" fill-opacity="0.7" stroke="{BLUE}" stroke-opacity="0.55" stroke-width="1.2"/>'); o.append(T(lx + 40, ly + 26, "Centre (area = number of patients)", 12))
+    o.append("</svg>"); open("figure2_centres_segmented.svg", "w").write("\n".join(o))
+
+figc()
 fig1(); fig2(); fig4(); print("ok")
