@@ -99,7 +99,7 @@ def fig1():
         for v in rug: o.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{TOP+PH-9}" y2="{TOP+PH-1}" stroke="{LIGHT}" stroke-width="2"/>')
         for i, s in enumerate(ptxt): o.append(T(x0 + PW - 6, TOP + 13 + 15 * i, s, 11.5, "end", MUTE, style="italic"))
         o.append(T(x0 + PW / 2, TOP + PH + 42, "Annual institutional volume (operations per year)", 12.5, "middle"))
-    panel(L[0], "A", "Non-acute surgery", tab(NON), G_NON, RUG_NON, ["p for non-linearity = .011", "p for overall association = .087"], 10)
+    panel(L[0], "A", "Non-acute surgery", tab(NON), G_NON, RUG_NON, ["p for non-linearity = .011", "p for overall association = .087"], None)
     panel(L[1], "B", "Acute surgery", tab(ACU), G_ACU, RUG_ACU, ["p for non-linearity = .44", "p for overall association = .65"], None)
     o.append(T(30, TOP + PH / 2, "Case-mix-standardised 30-day mortality (%)", 12.5, "middle", rot=-90))
     y = H - 34; x = 90
