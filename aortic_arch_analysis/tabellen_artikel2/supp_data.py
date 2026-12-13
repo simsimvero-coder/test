@@ -27,7 +27,7 @@ t1=[("Patient characteristics",),
 ("Stroke with residual deficit","59 (5.0)","165 (9.0)",14,"<.001"),("Any stroke","81 (6.9)","212 (11.5)",14,"<.001"),("Renal failure","57 (4.8)","227 (12.4)",24,"<.001"),
 ("Gastrointestinal complication","23 (2.0)","59 (3.2)",39,"0.047"),("At least one of these three complications","147 (12.5)","420 (23.2)",41,"<.001"),
 ("Mechanical ventilation >24 h","124 (10.6)","413 (22.5)",18,"<.001"),("Length of stay, days","9 [6–14]","12 [8–18]",38,"<.001")]
-add("<b>Table 1.</b> Patient, procedural and outcome characteristics of patients undergoing isolated open aortic arch surgery, by non-acute and acute presentation, 2018–2024",
+add("<b>Table 1.</b> Patient, procedural and outcome characteristics of patients undergoing open aortic arch surgery, by non-acute and acute presentation, 2018–2024",
 ["Characteristic","Non-acute (n = 1178)","Acute (n = 1848)","Missing, n","p"],
 [r[0] if len(r)==1 else [r[0],r[1],r[2],str(r[3]),P(r[4])] for r in t1],
 "Values are n (%) or median [interquartile range]; percentages are calculated among patients with available data. p values were derived from the Wilcoxon rank-sum test for continuous variables and the chi-square test for categorical variables. ^a^Among patients with circulatory arrest; the number missing includes patients without circulatory arrest. ^b^Operations performed up to 2023; the number missing includes operations in 2024. AoX, aortic cross-clamp; CPB, cardiopulmonary bypass; eGFR, estimated glomerular filtration rate; EuroSCORE, European System for Cardiac Operative Risk Evaluation; FET, frozen elephant trunk.")
