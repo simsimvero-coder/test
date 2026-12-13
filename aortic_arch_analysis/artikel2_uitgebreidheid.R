@@ -173,7 +173,8 @@ for (g in GR) { dg <- d0[grp == g & year >= P0 & year <= P1]; lo <- dg[high == 0
        by = .(Periode = as.character(cut(year, c(2012, 2016, 2020, 2024), c("2013-2016", "2017-2020", "2021-2024"))))][order(Periode)], fill = TRUE)
 }
 T0 <- if (RAW_ASC) d0[year >= P0 & year <= P1, .(n = .N, wortel = sum(p_root), ascendens = sum(p_asc)), by = .(Groep = grp, `Code aorta_asc` = aorta_asc)][order(Groep, `Code aorta_asc`)] else data.table()
-T0b <- d0[year >= P0 & year <= P1, .(n = .N), by = .(Groep = grp, `FET / hybride` = fet, Descendens = z0(desc_inv), `Code aorta_desc` = if ("aorta_desc" %in% names(d0)) as.character(aorta_desc) else rep("-", .N))][order(Groep, -`FET / hybride`, -n)]
+d0[, desc_code := if ("aorta_desc" %in% names(d0)) as.character(aorta_desc) else "-"]
+T0b <- d0[year >= P0 & year <= P1, .(n = .N), by = .(Groep = grp, `FET / hybride` = fet, Descendens = z0(desc_inv), `Code aorta_desc` = desc_code)][order(Groep, -`FET / hybride`, -n)]
 bind <- function(l) rbindlist(l, fill = TRUE)
 TT <- list(T1 = bind(T1), T1b = bind(T1b), T1c = bind(T1c), T2 = bind(T2), T3 = bind(T3), T4 = bind(T4), T5 = bind(T5), T6 = bind(T6), T6b = bind(T6b), T6c = bind(T6c), T7 = bind(T7), T7b = bind(T7b))
 for (n in names(TT)) if (nrow(TT[[n]])) write_out(TT[[n]], SUB, paste0("uitgebreidheid_", n))
