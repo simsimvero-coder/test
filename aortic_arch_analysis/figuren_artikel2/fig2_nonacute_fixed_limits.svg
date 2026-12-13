@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 522" width="960" height="522" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Non-acute surgery: mortality below fixed volume limits">
+<rect width="960" height="522" fill="#FFFFFF"/>
+<text x="40" y="40" font-size="21" font-weight="700" fill="#1F2A2E">Non-acute surgery: mortality below fixed volume limits</text>
+<text x="40" y="64" font-size="14.5" fill="#5C6B70">The excess mortality in low-volume centre-years fades as the limit rises and is absent from 15 operations per year.</text>
+<line x1="463.7" x2="463.7" y1="110" y2="394" stroke="#E3E8E6" stroke-width="1" />
+<text x="463.7" y="414" font-size="13.5" text-anchor="middle" fill="#5C6B70">0.5</text>
+<line x1="568.3" x2="568.3" y1="110" y2="394" stroke="#5C6B70" stroke-width="1.2" stroke-dasharray='5 4'/>
+<text x="568.3" y="414" font-size="13.5" text-anchor="middle" fill="#5C6B70">1</text>
+<line x1="673.0" x2="673.0" y1="110" y2="394" stroke="#E3E8E6" stroke-width="1" />
+<text x="673.0" y="414" font-size="13.5" text-anchor="middle" fill="#5C6B70">2</text>
+<line x1="777.6" x2="777.6" y1="110" y2="394" stroke="#E3E8E6" stroke-width="1" />
+<text x="777.6" y="414" font-size="13.5" text-anchor="middle" fill="#5C6B70">4</text>
+<line x1="882.2" x2="882.2" y1="110" y2="394" stroke="#E3E8E6" stroke-width="1" />
+<text x="882.2" y="414" font-size="13.5" text-anchor="middle" fill="#5C6B70">8</text>
+<text x="665.0" y="438" font-size="14.5" text-anchor="middle" fill="#1F2A2E">Odds ratio, centre-years below versus at or above the limit (log scale)</text>
+<circle cx="47" cy="92" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="60" y="97" font-size="13.5" fill="#1F2A2E">30-day mortality</text>
+<circle cx="257" cy="92" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="270" y="97" font-size="13.5" fill="#1F2A2E">In-hospital mortality</text>
+<rect x="30" y="118" width="900" height="46" fill="#F7F9F8"/>
+<text x="40" y="146.0" font-size="14.5" fill="#1F2A2E">Fewer than 5 per year</text>
+<text x="40" y="192.0" font-size="14.5" fill="#1F2A2E">Fewer than 8</text>
+<rect x="30" y="210" width="900" height="46" fill="#F7F9F8"/>
+<text x="40" y="238.0" font-size="14.5" fill="#1F2A2E">Fewer than 10</text>
+<text x="40" y="284.0" font-size="14.5" fill="#1F2A2E">Fewer than 12</text>
+<rect x="30" y="302" width="900" height="46" fill="#F7F9F8"/>
+<text x="40" y="330.0" font-size="14.5" fill="#1F2A2E">Fewer than 15</text>
+<text x="40" y="376.0" font-size="14.5" fill="#1F2A2E">Fewer than 20</text>
+<line x1="628.5" x2="813.4" y1="132.0" y2="132.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="721.0" cy="132.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="136.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.75 (1.49–5.07)</text>
+<line x1="637.4" x2="820.4" y1="150.0" y2="150.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="729.0" cy="150.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="154.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.90 (1.58–5.31)</text>
+<line x1="598.3" x2="776.8" y1="178.0" y2="178.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="687.3" cy="178.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="182.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.20 (1.22–3.98)</text>
+<line x1="613.6" x2="786.4" y1="196.0" y2="196.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="699.8" cy="196.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="200.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.39 (1.35–4.24)</text>
+<line x1="568.3" x2="784.6" y1="224.0" y2="224.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="675.9" cy="224.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="228.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.04 (1.00–4.19)</text>
+<line x1="589.4" x2="822.3" y1="242.0" y2="242.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="706.0" cy="242.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="246.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.49 (1.15–5.38)</text>
+<line x1="547.3" x2="749.9" y1="270.0" y2="270.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="648.4" cy="270.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="274.5" font-size="12.5" text-anchor="end" fill="#5C6B70">1.70 (0.87–3.33)</text>
+<line x1="569.8" x2="786.7" y1="288.0" y2="288.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="678.1" cy="288.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="292.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.07 (1.01–4.25)</text>
+<line x1="510.1" x2="742.5" y1="316.0" y2="316.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="625.4" cy="316.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="320.5" font-size="12.5" text-anchor="end" fill="#5C6B70">1.46 (0.68–3.17)</text>
+<line x1="500.9" x2="763.8" y1="334.0" y2="334.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="632.5" cy="334.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="338.5" font-size="12.5" text-anchor="end" fill="#5C6B70">1.53 (0.64–3.65)</text>
+<line x1="472.5" x2="675.9" y1="362.0" y2="362.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="574.2" cy="362.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="366.5" font-size="12.5" text-anchor="end" fill="#5C6B70">1.04 (0.53–2.04)</text>
+<line x1="472.5" x2="729.6" y1="380.0" y2="380.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="600.8" cy="380.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="384.5" font-size="12.5" text-anchor="end" fill="#5C6B70">1.24 (0.53–2.91)</text>
+<text x="40" y="480" font-size="11.5" fill="#5C6B70">Logistic regression with cluster-robust (CR2) 95% CI; 1156 non-acute isolated arch operations in 15 centres, 2018–2024 (58 deaths within 30 days, 54 in hospital).</text>
+<text x="40" y="496" font-size="11.5" fill="#5C6B70">Volume: non-acute operations in the same centre and year. Adjusted for age, sex, EuroSCORE II, previous cardiac surgery and year.</text>
+</svg>

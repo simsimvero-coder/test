@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 492" width="960" height="492" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Non-acute surgery: is the volume effect explained by extent or perfusion?">
+<rect width="960" height="492" fill="#FFFFFF"/>
+<text x="40" y="40" font-size="21" font-weight="700" fill="#1F2A2E">Non-acute surgery: is the volume effect explained by extent or perfusion?</text>
+<text x="40" y="64" font-size="14.5" fill="#5C6B70">Odds ratio for centre-years with fewer than 10 operations; the estimate does not shrink after adjustment.</text>
+<line x1="463.7" x2="463.7" y1="110" y2="348" stroke="#E3E8E6" stroke-width="1" />
+<text x="463.7" y="368" font-size="13.5" text-anchor="middle" fill="#5C6B70">0.5</text>
+<line x1="568.3" x2="568.3" y1="110" y2="348" stroke="#5C6B70" stroke-width="1.2" stroke-dasharray='5 4'/>
+<text x="568.3" y="368" font-size="13.5" text-anchor="middle" fill="#5C6B70">1</text>
+<line x1="673.0" x2="673.0" y1="110" y2="348" stroke="#E3E8E6" stroke-width="1" />
+<text x="673.0" y="368" font-size="13.5" text-anchor="middle" fill="#5C6B70">2</text>
+<line x1="777.6" x2="777.6" y1="110" y2="348" stroke="#E3E8E6" stroke-width="1" />
+<text x="777.6" y="368" font-size="13.5" text-anchor="middle" fill="#5C6B70">4</text>
+<line x1="882.2" x2="882.2" y1="110" y2="348" stroke="#E3E8E6" stroke-width="1" />
+<text x="882.2" y="368" font-size="13.5" text-anchor="middle" fill="#5C6B70">8</text>
+<text x="665.0" y="392" font-size="14.5" text-anchor="middle" fill="#1F2A2E">Odds ratio, fewer than 10 versus 10 or more operations per year (log scale)</text>
+<circle cx="47" cy="92" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="60" y="97" font-size="13.5" fill="#1F2A2E">30-day mortality</text>
+<circle cx="257" cy="92" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="270" y="97" font-size="13.5" fill="#1F2A2E">In-hospital mortality</text>
+<rect x="30" y="118" width="900" height="46" fill="#F7F9F8"/>
+<text x="40" y="146.0" font-size="14.5" fill="#1F2A2E">Main model, all patients</text>
+<text x="40" y="192.0" font-size="14.5" fill="#1F2A2E">+ extent of repair</text>
+<rect x="30" y="210" width="900" height="46" fill="#F7F9F8"/>
+<text x="40" y="238.0" font-size="14.5" fill="#1F2A2E">Main model, temperature recorded</text>
+<text x="40" y="284.0" font-size="14.5" fill="#1F2A2E">+ arrest, temperature, deep hypothermia</text>
+<rect x="30" y="302" width="900" height="46" fill="#F7F9F8"/>
+<text x="40" y="330.0" font-size="14.5" fill="#1F2A2E">+ perfusion and extent of repair</text>
+<line x1="568.3" x2="784.6" y1="132.0" y2="132.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="675.9" cy="132.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="136.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.04 (1.00–4.19)</text>
+<line x1="589.4" x2="822.3" y1="150.0" y2="150.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="706.0" cy="150.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="154.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.49 (1.15–5.38)</text>
+<line x1="589.4" x2="787.1" y1="178.0" y2="178.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="688.0" cy="178.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="182.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.21 (1.15–4.26)</text>
+<line x1="611.4" x2="829.7" y1="196.0" y2="196.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="720.5" cy="196.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="200.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.74 (1.33–5.65)</text>
+<line x1="562.2" x2="790.9" y1="224.0" y2="224.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="676.7" cy="224.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="228.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.05 (0.96–4.37)</text>
+<line x1="606.8" x2="841.0" y1="242.0" y2="242.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="723.7" cy="242.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="246.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.80 (1.29–6.09)</text>
+<line x1="603.2" x2="798.7" y1="270.0" y2="270.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="701.1" cy="270.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="274.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.41 (1.26–4.60)</text>
+<line x1="664.4" x2="846.6" y1="288.0" y2="288.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="755.3" cy="288.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="292.5" font-size="12.5" text-anchor="end" fill="#5C6B70">3.45 (1.89–6.32)</text>
+<line x1="610.2" x2="801.6" y1="316.0" y2="316.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="706.0" cy="316.0" r="6" fill="#0A7353" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="320.5" font-size="12.5" text-anchor="end" fill="#5C6B70">2.49 (1.32–4.69)</text>
+<line x1="681.0" x2="865.7" y1="334.0" y2="334.0" stroke="#0A7353" stroke-width="2"/>
+<circle cx="773.4" cy="334.0" r="6" fill="#FFFFFF" stroke="#0A7353" stroke-width="2"/>
+<text x="416" y="338.5" font-size="12.5" text-anchor="end" fill="#5C6B70">3.89 (2.11–7.17)</text>
+<text x="40" y="434" font-size="11.5" fill="#5C6B70">Logistic regression with cluster-robust (CR2) 95% CI. Extent: aortic segments involved and frozen elephant trunk or hybrid repair. Perfusion: circulatory arrest, nadir temperature</text>
+<text x="40" y="450" font-size="11.5" fill="#5C6B70">and deep hypothermia (≤20 °C). Models with temperature include the 890 patients with a recorded nadir temperature. Adjusted for age, sex,</text>
+<text x="40" y="466" font-size="11.5" fill="#5C6B70">EuroSCORE II, previous cardiac surgery and year.</text>
+</svg>

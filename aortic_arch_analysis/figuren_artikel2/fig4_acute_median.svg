@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Acute surgery: outcome in centres below and above the median volume">
+<rect width="960" height="560" fill="#FFFFFF"/>
+<text x="40" y="40" font-size="21" font-weight="700" fill="#1F2A2E">Acute surgery: outcome in centres below and above the median volume</text>
+<text x="40" y="64" font-size="14.5" fill="#5C6B70">The difference is largest for failure to rescue: death among patients with a major complication.</text>
+<line x1="90" x2="900" y1="410.0" y2="410.0" stroke="#E3E8E6" stroke-width="1"/>
+<text x="80" y="415.0" font-size="14" text-anchor="end" fill="#5C6B70">0</text>
+<line x1="90" x2="900" y1="337.5" y2="337.5" stroke="#E3E8E6" stroke-width="1"/>
+<text x="80" y="342.5" font-size="14" text-anchor="end" fill="#5C6B70">10</text>
+<line x1="90" x2="900" y1="265.0" y2="265.0" stroke="#E3E8E6" stroke-width="1"/>
+<text x="80" y="270.0" font-size="14" text-anchor="end" fill="#5C6B70">20</text>
+<line x1="90" x2="900" y1="192.5" y2="192.5" stroke="#E3E8E6" stroke-width="1"/>
+<text x="80" y="197.5" font-size="14" text-anchor="end" fill="#5C6B70">30</text>
+<line x1="90" x2="900" y1="120.0" y2="120.0" stroke="#E3E8E6" stroke-width="1"/>
+<text x="80" y="125.0" font-size="14" text-anchor="end" fill="#5C6B70">40</text>
+<text transform="translate(38,265.0) rotate(-90)" font-size="15" text-anchor="middle" fill="#1F2A2E">Patients (%)</text>
+<rect x="90" y="84" width="14" height="14" rx="3" fill="#8FCDB4"/><text x="112" y="96" font-size="13.5" fill="#1F2A2E">Below median volume (7 centres)</text>
+<rect x="350" y="84" width="14" height="14" rx="3" fill="#0A7353"/><text x="372" y="96" font-size="13.5" fill="#1F2A2E">Above median volume (8 centres)</text>
+<path d="M112.5,410 V295.1 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#8FCDB4"/>
+<text x="134.5" y="284.1" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">16.4</text>
+<path d="M158.5,410 V331.4 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="180.5" y="320.4" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">11.4</text>
+<text x="157.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">In-hospital</text>
+<text x="157.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">mortality</text>
+<text x="157.5" y="472" font-size="12.5" text-anchor="middle" fill="#5C6B70">p=.020</text>
+<path d="M247.5,410 V305.2 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#8FCDB4"/>
+<text x="269.5" y="294.2" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">15.0</text>
+<path d="M293.5,410 V327.7 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="315.5" y="316.7" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">11.9</text>
+<text x="292.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">30-day</text>
+<text x="292.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">mortality</text>
+<text x="292.5" y="472" font-size="12.5" text-anchor="middle" fill="#5C6B70">p=.12</text>
+<path d="M382.5,410 V270.4 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#8FCDB4"/>
+<text x="404.5" y="259.4" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">19.8</text>
+<path d="M428.5,410 V302.4 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="450.5" y="291.4" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">15.4</text>
+<text x="427.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">One-year</text>
+<text x="427.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">mortality</text>
+<text x="427.5" y="472" font-size="12.5" text-anchor="middle" fill="#5C6B70">p=.081</text>
+<path d="M517.5,410 V161.7 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#8FCDB4"/>
+<text x="539.5" y="150.7" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">34.8</text>
+<path d="M563.5,410 V290.8 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="585.5" y="279.8" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">17.0</text>
+<text x="562.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">FTR,</text>
+<text x="562.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">in hospital</text>
+<text x="562.5" y="472" font-size="12.5" text-anchor="middle" fill="#5C6B70">p=.002</text>
+<path d="M652.5,410 V204.5 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#8FCDB4"/>
+<text x="674.5" y="193.5" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">28.9</text>
+<path d="M698.5,410 V279.9 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="720.5" y="268.9" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">18.5</text>
+<text x="697.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">FTR,</text>
+<text x="697.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">30 days</text>
+<text x="697.5" y="472" font-size="12.5" text-anchor="middle" fill="#5C6B70">p=.014</text>
+<path d="M787.5,410 V136.3 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#8FCDB4"/>
+<text x="809.5" y="125.3" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">38.3</text>
+<path d="M833.5,410 V232.0 q0,-4 4,-4 h36 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="855.5" y="221.0" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">25.1</text>
+<text x="832.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">FTR,</text>
+<text x="832.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">one year</text>
+<text x="832.5" y="472" font-size="12.5" text-anchor="middle" fill="#5C6B70">p=.037</text>
+<line x1="90" x2="900" y1="410" y2="410" stroke="#5C6B70" stroke-width="1"/>
+<line x1="495.0" x2="495.0" y1="120" y2="476" stroke="#E3E8E6" stroke-width="1.2"/>
+<text x="40" y="502" font-size="11.5" fill="#5C6B70">1848 acute isolated arch operations in 15 centres, 2018–2024; median centre volume 15 acute operations per year. FTR: failure to rescue (388 patients with a major complication).</text>
+<text x="40" y="518" font-size="11.5" fill="#5C6B70">P values from logistic regression adjusted for age, sex, EuroSCORE II, previous cardiac surgery and year, with cluster-robust (CR2) standard errors.</text>
+<text x="40" y="534" font-size="11.5" fill="#5C6B70">The linear association with volume was not significant for mortality (30-day mortality: OR 0.92 per 10 additional operations, 95% CI 0.76–1.10).</text>
+</svg>
