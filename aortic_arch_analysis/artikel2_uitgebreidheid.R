@@ -12,6 +12,8 @@
 #   4. Volume and outcome WITHIN each level of extent, with the interaction volume x extent.
 #   5. Segment-weighted volume (sum of segments operated on per centre-year) as exposure.
 #   6. FET/hybrid: numbers per period and centre, outcome versus no FET/hybrid, and FET volume.
+#   7. Combinations of components (arch plus ascending aorta, root, aortic valve, descending
+#      aorta, FET/hybrid): numbers, times, crude mortality, and adjusted OR against arch alone.
 # Adjustment: age (spline), sex, logit EuroSCORE II, previous cardiac surgery, year. CR2 by centre.
 # No bootstrap. Output: results/complete_case/volume_extent/
 # =============================================================================
@@ -75,8 +77,12 @@ z0 <- function(x) fifelse(is.na(x), 0L, as.integer(x))
 d0[, nseg := 1L + z0(asc_inv) + z0(root_inv) + z0(desc_inv)]
 d0[, seg_known := as.integer(!is.na(asc_inv) & !is.na(desc_inv))]
 d0[, ext3 := factor(fcase(nseg == 1L, "1 segment (boog)", nseg == 2L, "2 segmenten", nseg >= 3L, "3-4 segmenten"), c("1 segment (boog)", "2 segmenten", "3-4 segmenten"))]
-d0[, distal := as.integer(z0(desc_inv) == 1L | z0(hybrid_fet) == 1L)]; d0[, fet := z0(hybrid_fet)]
+d0[, fet := z0(hybrid_fet)]; d0[, distal := as.integer(z0(desc_inv) == 1L | fet == 1L)]
 d0[, pattern := paste0("boog", fifelse(z0(asc_inv) == 1L, " + ascendens", ""), fifelse(z0(root_inv) == 1L, " + wortel", ""), fifelse(z0(desc_inv) == 1L, " + descendens", ""))]
+AV <- intersect(c("aortic_valve", "aklepchir", "conc_valve"), names(d0))[1]; d0[, klep := if (is.na(AV)) 0L else z0(suppressWarnings(as.integer(as.character(get(AV)))))]
+d0[, combi := paste0("boog", fifelse(z0(asc_inv) == 1L & z0(root_inv) == 0L, " + ascendens", ""), fifelse(z0(root_inv) == 1L, " + wortel", ""), fifelse(klep == 1L, " + aortaklep", ""),
+                     fifelse(z0(desc_inv) == 1L, " + descendens", ""), fifelse(fet == 1L, " + FET/hybride", ""))]
+d0[, nonder := 1L + as.integer(z0(asc_inv) == 1L | z0(root_inv) == 1L) + z0(root_inv) + klep + z0(desc_inv) + fet]
 co2 <- copy(cohort)[!is.na(grp)]; co2[, nseg := 1L + z0(asc_inv) + z0(root_inv) + z0(desc_inv)]; co2[, fet := z0(hybrid_fet)]
 sv <- co2[, .(segvol = sum(nseg), fetvol = sum(fet)), by = .(centrum, year, grp)]
 d0 <- merge(d0, sv, by = c("centrum", "year", "grp"), all.x = TRUE)
@@ -84,7 +90,7 @@ vmn <- co2[year >= P0 & year <= P1, .(vmean = .N / (P1 - P0 + 1)), by = .(centru
 d0 <- merge(d0, vmn[, .(centrum, grp, high)], by = c("centrum", "grp"), all.x = TRUE)
 EXT <- c("asc_inv", "root_inv", "desc_inv", "fet")
 ptest <- function(a, b, cont) tryCatch(if (cont) wilcox.test(a, b)$p.value else { t <- table(c(rep(0, length(a)), rep(1, length(b))), c(a, b)); if (min(dim(t)) < 2) NA_real_ else suppressWarnings(chisq.test(t)$p.value) }, error = function(e) NA_real_)
-T1 <- list(); T1b <- list(); T1c <- list(); T2 <- list(); T3 <- list(); T4 <- list(); T5 <- list(); T6 <- list(); T6b <- list(); T6c <- list()
+T1 <- list(); T1b <- list(); T1c <- list(); T2 <- list(); T3 <- list(); T4 <- list(); T5 <- list(); T6 <- list(); T6b <- list(); T6c <- list(); T7 <- list(); T7b <- list()
 for (g in GR) { dg <- d0[grp == g & year >= P0 & year <= P1]; lo <- dg[high == 0]; hi <- dg[high == 1]
   # ---- 1. distribution ----
   rw <- function(lbl, v, cont = FALSE) data.table(Groep = g, Kenmerk = lbl, Alle = if (cont) med(dg[[v]]) else pc(dg[[v]]), `Centra onder mediaan volume` = if (cont) med(lo[[v]]) else pc(lo[[v]]),
@@ -135,6 +141,24 @@ for (g in GR) { dg <- d0[grp == g & year >= P0 & year <= P1]; lo <- dg[high == 0
       a <- if (ef >= 10) cr2(glm(as.formula(paste(v, "~ fv + age + logit_es2")), binomial, xf), xf, "fv") else rep(NA_real_, 5)
       T6c[[length(T6c) + 1]] <- data.table(Groep = g, Uitkomst = MAIN[[v]], `FET / hybride patienten` = nrow(xf), Events = ef, `Mediaan FET-volume centrumjaar` = median(xf$fetvol),
         `Onder mediaan FET-volume: n/N (%)` = pc(xf[lowf == 1][[v]]), `Vanaf mediaan: n/N (%)` = pc(xf[lowf == 0][[v]]), `OR per extra FET per jaar (leeftijd, EuroSCORE II; CR2)` = if (is.na(a[1])) "-" else sprintf("%.2f (%.2f-%.2f)", a[1], a[2], a[3]), P = fp(a[4])) } }
+  # ---- 7. combinations of components (arch plus ascending, root, aortic valve, descending, FET/hybrid) ----
+  dg[, cmb := combi]; big <- dg[, .N, by = cmb][N >= 30, cmb]; dg[!cmb %in% big, cmb := "overige combinaties (elk < 30 patienten)"]
+  ord <- dg[, .N, by = cmb][order(-N), cmb]; ord <- c(intersect("boog", ord), setdiff(ord, c("boog", "overige combinaties (elk < 30 patienten)")), intersect("overige combinaties (elk < 30 patienten)", ord))
+  dg[, cmb := factor(cmb, ord)]
+  T7[[g]] <- dg[, .(Groep = g, n = .N, `% van groep` = sprintf("%.1f", 100 * .N / nrow(dg)), `In centra onder mediaan volume n (%)` = sprintf("%d (%.1f)", sum(high == 0), 100 * sum(high == 0) / sum(dg$high == 0)),
+                    `In centra vanaf mediaan n (%)` = sprintf("%d (%.1f)", sum(high == 1), 100 * sum(high == 1) / sum(dg$high == 1)),
+                    `Duur stilstand (min)` = med(fifelse(ca_min > 0, ca_min, NA_real_)), `ECC-duur (min)` = med(fifelse(ecc_min > 0, ecc_min, NA_real_)), `Klemtijd (min)` = med(aox_min), `EuroSCORE II` = sprintf("%.1f", median(euroscore2, na.rm = TRUE)),
+                    `30-dagensterfte n/N (%)` = pc(d30), Ziekenhuissterfte = pc(dzh), Eenjaarssterfte = pc(d1y)), by = .(Combinatie = cmb)][order(Combinatie)]
+  T7[[g]]$`P verdeling onder versus vanaf mediaan (chi2)` <- c(fp(tryCatch(suppressWarnings(chisq.test(table(dg$cmb, dg$high))$p.value), error = function(e) NA_real_)), rep("", nrow(T7[[g]]) - 1))
+  for (v in c("d30", "dzh", "d1y")) { d <- mdata(g, v, P0); if (sum(d[[v]] == 1) < 20) next
+    d[, cmb := combi]; d[!cmb %in% big, cmb := "overige combinaties (elk < 30 patienten)"]; d[, cmb := factor(cmb, ord)]; d[, cmb := droplevels(cmb)]; ref <- levels(d$cmb)[1]
+    m <- glm(as.formula(paste(v, "~ cmb +", rhs0)), binomial, d); evc <- d[, .(n = .N, e = sum(get(v) == 1)), by = cmb]
+    okl <- as.character(evc[e >= 5, cmb]); p_all <- if (ref %in% okl && all(evc$e >= 1)) wald(m, d, grep("^cmb", names(coef(m)), value = TRUE)) else NA_real_
+    ms <- glm(as.formula(paste(v, "~ nonder +", rhs0)), binomial, d); as_ <- cr2(ms, d, "nonder")
+    for (l in levels(d$cmb)) { e <- evc[cmb == l]; a <- if (l != ref && l %in% okl && ref %in% okl) cr2(m, d, paste0("cmb", l)) else rep(NA_real_, 5)
+      T7b[[length(T7b) + 1]] <- data.table(Groep = g, Uitkomst = MAIN[[v]], Combinatie = l, `n/N (%)` = sprintf("%d/%d (%.1f)", e$e, e$n, 100 * e$e / e$n),
+        `OR versus referentie (CR2)` = if (l == ref) "referentie" else ci(a), P = if (l == ref) "" else fp(a[4]), `P alle combinaties` = if (l == ref) fp(p_all) else "",
+        `OR per extra onderdeel (CR2)` = if (l == ref) ci(as_) else "", `P ` = if (l == ref) fp(as_[4]) else "") } }
   fa <- d0[grp == g & fet == 1]
   T6[[g]] <- rbind(fa[, .(Groep = g, Periode = "2013-2024", `FET / hybride` = .N, Centra = uniqueN(centrum), `Centra met >= 5` = sum(table(centrum) >= 5), `Ziekenhuissterfte n/N (%)` = pc(dzh), `30 dagen` = pc(d30), `Een jaar` = pc(d1y),
                             `Beroerte met restverschijnselen` = pc(stroke_def), Nierfalen = pc(renal), `Duur stilstand (min)` = med(fifelse(ca_min > 0, ca_min, NA_real_)), `ECC-duur (min)` = med(fifelse(ecc_min > 0, ecc_min, NA_real_)))],
@@ -143,7 +167,7 @@ for (g in GR) { dg <- d0[grp == g & year >= P0 & year <= P1]; lo <- dg[high == 0
        by = .(Periode = as.character(cut(year, c(2012, 2016, 2020, 2024), c("2013-2016", "2017-2020", "2021-2024"))))][order(Periode)], fill = TRUE)
 }
 bind <- function(l) rbindlist(l, fill = TRUE)
-TT <- list(T1 = bind(T1), T1b = bind(T1b), T1c = bind(T1c), T2 = bind(T2), T3 = bind(T3), T4 = bind(T4), T5 = bind(T5), T6 = bind(T6), T6b = bind(T6b), T6c = bind(T6c))
+TT <- list(T1 = bind(T1), T1b = bind(T1b), T1c = bind(T1c), T2 = bind(T2), T3 = bind(T3), T4 = bind(T4), T5 = bind(T5), T6 = bind(T6), T6b = bind(T6b), T6c = bind(T6c), T7 = bind(T7), T7b = bind(T7b))
 for (n in names(TT)) if (nrow(TT[[n]])) write_out(TT[[n]], SUB, paste0("uitgebreidheid_", n))
 pr <- function(x) if (!nrow(x)) "(geen resultaten)" else capture.output(print(x, nrows = 3000, row.names = FALSE, justify = "left"))
 out <- c(sprintf("ARTIKEL 2: UITGEBREIDHEID VAN DE INGREEP (D1, geisoleerde boogoperaties, %d-%d) - %s", P0, P1, format(Sys.time(), "%Y-%m-%d %H:%M")), "",
@@ -152,7 +176,9 @@ out <- c(sprintf("ARTIKEL 2: UITGEBREIDHEID VAN DE INGREEP (D1, geisoleerde boog
   "3. VOLUME EN UITKOMST MET CORRECTIE VOOR UITGEBREIDHEID", pr(TT$T3), "",
   "4. VOLUME EN UITKOMST BINNEN ELK NIVEAU VAN UITGEBREIDHEID", pr(TT$T4), "",
   "5. VOLUME GEWOGEN NAAR AANTAL SEGMENTEN", pr(TT$T5), "",
-  "6a. FET / HYBRIDE: AANTALLEN EN RUWE UITKOMST PER PERIODE", pr(TT$T6), "", "6b. FET / HYBRIDE VERSUS GEEN: GECORRIGEERDE OR", pr(TT$T6b), "", "6c. FET-VOLUME EN UITKOMST BIJ FET / HYBRIDE PATIENTEN", pr(TT$T6c))
+  "6a. FET / HYBRIDE: AANTALLEN EN RUWE UITKOMST PER PERIODE", pr(TT$T6), "", "6b. FET / HYBRIDE VERSUS GEEN: GECORRIGEERDE OR", pr(TT$T6b), "", "6c. FET-VOLUME EN UITKOMST BIJ FET / HYBRIDE PATIENTEN", pr(TT$T6c), "",
+  "7a. COMBINATIES VAN ONDERDELEN (BOOG PLUS ASCENDENS, WORTEL, AORTAKLEP, DESCENDENS, FET/HYBRIDE): AANTALLEN, TIJDEN EN RUWE STERFTE", pr(TT$T7), "",
+  "7b. COMBINATIES ONDERLING: GECORRIGEERDE OR TEN OPZICHTE VAN DE REFERENTIE (CR2)", pr(TT$T7b))
 f_out <- file.path(out_dir(SUB), "overzicht_artikel2_uitgebreidheid.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
 if (interactive()) try(file.show(f_out), silent = TRUE)
