@@ -57,7 +57,7 @@ seg <- function(y, X, vol, ks) { dev <- vapply(ks, function(k) suppressWarnings(
   i <- which.min(dev); c(psi = ks[i], dev = dev[i]) }
 
 P0 <- 2018L; GREEN <- "#00796B"
-fpp <- function(p) if (is.na(p)) "" else if (p < .001) "p<.001" else sub("^0", "", sprintf("p=%.3f", p))
+fpp <- function(p) if (is.na(p)) "" else if (p < .001) "p<.001" else paste0("p=", sub("^0", "", sprintf("%.3f", p)))
 cmv <- vg[year >= P0 & year <= P1, .(vmean = sum(vol_nonacute) / (P1 - P0 + 1)), by = centrum]
 TXT <- list()
 for (v in c("d30", "dzh")) { d <- mdata(NON, v, P0); if (sum(d[[v]] == 1) < 30) next
