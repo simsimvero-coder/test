@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 570" width="960" height="570" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Thirty-day mortality by tertile of centre volume">
+<rect width="960" height="570" fill="#FFFFFF"/>
+<text x="40" y="40" font-size="21" font-weight="700" fill="#1F2A2E">Thirty-day mortality by tertile of centre volume</text>
+<text x="40" y="64" font-size="14.5" fill="#5C6B70">A gradient in non-acute surgery; none in acute surgery.</text>
+<line x1="90" x2="900" y1="410.0" y2="410.0" stroke="#E3E8E6" stroke-width="1"/>
+<text x="80" y="415.0" font-size="14" text-anchor="end" fill="#5C6B70">0</text>
+<line x1="90" x2="900" y1="340.0" y2="340.0" stroke="#E3E8E6" stroke-width="1"/>
+<text x="80" y="345.0" font-size="14" text-anchor="end" fill="#5C6B70">4</text>
+<line x1="90" x2="900" y1="270.0" y2="270.0" stroke="#E3E8E6" stroke-width="1"/>
+<text x="80" y="275.0" font-size="14" text-anchor="end" fill="#5C6B70">8</text>
+<line x1="90" x2="900" y1="200.0" y2="200.0" stroke="#E3E8E6" stroke-width="1"/>
+<text x="80" y="205.0" font-size="14" text-anchor="end" fill="#5C6B70">12</text>
+<line x1="90" x2="900" y1="130.0" y2="130.0" stroke="#E3E8E6" stroke-width="1"/>
+<text x="80" y="135.0" font-size="14" text-anchor="end" fill="#5C6B70">16</text>
+<text transform="translate(38,270.0) rotate(-90)" font-size="15" text-anchor="middle" fill="#1F2A2E">30-day mortality (%)</text>
+<text x="292.5" y="120" font-size="14.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">Non-acute surgery (p for trend=.025)</text>
+<path d="M138.5,410 V242.5 q0,-4 4,-4 h30 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="157.5" y="231.5" font-size="13" font-weight="700" text-anchor="middle" fill="#1F2A2E">9.8</text>
+<text x="157.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">Lowest</text>
+<text x="157.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">tertile</text>
+<text x="157.5" y="472" font-size="12" text-anchor="middle" fill="#5C6B70"></text>
+<path d="M273.5,410 V321.2 q0,-4 4,-4 h30 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="292.5" y="310.2" font-size="13" font-weight="700" text-anchor="middle" fill="#1F2A2E">5.3</text>
+<text x="292.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">Middle</text>
+<text x="292.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">tertile</text>
+<text x="292.5" y="472" font-size="12" text-anchor="middle" fill="#5C6B70"></text>
+<path d="M408.5,410 V342.2 q0,-4 4,-4 h30 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="427.5" y="331.2" font-size="13" font-weight="700" text-anchor="middle" fill="#1F2A2E">4.1</text>
+<text x="427.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">Highest</text>
+<text x="427.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">tertile</text>
+<text x="427.5" y="472" font-size="12" text-anchor="middle" fill="#5C6B70"></text>
+<text x="697.5" y="120" font-size="14.5" font-weight="700" text-anchor="middle" fill="#1F2A2E">Acute surgery (p for trend=.47)</text>
+<line x1="495.0" x2="495.0" y1="106" y2="476" stroke="#E3E8E6" stroke-width="1.2"/>
+<path d="M543.5,410 V186.5 q0,-4 4,-4 h30 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="562.5" y="175.5" font-size="13" font-weight="700" text-anchor="middle" fill="#1F2A2E">13.0</text>
+<text x="562.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">Lowest</text>
+<text x="562.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">tertile</text>
+<text x="562.5" y="472" font-size="12" text-anchor="middle" fill="#5C6B70"></text>
+<path d="M678.5,410 V190.0 q0,-4 4,-4 h30 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="697.5" y="179.0" font-size="13" font-weight="700" text-anchor="middle" fill="#1F2A2E">12.8</text>
+<text x="697.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">Middle</text>
+<text x="697.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">tertile</text>
+<text x="697.5" y="472" font-size="12" text-anchor="middle" fill="#5C6B70"></text>
+<path d="M813.5,410 V197.0 q0,-4 4,-4 h30 q4,0 4,4 V410 Z" fill="#0A7353"/>
+<text x="832.5" y="186.0" font-size="13" font-weight="700" text-anchor="middle" fill="#1F2A2E">12.4</text>
+<text x="832.5" y="432" font-size="13.5" text-anchor="middle" fill="#1F2A2E">Highest</text>
+<text x="832.5" y="449" font-size="13.5" text-anchor="middle" fill="#1F2A2E">tertile</text>
+<text x="832.5" y="472" font-size="12" text-anchor="middle" fill="#5C6B70"></text>
+<line x1="90" x2="900" y1="410" y2="410" stroke="#5C6B70" stroke-width="1"/>
+<text x="40" y="528" font-size="11.5" fill="#5C6B70">Observed 30-day mortality by tertile of centre-year volume in the same group; isolated arch operations in 15 centres, 2018–2024. P for trend from logistic regression</text>
+<text x="40" y="544" font-size="11.5" fill="#5C6B70">adjusted for age, sex, EuroSCORE II, previous cardiac surgery and year, with cluster-robust (CR2) standard errors.</text>
+</svg>

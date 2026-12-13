@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" width="960" height="590" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Non-acute surgery: 30-day mortality by combination of segments">
+<rect width="960" height="590" fill="#FFFFFF"/>
+<text x="40" y="40" font-size="21" font-weight="700" fill="#1F2A2E">Non-acute surgery: 30-day mortality by combination of segments</text>
+<text x="40" y="64" font-size="14.5" fill="#5C6B70">Lowest with root replacement, highest when the descending aorta is involved.</text>
+<line x1="360.0" x2="360.0" y1="100" y2="452" stroke="#E3E8E6" stroke-width="1"/>
+<text x="360.0" y="472" font-size="13.5" text-anchor="middle" fill="#5C6B70">0</text>
+<line x1="448.0" x2="448.0" y1="100" y2="452" stroke="#E3E8E6" stroke-width="1"/>
+<text x="448.0" y="472" font-size="13.5" text-anchor="middle" fill="#5C6B70">5</text>
+<line x1="536.0" x2="536.0" y1="100" y2="452" stroke="#E3E8E6" stroke-width="1"/>
+<text x="536.0" y="472" font-size="13.5" text-anchor="middle" fill="#5C6B70">10</text>
+<line x1="624.0" x2="624.0" y1="100" y2="452" stroke="#E3E8E6" stroke-width="1"/>
+<text x="624.0" y="472" font-size="13.5" text-anchor="middle" fill="#5C6B70">15</text>
+<line x1="712.0" x2="712.0" y1="100" y2="452" stroke="#E3E8E6" stroke-width="1"/>
+<text x="712.0" y="472" font-size="13.5" text-anchor="middle" fill="#5C6B70">20</text>
+<line x1="800.0" x2="800.0" y1="100" y2="452" stroke="#E3E8E6" stroke-width="1"/>
+<text x="800.0" y="472" font-size="13.5" text-anchor="middle" fill="#5C6B70">25</text>
+<text x="580.0" y="496" font-size="14.5" text-anchor="middle" fill="#1F2A2E">30-day mortality (%)</text>
+<text x="925" y="92" font-size="12.5" text-anchor="end" fill="#5C6B70">Median arrest</text>
+<text x="348" y="127.0" font-size="14" text-anchor="end" fill="#1F2A2E">Arch + root + ascending + aortic valve</text>
+<path d="M360,109.0 H381.9 q4,0 4,4 v18 q0,4 -4,4 H360 Z" fill="#0A7353"/>
+<text x="393.9" y="127.0" font-size="13.5" font-weight="700" fill="#1F2A2E">1.5% <tspan font-weight="400" fill="#5C6B70">(5/340)</tspan></text>
+<text x="925" y="127.0" font-size="13.5" text-anchor="end" fill="#5C6B70">27 min</text>
+<text x="348" y="171.0" font-size="14" text-anchor="end" fill="#1F2A2E">Arch + root + ascending</text>
+<path d="M360,153.0 H401.1 q4,0 4,4 v18 q0,4 -4,4 H360 Z" fill="#0A7353"/>
+<text x="413.1" y="171.0" font-size="13.5" font-weight="700" fill="#1F2A2E">2.6% <tspan font-weight="400" fill="#5C6B70">(1/39)</tspan></text>
+<text x="925" y="171.0" font-size="13.5" text-anchor="end" fill="#5C6B70">33 min</text>
+<text x="348" y="215.0" font-size="14" text-anchor="end" fill="#1F2A2E">Arch + ascending + aortic valve</text>
+<path d="M360,197.0 H440.3 q4,0 4,4 v18 q0,4 -4,4 H360 Z" fill="#0A7353"/>
+<text x="452.3" y="215.0" font-size="13.5" font-weight="700" fill="#1F2A2E">4.8% <tspan font-weight="400" fill="#5C6B70">(8/167)</tspan></text>
+<text x="925" y="215.0" font-size="13.5" text-anchor="end" fill="#5C6B70">34 min</text>
+<text x="348" y="259.0" font-size="14" text-anchor="end" fill="#1F2A2E">Arch + ascending</text>
+<path d="M360,241.0 H452.4 q4,0 4,4 v18 q0,4 -4,4 H360 Z" fill="#0A7353"/>
+<text x="464.4" y="259.0" font-size="13.5" font-weight="700" fill="#1F2A2E">5.5% <tspan font-weight="400" fill="#5C6B70">(20/365)</tspan></text>
+<text x="925" y="259.0" font-size="13.5" text-anchor="end" fill="#5C6B70">40 min</text>
+<text x="348" y="303.0" font-size="14" text-anchor="end" fill="#1F2A2E">Arch only</text>
+<path d="M360,285.0 H494.9 q4,0 4,4 v18 q0,4 -4,4 H360 Z" fill="#0A7353"/>
+<text x="506.9" y="303.0" font-size="13.5" font-weight="700" fill="#1F2A2E">7.9% <tspan font-weight="400" fill="#5C6B70">(3/38)</tspan></text>
+<text x="925" y="303.0" font-size="13.5" text-anchor="end" fill="#5C6B70">60 min</text>
+<text x="348" y="347.0" font-size="14" text-anchor="end" fill="#1F2A2E">Arch + descending</text>
+<path d="M360,329.0 H516.0 q4,0 4,4 v18 q0,4 -4,4 H360 Z" fill="#0A7353"/>
+<text x="528.0" y="347.0" font-size="13.5" font-weight="700" fill="#1F2A2E">9.1% <tspan font-weight="400" fill="#5C6B70">(3/33)</tspan></text>
+<text x="925" y="347.0" font-size="13.5" text-anchor="end" fill="#5C6B70">42 min</text>
+<text x="348" y="391.0" font-size="14" text-anchor="end" fill="#1F2A2E">Arch + ascending + descending</text>
+<path d="M360,373.0 H601.6 q4,0 4,4 v18 q0,4 -4,4 H360 Z" fill="#0A7353"/>
+<text x="613.6" y="391.0" font-size="13.5" font-weight="700" fill="#1F2A2E">14.0% <tspan font-weight="400" fill="#5C6B70">(12/86)</tspan></text>
+<text x="925" y="391.0" font-size="13.5" text-anchor="end" fill="#5C6B70">58 min</text>
+<text x="348" y="435.0" font-size="14" text-anchor="end" fill="#1F2A2E">Arch + ascending + descending + FET</text>
+<path d="M360,417.0 H722.7 q4,0 4,4 v18 q0,4 -4,4 H360 Z" fill="#0A7353"/>
+<text x="734.7" y="435.0" font-size="13.5" font-weight="700" fill="#1F2A2E">20.8% <tspan font-weight="400" fill="#5C6B70">(5/24)</tspan></text>
+<text x="925" y="435.0" font-size="13.5" text-anchor="end" fill="#5C6B70">38 min</text>
+<line x1="360" x2="360" y1="100" y2="452" stroke="#5C6B70" stroke-width="1"/>
+<text x="40" y="532" font-size="11.5" fill="#5C6B70">Observed 30-day mortality in non-acute isolated arch operations, 2018–2024; combinations with at least 24 patients. Segments from the registry codes for surgery on the root,</text>
+<text x="40" y="548" font-size="11.5" fill="#5C6B70">ascending and descending aorta; FET: frozen elephant trunk or hybrid repair. The registry does not distinguish hemiarch from total arch replacement. Median arrest: duration of</text>
+<text x="40" y="564" font-size="11.5" fill="#5C6B70">circulatory arrest in patients with arrest.</text>
+</svg>
