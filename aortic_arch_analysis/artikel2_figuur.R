@@ -59,7 +59,7 @@ seg <- function(y, X, vol, ks) { dev <- vapply(ks, function(k) suppressWarnings(
 P0 <- 2018L; GREEN <- "#00796B"
 fpp <- function(p) if (is.na(p)) "" else if (p < .001) "p<.001" else paste0("p=", sub("^0", "", sprintf("%.3f", p)))
 cmv <- vg[year >= P0 & year <= P1, .(vmean = sum(vol_nonacute) / (P1 - P0 + 1)), by = centrum]
-TXT <- list()
+TXT <- list(); OUT <- character(0)
 for (v in c("d30", "dzh")) { d <- mdata(NON, v, P0); if (sum(d[[v]] == 1) < 30) next
   X <- model.matrix(as.formula(paste("~", rhs0)), d); vol <- d$vol_own; ks <- unique(as.numeric(quantile(vol, seq(.10, .90, by = .02))))
   psi <- seg(d[[v]], X, vol, ks)[["psi"]]
@@ -90,7 +90,16 @@ for (v in c("d30", "dzh")) { d <- mdata(NON, v, P0); if (sum(d[[v]] == 1) < 30) 
     mtext("Institutional mortality against volume, with fitted model", side = 3, line = 1.6, adj = 0, font = 2, cex = 1.35) }
   f1 <- file.path(out_dir(SUB), paste0("figuur1_nietacuut_", v, ".png")); png(f1, width = 2400, height = 1750, res = 240); draw(); dev.off()
   f2 <- file.path(out_dir(SUB), paste0("figuur1_nietacuut_", v, ".pdf")); pdf(f2, width = 10, height = 7.3); draw(); dev.off()
+  d[, band := cut(vol_own, c(0, 5, 8, 10, 15, 20, Inf), c("0-4", "5-7", "8-9", "10-14", "15-19", "20 of meer"), right = FALSE)]
+  bnd <- d[, .(centrumjaren = uniqueN(paste(centrum, year)), gemiddeld_volume = round(mean(vol_own), 1), patienten = .N, sterfgevallen = sum(get(v) == 1), pct = round(100 * mean(get(v) == 1), 1)), by = .(volumegroep = band)][order(volumegroep)]
+  write_out(bnd, SUB, paste0("figuur_", v, "_volumegroepen"))
+  cg <- cur[volume %in% grid[vapply(c(2:30, psi), function(a) which.min(abs(grid - a)), 1L)]]
+  OUT <- c(OUT, sprintf("==== %s (niet-acuut, 2018-2024): knikpunt %g per jaar; niet-lineariteit %s; gemiddelde %.1f%% ====", lab, round(psi, 1), fpp(p_nl), avg), "",
+    "1. BOLLETJES PER CENTRUM (gesorteerd op volume, zonder centrumaanduiding)", capture.output(print(cen[order(vmean), .(gemiddeld_jaarvolume = round(vmean, 1), patienten = patients, sterfgevallen = deaths, pct = round(observed_pct, 1))], row.names = FALSE)), "",
+    "2. BOLLETJES PER VOLUMEGROEP VAN CENTRUMJAREN (niet overlappend)", capture.output(print(bnd, row.names = FALSE)), "",
+    "3. LIJN: GESTANDAARDISEERDE STERFTE UIT HET SEGMENTMODEL", capture.output(print(cg[, .(volume = round(volume, 1), pct = round(standardised_pct, 2))], row.names = FALSE)), "")
   TXT[[v]] <- sprintf("%s: knikpunt %g per jaar; niet-lineariteit %s; gemiddelde %.1f%%; %d centra; bestand %s", lab, round(psi, 1), fpp(p_nl), avg, nrow(cen), normalizePath(f1))
   if (interactive() && v == "d30") { draw() }
 }
+f_out <- file.path(out_dir(SUB), "overzicht_figuurdata.txt"); writeLines(OUT, f_out); cat(OUT, sep = "\n"); if (interactive()) try(file.show(f_out), silent = TRUE)
 cat("\nKLAAR.\n", paste(unlist(TXT), collapse = "\n "), "\n")
