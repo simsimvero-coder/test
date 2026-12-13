@@ -6,7 +6,8 @@
 # Proportions: deep hypothermia (nadir <= 20 C) and circulatory arrest. Continuous: CPB time,
 # aortic cross-clamp time, nadir temperature and duration of circulatory arrest (patients with
 # arrest only); a recorded duration of 0 minutes counts as missing.
-# p: regression of the characteristic on the volume group with CR2 variance by centre.
+# p and 95% CI: regression of the characteristic on the volume group with CR2 variance by centre;
+# odds ratio for proportions, difference in means for continuous characteristics; * p < .05.
 # Output: results/complete_case/volume_perfusion_below10/
 # =============================================================================
 if (!file.exists(file.path("R", "00_config.R"))) {
@@ -63,7 +64,10 @@ for (q in c("ca_min", "ecc_min", "aox_min")) if (!q %in% names(d0)) d0[, (q) := 
 d0[, `:=`(arrest = as.integer(circ_arrest_b), deep = fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min <= 20)),
           ca_dur = fifelse(circ_arrest_b == 1 & ca_min > 0, as.numeric(ca_min), NA_real_),
           cpb = fifelse(ecc_min > 0, as.numeric(ecc_min), NA_real_), clamp = fifelse(aox_min > 0, as.numeric(aox_min), NA_real_))]
-pcl <- function(m, x) tryCatch({ r <- clubSandwich::coef_test(m, vcov = "CR2", cluster = x$centrum, test = "Satterthwaite"); r[r$Coef == "low", ]$p_Satt }, error = function(e) NA_real_)
+# estimate, 95% CI and p of the volume group (< 10 versus >= 10), CR2 by centre with Satterthwaite degrees of freedom
+pcl <- function(m, x) tryCatch({ r <- clubSandwich::coef_test(m, vcov = "CR2", cluster = x$centrum, test = "Satterthwaite"); r <- r[r$Coef == "low", ]
+  tq <- qt(.975, r$df_Satt); c(r$beta, r$beta - tq * r$SE, r$beta + tq * r$SE, r$p_Satt) }, error = function(e) rep(NA_real_, 4))
+fps <- function(p) ifelse(is.na(p), "-", paste0(fp(p), ifelse(p < .05, "*", "")))
 med <- function(z) if (!length(z)) "-" else sprintf("%.1f [%.1f-%.1f]", median(z), quantile(z, .25), quantile(z, .75))
 pct <- function(z) if (!length(z)) "-" else sprintf("%d/%d (%.1f)", sum(z == 1), length(z), 100 * mean(z == 1))
 BIN <- c(deep = "Diepe hypothermie (<=20 C), n/N (%)", arrest = "Circulatoir arrest, n/N (%)")
@@ -75,15 +79,19 @@ for (g in GR) { x <- d0[grp == g & year >= P0 & year <= P1 & !is.na(vol_own)]; x
     `Centra met een jaar < 10` = uniqueN(x[low == 1]$centrum), `Centra met een jaar >= 10` = uniqueN(x[low == 0]$centrum))
   for (v in names(BIN)) { y <- x[!is.na(get(v))]; ok <- uniqueN(y$low) == 2 && uniqueN(y[[v]]) == 2
     TB[[length(TB) + 1]] <- data.table(Groep = g, Kenmerk = BIN[[v]], `< 10 per centrumjaar` = pct(y[low == 1][[v]]), `>= 10 per centrumjaar` = pct(y[low == 0][[v]]),
-      `p (clustering-gecorrigeerd)` = if (ok) fp(pcl(glm(as.formula(paste(v, "~ low")), binomial, y), y)) else "-") }
+      `OR < 10 versus >= 10 (95% BI)` = if (ok) { e <- pcl(glm(as.formula(paste(v, "~ low")), binomial, y), y); if (is.na(e[1])) "-" else sprintf("%.2f (%.2f-%.2f)", exp(e[1]), exp(e[2]), exp(e[3])) } else "-",
+      `p (clustering-gecorrigeerd)` = if (ok) fps(pcl(glm(as.formula(paste(v, "~ low")), binomial, y), y)[4]) else "-") }
   for (v in names(CONT)) { y <- x[!is.na(get(v))]; ok <- uniqueN(y$low) == 2 && nrow(y) >= 20
     TC[[length(TC) + 1]] <- data.table(Groep = g, Kenmerk = CONT[[v]], `< 10: mediaan [IQR]` = med(y[low == 1][[v]]), `< 10: n met gegevens` = sum(y$low == 1),
-      `>= 10: mediaan [IQR]` = med(y[low == 0][[v]]), `>= 10: n met gegevens` = sum(y$low == 0), `p (clustering-gecorrigeerd)` = if (ok) fp(pcl(lm(as.formula(paste(v, "~ low")), y), y)) else "-") } }
+      `>= 10: mediaan [IQR]` = med(y[low == 0][[v]]), `>= 10: n met gegevens` = sum(y$low == 0),
+      `Verschil in gemiddelde, < 10 min >= 10 (95% BI)` = if (ok) { e <- pcl(lm(as.formula(paste(v, "~ low")), y), y); if (is.na(e[1])) "-" else sprintf("%+.1f (%+.1f tot %+.1f)", e[1], e[2], e[3]) } else "-",
+      `p (clustering-gecorrigeerd)` = if (ok) fps(pcl(lm(as.formula(paste(v, "~ low")), y), y)[4]) else "-") } }
 N <- rbindlist(N); TB <- rbindlist(TB); TC <- rbindlist(TC)
 write_out(N, SUB, "aantallen"); write_out(TB, SUB, "proporties"); write_out(TC, SUB, "continu")
 pr <- function(x) capture.output(print(x, nrows = 300, row.names = FALSE, justify = "left"))
 out <- c(sprintf("ARTIKEL 2: PERFUSIE IN CENTRUMJAREN MET MINDER DAN 10 EN MET 10 OF MEER OPERATIES (D1, %d-%d) - %s", P0, P1, format(Sys.time(), "%Y-%m-%d %H:%M")), "",
-  "1. AANTALLEN PER GROEP", pr(N), "", "2. PROPORTIES", pr(TB), "", "3. CONTINUE KENMERKEN", pr(TC))
+  "1. AANTALLEN PER GROEP", pr(N), "", "2. PROPORTIES", pr(TB), "", "3. CONTINUE KENMERKEN", pr(TC), "",
+  "* p < .05. p en 95% BI uit regressie van het kenmerk op de volumegroep, CR2 per centrum met Satterthwaite-vrijheidsgraden.")
 f_out <- file.path(out_dir(SUB), "overzicht_artikel2_perfusie_onder10.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
 if (interactive()) try(file.show(f_out), silent = TRUE)
