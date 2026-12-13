@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 564" width="900" height="564"><rect width="900" height="564" fill="#ffffff"/>
+<text x="40.0" y="40.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="bold" font-style="normal">Outcome</text>
+<text x="620.0" y="40.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="bold" font-style="normal">Estimate (95% CI)</text>
+<text x="860.0" y="40.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="bold" font-style="italic">p</text>
+<line x1="40" x2="860" y1="52" y2="52" stroke="#1F2A2E" stroke-width="1.2"/>
+<line x1="336.5" x2="336.5" y1="62" y2="486" stroke="#E3E8E6" stroke-width="1"/>
+<text x="336.5" y="504.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" fill="#5C6B70" font-weight="normal" font-style="normal">0.5</text>
+<line x1="402.9" x2="402.9" y1="62" y2="486" stroke="#E3E8E6" stroke-width="1"/>
+<text x="402.9" y="504.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" fill="#5C6B70" font-weight="normal" font-style="normal">0.75</text>
+<line x1="450.0" x2="450.0" y1="62" y2="486" stroke="#5C6B70" stroke-width="1.2"/>
+<text x="450.0" y="504.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" fill="#5C6B70" font-weight="normal" font-style="normal">1</text>
+<line x1="516.4" x2="516.4" y1="62" y2="486" stroke="#E3E8E6" stroke-width="1"/>
+<text x="516.4" y="504.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" fill="#5C6B70" font-weight="normal" font-style="normal">1.5</text>
+<line x1="563.5" x2="563.5" y1="62" y2="486" stroke="#E3E8E6" stroke-width="1"/>
+<text x="563.5" y="504.0" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="middle" fill="#5C6B70" font-weight="normal" font-style="normal">2</text>
+<text x="450.0" y="526.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="middle" fill="#1F2A2E" font-weight="normal" font-style="normal">OR or HR per 10 additional operations per year</text>
+<rect x="40" y="516" width="10" height="10" fill="#0A7353"/>
+<text x="56.0" y="526.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" text-anchor="start" fill="#5C6B70" font-weight="normal" font-style="normal">Odds ratio (CR2)</text>
+<circle cx="170" cy="521" r="5.5" fill="#fff" stroke="#0A7353" stroke-width="2.2"/>
+<text x="182.0" y="526.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" text-anchor="start" fill="#5C6B70" font-weight="normal" font-style="normal">Hazard ratio</text>
+<text x="308.0" y="544.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" fill="#5C6B70" font-weight="normal" font-style="italic">Lower with higher volume</text>
+<text x="593.3" y="544.0" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="end" fill="#5C6B70" font-weight="normal" font-style="italic">Higher with higher volume</text>
+<text x="40.0" y="78.0" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="start" fill="#1F2A2E" font-weight="bold" font-style="normal">Non-acute surgery</text>
+<text x="56.0" y="108.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">30-day mortality</text>
+<line x1="360.8" x2="516.4" y1="104" y2="104" stroke="#0A7353" stroke-width="2"/>
+<rect x="433.1" y="99" width="10" height="10" fill="#0A7353"/>
+<text x="620.0" y="108.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">OR 0.93 (0.58-1.50)</text>
+<text x="860.0" y="108.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.70</text>
+<text x="56.0" y="138.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">In-hospital mortality</text>
+<line x1="333.2" x2="529.0" y1="134" y2="134" stroke="#0A7353" stroke-width="2"/>
+<rect x="425.9" y="129" width="10" height="10" fill="#0A7353"/>
+<text x="620.0" y="138.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">OR 0.89 (0.49-1.62)</text>
+<text x="860.0" y="138.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.61</text>
+<text x="56.0" y="168.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">One-year mortality</text>
+<line x1="398.5" x2="517.5" y1="164" y2="164" stroke="#0A7353" stroke-width="2"/>
+<rect x="453.0" y="159" width="10" height="10" fill="#0A7353"/>
+<text x="620.0" y="168.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">OR 1.05 (0.73-1.51)</text>
+<text x="860.0" y="168.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.74</text>
+<text x="56.0" y="198.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">FTR, 30 days</text>
+<line x1="374.4" x2="565.1" y1="194" y2="194" stroke="#0A7353" stroke-width="2"/>
+<rect x="465.0" y="189" width="10" height="10" fill="#0A7353"/>
+<text x="620.0" y="198.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">OR 1.13 (0.63-2.02)</text>
+<text x="860.0" y="198.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.57</text>
+<text x="56.0" y="228.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">Long-term mortality</text>
+<line x1="427.2" x2="474.3" y1="224" y2="224" stroke="#0A7353" stroke-width="2"/>
+<circle cx="451.6" cy="224" r="5.5" fill="#fff" stroke="#0A7353" stroke-width="2.2"/>
+<text x="620.0" y="228.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">HR 1.01 (0.87-1.16)</text>
+<text x="860.0" y="228.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.94</text>
+<text x="56.0" y="258.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">Long-term mortality from day 30</text>
+<line x1="432.8" x2="482.6" y1="254" y2="254" stroke="#0A7353" stroke-width="2"/>
+<circle cx="456.4" cy="254" r="5.5" fill="#fff" stroke="#0A7353" stroke-width="2.2"/>
+<text x="620.0" y="258.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">HR 1.04 (0.90-1.22)</text>
+<text x="860.0" y="258.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.55</text>
+<text x="40.0" y="288.0" font-family="Arial, Helvetica, sans-serif" font-size="13" text-anchor="start" fill="#1F2A2E" font-weight="bold" font-style="normal">Acute surgery</text>
+<text x="56.0" y="318.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">30-day mortality</text>
+<line x1="405.1" x2="465.6" y1="314" y2="314" stroke="#0A7353" stroke-width="2"/>
+<rect x="431.4" y="309" width="10" height="10" fill="#0A7353"/>
+<text x="620.0" y="318.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">OR 0.92 (0.76-1.10)</text>
+<text x="860.0" y="318.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.27</text>
+<text x="56.0" y="348.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">In-hospital mortality</text>
+<line x1="400.7" x2="465.6" y1="344" y2="344" stroke="#0A7353" stroke-width="2"/>
+<rect x="427.8" y="339" width="10" height="10" fill="#0A7353"/>
+<text x="620.0" y="348.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">OR 0.90 (0.74-1.10)</text>
+<text x="860.0" y="348.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.22</text>
+<text x="56.0" y="378.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">One-year mortality</text>
+<line x1="393.9" x2="456.4" y1="374" y2="374" stroke="#0A7353" stroke-width="2"/>
+<rect x="420.3" y="369" width="10" height="10" fill="#0A7353"/>
+<text x="620.0" y="378.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">OR 0.86 (0.71-1.04)</text>
+<text x="860.0" y="378.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.090</text>
+<text x="56.0" y="408.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">FTR, 30 days</text>
+<line x1="342.9" x2="461.1" y1="404" y2="404" stroke="#0A7353" stroke-width="2"/>
+<rect x="397.9" y="399" width="10" height="10" fill="#0A7353"/>
+<text x="620.0" y="408.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">OR 0.75 (0.52-1.07)</text>
+<text x="860.0" y="408.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.088</text>
+<text x="56.0" y="438.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">Long-term mortality</text>
+<line x1="409.3" x2="439.9" y1="434" y2="434" stroke="#0A7353" stroke-width="2"/>
+<circle cx="425.3" cy="434" r="5.5" fill="#fff" stroke="#0A7353" stroke-width="2.2"/>
+<text x="620.0" y="438.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">HR 0.86 (0.78-0.94)</text>
+<text x="860.0" y="438.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.003</text>
+<text x="56.0" y="468.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">Long-term mortality from day 30</text>
+<line x1="369.1" x2="427.2" y1="464" y2="464" stroke="#0A7353" stroke-width="2"/>
+<circle cx="398.5" cy="464" r="5.5" fill="#fff" stroke="#0A7353" stroke-width="2.2"/>
+<text x="620.0" y="468.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="start" fill="#1F2A2E" font-weight="normal" font-style="normal">HR 0.73 (0.61-0.87)</text>
+<text x="860.0" y="468.0" font-family="Arial, Helvetica, sans-serif" font-size="12.5" text-anchor="end" fill="#1F2A2E" font-weight="normal" font-style="normal">.002</text>
+</svg>
