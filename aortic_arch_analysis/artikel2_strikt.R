@@ -9,12 +9,11 @@
 #   1. volume.R          D1 (primary definition)
 #   2. knikpunt_check.R  breakpoint: leave-one-centre-out, bootstrap under the linear null
 #   3. artikel2_extra.R  2013-2024, non-acute volume as predictor for acute, absolute risks
-#   4. volume.R          D2          5. volume.R  D3     (sensitivity definitions)
 # The results file starts with a short summary (SAMENVATTING).
 # Earlier results in the full cohort are NOT overwritten (they stay in volume_D1 and volume_strict_D1 etc.).
 # Needs: the v36 project folder in which run_v36.R has been run (data/derived exists).
 # Use in RGui:   source(file.choose())   and choose this file.
-#   SNEL <- TRUE     before sourcing: only steps 1 to 3 (definition D1)
+#   SNEL <- TRUE     before sourcing: fewer bootstrap replicates where the scripts allow it
 #   OPNIEUW <- TRUE  before sourcing: also rerun what already finished
 # After an interruption: source the file again; finished parts are skipped.
 # =============================================================================
@@ -637,7 +636,8 @@ seg <- function(y, X, vol, ks) {
     gain = suppressWarnings(glm.fit(cbind(X, vol), y, family = binomial()))$deviance - dev[i])
 }
 A <- list(); B <- list(); C <- list()
-for (def in names(GROUP_DEFS)) {
+DEFS_RUN <- if (nzchar(Sys.getenv("ARCH_ONLY_DEF"))) Sys.getenv("ARCH_ONLY_DEF") else names(GROUP_DEFS)     # ARCH_ONLY_DEF=D1: main definition only
+for (def in DEFS_RUN) {
   cg <- copy(cohort)[, grp := group_of(cohort, def)][!is.na(grp)]
   vg <- cg[, .(vol = .N), by = .(centrum = as.character(centrum), year, grp)]
   d <- merge(copy(d0)[, grp := group_of(d0, def)], vg, by = c("centrum", "year", "grp"))[year >= P0 & year <= P1]
@@ -858,8 +858,8 @@ for (.f in names(.na_code)) {
   writeLines(.new, .f)
 }
 # ---- run ---------------------------------------------------------------------------------------
-.na_jobs <- data.frame(script = c("volume.R", "knikpunt_check.R", "artikel2_extra.R", if (!.na_snel) c("volume.R", "volume.R")),
-                       def = c("D1", "D1", "D1", if (!.na_snel) c("D2", "D3")), stringsAsFactors = FALSE)
+.na_jobs <- data.frame(script = c("volume.R", "knikpunt_check.R", "artikel2_extra.R"), def = "D1", stringsAsFactors = FALSE)
+Sys.setenv(ARCH_ONLY_DEF = "D1")
 dir.create(file.path("results", "logs"), recursive = TRUE, showWarnings = FALSE)
 .na_md5 <- unname(tools::md5sum(file.path("data", "derived", "cohort.rds")))
 .na_st <- character(nrow(.na_jobs)); .na_min <- numeric(nrow(.na_jobs))

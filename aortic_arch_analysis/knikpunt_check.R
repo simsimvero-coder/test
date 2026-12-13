@@ -53,7 +53,8 @@ seg <- function(y, X, vol, ks) {
     gain = suppressWarnings(glm.fit(cbind(X, vol), y, family = binomial()))$deviance - dev[i])
 }
 A <- list(); B <- list(); C <- list()
-for (def in names(GROUP_DEFS)) {
+DEFS_RUN <- if (nzchar(Sys.getenv("ARCH_ONLY_DEF"))) Sys.getenv("ARCH_ONLY_DEF") else names(GROUP_DEFS)     # ARCH_ONLY_DEF=D1: main definition only
+for (def in DEFS_RUN) {
   cg <- copy(cohort)[, grp := group_of(cohort, def)][!is.na(grp)]
   vg <- cg[, .(vol = .N), by = .(centrum = as.character(centrum), year, grp)]
   d <- merge(copy(d0)[, grp := group_of(d0, def)], vg, by = c("centrum", "year", "grp"))[year >= P0 & year <= P1]
