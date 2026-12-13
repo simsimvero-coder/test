@@ -36,24 +36,24 @@ lin=[("Mortality",),
 ("  30-day","58/1156","0.93 (0.58-1.50)","0.703","216/1708","0.92 (0.76-1.10)","0.268"),
 ("  In-hospital","54/1158","0.89 (0.49-1.62)","0.610","218/1724","0.90 (0.74-1.10)","0.222"),
 ("  One-year","96/995","1.05 (0.73-1.51)","0.739","233/1418","0.86 (0.71-1.04)","0.090"),
-("Mortality after a selected end-organ complication (FTR)",),
-("  30-day","28/143","1.13 (0.63-2.02)","0.565","87/388","0.75 (0.52-1.07)","0.088"),
+("Mortality after a selected end-organ complication",),
+("  30-day (failure to rescue)","28/143","1.13 (0.63-2.02)","0.565","87/388","0.75 (0.52-1.07)","0.088"),
 ("  In-hospital","26/143","1.04 (0.49-2.25)","0.873","91/392","0.70 (0.46-1.06)","0.079"),
 ("  One-year","35/126","1.16 (0.73-1.83)","0.397","98/323","0.66 (0.39-1.14)","0.105")]
 add("<b>Table 2.</b> Association between annual institutional volume and outcomes after non-acute and acute open aortic arch surgery (linear models)",
 ["Outcome","Non-acute, events/n","Non-acute, OR per 10 operations (95% CI)","p","Acute, events/n","Acute, OR per 10 operations (95% CI)","p"],
 [r[0] if len(r)==1 else [r[0],r[1],C(r[2]),P(r[3]),r[4],C(r[5]),P(r[6])] for r in lin],
-"Odds ratios per 10 additional arch operations per year in the same group at the centre, from logistic regression "+ADJ+"; FTR models were additionally adjusted for the number of these complications. FTR is mortality among patients with at least one selected end-organ complication (stroke, renal failure or gastrointestinal complication). n is the number of patients with complete covariate data and known outcome. "+ABB)
+"Odds ratios per 10 additional arch operations per year in the same group at the centre, from logistic regression "+ADJ+"; models of mortality after a complication were additionally adjusted for the number of these complications. Failure to rescue (FTR) is 30-day mortality among patients with at least one selected end-organ complication (stroke, renal failure or gastrointestinal complication); in-hospital and one-year mortality after such a complication are shown in addition. n is the number of patients with complete covariate data and known outcome. "+ABB)
 add("<b>Table 3.</b> Association between annual institutional volume and mortality after non-acute and acute open aortic arch surgery (segmented models)",
-["Outcome","Change-point, operations per year (95% CI)","Patients (deaths) below change-point","OR per additional operation below (95% CI)","p","95% CI, change-point re-estimated^b^","OR per additional operation above (95% CI)","p","p bootstrap^a^","p Davies"],[
+["Outcome","Change-point, operations per year (95% CI)","Patients (deaths) below change-point","OR per additional operation below (95% CI)","p","Centre-bootstrap 95% CI for OR below^b^","OR per additional operation above (95% CI)","p","Centre-bootstrap 95% CI for OR above^b^","p bootstrap^a^","p Davies"],[
 "Non-acute",
-["  30-day mortality","10 (6–23)","242 (20)","0.80 (0.72–0.89)","<.001","0.44–0.96","1.02 (0.98–1.06)",".22",".026",".008"],
-["  In-hospital mortality","12 (6–26)","312 (23)","0.83 (0.78–0.89)","<.001","0.50–0.93","1.03 (0.98–1.08)",".21",".026",".003"],
-["  One-year mortality","10 (6–40)","202 (26)","0.92 (0.79–1.07)",".23","0.76–1.55","1.01 (0.97–1.06)",".42",".57",".48"],
+["  30-day mortality","10 (6–23)","242 (20)","0.80 (0.72–0.89)","<.001","0.44–0.96","1.02 (0.98–1.06)",".22","0.94–1.13",".026",".008"],
+["  In-hospital mortality","12 (6–26)","312 (23)","0.83 (0.78–0.89)","<.001","0.50–0.93","1.03 (0.98–1.08)",".21","0.97–1.46",".026",".003"],
+["  One-year mortality","10 (6–40)","202 (26)","0.92 (0.79–1.07)",".23","0.76–1.55","1.01 (0.97–1.06)",".42","0.72–1.21",".57",".48"],
 "Acute",
-["  30-day mortality","11 (9–37)","144 (18)","1.12 (0.90–1.39)",".24","0.96–2.16","0.99 (0.97–1.00)",".089",".47",".13"],
-["  In-hospital mortality","11 (9–40)","154 (22)","1.07 (0.92–1.26)",".30","0.95–1.44","0.99 (0.97–1.01)",".13",".75",".42"],
-["  One-year mortality","28 (8–31)","1045 (179)","0.99 (0.95–1.04)",".73","0.93–1.30","0.96 (0.83–1.12)",".41",".82",".81"]],
+["  30-day mortality","11 (9–37)","144 (18)","1.12 (0.90–1.39)",".24","0.96–2.16","0.99 (0.97–1.00)",".089","0.80–1.08",".47",".13"],
+["  In-hospital mortality","11 (9–40)","154 (22)","1.07 (0.92–1.26)",".30","0.95–1.44","0.99 (0.97–1.01)",".13","0.84–1.29",".75",".42"],
+["  One-year mortality","28 (8–31)","1045 (179)","0.99 (0.95–1.04)",".73","0.93–1.30","0.96 (0.83–1.12)",".41","0.84–1.02",".82",".81"]],
 "Segmented logistic regression "+ADJ+". The change-point was estimated by profile likelihood, with its confidence interval from bootstrap resampling of centres; the p values of the slopes are conditional on the estimated change-point. ^a^Parametric bootstrap test of the segmented against the linear model, under a model with a random intercept for centre; this is the formal test for the presence of a change-point. ^b^Percentile interval from 500 bootstrap samples of centres, with the change-point estimated again in each sample. In acute surgery no change-point was supported and the estimates are shown for completeness. "+ABB)
 # ---------------- Table 4 fixed limits
 fx=[("<5","9/78 (11.5)","49/1078 (4.5)","2.75 (1.49-5.07)","0.006","9/78 (11.5)","45/1080 (4.2)","2.90 (1.58-5.31)","0.005"),
@@ -66,6 +66,15 @@ add("<b>Table 4.</b> Early mortality after non-acute open aortic arch surgery be
 ["Volume limit, operations per year","30-day mortality below limit, n/N (%)","30-day mortality at or above limit, n/N (%)","Adjusted OR (95% CI)","p","In-hospital mortality below limit, n/N (%)","In-hospital mortality at or above limit, n/N (%)","Adjusted OR (95% CI)","p"],
 [[r[0],r[1],r[2],C(r[3]),P(r[4]),r[5],r[6],C(r[7]),P(r[8])] for r in fx],
 "Institutional volume is the number of non-acute arch operations at the centre in the calendar year of the index operation. Odds ratios compare centre-years below the limit with centre-years at or above it, from logistic regression "+ADJ+". CI, confidence interval; EuroSCORE, European System for Cardiac Operative Risk Evaluation; OR, odds ratio.")
+add("<b>Table 5.</b> Institutional volume and long-term survival after non-acute and acute open aortic arch surgery",
+["Analysis","Patients (deaths)","HR per 10 operations (95% CI)^a^","p","95% CI, centre bootstrap","Shared frailty, HR (95% CI)","p"],[
+"Non-acute (median follow-up 3.5 years)",
+["  From the operation","1158 (184)","1.01 (0.87–1.16)",".94","0.53–1.14","0.91 (0.78–1.08)",".28"],
+["  From day 30, among patients alive at day 30","1098 (126)","1.04 (0.90–1.22)",".55","0.74–1.23","0.92 (0.77–1.11)",".41"],
+"Acute (median follow-up 3.1 years)",
+["  From the operation","1712 (338)","0.86 (0.78–0.94)",".003","0.71–0.97","0.84 (0.73–0.97)",".016"],
+["  From day 30, among patients alive at day 30","1492 (122)","0.73 (0.61–0.87)",".002","0.54–0.86","0.73 (0.59–0.90)",".004"]],
+"Cox regression adjusted for age, sex, previous cardiac surgery, logit-transformed EuroSCORE II and calendar year. Volume is the number of operations in the same group at the centre in the calendar year of the index operation. ^a^Cluster-robust standard errors by centre, with a t distribution with 14 degrees of freedom (number of centres minus one). Median follow-up by the reverse Kaplan–Meier method. Schoenfeld residual tests did not reject the proportional-hazards assumption for volume (p=.13 to .98); the global test was rejected in the acute model from the operation (p<.001) and not in the other models (p=.074 to .15). CI, confidence interval; HR, hazard ratio.")
 # ---------------- S1 volume groups
 add("<b>Supplementary Table S1.</b> Observed early mortality by annual institutional volume after non-acute and acute open aortic arch surgery",
 ["Operations per year","Centre-years, n","30-day mortality, n/N (%)","95% CI","In-hospital mortality, n/N (%)","95% CI"],[
@@ -77,58 +86,58 @@ add("<b>Supplementary Table S1.</b> Observed early mortality by annual instituti
 ["  10–14","26","48/321 (15.0)","11.5–19.3","51/332 (15.4)","11.9–19.6"],["  15–19","18","32/293 (10.9)","7.8–15.0","33/295 (11.2)","8.1–15.3"],["  ≥20","40","122/970 (12.6)","10.6–14.8","120/973 (12.3)","10.4–14.5"]],
 "Crude percentages among patients with complete covariate data and known outcome, by the number of operations in the same group at the centre in the calendar year of the index operation. The number of centre-years refers to 30-day mortality. Confidence intervals are Wilson intervals. CI, confidence interval.")
 # ---------------- S2 median split
-g=[("Non-acute (median 9.7 operations per year; 7 centres below, 8 above)",),
+g=[("Non-acute (median 9.7 operations per year; 7 centres below, 8 at or above)",),
 ("  30-day mortality","21/220 (9.5)","37/936 (4.0)","0.38 (0.19-0.80)","0.015"),("  In-hospital mortality","22/220 (10.0)","32/938 (3.4)","0.32 (0.15-0.68)","0.007"),
-("  One-year mortality","29/188 (15.4)","67/807 (8.3)","0.50 (0.20-1.23)","0.114"),("  FTR, 30 days","10/45 (22.2)","18/98 (18.4)","0.79 (0.23-2.66)","0.650"),
-("  FTR, in hospital","10/45 (22.2)","16/98 (16.3)","0.66 (0.18-2.41)","0.462"),("  One-year mortality after complication","12/41 (29.3)","23/85 (27.1)","0.90 (0.32-2.55)","0.813"),
+("  One-year mortality","29/188 (15.4)","67/807 (8.3)","0.50 (0.20-1.23)","0.114"),("  After complication, 30-day (FTR)","10/45 (22.2)","18/98 (18.4)","0.79 (0.23-2.66)","0.650"),
+("  After complication, in-hospital","10/45 (22.2)","16/98 (16.3)","0.66 (0.18-2.41)","0.462"),("  After complication, one-year","12/41 (29.3)","23/85 (27.1)","0.90 (0.32-2.55)","0.813"),
 ("  At least one selected end-organ complication","45/220 (20.5)","98/932 (10.5)","0.48 (0.18-1.27)","0.121"),
-("Acute (median 15.0 operations per year; 7 centres below, 8 above)",),
+("Acute (median 15.0 operations per year; 7 centres below, 8 at or above)",),
 ("  30-day mortality","80/529 (15.1)","136/1179 (11.5)","0.71 (0.45-1.11)","0.117"),("  In-hospital mortality","88/540 (16.3)","130/1184 (11.0)","0.61 (0.40-0.91)","0.020"),
-("  One-year mortality","85/430 (19.8)","148/988 (15.0)","0.69 (0.45-1.06)","0.081"),("  FTR, 30 days","38/126 (30.2)","49/262 (18.7)","0.51 (0.31-0.85)","0.014"),
-("  FTR, in hospital","46/129 (35.7)","45/263 (17.1)","0.34 (0.19-0.62)","0.002"),("  One-year mortality after complication","42/106 (39.6)","56/217 (25.8)","0.50 (0.26-0.95)","0.037"),
+("  One-year mortality","85/430 (19.8)","148/988 (15.0)","0.69 (0.45-1.06)","0.081"),("  After complication, 30-day (FTR)","38/126 (30.2)","49/262 (18.7)","0.51 (0.31-0.85)","0.014"),
+("  After complication, in-hospital","46/129 (35.7)","45/263 (17.1)","0.34 (0.19-0.62)","0.002"),("  After complication, one-year","42/106 (39.6)","56/217 (25.8)","0.50 (0.26-0.95)","0.037"),
 ("  At least one selected end-organ complication","129/539 (23.9)","263/1163 (22.6)","0.93 (0.54-1.61)","0.777")]
-add("<b>Supplementary Table S2.</b> Outcomes in centres below versus above the median institutional volume",
-["Outcome","Below median, n/N (%)","Above median, n/N (%)","Adjusted OR, above versus below (95% CI)","p"],
+add("<b>Supplementary Table S2.</b> Outcomes in centres below versus at or above the median institutional volume",
+["Outcome","Below median, n/N (%)","At or above median, n/N (%)","Adjusted OR, at or above versus below (95% CI)","p"],
 [r[0] if len(r)==1 else [r[0],r[1],r[2],C(r[3]),P(r[4])] for r in g],
-"Centres were divided at the median of their mean annual volume in the same group over 2018–2024. Odds ratios from logistic regression "+ADJ+"; FTR models were additionally adjusted for the number of these complications. Selected end-organ complications: stroke, renal failure or gastrointestinal complication. "+ABB)
+"Centres were divided at the median of their mean annual volume in the same group over 2018–2024. Odds ratios from logistic regression "+ADJ+"; models of mortality after a complication were additionally adjusted for the number of these complications. Selected end-organ complications: stroke, renal failure or gastrointestinal complication. "+ABB)
 # ---------------- S3 model specification
 A=[("Non-acute",),
 ("  30-day mortality","0.93 (0.58-1.50)","0.703","0.93 (0.70-1.23)","0.599","0.93 (0.74-1.18)","0.560"),
 ("  In-hospital mortality","0.89 (0.49-1.62)","0.610","0.90 (0.66-1.23)","0.525","0.89 (0.70-1.14)","0.352"),
 ("  One-year mortality","1.05 (0.73-1.51)","0.739","0.90 (0.69-1.17)","0.431","1.05 (0.88-1.25)","0.608"),
-("  FTR, 30 days","1.13 (0.63-2.02)","0.565","1.13 (0.80-1.60)","0.490","1.13 (0.80-1.60)","0.490"),
-("  FTR, in hospital","1.04 (0.49-2.25)","0.873","1.04 (0.73-1.50)","0.814","1.04 (0.73-1.50)","0.814"),
-("  One-year mortality after complication","1.16 (0.73-1.83)","0.397","1.16 (0.84-1.60)","0.372","1.16 (0.84-1.60)","0.372"),
+("  After complication, 30-day (FTR)","1.13 (0.63-2.02)","0.565","1.13 (0.80-1.60)","0.490","1.13 (0.80-1.60)","0.490"),
+("  After complication, in-hospital","1.04 (0.49-2.25)","0.873","1.04 (0.73-1.50)","0.814","1.04 (0.73-1.50)","0.814"),
+("  After complication, one-year","1.16 (0.73-1.83)","0.397","1.16 (0.84-1.60)","0.372","1.16 (0.84-1.60)","0.372"),
 ("Acute",),
 ("  30-day mortality","0.92 (0.76-1.10)","0.268","0.92 (0.76-1.12)","0.425","0.92 (0.78-1.08)","0.293"),
 ("  In-hospital mortality","0.90 (0.74-1.10)","0.222","0.92 (0.75-1.13)","0.428","0.90 (0.77-1.06)","0.213"),
 ("  One-year mortality","0.86 (0.71-1.04)","0.090","0.84 (0.69-1.03)","0.093","0.86 (0.73-1.01)","0.061"),
-("  FTR, 30 days","0.75 (0.52-1.07)","0.088","0.75 (0.56-1.00)","0.047","0.75 (0.56-1.00)","0.047"),
-("  FTR, in hospital","0.70 (0.46-1.06)","0.079","0.75 (0.51-1.10)","0.140","0.70 (0.52-0.93)","0.016"),
-("  One-year mortality after complication","0.66 (0.39-1.14)","0.105","0.66 (0.48-0.90)","0.009","0.66 (0.50-0.89)","0.006")]
+("  After complication, 30-day (FTR)","0.75 (0.52-1.07)","0.088","0.75 (0.56-1.00)","0.047","0.75 (0.56-1.00)","0.047"),
+("  After complication, in-hospital","0.70 (0.46-1.06)","0.079","0.75 (0.51-1.10)","0.140","0.70 (0.52-0.93)","0.016"),
+("  After complication, one-year","0.66 (0.39-1.14)","0.105","0.66 (0.48-0.90)","0.009","0.66 (0.50-0.89)","0.006")]
 add("<b>Supplementary Table S3.</b> Association between annual institutional volume and outcomes by model specification",
 ["Outcome","Cluster-robust (CR2), OR (95% CI)","p","Random intercept for centre, OR (95% CI)","p","Clustering ignored, OR (95% CI)","p"],
 [r[0] if len(r)==1 else [r[0],C(r[1]),P(r[2]),C(r[3]),P(r[4]),C(r[5]),P(r[6])] for r in A],
-"Odds ratios per 10 additional arch operations per year in the same group at the centre, adjusted for age, sex, previous cardiac surgery, logit-transformed EuroSCORE II and calendar year; FTR models were additionally adjusted for the number of these complications. The cluster-robust model is the main analysis (Table 2). Where the estimated variance of the random intercept was zero, the random-intercept model equals the model in which clustering is ignored. CR2, bias-reduced cluster-robust variance estimation with Satterthwaite degrees of freedom; "+ABB)
+"Odds ratios per 10 additional arch operations per year in the same group at the centre, adjusted for age, sex, previous cardiac surgery, logit-transformed EuroSCORE II and calendar year; models of mortality after a complication were additionally adjusted for the number of these complications. The cluster-robust model is the main analysis (Table 2). Where the estimated variance of the random intercept was zero, the random-intercept model equals the model in which clustering is ignored. CR2, bias-reduced cluster-robust variance estimation with Satterthwaite degrees of freedom; "+ABB)
 # ---------------- S4 alternative volume measures
 B=[("Non-acute",),
 ("  30-day mortality","0.81 (0.43-1.54)","0.421","1.07 (0.73-1.56)","0.628","0.92 (0.71-1.19)","0.458"),
 ("  In-hospital mortality","0.75 (0.38-1.45)","0.298","1.02 (0.66-1.57)","0.906","0.90 (0.67-1.22)","0.441"),
 ("  One-year mortality","1.13 (0.60-2.11)","0.639","1.27 (0.89-1.81)","0.132","1.04 (0.83-1.31)","0.698"),
-("  FTR, 30 days","1.10 (0.39-3.07)","0.805","1.59 (0.95-2.68)","0.066","1.07 (0.76-1.49)","0.639"),
-("  FTR, in hospital","0.93 (0.31-2.80)","0.852","1.38 (0.81-2.35)","0.156","1.01 (0.67-1.52)","0.968"),
-("  One-year mortality after complication","1.21 (0.62-2.37)","0.452","1.71 (1.01-2.88)","0.047","1.08 (0.83-1.41)","0.492"),
+("  After complication, 30-day (FTR)","1.10 (0.39-3.07)","0.805","1.59 (0.95-2.68)","0.066","1.07 (0.76-1.49)","0.639"),
+("  After complication, in-hospital","0.93 (0.31-2.80)","0.852","1.38 (0.81-2.35)","0.156","1.01 (0.67-1.52)","0.968"),
+("  After complication, one-year","1.21 (0.62-2.37)","0.452","1.71 (1.01-2.88)","0.047","1.08 (0.83-1.41)","0.492"),
 ("Acute",),
 ("  30-day mortality","0.88 (0.67-1.16)","0.278","0.95 (0.77-1.18)","0.601","1.00 (0.86-1.16)","0.942"),
 ("  In-hospital mortality","0.84 (0.63-1.14)","0.197","0.93 (0.75-1.16)","0.453","0.97 (0.84-1.13)","0.656"),
 ("  One-year mortality","0.86 (0.64-1.16)","0.243","0.93 (0.70-1.23)","0.551","0.99 (0.83-1.19)","0.929"),
-("  FTR, 30 days","0.69 (0.43-1.11)","0.097","0.75 (0.55-1.03)","0.065","0.88 (0.68-1.13)","0.248"),
-("  FTR, in hospital","0.58 (0.33-1.04)","0.060","0.71 (0.54-0.92)","0.019","0.86 (0.62-1.19)","0.284"),
-("  One-year mortality after complication","0.65 (0.30-1.38)","0.193","0.71 (0.42-1.19)","0.150","0.88 (0.58-1.33)","0.453")]
+("  After complication, 30-day (FTR)","0.69 (0.43-1.11)","0.097","0.75 (0.55-1.03)","0.065","0.88 (0.68-1.13)","0.248"),
+("  After complication, in-hospital","0.58 (0.33-1.04)","0.060","0.71 (0.54-0.92)","0.019","0.86 (0.62-1.19)","0.284"),
+("  After complication, one-year","0.65 (0.30-1.38)","0.193","0.71 (0.42-1.19)","0.150","0.88 (0.58-1.33)","0.453")]
 add("<b>Supplementary Table S4.</b> Association between institutional volume and outcomes with alternative definitions of volume",
 ["Outcome","Mean annual volume of the centre, OR (95% CI)","p","Volume in the preceding year, OR (95% CI)","p","All arch operations in the centre-year, OR (95% CI)","p"],
 [r[0] if len(r)==1 else [r[0],C(r[1]),P(r[2]),C(r[3]),P(r[4]),C(r[5]),P(r[6])] for r in B],
-"Odds ratios per 10 additional operations per year, from logistic regression "+ADJ+"; FTR models were additionally adjusted for the number of these complications. Mean annual volume: mean number of operations in the same group at the centre over 2018–2024. Preceding year: number of operations in the same group at the centre in the calendar year before the index operation. All arch operations: acute and non-acute operations combined. The main analysis (operations in the same group in the calendar year of the index operation) is given in Table 2. "+ABB)
+"Odds ratios per 10 additional operations per year, from logistic regression "+ADJ+"; models of mortality after a complication were additionally adjusted for the number of these complications. Mean annual volume: mean number of operations in the same group at the centre over 2018–2024. Preceding year: number of operations in the same group at the centre in the calendar year before the index operation. All arch operations: acute and non-acute operations at the centre in the calendar year combined, counted over operations that met the inclusion criteria (operations with concomitant surgery remained excluded; volume including those operations is given in Supplementary Table S5). The main analysis (operations in the same group in the calendar year of the index operation) is given in Table 2. "+ABB)
 # ---------------- S5 robustness slope
 add("<b>Supplementary Table S5.</b> Robustness of the association between institutional volume and 30-day mortality below the change-point in non-acute open aortic arch surgery",
 ["Analysis","Change-point, operations per year","OR per additional operation below (95% CI)"],[
@@ -180,26 +189,17 @@ add("<b>Supplementary Table S7B.</b> Thirty-day mortality after non-acute open a
 ["Arch + root + ascending aorta + aortic valve","5/340","1.5","27"],["Arch + root + ascending aorta","1/39","2.6","33"],["Arch + ascending aorta + aortic valve","8/167","4.8","34"],
 ["Arch + ascending aorta","20/365","5.5","40"],["Arch only","3/38","7.9","60"],["Arch + descending aorta","3/33","9.1","42"],
 ["Arch + ascending aorta + descending aorta","12/86","14.0","58"],["Arch + ascending aorta + descending aorta + FET","5/24","20.8","38"]],
-"Crude percentages. Combinations are ordered by mortality. FET, frozen elephant trunk or hybrid repair.")
+"Crude percentages. Each patient belongs to one combination; the most frequent combinations are shown (1092 patients), less frequent combinations are not. Combinations are ordered by mortality. FET, frozen elephant trunk or hybrid repair.")
 add("<b>Supplementary Table S8.</b> Between-centre variation in mortality and the proportion explained by institutional volume",
 ["Group and outcome","Median odds ratio (95% CI)","Variance explained by linear volume, %","Variance explained by segmented volume, %"],[
 "Non-acute",
 ["  30-day mortality","1.50 (1.00–2.41)","11.1","98.5"],["  In-hospital mortality","1.65 (1.00–2.70)","14.6","73.2"],["  One-year mortality","1.71 (1.28–2.66)","0.0","0.0"],
 "Acute",
 ["  30-day mortality","1.23 (1.00–1.56)","17.2","–"],["  In-hospital mortality","1.29 (1.00–1.64)","18.6","–"]],
-"Median odds ratio from a logistic model with a random intercept for centre and patient-level covariates, without volume. Variance explained: relative reduction in the between-centre variance after adding volume. The segmented volume terms were estimated on the same data, so the proportion explained is optimistic. No change-point was identified in acute surgery. CI, confidence interval.")
+"Median odds ratio from a logistic model with a random intercept for centre and patient-level covariates, without volume. Variance explained: relative reduction in the between-centre variance after adding volume. The segmented volume terms were estimated on the same data, so the proportion explained is optimistic. No change-point was identified in acute surgery. CI, confidence interval. Values were not truncated; 0.0 means that adding volume did not reduce the between-centre variance.")
 
-add("<b>Supplementary Table S9.</b> Institutional volume and long-term survival",
-["Analysis","Patients (deaths)","HR per 10 operations (95% CI)^a^","p","95% CI, centre bootstrap","Shared frailty, HR (95% CI)","p"],[
-"Non-acute (median follow-up 3.5 years)",
-["  From the operation","1158 (184)","1.01 (0.87–1.16)",".94","0.53–1.14","0.91 (0.78–1.08)",".28"],
-["  From day 30, among patients alive at day 30","1098 (126)","1.04 (0.90–1.22)",".55","0.74–1.23","0.92 (0.77–1.11)",".41"],
-"Acute (median follow-up 3.1 years)",
-["  From the operation","1712 (338)","0.86 (0.78–0.94)",".003","0.71–0.97","0.84 (0.73–0.97)",".016"],
-["  From day 30, among patients alive at day 30","1492 (122)","0.73 (0.61–0.87)",".002","0.54–0.86","0.73 (0.59–0.90)",".004"]],
-"Cox regression adjusted for age, sex, previous cardiac surgery, logit-transformed EuroSCORE II and calendar year. Volume is the number of operations in the same group at the centre in the calendar year of the index operation. ^a^Cluster-robust standard errors by centre, with a t distribution with 14 degrees of freedom (number of centres minus one). Median follow-up by the reverse Kaplan–Meier method. Schoenfeld residual tests did not reject the proportional-hazards assumption for volume (p=.13 to .98); the global test was rejected in the acute model from the operation (p<.001) and not in the other models (p=.074 to .15). CI, confidence interval; HR, hazard ratio.")
-add("<b>Supplementary Table S10.</b> Selected end-organ complications and 30-day mortality after each complication, in centres below versus above the median institutional volume",
-["Complication","Below median, n/N (%)","Above median, n/N (%)","p","30-day mortality after complication, below median, n/N (%)","30-day mortality after complication, above median, n/N (%)"],[
+add("<b>Supplementary Table S9.</b> Selected end-organ complications and 30-day mortality after each complication, in centres below versus at or above the median institutional volume",
+["Complication","Below median, n/N (%)","At or above median, n/N (%)","p","30-day mortality after complication, below median, n/N (%)","30-day mortality after complication, at or above median, n/N (%)"],[
 "Non-acute",
 ["  Stroke","22/228 (9.6)","59/948 (6.2)",".091","6/22 (27.3)","11/59 (18.6)"],["  Renal failure","19/228 (8.3)","38/948 (4.0)",".011","4/19 (21.1)","9/38 (23.7)"],
 ["  Gastrointestinal complication","7/228 (3.1)","16/943 (1.7)",".28","1/7 (14.3)","4/16 (25.0)"],["  At least one of the three","46/228 (20.2)","101/944 (10.7)","<.001","10/46 (21.7)","19/101 (18.8)"],
@@ -207,12 +207,12 @@ add("<b>Supplementary Table S10.</b> Selected end-organ complications and 30-day
 ["  Stroke","78/555 (14.1)","134/1281 (10.5)",".033","23/76 (30.3)","22/134 (16.4)"],["  Renal failure","69/555 (12.4)","158/1271 (12.4)","1.00","18/68 (26.5)","30/157 (19.1)"],
 ["  Gastrointestinal complication","25/555 (4.5)","34/1261 (2.7)",".063","6/24 (25.0)","9/33 (27.3)"],["  At least one of the three","138/555 (24.9)","282/1258 (22.4)",".28","39/135 (28.9)","52/281 (18.5)"]],
 "Crude numbers in the full cohort. p: chi-square test, which treats patients as independent; the adjusted comparisons with cluster-robust inference are given in Supplementary Table S2. Mortality after a complication is given for patients with known 30-day status.")
-add("<b>Supplementary Table S11.</b> Between-centre and within-centre association of institutional volume with outcomes",
+add("<b>Supplementary Table S10.</b> Between-centre and within-centre association of institutional volume with outcomes",
 ["Outcome","Between centres, OR per 10 operations (95% CI)","p","Within centres, OR per 10 operations (95% CI)","p"],[
 "Non-acute",
 ["  30-day mortality","0.78 (0.39–1.53)",".36","1.25 (0.61–2.54)",".39"],["  In-hospital mortality","0.71 (0.38–1.33)",".21","1.27 (0.67–2.43)",".32"],["  One-year mortality","1.14 (0.59–2.23)",".62","0.92 (0.43–1.95)",".70"],
-["  FTR, 30 days","1.02 (0.29–3.56)",".97","1.36 (0.32–5.82)",".53"],
+["  After complication, 30-day (FTR)","1.02 (0.29–3.56)",".97","1.36 (0.32–5.82)",".53"],
 "Acute",
 ["  30-day mortality","0.88 (0.67–1.16)",".28","1.05 (0.75–1.46)",".76"],["  In-hospital mortality","0.84 (0.63–1.13)",".18","1.12 (0.79–1.60)",".46"],["  One-year mortality","0.86 (0.65–1.15)",".23","0.84 (0.68–1.04)",".092"],
-["  FTR, 30 days","0.69 (0.43–1.11)",".097","0.98 (0.60–1.59)",".92"]],
+["  After complication, 30-day (FTR)","0.69 (0.43–1.11)",".097","0.98 (0.60–1.59)",".92"]],
 "Between centres: mean annual volume of the centre over 2018–2024. Within centres: deviation of the volume in the calendar year of the index operation from that mean. Both terms were entered in the same model, "+ADJ+". The Satterthwaite degrees of freedom of the volume terms ranged from 2 to 10. "+ABB)
