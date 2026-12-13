@@ -86,8 +86,10 @@ def fig1():
             o.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{TOP+PH}" y2="{TOP+PH+5}" stroke="{MUTE}" stroke-width="1"/>'); o.append(T(X(v), TOP + PH + 20, str(v), 12, "middle", MUTE))
         o.append(f'<line x1="{x0}" x2="{x0+PW}" y1="{TOP+PH}" y2="{TOP+PH}" stroke="{MUTE}" stroke-width="1"/>')
         if cp:
+            o.append(f'<rect x="{X(6):.1f}" y="{TOP}" width="{X(23)-X(6):.1f}" height="{PH}" fill="#EEF1F0"/>')
+            for p in (5, 10, 15, 20): o.append(f'<line x1="{X(6):.1f}" x2="{X(23):.1f}" y1="{Y(p):.1f}" y2="{Y(p):.1f}" stroke="#FFFFFF" stroke-width="1"/>')
             o.append(f'<line x1="{X(cp):.1f}" x2="{X(cp):.1f}" y1="{TOP}" y2="{TOP+PH}" stroke="{RED}" stroke-width="1.4" stroke-dasharray="5 4"/>')
-            o.append(T(X(cp) + 6, TOP + 13, "Change-point: 10 per year", 11.5, fill=RED)); o.append(T(X(cp) + 6, TOP + 28, "(95% CI 6-23)", 11.5, fill=RED))
+            o.append(T(X(cp) + 6, TOP + 13, "Change-point 10", 11.5, fill=RED)); o.append(T(X(cp) + 6, TOP + 28, "(95% CI 6-23, shaded)", 11.5, fill=RED))
         up = " ".join(f"{X(v):.1f},{Y(min(u, YM)):.1f}" for v, p, l, u in curve); lo = " ".join(f"{X(v):.1f},{Y(l):.1f}" for v, p, l, u in reversed(curve))
         o.append(f'<polygon points="{up} {lo}" fill="{BAND}"/>')
         o.append(f'<polyline points="{" ".join(f"{X(v):.1f},{Y(p):.1f}" for v, p, l, u in curve)}" fill="none" stroke="{BLUE}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>')
