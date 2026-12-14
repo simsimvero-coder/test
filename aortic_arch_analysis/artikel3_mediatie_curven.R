@@ -70,6 +70,14 @@ if ("vent24" %in% names(d0)) OUTS <- c(OUTS, vent24 = "Beademing >24 uur")
 if ("rethor" %in% names(d0)) OUTS <- c(OUTS, rethor = "Reinterventie bloeding/tamponade")
 COVS <- c("age10", "female", "logit_es2", "redo")
 D1Y_LAST <- CONFIG$d1y_last_year; P1 <- max(CONFIG$study_years); P0S <- c(min(CONFIG$study_years), 2018L)
+DO_MED <- TRUE
+# Delirium mode (set by artikel3_delier.R through options(a3.delier = TRUE)): delirium is recorded only from
+# handbook v22.2.0 (operations from July 2022); analysed for operations 2022-2024, records without a value excluded.
+if (isTRUE(getOption("a3.delier"))) {
+  if (!"delirium" %in% names(d0)) stop("artikel3_delier: variable 'delirium' (delier) not in the data. Nothing was written.")
+  d0[, delier22 := fifelse(year >= 2022L, suppressWarnings(as.integer(as.character(delirium))), NA_integer_)]
+  OUTS <- c(delier22 = "Delier (operaties vanaf 2022)"); P0S <- 2022L; SUB <- "paper3_delier"; DO_MED <- FALSE
+}
 
 # ---- helpers --------------------------------------------------------------------------------------
 fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
@@ -79,7 +87,8 @@ fitg <- function(y, terms, x, fe) suppressWarnings(glm(as.formula(paste(y, "~", 
 vc <- function(m, x, cr2) { b <- coef(m); ok <- names(b)[!is.na(b)]
   V <- if (cr2) tryCatch(as.matrix(clubSandwich::vcovCR(m, cluster = x$centrum, type = "CR2")), error = function(e) NULL) else vcov(m)
   if (is.null(V)) NULL else V[ok, ok] }
-lincomb <- function(m, V, w, df) { b <- coef(m); ok <- names(b)[!is.na(b)]; w <- w[ok]; w[is.na(w)] <- 0
+lincomb <- function(m, V, w, df) { b <- coef(m); if (any(!names(w)[w != 0] %in% names(b)[!is.na(b)])) return(c("niet schatbaar", "-"))
+  ok <- names(b)[!is.na(b)]; w <- w[ok]; w[is.na(w)] <- 0
   e <- sum(w * b[ok]); se <- sqrt(max(as.numeric(t(w) %*% V %*% w), 0)); q <- if (is.null(df)) 1.96 else qt(.975, df)
   c(fmt(e, e - q * se, e + q * se), fp(2 * (if (is.null(df)) pnorm(-abs(e / se)) else pt(-abs(e / se), df)))) }
 odat <- function(x, v) { x <- x[!is.na(get(v))]; if (v == "d1y") x <- x[year <= D1Y_LAST]; x[, centrum := droplevels(centrum)]; x }
@@ -213,7 +222,7 @@ mediate <- function(v, x, mediator) {
   rbindlist(res) }
 
 # ---- run -------------------------------------------------------------------------------------------
-out <- c(sprintf("ARTIKEL 3: STRATEGIEVERGELIJKINGEN, CURVEN, DUURGROEPEN EN MEDIATIE (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+out <- c(sprintf(if (DO_MED) "ARTIKEL 3: STRATEGIEVERGELIJKINGEN, CURVEN, DUURGROEPEN EN MEDIATIE (D1) - %s" else "ARTIKEL 3: DELIER (OPERATIES 2022-2024): STRATEGIEVERGELIJKINGEN, CURVEN EN DUURGROEPEN (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
   "Vier analyses: Naief | CR2 | Centrum vast | Centrum vast + CR2 (HOOFD). Correctie: leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie.", "")
 POPS <- list(list(lab = "ZONDER GELIJKTIJDIGE CABG/MITRALIS/TRICUSPIDALIS/PULMONALIS", iso = TRUE), list(lab = "MET GELIJKTIJDIGE CHIRURGIE (ALLE BOOGOPERATIES)", iso = FALSE))
 for (pp in POPS) for (P0 in P0S) for (g in group_labels("D1")) {
@@ -268,7 +277,7 @@ for (pp in POPS) for (P0 in P0S) for (g in group_labels("D1")) {
   plot_or(OT2, PTl, RT2, file.path(out_dir(SUB), paste0("figuur_OR_temperatuur_ref24_", tag, ".png")), "Nadirtemperatuur (C)", lab)
   plot_or(OD, PDl, RD, file.path(out_dir(SUB), paste0("figuur_OR_duur_", tag, ".png")), "Duur circulatiestilstand (min)", lab)
   # D. mediation (main period only for time; both concomitant settings)
-  if (P0 == P0S[1]) {
+  if (DO_MED && P0 == P0S[1]) {
     MD <- list()
     for (v in intersect(c("dzh", "d30", "d1y"), names(OUTS))) for (md in intersect(c("cadur", "renal", "rethor"), c("cadur", names(xg)))) {
       r <- tryCatch(mediate(v, odat(xg, v)[!is.na(deep) & !is.na(arrest)], md), error = function(e) NULL)
@@ -278,7 +287,7 @@ for (pp in POPS) for (P0 in P0S) for (g in group_labels("D1")) {
   }
 }
 out <- c(out, sprintf("Figuren (PNG) en alle curven per graad/minuut (CSV) in: %s", normalizePath(out_dir(SUB))),
-         sprintf("Bootstraps mediatie: %d. Eenjaarssterfte t/m operatiejaar %d. Complete case.", NBOOT, D1Y_LAST))
-f_out <- file.path(out_dir(SUB), "overzicht_artikel3_mediatie_curven.txt")
+         if (DO_MED) sprintf("Bootstraps mediatie: %d. Eenjaarssterfte t/m operatiejaar %d. Complete case.", NBOOT, D1Y_LAST) else "Delier: operaties 2022-2024 met geregistreerde waarde (handboek v22.2.0, vanaf juli 2022). Geen mediatie. Complete case.")
+f_out <- file.path(out_dir(SUB), if (DO_MED) "overzicht_artikel3_mediatie_curven.txt" else "overzicht_artikel3_delier.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
 if (interactive()) try(file.show(f_out), silent = TRUE)
