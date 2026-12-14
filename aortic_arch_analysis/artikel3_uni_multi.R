@@ -33,7 +33,8 @@
 # Outcomes: in-hospital, 30-day and one-year mortality (one-year: operations to
 # CONFIG$d1y_last_year), renal failure, stroke with deficit, gastrointestinal complication;
 # re-intervention for bleeding/tamponade (reinterv_30d = 10, any approach) if present.
-# Models only with >= 10 events. Exploratory; no adjustment for multiple testing.
+# Models only with >= 10 events; a group without events (separation) is reported as not
+# estimable. Exploratory; no adjustment for multiple testing.
 # Output: results/complete_case/paper3_uni_multi/
 # =============================================================================
 if (!file.exists(file.path("R", "00_config.R"))) {
@@ -82,9 +83,13 @@ est2 <- function(m, x, terms) {
   s <- summary(m)$coefficients
   nv <- data.table(term = terms, nai = fmt(s[terms, 1], s[terms, 1] - 1.96 * s[terms, 2], s[terms, 1] + 1.96 * s[terms, 2]), p_nai = fp(s[terms, 4]))
   r <- tryCatch(clubSandwich::coef_test(m, vcov = "CR2", cluster = x$centrum, test = "Satterthwaite"), error = function(e) NULL)
-  if (is.null(r)) return(nv[, `:=`(cr2 = "-", p_cr2 = "-", p_cr2_num = NA_real_)])
+  if (is.null(r)) { nv[, `:=`(cr2 = "-", p_cr2 = "-", p_cr2_num = NA_real_)]; bad <- s[terms, 2] > 5 | abs(s[terms, 1]) > 8; nv[bad, `:=`(nai = "niet schatbaar", p_nai = "-")]; return(nv) }
   r <- r[match(terms, r$Coef), ]; tq <- qt(.975, r$df_Satt)
-  nv[, `:=`(cr2 = fmt(r$beta, r$beta - tq * r$SE, r$beta + tq * r$SE), p_cr2 = fp(r$p_Satt), p_cr2_num = r$p_Satt)] }
+  nv[, `:=`(cr2 = fmt(r$beta, r$beta - tq * r$SE, r$beta + tq * r$SE), p_cr2 = fp(r$p_Satt), p_cr2_num = r$p_Satt)]
+  # separation (a group without or with only events): not estimable
+  bad <- s[terms, 2] > 5 | abs(s[terms, 1]) > 8
+  nv[bad, `:=`(nai = "niet schatbaar", p_nai = "-", cr2 = "niet schatbaar", p_cr2 = "-", p_cr2_num = NA_real_)]
+  nv }
 # the four analyses for a set of terms
 est4 <- function(y, terms, show, x) {
   a <- est2(fitg(y, terms, x, FALSE), x, show); f <- est2(fitg(y, terms, x, TRUE), x, show)
