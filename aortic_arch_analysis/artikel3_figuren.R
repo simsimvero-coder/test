@@ -2,18 +2,20 @@
 # artikel3_figuren.R  (standalone; run after artikel3_mediatie_curven.R)   Paper 3.
 # Publication figures from the STORED aggregated output (CSV) in
 # results/complete_case/paper3_mediation_curves/; fits NO models. The only patient-level step is
-# the share of patients per degree of nadir temperature (grey bars under the curves in Figure 2).
+# the share of patients per degree of nadir temperature (grey bars in Supplementary Figure S2).
 # Adjusted = centre fixed effect + CR2 (MAIN; pine green, 95% band); unadjusted = CR2 (grey, dashed).
 # Main figures: isolated arch operations (without concomitant CABG or mitral/tricuspid/pulmonary valve
 # surgery), 2013-2024, acute and non-acute.
-#   Figure 1  Arrest duration: OR per minute vs 30 min (in-hospital and one-year mortality, renal
-#             failure, ventilation >24 h).
-#   Figure 2  Nadir temperature: OR per degree vs 20 C (in-hospital and one-year mortality, renal
-#             failure), with the share of patients per degree.
-#   Figure 3  Forest plot of the two consistent strategy contrasts in all four populations.
-#   Figure 4  Mediation (non-acute; within-centre total and indirect effect, centre bootstrap).
-# Supplement: per population (both periods, with/without concomitant surgery) duration and
-#   temperature curves for every outcome (vs 20 C and vs 24 C).
+# Main figures (all eight populations: acute/non-acute x isolated/all arch operations x 2013-2024/2018-2024):
+#   Figure 1  Arrest duration groups (Murana): 31-60 and >60 vs <=30 min (in-hospital and one-year
+#             mortality, renal failure, ventilation >24 h).
+#   Figure 2  Nadir temperature: OR of the coldest degree on the curve vs 24 C (in-hospital and one-year
+#             mortality, renal failure), with p for the curve.
+#   Figure 3  Forest plot of the two consistent strategy contrasts (four populations each).
+#   Figure 4  Mediation (non-acute, 2013-2024; within-centre total and indirect effect, centre bootstrap).
+# Supplementary figures: S1 arrest-duration curves (OR per minute vs 30 min) and S2 nadir-temperature
+#   curves (OR per degree vs 20 C, with the share of patients per degree), isolated 2013-2024; then, per
+#   population, duration and temperature curves for every outcome (vs 20 C and vs 24 C).
 # Output: results/complete_case/paper3_figures/ (PNG 600 dpi and PDF).
 # =============================================================================
 if (!file.exists(file.path("R", "00_config.R"))) {
@@ -66,11 +68,11 @@ orplot <- function(d, ref, xlab, rows = "grp", bars = NULL, ylim = c(0.25, 4)) {
 MT <- c("zonder_2013_Acute", "zonder_2013_Nonacute")
 cat("Figuren naar:", normalizePath(OUT), "\n")
 
-# ---- Figure 1: arrest duration ------------------------------------------------------------------
+# ---- Supplementary Figure S1: arrest duration curves ------------------------------------------------------------------
 d1 <- curves("or_duur", MT, c("dzh", "d1y", "renal", "vent24"))
-if (nrow(d1)) save2(orplot(d1, 30, "Duration of circulatory arrest (min); reference 30 min"), "Figure1_arrest_duration", 7.2, 4.4)
+if (nrow(d1)) save2(orplot(d1, 30, "Duration of circulatory arrest (min); reference 30 min"), "SuppFigure1_arrest_duration_curves", 7.2, 4.4)
 
-# ---- Figure 2: nadir temperature (with share of patients per degree) ----------------------------
+# ---- Supplementary Figure S2: nadir temperature curves (with share of patients per degree) ----------------------------
 d2 <- curves("or_temperatuur", MT, c("dzh", "d1y", "renal"))
 bars <- NULL
 dd <- tryCatch(copy(analysis_datasets()[[1]]), error = function(e) NULL)
@@ -89,13 +91,91 @@ if (nrow(d2)) {
   d2[, outc := droplevels(outc)]; if (!is.null(bars)) bars[, outc := factor(as.character(outc), levels(d2$outc))]
   p2 <- orplot(d2, 20, "Nadir temperature (°C); reference 20 °C", bars = bars)
   if (!is.null(bars)) p2 <- p2 + labs(caption = "Grey bars: share of patients per degree of nadir temperature (relative scale).")
-  save2(p2, "Figure2_nadir_temperature", 7.2, 4.6)
+  save2(p2, "SuppFigure2_nadir_temperature_curves", 7.2, 4.6)
+}
+
+# ---- Population labels and the printed overview (duration-group ORs and curve p-values) ------
+POP8 <- c(zonder_2013_Acute = "Isolated, acute, 2013-24", zonder_2013_Nonacute = "Isolated, non-acute, 2013-24",
+          met_2013_Acute = "All arch, acute, 2013-24", met_2013_Nonacute = "All arch, non-acute, 2013-24",
+          zonder_2018_Acute = "Isolated, acute, 2018-24", zonder_2018_Nonacute = "Isolated, non-acute, 2018-24",
+          met_2018_Acute = "All arch, acute, 2018-24", met_2018_Nonacute = "All arch, non-acute, 2018-24")
+OVL <- c(Ziekenhuissterfte = "dzh", `30-dagensterfte` = "d30", Eenjaarssterfte = "d1y", Nierfalen = "renal",
+         `Beroerte met restverschijnselen` = "stroke_def", `Gastro-intestinale complicatie` = "gi",
+         `Beademing >24 uur` = "vent24", `Reinterventie bloeding/tamponade` = "rethor")
+ovf <- file.path(IN, "overzicht_artikel3_mediatie_curven.txt")
+OV <- if (file.exists(ovf)) readLines(ovf, warn = FALSE) else character()
+escR <- function(x) gsub("([][(){}.+*?^$|\\\\])", "\\\\\\1", x)
+ovparse <- function() {                 # one row per population x outcome: C MAIN row and B1 MAIN p
+  H <- grep("^#{10,} ", OV); E <- grep("^==== ", OV); res <- list()
+  for (h in seq_along(H)) {
+    hl <- OV[H[h]]; tg <- paste0(if (grepl("ZONDER", hl)) "zonder" else "met", "_", sub(".*\\| (\\d{4})-.*", "\\1", hl), "_",
+                                 if (grepl("NON-ACUTE", hl)) "Nonacute" else "Acute")
+    hend <- if (h < length(H)) H[h + 1] - 1 else length(OV)
+    for (e in E[E > H[h] & E <= hend]) {
+      lab <- sub("^==== ([^:]+):.*", "\\1", OV[e]); if (!lab %in% names(OVL)) next
+      nx <- c(E[E > e], H[H > e], length(OV) + 1); seg <- OV[e:(min(nx) - 1)]
+      ci <- grep("^C\\. DUURGROEPEN", seg); b1 <- grep("^B1\\. ", seg); b1b <- grep("^B1b\\. ", seg)
+      cm <- if (length(ci)) grep(paste0("^ ", escR(MAIN)), seg[ci:length(seg)], value = TRUE)[1] else NA
+      pb <- if (length(b1) && length(b1b)) grep(paste0("^ ", escR(MAIN)), seg[b1:b1b], value = TRUE)[1] else NA
+      nums <- rep(NA_real_, 8)
+      if (!is.na(cm)) {                 # two cells "OR (lo-hi), p=..." or "niet schatbaar, p=-"
+        cs <- sub(paste0("^ ", escR(MAIN)), "", cm)
+        cells <- regmatches(cs, gregexpr("([0-9.]+ \\([0-9.]+-[0-9.]+\\)|niet schatbaar), p=[-<.0-9]+", cs))[[1]]
+        for (k in seq_along(cells)[1:min(2, length(cells))]) if (!grepl("niet", cells[k])) {
+          z <- regmatches(cells[k], gregexpr("[0-9]+\\.[0-9]+|<\\.001", cells[k]))[[1]]
+          z <- suppressWarnings(as.numeric(ifelse(z == "<.001", "0.0005", z)))
+          if (length(z) == 4 && z[2] < z[3] && z[1] > 0) nums[(k - 1) * 4 + 1:4] <- z }
+      }
+      pz <- if (is.na(pb)) NA_character_ else strsplit(trimws(sub(paste0("^ ", escR(MAIN)), "", pb)), "\\s+")[[1]][1]
+      res[[length(res) + 1]] <- data.table(tag = tg, v = OVL[[lab]], o1 = nums[1], l1 = nums[2], h1 = nums[3], p1 = nums[4],
+                                           o2 = nums[5], l2 = nums[6], h2 = nums[7], p2 = nums[8], pcurve = pz)
+    }
+  }
+  rbindlist(res)
+}
+OVD <- if (length(OV)) ovparse() else data.table()
+fdot <- function(lim, br) list(scale_x_log10(breaks = br, labels = format(br, drop0trailing = TRUE)), coord_cartesian(xlim = lim, clip = "off"))
+thf <- th + theme(panel.grid.major.y = element_blank())
+
+# ---- Figure 1: arrest duration groups ----------------------------------------------------------
+F1O <- c(dzh = "In-hospital mortality", d1y = "One-year mortality", renal = "Renal failure", vent24 = "Ventilation >24 h")
+if (nrow(OVD)) {
+  g1 <- OVD[v %in% names(F1O) & tag %in% names(POP8) & !is.na(o2)]
+  d1g <- rbind(g1[, .(tag, v, grp = "31-60 vs \u226430 min", OR = o1, lo = l1, hi = h1)], g1[, .(tag, v, grp = ">60 vs \u226430 min", OR = o2, lo = l2, hi = h2)])
+  d1g[, `:=`(lo = pmax(lo, 0.2), hi = pmin(hi, 22))]
+  d1g[, `:=`(pop = factor(POP8[tag], rev(POP8)), out = factor(F1O[v], F1O), grp = factor(grp, c(">60 vs \u226430 min", "31-60 vs \u226430 min")))]
+  p1 <- ggplot(d1g, aes(OR, pop, colour = grp)) + geom_vline(xintercept = 1, colour = INK, linewidth = 0.35) +
+    geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0, linewidth = 0.55, position = position_dodge(0.6)) +
+    geom_point(shape = 15, size = 1.8, position = position_dodge(0.6)) +
+    scale_colour_manual(values = c(PINE, "#8FCDB4"), breaks = levels(d1g$grp)) + fdot(c(0.2, 22), c(0.25, 0.5, 1, 2, 4, 8, 16)) +
+    facet_wrap(~ out, ncol = 2) + labs(x = "Odds ratio, adjusted within centre (log scale)", y = NULL) + thf
+  save2(p1, "Figure1_arrest_duration_groups", 7.2, 6.2)
+}
+
+# ---- Figure 2: coldest degree vs 24 C ----------------------------------------------------------
+F2O <- c(dzh = "In-hospital mortality", d1y = "One-year mortality", renal = "Renal failure")
+f2 <- rbindlist(lapply(names(POP8), function(tg) rbindlist(lapply(names(F2O), function(v) {
+  x <- rd(paste0("or_temperatuur_ref24_", v, "_", tg)); if (is.null(x)) return(NULL)
+  x <- x[Analyse == MAIN][which.min(x)]; if (!nrow(x)) return(NULL)
+  pc <- NA_character_
+  data.table(tag = tg, v = v, x = x$x, OR = x$OR, lo = x$lo, hi = x$hi, pcurve = pc) }))))
+if (nrow(f2)) {
+  for (i in seq_len(nrow(f2))) f2$pcurve[i] <- if (nrow(OVD)) OVD[tag == f2$tag[i] & v == f2$v[i]]$pcurve[1] else NA
+  f2[, `:=`(lo = pmax(lo, 0.3), hi = pmin(hi, 16))]
+  f2[, `:=`(pop = factor(POP8[tag], rev(POP8)), out = factor(F2O[v], F2O), acute = fifelse(grepl("_Acute$", tag), "Acute", "Non-acute"),
+            lab = sprintf("%g \u00b0C vs 24 \u00b0C; p curve %s", x, ifelse(is.na(pcurve), "-", sub("^0\\.", ".", pcurve))))]
+  p2b <- ggplot(f2, aes(OR, pop, colour = acute)) + geom_vline(xintercept = 1, colour = INK, linewidth = 0.35) +
+    geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0, linewidth = 0.55) + geom_point(shape = 15, size = 1.9) +
+    geom_text(aes(x = 19, label = lab), hjust = 0, size = 2.3, colour = INK) +
+    scale_colour_manual(values = c(Acute = GREY, `Non-acute` = PINE)) + fdot(c(0.3, 16), c(0.5, 1, 2, 4, 8)) +
+    facet_wrap(~ out, ncol = 1) + labs(x = "Odds ratio for the coldest degree vs 24 \u00b0C, adjusted within centre (log scale)", y = NULL) +
+    thf + theme(plot.margin = margin(6, 120, 6, 6))
+  save2(p2b, "Figure2_coldest_vs_24C", 7.2, 6.4)
 }
 
 # ---- Figure 3: forest plot of the two consistent contrasts --------------------------------------
 num <- function(s) as.numeric(regmatches(s, gregexpr("[0-9]+\\.?[0-9]*", s))[[1]])
-POPL <- c(zonder_2013 = "Isolated, 2013-2024 (main)", zonder_2018 = "Isolated, 2018-2024",
-          met_2013 = "All arch operations, 2013-2024", met_2018 = "All arch operations, 2018-2024")
+POPL <- c(zonder_2013 = "Isolated, 2013-24 (main)", met_2013 = "All arch, 2013-24", zonder_2018 = "Isolated, 2018-24", met_2018 = "All arch, 2018-24")
 F3 <- list(list(lab = "Non-acute: renal failure\narrest ≤20 °C vs no arrest >20 °C", v = "renal", g = "Nonacute", s = "S5",
                 cmp = "Stilstand, diep (<=20 C) vs Geen stilstand, >20 C"),
            list(lab = "Acute: stroke with deficit\narrest ≤20 °C vs arrest >28 °C", v = "stroke_def", g = "Acute", s = "S6",
@@ -128,15 +208,17 @@ f4 <- rbindlist(lapply(names(MED), function(tg) {
   x <- rd(paste0("mediatie_", tg)); if (is.null(x)) return(NULL)
   x <- x[Analyse == "Centrum vast | bootstrap centra" & Mediator %in% names(MEDL) & Uitkomst %in% names(UL)]
   tot <- t(sapply(x[[6]], pci)); ind <- t(sapply(x[[8]], pci))
-  rbind(data.table(pop = MED[[tg]], out = UL[x$Uitkomst], med = MEDL[x$Mediator], eff = "Indirect (via mediator)", est = ind[, 1], lo = ind[, 2], hi = ind[, 3]),
-        unique(data.table(pop = MED[[tg]], out = UL[x$Uitkomst], med = "Total effect", eff = "Total effect", est = tot[, 1], lo = tot[, 2], hi = tot[, 3]), by = c("out")))
+  rbind(data.table(pop = MED[[tg]], out = UL[x$Uitkomst], med = MEDL[x$Mediator], eff = "Indirect effect via mediator", est = ind[, 1], lo = ind[, 2], hi = ind[, 3]),
+        data.table(pop = MED[[tg]], out = UL[x$Uitkomst], med = MEDL[x$Mediator], eff = "Total effect", est = tot[, 1], lo = tot[, 2], hi = tot[, 3]))
 }))
 if (nrow(f4)) {
-  f4[, `:=`(out = factor(out, UL), med = factor(med, rev(c("Total effect", MEDL))), pop = factor(pop, MED))]
+  f4[, `:=`(out = factor(paste(out, "mortality"), paste(UL, "mortality")), med = factor(med, rev(MEDL)), pop = factor(pop, MED),
+            eff = factor(eff, c("Total effect", "Indirect effect via mediator")))]
   p4 <- ggplot(f4, aes(est, med, colour = eff)) + geom_vline(xintercept = 0, colour = INK, linewidth = 0.35) +
-    geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0.2, linewidth = 0.6) + geom_point(size = 2.2, shape = 15) +
-    scale_colour_manual(values = c("Indirect (via mediator)" = PINE, "Total effect" = INK)) +
-    facet_grid(pop ~ out) + labs(x = "Risk difference, deep hypothermia (≤20 °C) vs warmer (percentage points; within centre, centre bootstrap)", y = NULL) + th
+    geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0, linewidth = 0.55, position = position_dodge(0.55)) +
+    geom_point(shape = 15, size = 1.9, position = position_dodge(0.55)) +
+    scale_colour_manual(values = c(GREY, PINE), breaks = c("Total effect", "Indirect effect via mediator")) + facet_grid(pop ~ out) +
+    labs(x = "Risk difference, deep hypothermia (\u226420 \u00b0C) vs warmer, percentage points\n(non-acute; within centre; 95% CI by centre bootstrap)", y = NULL) + thf
   save2(p4, "Figure4_mediation_nonacute", 7.2, 4.4)
 }
 

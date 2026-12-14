@@ -90,7 +90,8 @@ vc <- function(m, x, cr2) { b <- coef(m); ok <- names(b)[!is.na(b)]
 lincomb <- function(m, V, w, df) { b <- coef(m); if (any(!names(w)[w != 0] %in% names(b)[!is.na(b)])) return(c("niet schatbaar", "-"))
   ok <- names(b)[!is.na(b)]; w <- w[ok]; w[is.na(w)] <- 0
   e <- sum(w * b[ok]); se <- sqrt(max(as.numeric(t(w) %*% V %*% w), 0)); q <- if (is.null(df)) 1.96 else qt(.975, df)
-  c(fmt(e, e - q * se, e + q * se), fp(2 * (if (is.null(df)) pnorm(-abs(e / se)) else pt(-abs(e / se), df)))) }
+  o <- fmt(e, e - q * se, e + q * se); if (o == "niet schatbaar") return(c(o, "-"))
+  c(o, fp(2 * (if (is.null(df)) pnorm(-abs(e / se)) else pt(-abs(e / se), df)))) }
 odat <- function(x, v) { x <- x[!is.na(get(v))]; if (v == "d1y") x <- x[year <= D1Y_LAST]; x[, centrum := droplevels(centrum)]; x }
 rcs_basis <- function(x, knots) { k <- length(knots); nrm <- (knots[k] - knots[1])^2
   b <- sapply(seq_len(k - 2), function(j) (pmax(x - knots[j], 0)^3 - pmax(x - knots[k - 1], 0)^3 * (knots[k] - knots[j]) / (knots[k] - knots[k - 1]) +
