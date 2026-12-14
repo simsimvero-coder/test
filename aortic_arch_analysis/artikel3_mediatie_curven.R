@@ -15,7 +15,9 @@
 #    nadir temperature); restricted cubic spline (4 knots, 5/35/65/95th percentile); grid within
 #    the 2.5th-97.5th (temperature) or 5th-95th percentile (duration); 95% CI by the delta method
 #    with model-based or CR2 covariance; also the unadjusted curve. In addition, as Seese et al.
-#    (JTCVS 2023): odds ratio versus 24 C (temperature) or 30 min (duration), unadjusted (CR2) and
+#    (JTCVS 2023): odds ratio versus 20 C (main; deep hypothermia as reference, as in GOT ICE and
+#    meta-analyses) and versus 24 C (as Seese; supplement) for temperature, and versus 30 min for
+#    duration (cut-off of Murana et al.), unadjusted (CR2) and
 #    adjusted (centre fixed effect + CR2), log scale, with p for association and non-linearity. Tables (every degree,
 #    every minute) as CSV, every 5 minutes in the overview; figures as PNG.
 # C  As Murana et al., JTCVS Open 2025: arrest duration <=30, 31-60, >60 min (arrest patients):
@@ -119,25 +121,26 @@ or_curve <- function(m, V, kn, grid, ref, sp) {
   b <- coef(m)[sp]; Vs <- V[sp, sp]; Sr <- rcs_basis(ref, kn)[1, ]
   rbindlist(lapply(grid, function(g) { d <- rcs_basis(g, kn)[1, ] - Sr; e <- sum(d * b); se <- sqrt(max(as.numeric(t(d) %*% Vs %*% d), 0))
     data.table(x = g, OR = exp(e), lo = exp(e - 1.96 * se), hi = exp(e + 1.96 * se)) })) }
-curves <- function(v, x, var, adj, grid, ref) {
+curves <- function(v, x, var, adj, grid, ref, ref2 = NULL) {
   kn <- quantile(x[[var]], c(.05, .35, .65, .95)); if (uniqueN(kn) < 4) return(NULL)
   S <- rcs_basis(x[[var]], kn); x <- cbind(copy(x), S); sp <- colnames(S)
   setx <- function(xx, g) { S2 <- rcs_basis(rep(g, nrow(xx)), kn); for (j in seq_along(sp)) set(xx, j = sp[j], value = S2[, j]); xx }
   res <- list(); pv <- list()
   m0 <- fitg(v, sp, x, FALSE); res[["Ongecorrigeerd"]] <- cbind(Analyse = "Ongecorrigeerd (naief)", std_curve(m0, vc(m0, x, FALSE), x, grid, setx))
-  ref <- grid[which.min(abs(grid - ref))]; orl <- list()
+  ref <- grid[which.min(abs(grid - ref))]; orl <- list(); orl2 <- list()
+  if (!is.null(ref2)) ref2 <- grid[which.min(abs(grid - ref2))]
   pw <- function(m, V) { b <- coef(m); idx <- sp[sp %in% names(b)[!is.na(b)]]; nl <- idx[-1]
     c(tryCatch(as.numeric(pchisq(t(b[idx]) %*% solve(V[idx, idx]) %*% b[idx], length(idx), lower.tail = FALSE)), error = function(e) NA_real_),
       tryCatch(as.numeric(pchisq(t(b[nl]) %*% solve(V[nl, nl, drop = FALSE]) %*% b[nl], length(nl), lower.tail = FALSE)), error = function(e) NA_real_)) }
-  V0c <- vc(m0, x, TRUE); if (!is.null(V0c)) { orl[["Ongecorrigeerd (CR2)"]] <- cbind(Analyse = "Ongecorrigeerd (CR2)", or_curve(m0, V0c, kn, grid, ref, sp)); p0 <- pw(m0, V0c)
+  V0c <- vc(m0, x, TRUE); if (!is.null(V0c)) { orl[["Ongecorrigeerd (CR2)"]] <- cbind(Analyse = "Ongecorrigeerd (CR2)", or_curve(m0, V0c, kn, grid, ref, sp)); if (!is.null(ref2)) orl2[["Ongecorrigeerd (CR2)"]] <- cbind(Analyse = "Ongecorrigeerd (CR2)", or_curve(m0, V0c, kn, grid, ref2, sp)); p0 <- pw(m0, V0c)
     pv[["Ongecorrigeerd (CR2)"]] <- data.table(Analyse = "Ongecorrigeerd (CR2)", `p verband` = fp(p0[1]), `p niet-lineair` = fp(p0[2])) }
   for (k in FOUR) { m <- fitg(v, c(sp, adj, COVS), x, k$fe); V <- vc(m, x, k$cr2); if (is.null(V)) next
-    res[[k$lab]] <- cbind(Analyse = k$lab, std_curve(m, V, x, grid, setx)); orl[[k$lab]] <- cbind(Analyse = k$lab, or_curve(m, V, kn, grid, ref, sp))
+    res[[k$lab]] <- cbind(Analyse = k$lab, std_curve(m, V, x, grid, setx)); orl[[k$lab]] <- cbind(Analyse = k$lab, or_curve(m, V, kn, grid, ref, sp)); if (!is.null(ref2)) orl2[[k$lab]] <- cbind(Analyse = k$lab, or_curve(m, V, kn, grid, ref2, sp))
     b <- coef(m); idx <- sp[sp %in% names(b)[!is.na(b)]]
     pa <- tryCatch(as.numeric(pchisq(t(b[idx]) %*% solve(V[idx, idx]) %*% b[idx], length(idx), lower.tail = FALSE)), error = function(e) NA_real_)
     nl <- idx[-1]; pn <- tryCatch(as.numeric(pchisq(t(b[nl]) %*% solve(V[nl, nl, drop = FALSE]) %*% b[nl], length(nl), lower.tail = FALSE)), error = function(e) NA_real_)
     pv[[k$lab]] <- data.table(Analyse = k$lab, `p verband` = fp(pa), `p niet-lineair` = fp(pn)) }
-  list(curve = rbindlist(res), p = rbindlist(pv), or = rbindlist(orl), ref = ref) }
+  list(curve = rbindlist(res), p = rbindlist(pv), or = rbindlist(orl), ref = ref, or2 = rbindlist(orl2), ref2 = ref2) }
 # figure as Seese et al. (JTCVS 2023): OR versus reference, unadjusted and adjusted, log scale, p for association/non-linearity
 plot_or <- function(OL, PL, REF, file, xlab, title) {
   if (!length(OL)) return(invisible(NULL))
@@ -219,7 +222,7 @@ for (pp in POPS) for (P0 in P0S) for (g in group_labels("D1")) {
   xg <- d0[grp == g & year >= P0 & year <= P1 & (iso == TRUE | !pp$iso)]
   xg <- xg[complete.cases(xg[, c(COVS, "centrum"), with = FALSE])]
   out <- c(out, sprintf("######################## %s: %d patienten ########################", lab, nrow(xg)), "")
-  CT <- list(); CD <- list(); PT <- list(); PD <- list(); OT <- list(); OD <- list(); PTl <- list(); PDl <- list(); RT <- list(); RD <- list()
+  CT <- list(); CD <- list(); PT <- list(); PD <- list(); OT <- list(); OT2 <- list(); RT2 <- list(); OD <- list(); PTl <- list(); PDl <- list(); RT <- list(); RD <- list()
   for (v in names(OUTS)) {
     xv <- odat(xg, v); if (sum(xv[[v]] == 1) < MIN_EV) { out <- c(out, sprintf("== %s: minder dan %d events ==", OUTS[[v]], MIN_EV), ""); next }
     xs <- xv[!is.na(S6) & !(arrest == 1 & is.na(cadur))]; xs[, centrum := droplevels(centrum)]
@@ -233,24 +236,27 @@ for (pp in POPS) for (P0 in P0S) for (g in group_labels("D1")) {
     # B. curves
     xt <- xv[!is.na(temp_min) & !is.na(arrest)]; xt[, centrum := droplevels(centrum)]
     gt <- seq(ceiling(quantile(xt$temp_min, .025)), floor(quantile(xt$temp_min, .975)), 1)
-    ct <- if (length(gt) > 2) curves(v, xt, "temp_min", "arrest", gt, 24) else NULL
+    ct <- if (length(gt) > 2) curves(v, xt, "temp_min", "arrest", gt, 20, 24) else NULL
     xd <- xv[arrest == 1 & !is.na(cadur) & !is.na(temp_min)]; xd[, centrum := droplevels(centrum)]
     gd <- seq(ceiling(quantile(xd$cadur, .05)), floor(quantile(xd$cadur, .95)), 1)
     cd <- if (sum(xd[[v]] == 1) >= MIN_EV && length(gd) > 2) curves(v, xd, "cadur", "cold2", gd, 30) else NULL
+    if (!is.null(ct) && nrow(ct$or2)) { OT2[[OUTS[[v]]]] <- ct$or2; RT2[[OUTS[[v]]]] <- paste0(ct$ref2, " C"); write_out(cbind(Uitkomst = OUTS[[v]], ct$or2), SUB, paste0("or_temperatuur_ref", ct$ref2, "_", v, "_", tag)) }
     if (!is.null(ct)) { OT[[OUTS[[v]]]] <- ct$or; PTl[[OUTS[[v]]]] <- ct$p; RT[[OUTS[[v]]]] <- paste0(ct$ref, " C"); write_out(cbind(Uitkomst = OUTS[[v]], ct$or), SUB, paste0("or_temperatuur_", v, "_", tag)); CT[[OUTS[[v]]]] <- ct$curve; PT[[OUTS[[v]]]] <- cbind(Uitkomst = OUTS[[v]], ct$p); write_out(cbind(Uitkomst = OUTS[[v]], ct$curve), SUB, paste0("curve_temperatuur_", v, "_", tag)) }
     if (!is.null(cd)) { OD[[OUTS[[v]]]] <- cd$or; PDl[[OUTS[[v]]]] <- cd$p; RD[[OUTS[[v]]]] <- paste0(cd$ref, " min"); write_out(cbind(Uitkomst = OUTS[[v]], cd$or), SUB, paste0("or_duur_", v, "_", tag)); CD[[OUTS[[v]]]] <- cd$curve; PD[[OUTS[[v]]]] <- cbind(Uitkomst = OUTS[[v]], cd$p); write_out(cbind(Uitkomst = OUTS[[v]], cd$curve), SUB, paste0("curve_duur_", v, "_", tag)) }
     if (!is.null(A6)) write_out(cbind(Uitkomst = OUTS[[v]], A6), SUB, paste0("paren_S6_", v, "_", tag))
     if (!is.null(A5)) write_out(cbind(Uitkomst = OUTS[[v]], A5), SUB, paste0("paren_S5_", v, "_", tag))
-    shortc <- function(c) { if (is.null(c)) return(NULL); w <- dcast(c[, .(Analyse, x, v = sprintf("%.1f (%.1f-%.1f)", risk, lo, hi))], x ~ Analyse, value.var = "v"); w }
+    ORD <- c("x", "Ongecorrigeerd (naief)", "Ongecorrigeerd (CR2)", "Naief", "CR2", "Centrum vast", "Centrum vast + CR2 (HOOFD)")
+    shortc <- function(c) { if (is.null(c)) return(NULL); w <- dcast(c[, .(Analyse, x, v = sprintf("%.1f (%.1f-%.1f)", risk, lo, hi))], x ~ Analyse, value.var = "v"); w[, intersect(ORD, names(w)), with = FALSE] }
     ctw <- shortc(ct$curve); cdw <- shortc(cd$curve); if (!is.null(cdw)) cdw <- cdw[x %% 5 == 0]
-    shorto <- function(c) { if (is.null(c)) return(NULL); dcast(c[, .(Analyse, x, v = sprintf("%.2f (%.2f-%.2f)", OR, lo, hi))], x ~ Analyse, value.var = "v") }
-    otw <- shorto(ct$or); odw <- shorto(cd$or); if (!is.null(odw)) odw <- odw[x %% 5 == 0]
+    shorto <- function(c) { if (is.null(c)) return(NULL); { w <- dcast(c[, .(Analyse, x, v = sprintf("%.2f (%.2f-%.2f)", OR, lo, hi))], x ~ Analyse, value.var = "v"); w[, intersect(ORD, names(w)), with = FALSE] } }
+    otw2 <- if (!is.null(ct) && nrow(ct$or2)) shorto(ct$or2) else NULL; otw <- shorto(ct$or); odw <- shorto(cd$or); if (!is.null(odw)) odw <- odw[x %% 5 == 0]
     out <- c(out, sprintf("==== %s: %d patienten, %d events ====", OUTS[[v]], nrow(xv), sum(xv[[v]] == 1)), "",
       "A1. ALLE PAARSGEWIJZE VERGELIJKINGEN, S6 (stilstand ja/nee x temperatuurcategorie)", if (is.null(A6)) "-" else pr(A6), "",
       "A2. ALLE PAARSGEWIJZE VERGELIJKINGEN, S5 (geen stilstand <=20 C en >20 C samengenomen)", if (is.null(A5)) "-" else pr(A5), "",
       "B1. GESTANDAARDISEERD RISICO % PER GRAAD NADIRTEMPERATUUR (alle patienten; + stilstand ja/nee)", if (is.null(ctw)) "-" else pr(ctw),
       if (!is.null(ct)) pr(ct$p) else "", "",
-      sprintf("B1b. ODDS RATIO PER GRAAD TEN OPZICHTE VAN %s C (spline, als Seese et al. 2023)", if (is.null(ct)) "-" else ct$ref), if (is.null(otw)) "-" else pr(otw), "",
+      sprintf("B1b. ODDS RATIO PER GRAAD TEN OPZICHTE VAN %s C (HOOFDFIGUUR; spline, opzet als Seese et al. 2023)", if (is.null(ct)) "-" else ct$ref), if (is.null(otw)) "-" else pr(otw), "",
+      sprintf("B1c. ODDS RATIO PER GRAAD TEN OPZICHTE VAN %s C (referentie als Seese et al. 2023; supplement)", if (is.null(ct) || is.null(ct$ref2)) "-" else ct$ref2), if (is.null(otw2)) "-" else pr(otw2), "",
       "B2. GESTANDAARDISEERD RISICO % PER MINUUT STILSTAND (elke 5 min getoond; elke minuut in CSV; + nadirtemperatuur)", if (is.null(cdw)) "-" else pr(cdw),
       if (!is.null(cd)) pr(cd$p) else "", "",
       sprintf("B2b. ODDS RATIO PER MINUUT TEN OPZICHTE VAN %s MIN (elke 5 min getoond)", if (is.null(cd)) "-" else cd$ref), if (is.null(odw)) "-" else pr(odw), "",
@@ -258,7 +264,8 @@ for (pp in POPS) for (P0 in P0S) for (g in group_labels("D1")) {
   }
   plot_curves(CT, file.path(out_dir(SUB), paste0("figuur_temperatuur_", tag, ".png")), "Nadirtemperatuur (C)", lab)
   plot_curves(CD, file.path(out_dir(SUB), paste0("figuur_duur_", tag, ".png")), "Duur circulatiestilstand (min)", lab)
-  plot_or(OT, PTl, RT, file.path(out_dir(SUB), paste0("figuur_OR_temperatuur_", tag, ".png")), "Nadirtemperatuur (C)", lab)
+  plot_or(OT, PTl, RT, file.path(out_dir(SUB), paste0("figuur_OR_temperatuur_ref20_", tag, ".png")), "Nadirtemperatuur (C)", lab)
+  plot_or(OT2, PTl, RT2, file.path(out_dir(SUB), paste0("figuur_OR_temperatuur_ref24_", tag, ".png")), "Nadirtemperatuur (C)", lab)
   plot_or(OD, PDl, RD, file.path(out_dir(SUB), paste0("figuur_OR_duur_", tag, ".png")), "Duur circulatiestilstand (min)", lab)
   # D. mediation (main period only for time; both concomitant settings)
   if (P0 == P0S[1]) {
