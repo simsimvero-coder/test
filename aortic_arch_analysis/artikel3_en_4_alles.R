@@ -8,13 +8,13 @@
 #           (output: results/complete_case/paper4_scp_counts/)
 #   Part 3  paper 4: research questions 1-3 (use of SCP, SCP and outcome, SCP and perfusion
 #           strategy including mediation) (output: results/complete_case/paper4_scp_analysis/)
-#   Part 4  paper 4: univariable and multivariable logistic regression (all variables; only
-#           significant univariable variables; sensitivity with centre and with CR2)
-#           (output: results/complete_case/paper4_uni_multi/)
+#   Part 4  paper 3: univariable and multivariable logistic regression (all variables; only
+#           significant univariable variables; sensitivity with centre, with CR2 and with deep
+#           hypothermia) (output: results/complete_case/paper3_uni_multi/)
 # Each part runs in its own environment; if one part stops with an error, the next part still
 # runs. All overviews are combined in
 # results/complete_case/artikel3_en_4/overzicht_artikel3_en_4.txt (opened at the end).
-# Generated from artikel3_correctie_stilstand.R, artikel4_scp_telling.R, artikel4_scp_analyse.R and artikel4_uni_multi.R.
+# Generated from artikel3_correctie_stilstand.R, artikel4_scp_telling.R, artikel4_scp_analyse.R and artikel3_uni_multi.R.
 # =============================================================================
 if (!file.exists(file.path("R", "00_config.R"))) {
   .of <- NULL; for (.i in rev(seq_len(sys.nframe()))) { .o <- sys.frame(.i)$ofile; if (!is.null(.o)) { .of <- .o; break } }
@@ -509,29 +509,33 @@ if (interactive()) try(file.show(f_out), silent = TRUE)
 }))
 
 # #############################################################################
-# DEEL 4. ARTIKEL 4: univariabele en multivariabele analyse
-# (= artikel4_uni_multi.R)
+# DEEL 4. ARTIKEL 3: univariabele en multivariabele analyse
+# (= artikel3_uni_multi.R)
 # #############################################################################
-.run_part("DEEL 4. ARTIKEL 4: univariabele en multivariabele analyse", quote({
+.run_part("DEEL 4. ARTIKEL 3: univariabele en multivariabele analyse", quote({
 # =============================================================================
-# artikel4_uni_multi.R  (standalone; run after run_all.R)   Paper 4.
-# Selective cerebral perfusion (SCP) in acute type A aortic dissection, 2018-2021:
-# univariable and multivariable logistic regression.
-# Population: arch operations in the acute group (D1) with an acute dissection code and SCP
-# recorded, without concomitant CABG or mitral, tricuspid or pulmonary valve surgery
-# (sensitivity: all arch operations). Exposure: antegrade SCP versus no SCP.
-# Candidate variables: SCP, age (per 10 years), female sex, EuroSCORE II (logit), previous
-# cardiac surgery (redo), centre.
+# artikel3_uni_multi.R  (standalone; run after run_all.R)   Paper 3.
+# Perfusion strategy and outcome after open aortic arch surgery: univariable and
+# multivariable logistic regression, acute and non-acute (D1) separately.
+# Population: arch operations without concomitant CABG or mitral, tricuspid or pulmonary
+# valve surgery; MAIN 2013-2024, SENSITIVITY 2018-2024; patients with a recorded nadir
+# temperature and arrest information (complete case).
+# Candidate variables: nadir temperature (per 2 C colder), circulatory arrest (yes/no),
+# duration of circulatory arrest (per 10 min; 0 without arrest), age (per 10 years), female
+# sex, EuroSCORE II (logit), previous cardiac surgery (redo), centre.
 # Outcomes: in-hospital, 30-day and one-year mortality (one-year: operations to
-# CONFIG$d1y_last_year), renal failure, stroke with deficit, gastrointestinal complication.
-# Per outcome, all models in the same patients (complete data for outcome and covariates):
+# CONFIG$d1y_last_year), renal failure, stroke with deficit, gastrointestinal complication;
+# and re-intervention for bleeding/tamponade (reinterv_30d = 10, any approach) if present.
+# Per outcome, all models in the same patients:
 #   1. Univariable: each variable alone (centre: likelihood-ratio test over all centres).
-#   2. Multivariable A: SCP + age + sex + EuroSCORE II + redo (all variables except centre).
-#   3. Multivariable B: SCP + only the variables with univariable p < .05 (SCP always kept).
+#   2. Multivariable A: all variables except centre.
+#   3. Multivariable B: only the variables with univariable p < .05 (the three perfusion
+#      variables are always kept).
 #   Sensitivity S1: model A + centre (fixed effect).
 #   Sensitivity S2: model A with cluster-robust (CR2) standard errors by centre.
+#   Sensitivity S3: model A with deep hypothermia (<=20 C) instead of temperature per 2 C.
 # Main inference: model-based standard errors (no correction for centre).
-# Output: results/complete_case/paper4_uni_multi/
+# Output: results/complete_case/paper3_uni_multi/
 # =============================================================================
 if (!file.exists(file.path("R", "00_config.R"))) {
   .of <- NULL; for (.i in rev(seq_len(sys.nframe()))) { .o <- sys.frame(.i)$ofile; if (!is.null(.o)) { .of <- .o; break } }
@@ -539,22 +543,26 @@ if (!file.exists(file.path("R", "00_config.R"))) {
 }
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages(library(data.table))
-SUB <- "paper4_uni_multi"; options(width = 230)
-log_msg("Start artikel4_uni_multi")
+SUB <- "paper3_uni_multi"; options(width = 230)
+log_msg("Start artikel3_uni_multi")
 d0 <- copy(analysis_datasets()[[1]])
-need <- c("seg_ad", "sacp_group", "year", "centrum", "conc_cabg", "mklepchir", "tklepchir", "pklepchir",
+need <- c("year", "centrum", "conc_cabg", "mklepchir", "tklepchir", "pklepchir", "temp_min", "circ_arrest_b", "ca_min",
           "age", "female", "logit_es2", "prior_cs", "dzh", "d30", "d1y", "renal", "stroke_def", "gi")
 miss <- setdiff(need, names(d0))
-if (length(miss)) stop("artikel4_uni_multi: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written.")
+if (length(miss)) stop("artikel3_uni_multi: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written.")
 is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
 d0[, `:=`(grp = group_of(d0, "D1"), iso = !(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir)))]
-ta <- d0[grp == "Acute" & seg_ad %in% TRUE & sacp_group %in% c("Antegrade", "None")]
-if (nrow(ta) < 50) stop("artikel4_uni_multi: fewer than 50 operations with SCP recorded. Nothing was written.")
-ta[, `:=`(scp = as.integer(sacp_group == "Antegrade"), age10 = age / 10, female = as.integer(female), redo = as.integer(prior_cs),
-          centrum = factor(as.character(centrum)))]
+ta <- d0[iso == TRUE & !is.na(grp)]
+ta[, `:=`(cold2 = -temp_min / 2, deep = fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min <= 20)), arrest = as.integer(circ_arrest_b),
+          age10 = age / 10, female = as.integer(female), redo = as.integer(prior_cs), centrum = factor(as.character(centrum)))]
+ta[, dur10 := fifelse(arrest %in% 0, 0, fifelse(arrest %in% 1 & ca_min > 0, ca_min / 10, NA_real_))]
+rc <- grep("^reinterv_30d$", names(ta), ignore.case = TRUE, value = TRUE)
+if (length(rc)) { v <- suppressWarnings(as.numeric(as.character(ta[[rc]]))); v[v %in% -1] <- NA; ta[, rethor := fifelse(is.na(v), NA_integer_, as.integer(v == 10))] }
 OUTS <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", renal = "Nierfalen",
           stroke_def = "Beroerte met restverschijnselen", gi = "Gastro-intestinale complicatie")
-VARS <- c(scp = "Antegrade SCP (vs geen)", age10 = "Leeftijd, per 10 jaar", female = "Vrouw", logit_es2 = "EuroSCORE II (logit, per eenheid)",
+if ("rethor" %in% names(ta)) OUTS <- c(OUTS, rethor = "Reinterventie voor bloeding/tamponade")
+PERF <- c("cold2", "arrest", "dur10")
+VARS <- c(cold2 = "Nadirtemperatuur, per 2 C kouder", arrest = "Circulatiestilstand (ja)", dur10 = "Duur stilstand, per 10 min (0 zonder stilstand)", age10 = "Leeftijd, per 10 jaar", female = "Vrouw", logit_es2 = "EuroSCORE II (logit, per eenheid)",
           redo = "Eerdere hartchirurgie (redo)")
 D1Y_LAST <- CONFIG$d1y_last_year
 fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
@@ -573,11 +581,9 @@ run_pop <- function(x0, label) {
   out <- c(sprintf("######## %s: %d patienten, %d centra, %s ########", label, nrow(x0), uniqueN(x0$centrum), paste(range(x0$year), collapse = "-")), "")
   for (v in names(OUTS)) {
     x <- x0[!is.na(get(v))]; if (v == "d1y") x <- x[year <= D1Y_LAST]
-    x <- x[complete.cases(x[, c(names(VARS), "centrum"), with = FALSE])]; x[, centrum := droplevels(centrum)]
+    x <- x[complete.cases(x[, c(names(VARS), "deep", "centrum"), with = FALSE])]; x[, centrum := droplevels(centrum)]
     ev <- sum(x[[v]] == 1)
-    out <- c(out, sprintf("==== %s: %d patienten, %d events (antegrade SCP %s; geen SCP %s) ====", OUTS[[v]], nrow(x), ev,
-                          sprintf("%d/%d (%.1f%%)", sum(x[scp == 1][[v]] == 1), sum(x$scp == 1), 100 * mean(x[scp == 1][[v]] == 1)),
-                          sprintf("%d/%d (%.1f%%)", sum(x[scp == 0][[v]] == 1), sum(x$scp == 0), 100 * mean(x[scp == 0][[v]] == 1))))
+    out <- c(out, sprintf("==== %s: %d patienten, %d events (%.1f%%) ====", OUTS[[v]], nrow(x), ev, 100 * ev / nrow(x)))
     if (ev < 10) { out <- c(out, "Minder dan 10 events: geen modellen.", ""); next }
     # univariable
     U <- rbindlist(lapply(names(VARS), function(t) cbind(Variabele = VARS[[t]], coefs(fitg(v, t, x), t)[, .(`OR univariabel (95% BI)` = est, `p univariabel` = p)])))
@@ -587,8 +593,9 @@ run_pop <- function(x0, label) {
     pu <- sapply(names(VARS), function(t) { s <- summary(fitg(v, t, x))$coefficients; if (t %in% rownames(s)) s[t, 4] else NA_real_ })
     # multivariable A, B, S1, S2
     tA <- names(VARS); mA <- fitg(v, tA, x)
-    tB <- unique(c("scp", names(VARS)[!is.na(pu) & pu < .05])); mB <- fitg(v, tB, x)
+    tB <- unique(c(PERF, names(VARS)[!is.na(pu) & pu < .05])); mB <- fitg(v, tB, x)
     mS1 <- fitg(v, c(tA, "centrum"), x)
+    tD <- c("deep", setdiff(tA, "cold2")); S3 <- coefs(fitg(v, tD, x), "deep")
     A <- coefs(mA, tA); B <- coefs(mB, tB); S1 <- coefs(mS1, tA); S2 <- coefs(mA, tA, robust = TRUE, x = x)
     M <- data.table(Variabele = VARS[tA], term = tA)
     M <- merge(M, A[, .(term, `A: alle variabelen` = est, `p A` = p)], by = "term", all.x = TRUE, sort = FALSE)
@@ -596,20 +603,23 @@ run_pop <- function(x0, label) {
     M <- merge(M, S1[, .(term, `S1: A + centrum` = est, `p S1` = p)], by = "term", all.x = TRUE, sort = FALSE)
     M <- merge(M, S2[, .(term, `S2: A met CR2` = est, `p S2` = p)], by = "term", all.x = TRUE, sort = FALSE)
     M <- M[match(tA, term)][, term := NULL]
+    M <- rbind(M, data.table(Variabele = "S3: diepe hypothermie (<=20 C) i.p.v. per 2 C", `A: alle variabelen` = if (nrow(S3)) S3$est else "-", `p A` = if (nrow(S3)) S3$p else "-"), fill = TRUE)
     for (cl in names(M)) M[is.na(get(cl)), (cl) := "-"]
     out <- c(out, "Univariabel", pr(U), "", "Multivariabel (OR, 95% BI)", pr(M),
       sprintf("Model B bevat: %s. Events per variabele in model A: %.1f.", paste(VARS[tB], collapse = ", "), ev / length(tA)), "")
-    write_out(cbind(Populatie = label, Uitkomst = OUTS[[v]], U), SUB, paste0("univariabel_", v, "_", if (grepl("^HOOFD", label)) "hoofd" else "sens"))
-    write_out(cbind(Populatie = label, Uitkomst = OUTS[[v]], M), SUB, paste0("multivariabel_", v, "_", if (grepl("^HOOFD", label)) "hoofd" else "sens"))
+    tag <- gsub("[^A-Za-z0-9]+", "_", label)
+    write_out(cbind(Populatie = label, Uitkomst = OUTS[[v]], U), SUB, paste0("univariabel_", v, "_", tag))
+    write_out(cbind(Populatie = label, Uitkomst = OUTS[[v]], M), SUB, paste0("multivariabel_", v, "_", tag))
   }
   out
 }
-out <- c(sprintf("ARTIKEL 4: SCP BIJ ACUTE TYPE A-DISSECTIE, UNIVARIABELE EN MULTIVARIABELE ANALYSE - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
-         "Hoofdinferentie: modelgebaseerde standaardfouten zonder correctie voor centrum. S1: plus centrum als vast effect. S2: model A met CR2 per centrum.", "")
-out <- c(out, run_pop(ta[iso == TRUE], "HOOFDANALYSE, ZONDER GELIJKTIJDIGE CABG/MITRALIS/TRICUSPIDALIS/PULMONALIS"))
-out <- c(out, run_pop(ta, "SENSITIVITEITSANALYSE, ALLE BOOGOPERATIES"))
+out <- c(sprintf("ARTIKEL 3: PERFUSIESTRATEGIE EN UITKOMST, UNIVARIABELE EN MULTIVARIABELE ANALYSE (D1, zonder gelijktijdige CABG/mitralis/tricuspidalis/pulmonalis) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+         "Hoofdinferentie: modelgebaseerde standaardfouten zonder correctie voor centrum. S1: plus centrum als vast effect. S2: model A met CR2 per centrum. S3: model A met diepe hypothermie in plaats van temperatuur per 2 C.", "")
+P1 <- max(CONFIG$study_years)
+for (P0 in c(min(CONFIG$study_years), 2018L)) for (g in group_labels("D1"))
+  out <- c(out, run_pop(ta[grp == g & year >= P0 & year <= P1], sprintf("%s %s %d-%d", if (P0 == min(CONFIG$study_years)) "HOOFDANALYSE" else "SENSITIVITEITSANALYSE", toupper(g), P0, P1)))
 out <- c(out, sprintf("Complete case per uitkomst; alle modellen per uitkomst in dezelfde patienten. Eenjaarssterfte t/m operatiejaar %d.", D1Y_LAST))
-f_out <- file.path(out_dir(SUB), "overzicht_artikel4_uni_multi.txt")
+f_out <- file.path(out_dir(SUB), "overzicht_artikel3_uni_multi.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
 if (interactive()) try(file.show(f_out), silent = TRUE)
 
@@ -620,7 +630,7 @@ source("R/00_config.R"); source("R/functions.R")
 .OV <- c(file.path("paper3_arrest_adjusted", "overzicht_artikel3_correctie_stilstand.txt"),
          file.path("paper4_scp_counts", "overzicht_artikel4_scp.txt"),
          file.path("paper4_scp_analysis", "overzicht_artikel4_scp_analyse.txt"),
-         file.path("paper4_uni_multi", "overzicht_artikel4_uni_multi.txt"))
+         file.path("paper3_uni_multi", "overzicht_artikel3_uni_multi.txt"))
 .out <- c(sprintf("ARTIKEL 3 EN 4 - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "", "STATUS", .STATUS, "")
 for (.f in .OV) { .p <- file.path(out_dir(dirname(.f)), basename(.f)); .out <- c(.out, if (file.exists(.p)) c(readLines(.p), "") else c(paste("Geen uitvoer:", .f), "")) }
 .f_out <- file.path(out_dir("artikel3_en_4"), "overzicht_artikel3_en_4.txt")
