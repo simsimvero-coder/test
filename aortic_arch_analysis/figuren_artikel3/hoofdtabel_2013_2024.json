@@ -1,0 +1,2698 @@
+{
+ "ACUTE 2013-2024": {
+  "Nadirtemperatuur, per 2 C kouder": {
+   "Operatieve sterfte": {
+    "n": "1812",
+    "ev": "276",
+    "within": "1.04 (0.96-1.12)",
+    "p_within": "0.311",
+    "between": "1.00 (0.70-1.42)",
+    "p_between": "0.979",
+    "patients": "1.02 (0.94-1.11)",
+    "p_pat": "0.585"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1841",
+    "ev": "254",
+    "within": "1.04 (0.94-1.15)",
+    "p_within": "0.390",
+    "between": "0.95 (0.68-1.33)",
+    "p_between": "0.701",
+    "patients": "1.00 (0.92-1.09)",
+    "p_pat": "0.955"
+   },
+   "30-dagensterfte": {
+    "n": "1803",
+    "ev": "247",
+    "within": "1.03 (0.95-1.13)",
+    "p_within": "0.401",
+    "between": "1.00 (0.69-1.46)",
+    "p_between": "0.974",
+    "patients": "1.02 (0.94-1.11)",
+    "p_pat": "0.580"
+   },
+   "Eenjaarssterfte": {
+    "n": "1575",
+    "ev": "284",
+    "within": "1.05 (0.97-1.14)",
+    "p_within": "0.224",
+    "between": "1.04 (0.74-1.45)",
+    "p_between": "0.801",
+    "patients": "1.05 (0.97-1.14)",
+    "p_pat": "0.240"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1826",
+    "ev": "183",
+    "within": "0.95 (0.86-1.04)",
+    "p_within": "0.214",
+    "between": "1.02 (0.82-1.27)",
+    "p_between": "0.811",
+    "patients": "0.98 (0.89-1.08)",
+    "p_pat": "0.672"
+   },
+   "Beroerte, alle": {
+    "n": "1766",
+    "ev": "228",
+    "within": "0.95 (0.85-1.05)",
+    "p_within": "0.268",
+    "between": "0.96 (0.80-1.14)",
+    "p_between": "0.538",
+    "patients": "0.95 (0.88-1.03)",
+    "p_pat": "0.239"
+   },
+   "Nierfalen": {
+    "n": "1812",
+    "ev": "240",
+    "within": "1.01 (0.87-1.18)",
+    "p_within": "0.848",
+    "between": "1.12 (0.79-1.59)",
+    "p_between": "0.459",
+    "patients": "1.06 (0.98-1.16)",
+    "p_pat": "0.153"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1806",
+    "ev": "69",
+    "within": "0.97 (0.84-1.12)",
+    "p_within": "0.643",
+    "between": "1.30 (0.86-1.97)",
+    "p_between": "0.165",
+    "patients": "1.12 (0.95-1.30)",
+    "p_pat": "0.170"
+   },
+   "Beademing >24 uur": {
+    "n": "1822",
+    "ev": "514",
+    "within": "1.08 (0.97-1.19)",
+    "p_within": "0.143",
+    "between": "0.79 (0.48-1.28)",
+    "p_between": "0.261",
+    "patients": "0.94 (0.88-1.00)",
+    "p_pat": "0.046"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "365",
+    "ev": "83",
+    "within": "1.04 (0.74-1.47)",
+    "p_within": "0.777",
+    "between": "0.98 (0.57-1.67)",
+    "p_between": "0.914",
+    "patients": "1.09 (0.93-1.28)",
+    "p_pat": "0.283"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1551",
+    "ev": "NA",
+    "within": "1.02 (0.98-1.06)",
+    "p_within": "0.293",
+    "between": "0.97 (0.88-1.07)",
+    "p_between": "0.489",
+    "patients": "1.00 (0.98-1.02)",
+    "p_pat": "0.788"
+   }
+  },
+  "Diepe hypothermie": {
+   "Operatieve sterfte": {
+    "n": "1812",
+    "ev": "276",
+    "within": "1.16 (0.77-1.75)",
+    "p_within": "0.406",
+    "between": "1.03 (0.91-1.16)",
+    "p_between": "0.561",
+    "patients": "1.22 (0.89-1.67)",
+    "p_pat": "0.214"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1841",
+    "ev": "254",
+    "within": "1.14 (0.66-1.97)",
+    "p_within": "0.581",
+    "between": "1.01 (0.90-1.13)",
+    "p_between": "0.867",
+    "patients": "1.11 (0.80-1.54)",
+    "p_pat": "0.545"
+   },
+   "30-dagensterfte": {
+    "n": "1803",
+    "ev": "247",
+    "within": "1.21 (0.70-2.08)",
+    "p_within": "0.442",
+    "between": "1.03 (0.90-1.17)",
+    "p_between": "0.549",
+    "patients": "1.26 (0.91-1.74)",
+    "p_pat": "0.165"
+   },
+   "Eenjaarssterfte": {
+    "n": "1575",
+    "ev": "284",
+    "within": "1.23 (0.84-1.83)",
+    "p_within": "0.247",
+    "between": "1.04 (0.93-1.16)",
+    "p_between": "0.392",
+    "patients": "1.30 (0.96-1.77)",
+    "p_pat": "0.089"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1826",
+    "ev": "183",
+    "within": "0.94 (0.51-1.72)",
+    "p_within": "0.807",
+    "between": "1.03 (0.93-1.13)",
+    "p_between": "0.455",
+    "patients": "1.10 (0.76-1.58)",
+    "p_pat": "0.616"
+   },
+   "Beroerte, alle": {
+    "n": "1766",
+    "ev": "228",
+    "within": "1.01 (0.69-1.49)",
+    "p_within": "0.937",
+    "between": "1.00 (0.92-1.08)",
+    "p_between": "0.887",
+    "patients": "0.99 (0.71-1.38)",
+    "p_pat": "0.972"
+   },
+   "Nierfalen": {
+    "n": "1812",
+    "ev": "240",
+    "within": "0.92 (0.50-1.67)",
+    "p_within": "0.745",
+    "between": "1.05 (0.91-1.21)",
+    "p_between": "0.384",
+    "patients": "1.23 (0.89-1.69)",
+    "p_pat": "0.203"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1806",
+    "ev": "69",
+    "within": "0.79 (0.54-1.17)",
+    "p_within": "0.177",
+    "between": "1.12 (1.00-1.26)",
+    "p_between": "0.053",
+    "patients": "1.51 (0.88-2.61)",
+    "p_pat": "0.137"
+   },
+   "Beademing >24 uur": {
+    "n": "1822",
+    "ev": "514",
+    "within": "1.34 (0.77-2.31)",
+    "p_within": "0.254",
+    "between": "0.89 (0.72-1.09)",
+    "p_between": "0.178",
+    "patients": "0.70 (0.54-0.90)",
+    "p_pat": "0.006"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "365",
+    "ev": "83",
+    "within": "0.44 (0.06-2.96)",
+    "p_within": "0.265",
+    "between": "0.96 (0.71-1.29)",
+    "p_between": "0.715",
+    "patients": "0.75 (0.39-1.43)",
+    "p_pat": "0.382"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1551",
+    "ev": "NA",
+    "within": "1.00 (0.89-1.13)",
+    "p_within": "0.992",
+    "between": "0.98 (0.94-1.02)",
+    "p_between": "0.277",
+    "patients": "0.92 (0.84-1.00)",
+    "p_pat": "0.040"
+   }
+  },
+  "Circulatiestilstand, ja versus nee": {
+   "Operatieve sterfte": {
+    "n": "2518",
+    "ev": "364",
+    "within": "0.87 (0.49-1.54)",
+    "p_within": "0.570",
+    "between": "0.92 (0.49-1.75)",
+    "p_between": "0.759",
+    "patients": "0.86 (0.56-1.31)",
+    "p_pat": "0.473"
+   },
+   "Ziekenhuissterfte": {
+    "n": "2552",
+    "ev": "333",
+    "within": "0.91 (0.52-1.57)",
+    "p_within": "0.681",
+    "between": "0.95 (0.51-1.79)",
+    "p_between": "0.845",
+    "patients": "0.91 (0.58-1.41)",
+    "p_pat": "0.664"
+   },
+   "30-dagensterfte": {
+    "n": "2508",
+    "ev": "325",
+    "within": "0.91 (0.52-1.57)",
+    "p_within": "0.679",
+    "between": "0.89 (0.49-1.61)",
+    "p_between": "0.630",
+    "patients": "0.87 (0.56-1.35)",
+    "p_pat": "0.537"
+   },
+   "Eenjaarssterfte": {
+    "n": "2148",
+    "ev": "366",
+    "within": "0.83 (0.48-1.44)",
+    "p_within": "0.438",
+    "between": "0.96 (0.50-1.84)",
+    "p_between": "0.871",
+    "patients": "0.86 (0.56-1.32)",
+    "p_pat": "0.489"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "2533",
+    "ev": "241",
+    "within": "0.84 (0.50-1.40)",
+    "p_within": "0.436",
+    "between": "1.06 (0.62-1.84)",
+    "p_between": "0.783",
+    "patients": "0.89 (0.54-1.46)",
+    "p_pat": "0.648"
+   },
+   "Beroerte, alle": {
+    "n": "2467",
+    "ev": "297",
+    "within": "0.74 (0.47-1.15)",
+    "p_within": "0.153",
+    "between": "0.97 (0.61-1.52)",
+    "p_between": "0.863",
+    "patients": "0.79 (0.50-1.24)",
+    "p_pat": "0.312"
+   },
+   "Nierfalen": {
+    "n": "2520",
+    "ev": "306",
+    "within": "1.01 (0.52-1.96)",
+    "p_within": "0.977",
+    "between": "1.02 (0.56-1.87)",
+    "p_between": "0.929",
+    "patients": "1.07 (0.67-1.69)",
+    "p_pat": "0.786"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "2513",
+    "ev": "89",
+    "within": "1.34 (0.29-6.11)",
+    "p_within": "0.605",
+    "between": "0.99 (0.39-2.51)",
+    "p_between": "0.982",
+    "patients": "1.27 (0.50-3.21)",
+    "p_pat": "0.615"
+   },
+   "Beademing >24 uur": {
+    "n": "2530",
+    "ev": "614",
+    "within": "0.75 (0.34-1.66)",
+    "p_within": "0.416",
+    "between": "1.20 (0.43-3.35)",
+    "p_between": "0.672",
+    "patients": "0.90 (0.64-1.26)",
+    "p_pat": "0.540"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "548",
+    "ev": "112",
+    "within": "1.90 (0.20-17.87)",
+    "p_within": "0.478",
+    "between": "1.65 (0.72-3.78)",
+    "p_between": "0.183",
+    "patients": "2.39 (0.71-8.12)",
+    "p_pat": "0.161"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "2179",
+    "ev": "NA",
+    "within": "1.10 (0.84-1.43)",
+    "p_within": "0.445",
+    "between": "1.11 (0.99-1.24)",
+    "p_between": "0.073",
+    "patients": "1.12 (1.01-1.26)",
+    "p_pat": "0.041"
+   }
+  },
+  "Duur circulatiestilstand, per 10 min": {
+   "Operatieve sterfte": {
+    "n": "1855",
+    "ev": "253",
+    "within": "1.12 (1.05-1.19)",
+    "p_within": "0.002",
+    "between": "0.88 (0.66-1.15)",
+    "p_between": "0.277",
+    "patients": "1.10 (1.05-1.16)",
+    "p_pat": "<.001"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1876",
+    "ev": "233",
+    "within": "1.13 (1.06-1.21)",
+    "p_within": "0.002",
+    "between": "0.91 (0.68-1.21)",
+    "p_between": "0.440",
+    "patients": "1.11 (1.06-1.17)",
+    "p_pat": "<.001"
+   },
+   "30-dagensterfte": {
+    "n": "1852",
+    "ev": "229",
+    "within": "1.11 (1.05-1.17)",
+    "p_within": "0.003",
+    "between": "0.90 (0.71-1.15)",
+    "p_between": "0.334",
+    "patients": "1.09 (1.04-1.15)",
+    "p_pat": "<.001"
+   },
+   "Eenjaarssterfte": {
+    "n": "1569",
+    "ev": "259",
+    "within": "1.14 (1.08-1.19)",
+    "p_within": "<.001",
+    "between": "0.95 (0.74-1.22)",
+    "p_between": "0.633",
+    "patients": "1.12 (1.07-1.18)",
+    "p_pat": "<.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1863",
+    "ev": "172",
+    "within": "1.05 (0.96-1.15)",
+    "p_within": "0.255",
+    "between": "0.75 (0.43-1.30)",
+    "p_between": "0.241",
+    "patients": "1.03 (0.97-1.09)",
+    "p_pat": "0.366"
+   },
+   "Beroerte, alle": {
+    "n": "1863",
+    "ev": "217",
+    "within": "1.09 (1.01-1.17)",
+    "p_within": "0.035",
+    "between": "0.78 (0.51-1.20)",
+    "p_between": "0.206",
+    "patients": "1.06 (1.01-1.12)",
+    "p_pat": "0.022"
+   },
+   "Nierfalen": {
+    "n": "1852",
+    "ev": "237",
+    "within": "1.10 (1.05-1.14)",
+    "p_within": "<.001",
+    "between": "0.91 (0.63-1.32)",
+    "p_between": "0.557",
+    "patients": "1.08 (1.03-1.14)",
+    "p_pat": "0.002"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1843",
+    "ev": "63",
+    "within": "1.01 (0.86-1.18)",
+    "p_within": "0.918",
+    "between": "0.80 (0.48-1.32)",
+    "p_between": "0.308",
+    "patients": "0.99 (0.89-1.09)",
+    "p_pat": "0.786"
+   },
+   "Beademing >24 uur": {
+    "n": "1861",
+    "ev": "464",
+    "within": "1.08 (1.02-1.14)",
+    "p_within": "0.014",
+    "between": "0.82 (0.36-1.88)",
+    "p_between": "0.579",
+    "patients": "1.05 (1.01-1.09)",
+    "p_pat": "0.017"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "493",
+    "ev": "107",
+    "within": "1.05 (0.92-1.20)",
+    "p_within": "0.365",
+    "between": "0.73 (0.39-1.37)",
+    "p_between": "0.268",
+    "patients": "1.02 (0.95-1.11)",
+    "p_pat": "0.551"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1607",
+    "ev": "NA",
+    "within": "1.04 (1.02-1.06)",
+    "p_within": "<.001",
+    "between": "1.05 (0.94-1.18)",
+    "p_between": "0.327",
+    "patients": "1.04 (1.03-1.05)",
+    "p_pat": "<.001"
+   }
+  },
+  "ECC-duur, per 30 min": {
+   "Operatieve sterfte": {
+    "n": "2038",
+    "ev": "305",
+    "within": "1.18 (1.12-1.24)",
+    "p_within": "<.001",
+    "between": "1.08 (0.85-1.36)",
+    "p_between": "0.465",
+    "patients": "1.17 (1.12-1.22)",
+    "p_pat": "<.001"
+   },
+   "Ziekenhuissterfte": {
+    "n": "2065",
+    "ev": "281",
+    "within": "1.20 (1.14-1.26)",
+    "p_within": "<.001",
+    "between": "1.07 (0.85-1.35)",
+    "p_between": "0.504",
+    "patients": "1.19 (1.14-1.24)",
+    "p_pat": "<.001"
+   },
+   "30-dagensterfte": {
+    "n": "2030",
+    "ev": "272",
+    "within": "1.17 (1.11-1.22)",
+    "p_within": "<.001",
+    "between": "1.10 (0.89-1.36)",
+    "p_between": "0.327",
+    "patients": "1.16 (1.11-1.21)",
+    "p_pat": "<.001"
+   },
+   "Eenjaarssterfte": {
+    "n": "1720",
+    "ev": "301",
+    "within": "1.17 (1.12-1.22)",
+    "p_within": "<.001",
+    "between": "1.10 (0.91-1.34)",
+    "p_between": "0.272",
+    "patients": "1.16 (1.11-1.21)",
+    "p_pat": "<.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "2047",
+    "ev": "200",
+    "within": "1.06 (1.00-1.13)",
+    "p_within": "0.047",
+    "between": "1.17 (0.77-1.79)",
+    "p_between": "0.397",
+    "patients": "1.07 (1.02-1.12)",
+    "p_pat": "0.005"
+   },
+   "Beroerte, alle": {
+    "n": "1988",
+    "ev": "249",
+    "within": "1.07 (1.02-1.13)",
+    "p_within": "0.011",
+    "between": "1.10 (0.78-1.53)",
+    "p_between": "0.535",
+    "patients": "1.07 (1.03-1.12)",
+    "p_pat": "0.001"
+   },
+   "Nierfalen": {
+    "n": "2034",
+    "ev": "265",
+    "within": "1.11 (1.07-1.14)",
+    "p_within": "<.001",
+    "between": "0.99 (0.68-1.45)",
+    "p_between": "0.945",
+    "patients": "1.10 (1.05-1.14)",
+    "p_pat": "<.001"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "2027",
+    "ev": "73",
+    "within": "0.98 (0.90-1.06)",
+    "p_within": "0.475",
+    "between": "1.03 (0.66-1.62)",
+    "p_between": "0.871",
+    "patients": "0.98 (0.90-1.07)",
+    "p_pat": "0.694"
+   },
+   "Beademing >24 uur": {
+    "n": "2045",
+    "ev": "544",
+    "within": "1.11 (1.04-1.18)",
+    "p_within": "0.005",
+    "between": "0.70 (0.43-1.14)",
+    "p_between": "0.121",
+    "patients": "1.05 (1.01-1.09)",
+    "p_pat": "0.007"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "528",
+    "ev": "109",
+    "within": "1.05 (0.91-1.21)",
+    "p_within": "0.413",
+    "between": "0.92 (0.43-1.97)",
+    "p_between": "0.794",
+    "patients": "1.01 (0.94-1.09)",
+    "p_pat": "0.760"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1746",
+    "ev": "NA",
+    "within": "1.05 (1.03-1.08)",
+    "p_within": "<.001",
+    "between": "0.97 (0.89-1.06)",
+    "p_between": "0.409",
+    "patients": "1.05 (1.03-1.06)",
+    "p_pat": "<.001"
+   }
+  },
+  "Klemtijd, per 30 min": {
+   "Operatieve sterfte": {
+    "n": "2103",
+    "ev": "311",
+    "within": "1.16 (1.08-1.25)",
+    "p_within": "0.002",
+    "between": "0.86 (0.52-1.43)",
+    "p_between": "0.487",
+    "patients": "1.14 (1.08-1.21)",
+    "p_pat": "<.001"
+   },
+   "Ziekenhuissterfte": {
+    "n": "2132",
+    "ev": "287",
+    "within": "1.19 (1.10-1.28)",
+    "p_within": "<.001",
+    "between": "0.85 (0.49-1.48)",
+    "p_between": "0.488",
+    "patients": "1.16 (1.10-1.23)",
+    "p_pat": "<.001"
+   },
+   "30-dagensterfte": {
+    "n": "2095",
+    "ev": "279",
+    "within": "1.14 (1.07-1.23)",
+    "p_within": "0.003",
+    "between": "0.89 (0.55-1.44)",
+    "p_between": "0.567",
+    "patients": "1.13 (1.06-1.19)",
+    "p_pat": "<.001"
+   },
+   "Eenjaarssterfte": {
+    "n": "1788",
+    "ev": "310",
+    "within": "1.18 (1.10-1.26)",
+    "p_within": "<.001",
+    "between": "0.98 (0.64-1.51)",
+    "p_between": "0.914",
+    "patients": "1.17 (1.10-1.24)",
+    "p_pat": "<.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "2114",
+    "ev": "208",
+    "within": "1.09 (0.99-1.19)",
+    "p_within": "0.061",
+    "between": "0.96 (0.40-2.30)",
+    "p_between": "0.913",
+    "patients": "1.08 (1.01-1.16)",
+    "p_pat": "0.020"
+   },
+   "Beroerte, alle": {
+    "n": "2054",
+    "ev": "259",
+    "within": "1.11 (1.02-1.20)",
+    "p_within": "0.019",
+    "between": "0.96 (0.43-2.16)",
+    "p_between": "0.901",
+    "patients": "1.09 (1.03-1.16)",
+    "p_pat": "0.004"
+   },
+   "Nierfalen": {
+    "n": "2102",
+    "ev": "271",
+    "within": "1.10 (1.04-1.16)",
+    "p_within": "0.004",
+    "between": "1.20 (0.61-2.34)",
+    "p_between": "0.504",
+    "patients": "1.11 (1.04-1.17)",
+    "p_pat": "<.001"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "2094",
+    "ev": "73",
+    "within": "1.03 (0.94-1.13)",
+    "p_within": "0.409",
+    "between": "1.20 (0.63-2.27)",
+    "p_between": "0.479",
+    "patients": "1.05 (0.94-1.17)",
+    "p_pat": "0.393"
+   },
+   "Beademing >24 uur": {
+    "n": "2112",
+    "ev": "557",
+    "within": "1.09 (1.00-1.19)",
+    "p_within": "0.059",
+    "between": "0.71 (0.28-1.81)",
+    "p_between": "0.391",
+    "patients": "1.04 (0.99-1.09)",
+    "p_pat": "0.088"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "527",
+    "ev": "110",
+    "within": "1.03 (0.91-1.18)",
+    "p_within": "0.548",
+    "between": "1.38 (0.79-2.43)",
+    "p_between": "0.159",
+    "patients": "1.02 (0.92-1.14)",
+    "p_pat": "0.687"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1807",
+    "ev": "NA",
+    "within": "1.05 (1.03-1.07)",
+    "p_within": "<.001",
+    "between": "1.02 (0.84-1.23)",
+    "p_between": "0.816",
+    "patients": "1.05 (1.03-1.07)",
+    "p_pat": "<.001"
+   }
+  }
+ },
+ "NON-ACUTE 2013-2024": {
+  "Nadirtemperatuur, per 2 C kouder": {
+   "Operatieve sterfte": {
+    "n": "1212",
+    "ev": "74",
+    "within": "1.14 (0.84-1.56)",
+    "p_within": "0.333",
+    "between": "0.75 (0.42-1.34)",
+    "p_between": "0.229",
+    "patients": "0.99 (0.87-1.12)",
+    "p_pat": "0.874"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1223",
+    "ev": "65",
+    "within": "1.21 (0.84-1.74)",
+    "p_within": "0.245",
+    "between": "0.70 (0.36-1.35)",
+    "p_between": "0.192",
+    "patients": "1.00 (0.87-1.15)",
+    "p_pat": "0.999"
+   },
+   "30-dagensterfte": {
+    "n": "1211",
+    "ev": "65",
+    "within": "1.10 (0.80-1.52)",
+    "p_within": "0.473",
+    "between": "0.78 (0.49-1.23)",
+    "p_between": "0.194",
+    "patients": "0.98 (0.86-1.12)",
+    "p_pat": "0.751"
+   },
+   "Eenjaarssterfte": {
+    "n": "1091",
+    "ev": "108",
+    "within": "1.09 (0.86-1.39)",
+    "p_within": "0.383",
+    "between": "0.86 (0.50-1.45)",
+    "p_between": "0.434",
+    "patients": "0.98 (0.88-1.09)",
+    "p_pat": "0.761"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1216",
+    "ev": "65",
+    "within": "1.09 (0.87-1.35)",
+    "p_within": "0.413",
+    "between": "0.76 (0.58-1.01)",
+    "p_between": "0.056",
+    "patients": "0.96 (0.84-1.08)",
+    "p_pat": "0.468"
+   },
+   "Beroerte, alle": {
+    "n": "1189",
+    "ev": "91",
+    "within": "1.10 (0.89-1.36)",
+    "p_within": "0.351",
+    "between": "0.82 (0.56-1.22)",
+    "p_between": "0.222",
+    "patients": "0.99 (0.89-1.10)",
+    "p_pat": "0.815"
+   },
+   "Nierfalen": {
+    "n": "1216",
+    "ev": "56",
+    "within": "1.21 (0.87-1.68)",
+    "p_within": "0.205",
+    "between": "0.86 (0.31-2.35)",
+    "p_between": "0.674",
+    "patients": "1.03 (0.89-1.19)",
+    "p_pat": "0.687"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1211",
+    "ev": "29",
+    "within": "0.99 (0.76-1.28)",
+    "p_within": "0.920",
+    "between": "1.08 (0.57-2.05)",
+    "p_between": "0.730",
+    "patients": "1.01 (0.83-1.24)",
+    "p_pat": "0.889"
+   },
+   "Beademing >24 uur": {
+    "n": "1215",
+    "ev": "145",
+    "within": "1.08 (0.99-1.19)",
+    "p_within": "0.088",
+    "between": "0.59 (0.35-0.99)",
+    "p_between": "0.047",
+    "patients": "0.89 (0.81-0.97)",
+    "p_pat": "0.005"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "211",
+    "ev": "22",
+    "within": "1.39 (0.87-2.24)",
+    "p_within": "0.122",
+    "between": "1.16 (0.56-2.40)",
+    "p_between": "0.622",
+    "patients": "1.30 (1.00-1.68)",
+    "p_pat": "0.047"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1147",
+    "ev": "NA",
+    "within": "1.02 (0.99-1.06)",
+    "p_within": "0.097",
+    "between": "0.93 (0.83-1.05)",
+    "p_between": "0.155",
+    "patients": "0.99 (0.97-1.01)",
+    "p_pat": "0.180"
+   }
+  },
+  "Diepe hypothermie": {
+   "Operatieve sterfte": {
+    "n": "1212",
+    "ev": "74",
+    "within": "2.56 (1.04-6.29)",
+    "p_within": "0.043",
+    "between": "0.93 (0.72-1.20)",
+    "p_between": "0.398",
+    "patients": "1.35 (0.78-2.35)",
+    "p_pat": "0.289"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1223",
+    "ev": "65",
+    "within": "2.97 (1.01-8.73)",
+    "p_within": "0.049",
+    "between": "0.90 (0.64-1.25)",
+    "p_between": "0.351",
+    "patients": "1.31 (0.72-2.38)",
+    "p_pat": "0.378"
+   },
+   "30-dagensterfte": {
+    "n": "1211",
+    "ev": "65",
+    "within": "2.56 (1.02-6.40)",
+    "p_within": "0.046",
+    "between": "0.94 (0.75-1.18)",
+    "p_between": "0.426",
+    "patients": "1.41 (0.80-2.51)",
+    "p_pat": "0.234"
+   },
+   "Eenjaarssterfte": {
+    "n": "1091",
+    "ev": "108",
+    "within": "2.08 (0.91-4.78)",
+    "p_within": "0.072",
+    "between": "0.97 (0.78-1.21)",
+    "p_between": "0.716",
+    "patients": "1.30 (0.81-2.07)",
+    "p_pat": "0.278"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1216",
+    "ev": "65",
+    "within": "0.66 (0.25-1.75)",
+    "p_within": "0.305",
+    "between": "0.93 (0.77-1.12)",
+    "p_between": "0.277",
+    "patients": "0.57 (0.29-1.14)",
+    "p_pat": "0.114"
+   },
+   "Beroerte, alle": {
+    "n": "1189",
+    "ev": "91",
+    "within": "0.74 (0.34-1.62)",
+    "p_within": "0.336",
+    "between": "0.96 (0.81-1.13)",
+    "p_between": "0.421",
+    "patients": "0.70 (0.40-1.22)",
+    "p_pat": "0.205"
+   },
+   "Nierfalen": {
+    "n": "1216",
+    "ev": "56",
+    "within": "3.37 (1.02-11.09)",
+    "p_within": "0.047",
+    "between": "0.98 (0.59-1.61)",
+    "p_between": "0.888",
+    "patients": "1.71 (0.95-3.09)",
+    "p_pat": "0.076"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1211",
+    "ev": "29",
+    "within": "0.92 (0.22-3.90)",
+    "p_within": "0.840",
+    "between": "1.06 (0.78-1.44)",
+    "p_between": "0.561",
+    "patients": "1.14 (0.47-2.75)",
+    "p_pat": "0.776"
+   },
+   "Beademing >24 uur": {
+    "n": "1215",
+    "ev": "145",
+    "within": "1.61 (1.10-2.37)",
+    "p_within": "0.021",
+    "between": "0.71 (0.57-0.88)",
+    "p_between": "0.016",
+    "patients": "0.53 (0.33-0.85)",
+    "p_pat": "0.008"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "211",
+    "ev": "22",
+    "within": "14.62 (1.48-144.06)",
+    "p_within": "0.032",
+    "between": "0.92 (0.64-1.31)",
+    "p_between": "0.548",
+    "patients": "4.64 (1.57-13.71)",
+    "p_pat": "0.006"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1147",
+    "ev": "NA",
+    "within": "1.14 (0.94-1.40)",
+    "p_within": "0.128",
+    "between": "0.96 (0.93-1.00)",
+    "p_between": "0.049",
+    "patients": "0.96 (0.88-1.05)",
+    "p_pat": "0.418"
+   }
+  },
+  "Circulatiestilstand, ja versus nee": {
+   "Operatieve sterfte": {
+    "n": "1867",
+    "ev": "102",
+    "within": "0.96 (0.27-3.36)",
+    "p_within": "0.937",
+    "between": "0.65 (0.33-1.27)",
+    "p_between": "0.159",
+    "patients": "0.78 (0.43-1.43)",
+    "p_pat": "0.419"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1881",
+    "ev": "91",
+    "within": "0.97 (0.29-3.25)",
+    "p_within": "0.955",
+    "between": "0.61 (0.28-1.34)",
+    "p_between": "0.170",
+    "patients": "0.80 (0.42-1.52)",
+    "p_pat": "0.492"
+   },
+   "30-dagensterfte": {
+    "n": "1866",
+    "ev": "91",
+    "within": "0.91 (0.27-3.12)",
+    "p_within": "0.863",
+    "between": "0.70 (0.38-1.29)",
+    "p_between": "0.195",
+    "patients": "0.77 (0.41-1.44)",
+    "p_pat": "0.411"
+   },
+   "Eenjaarssterfte": {
+    "n": "1649",
+    "ev": "161",
+    "within": "0.98 (0.38-2.51)",
+    "p_within": "0.961",
+    "between": "0.71 (0.40-1.29)",
+    "p_between": "0.206",
+    "patients": "0.83 (0.51-1.37)",
+    "p_pat": "0.470"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1872",
+    "ev": "96",
+    "within": "1.95 (0.57-6.71)",
+    "p_within": "0.235",
+    "between": "0.99 (0.55-1.77)",
+    "p_between": "0.952",
+    "patients": "1.91 (0.86-4.21)",
+    "p_pat": "0.110"
+   },
+   "Beroerte, alle": {
+    "n": "1842",
+    "ev": "131",
+    "within": "1.98 (0.79-4.94)",
+    "p_within": "0.117",
+    "between": "0.80 (0.49-1.34)",
+    "p_between": "0.322",
+    "patients": "1.82 (0.93-3.56)",
+    "p_pat": "0.079"
+   },
+   "Nierfalen": {
+    "n": "1872",
+    "ev": "91",
+    "within": "2.63 (1.01-6.85)",
+    "p_within": "0.048",
+    "between": "0.68 (0.29-1.64)",
+    "p_between": "0.320",
+    "patients": "2.38 (0.94-6.01)",
+    "p_pat": "0.067"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1867",
+    "ev": "43",
+    "within": "1.68 (0.45-6.25)",
+    "p_within": "0.323",
+    "between": "0.81 (0.44-1.49)",
+    "p_between": "0.424",
+    "patients": "1.59 (0.48-5.30)",
+    "p_pat": "0.451"
+   },
+   "Beademing >24 uur": {
+    "n": "1871",
+    "ev": "193",
+    "within": "0.67 (0.35-1.26)",
+    "p_within": "0.178",
+    "between": "1.04 (0.34-3.21)",
+    "p_between": "0.925",
+    "patients": "0.75 (0.50-1.14)",
+    "p_pat": "0.178"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "300",
+    "ev": "32",
+    "within": "2.18 (0.06-81.94)",
+    "p_within": "0.556",
+    "between": "1.50 (0.51-4.43)",
+    "p_between": "0.354",
+    "patients": "2.95 (0.65-13.41)",
+    "p_pat": "0.161"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1777",
+    "ev": "NA",
+    "within": "1.07 (0.98-1.18)",
+    "p_within": "0.124",
+    "between": "1.06 (0.90-1.26)",
+    "p_between": "0.399",
+    "patients": "1.07 (0.98-1.17)",
+    "p_pat": "0.142"
+   }
+  },
+  "Duur circulatiestilstand, per 10 min": {
+   "Operatieve sterfte": {
+    "n": "1130",
+    "ev": "64",
+    "within": "1.17 (1.06-1.30)",
+    "p_within": "0.008",
+    "between": "1.19 (0.64-2.23)",
+    "p_between": "0.498",
+    "patients": "1.16 (1.05-1.27)",
+    "p_pat": "0.002"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1134",
+    "ev": "56",
+    "within": "1.25 (1.12-1.38)",
+    "p_within": "0.002",
+    "between": "1.23 (0.67-2.29)",
+    "p_between": "0.423",
+    "patients": "1.21 (1.09-1.33)",
+    "p_pat": "<.001"
+   },
+   "30-dagensterfte": {
+    "n": "1130",
+    "ev": "55",
+    "within": "1.17 (1.06-1.30)",
+    "p_within": "0.008",
+    "between": "1.12 (0.58-2.17)",
+    "p_between": "0.675",
+    "patients": "1.15 (1.04-1.27)",
+    "p_pat": "0.006"
+   },
+   "Eenjaarssterfte": {
+    "n": "985",
+    "ev": "95",
+    "within": "1.19 (1.10-1.29)",
+    "p_within": "0.003",
+    "between": "1.36 (0.79-2.35)",
+    "p_between": "0.207",
+    "patients": "1.19 (1.10-1.29)",
+    "p_pat": "<.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1130",
+    "ev": "59",
+    "within": "1.19 (1.08-1.31)",
+    "p_within": "0.003",
+    "between": "0.93 (0.51-1.71)",
+    "p_between": "0.781",
+    "patients": "1.16 (1.05-1.28)",
+    "p_pat": "0.002"
+   },
+   "Beroerte, alle": {
+    "n": "1130",
+    "ev": "83",
+    "within": "1.15 (1.05-1.26)",
+    "p_within": "0.008",
+    "between": "0.86 (0.46-1.60)",
+    "p_between": "0.549",
+    "patients": "1.13 (1.03-1.23)",
+    "p_pat": "0.007"
+   },
+   "Nierfalen": {
+    "n": "1129",
+    "ev": "56",
+    "within": "1.16 (1.00-1.34)",
+    "p_within": "0.045",
+    "between": "1.05 (0.55-2.01)",
+    "p_between": "0.849",
+    "patients": "1.16 (1.05-1.27)",
+    "p_pat": "0.003"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1125",
+    "ev": "28",
+    "within": "0.98 (0.81-1.20)",
+    "p_within": "0.828",
+    "between": "0.60 (0.39-0.92)",
+    "p_between": "0.030",
+    "patients": "0.95 (0.80-1.13)",
+    "p_pat": "0.532"
+   },
+   "Beademing >24 uur": {
+    "n": "1129",
+    "ev": "123",
+    "within": "1.21 (1.11-1.33)",
+    "p_within": "<.001",
+    "between": "0.78 (0.28-2.19)",
+    "p_between": "0.553",
+    "patients": "1.11 (1.03-1.19)",
+    "p_pat": "0.004"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "251",
+    "ev": "30",
+    "within": "1.17 (0.94-1.46)",
+    "p_within": "0.112",
+    "between": "0.90 (0.54-1.50)",
+    "p_between": "0.608",
+    "patients": "1.09 (0.94-1.28)",
+    "p_pat": "0.255"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1067",
+    "ev": "NA",
+    "within": "1.06 (1.04-1.08)",
+    "p_within": "<.001",
+    "between": "1.04 (0.86-1.27)",
+    "p_between": "0.582",
+    "patients": "1.06 (1.04-1.07)",
+    "p_pat": "<.001"
+   }
+  },
+  "ECC-duur, per 30 min": {
+   "Operatieve sterfte": {
+    "n": "1302",
+    "ev": "69",
+    "within": "1.22 (1.02-1.44)",
+    "p_within": "0.034",
+    "between": "1.27 (0.77-2.10)",
+    "p_between": "0.233",
+    "patients": "1.19 (1.11-1.28)",
+    "p_pat": "<.001"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1313",
+    "ev": "60",
+    "within": "1.22 (1.03-1.44)",
+    "p_within": "0.029",
+    "between": "1.39 (0.81-2.38)",
+    "p_between": "0.149",
+    "patients": "1.19 (1.10-1.29)",
+    "p_pat": "<.001"
+   },
+   "30-dagensterfte": {
+    "n": "1301",
+    "ev": "59",
+    "within": "1.21 (1.01-1.44)",
+    "p_within": "0.042",
+    "between": "1.20 (0.73-1.96)",
+    "p_between": "0.329",
+    "patients": "1.18 (1.10-1.28)",
+    "p_pat": "<.001"
+   },
+   "Eenjaarssterfte": {
+    "n": "1140",
+    "ev": "98",
+    "within": "1.19 (1.03-1.36)",
+    "p_within": "0.025",
+    "between": "1.56 (1.00-2.42)",
+    "p_between": "0.050",
+    "patients": "1.19 (1.11-1.28)",
+    "p_pat": "<.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1305",
+    "ev": "63",
+    "within": "1.10 (0.98-1.23)",
+    "p_within": "0.101",
+    "between": "0.91 (0.56-1.50)",
+    "p_between": "0.591",
+    "patients": "1.09 (0.99-1.19)",
+    "p_pat": "0.070"
+   },
+   "Beroerte, alle": {
+    "n": "1278",
+    "ev": "90",
+    "within": "1.10 (1.02-1.19)",
+    "p_within": "0.023",
+    "between": "0.93 (0.57-1.51)",
+    "p_between": "0.656",
+    "patients": "1.09 (1.01-1.17)",
+    "p_pat": "0.031"
+   },
+   "Nierfalen": {
+    "n": "1305",
+    "ev": "67",
+    "within": "1.18 (1.10-1.27)",
+    "p_within": "0.002",
+    "between": "1.49 (0.92-2.42)",
+    "p_between": "0.079",
+    "patients": "1.19 (1.10-1.27)",
+    "p_pat": "<.001"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1300",
+    "ev": "30",
+    "within": "1.10 (0.95-1.27)",
+    "p_within": "0.146",
+    "between": "0.74 (0.41-1.33)",
+    "p_between": "0.199",
+    "patients": "1.06 (0.93-1.21)",
+    "p_pat": "0.361"
+   },
+   "Beademing >24 uur": {
+    "n": "1304",
+    "ev": "153",
+    "within": "1.15 (1.04-1.27)",
+    "p_within": "0.010",
+    "between": "0.81 (0.38-1.73)",
+    "p_between": "0.434",
+    "patients": "1.10 (1.04-1.17)",
+    "p_pat": "0.001"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "291",
+    "ev": "32",
+    "within": "1.11 (0.99-1.25)",
+    "p_within": "0.075",
+    "between": "0.54 (0.29-1.02)",
+    "p_between": "0.054",
+    "patients": "0.92 (0.77-1.10)",
+    "p_pat": "0.353"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1242",
+    "ev": "NA",
+    "within": "1.08 (1.05-1.10)",
+    "p_within": "<.001",
+    "between": "1.00 (0.90-1.11)",
+    "p_between": "0.976",
+    "patients": "1.07 (1.05-1.08)",
+    "p_pat": "<.001"
+   }
+  },
+  "Klemtijd, per 30 min": {
+   "Operatieve sterfte": {
+    "n": "1384",
+    "ev": "75",
+    "within": "1.17 (1.01-1.36)",
+    "p_within": "0.042",
+    "between": "0.72 (0.22-2.36)",
+    "p_between": "0.477",
+    "patients": "1.15 (1.03-1.28)",
+    "p_pat": "0.016"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1395",
+    "ev": "67",
+    "within": "1.20 (1.02-1.41)",
+    "p_within": "0.036",
+    "between": "0.68 (0.17-2.70)",
+    "p_between": "0.471",
+    "patients": "1.16 (1.03-1.30)",
+    "p_pat": "0.011"
+   },
+   "30-dagensterfte": {
+    "n": "1383",
+    "ev": "64",
+    "within": "1.18 (1.03-1.35)",
+    "p_within": "0.026",
+    "between": "0.78 (0.28-2.20)",
+    "p_between": "0.535",
+    "patients": "1.16 (1.03-1.30)",
+    "p_pat": "0.013"
+   },
+   "Eenjaarssterfte": {
+    "n": "1226",
+    "ev": "113",
+    "within": "1.18 (1.05-1.34)",
+    "p_within": "0.014",
+    "between": "0.96 (0.22-4.14)",
+    "p_between": "0.943",
+    "patients": "1.17 (1.06-1.29)",
+    "p_pat": "0.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1388",
+    "ev": "68",
+    "within": "1.16 (1.01-1.34)",
+    "p_within": "0.042",
+    "between": "0.79 (0.23-2.67)",
+    "p_between": "0.607",
+    "patients": "1.15 (1.02-1.31)",
+    "p_pat": "0.022"
+   },
+   "Beroerte, alle": {
+    "n": "1361",
+    "ev": "94",
+    "within": "1.17 (1.07-1.28)",
+    "p_within": "0.004",
+    "between": "0.83 (0.28-2.45)",
+    "p_between": "0.656",
+    "patients": "1.16 (1.04-1.29)",
+    "p_pat": "0.006"
+   },
+   "Nierfalen": {
+    "n": "1388",
+    "ev": "64",
+    "within": "1.17 (0.99-1.39)",
+    "p_within": "0.060",
+    "between": "1.04 (0.27-3.95)",
+    "p_between": "0.939",
+    "patients": "1.15 (1.02-1.28)",
+    "p_pat": "0.017"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1383",
+    "ev": "31",
+    "within": "1.07 (0.93-1.22)",
+    "p_within": "0.289",
+    "between": "0.66 (0.15-2.87)",
+    "p_between": "0.472",
+    "patients": "1.04 (0.87-1.26)",
+    "p_pat": "0.661"
+   },
+   "Beademing >24 uur": {
+    "n": "1387",
+    "ev": "151",
+    "within": "1.09 (0.99-1.20)",
+    "p_within": "0.061",
+    "between": "0.60 (0.16-2.24)",
+    "p_between": "0.328",
+    "patients": "1.05 (0.96-1.14)",
+    "p_pat": "0.315"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "284",
+    "ev": "31",
+    "within": "1.03 (0.84-1.26)",
+    "p_within": "0.714",
+    "between": "0.48 (0.28-0.85)",
+    "p_between": "0.022",
+    "patients": "0.93 (0.75-1.16)",
+    "p_pat": "0.537"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1316",
+    "ev": "NA",
+    "within": "1.07 (1.02-1.11)",
+    "p_within": "0.009",
+    "between": "0.95 (0.82-1.10)",
+    "p_between": "0.347",
+    "patients": "1.06 (1.04-1.08)",
+    "p_pat": "<.001"
+   }
+  }
+ },
+ "ACUTE 2018-2024": {
+  "Nadirtemperatuur, per 2 C kouder": {
+   "Operatieve sterfte": {
+    "n": "1404",
+    "ev": "203",
+    "within": "1.09 (0.98-1.21)",
+    "p_within": "0.094",
+    "between": "0.98 (0.72-1.35)",
+    "p_between": "0.889",
+    "patients": "1.04 (0.95-1.14)",
+    "p_pat": "0.389"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1417",
+    "ev": "188",
+    "within": "1.09 (0.96-1.23)",
+    "p_within": "0.148",
+    "between": "0.96 (0.69-1.33)",
+    "p_between": "0.762",
+    "patients": "1.03 (0.94-1.13)",
+    "p_pat": "0.515"
+   },
+   "30-dagensterfte": {
+    "n": "1401",
+    "ev": "186",
+    "within": "1.08 (0.97-1.20)",
+    "p_within": "0.146",
+    "between": "0.99 (0.71-1.38)",
+    "p_between": "0.923",
+    "patients": "1.04 (0.94-1.14)",
+    "p_pat": "0.449"
+   },
+   "Eenjaarssterfte": {
+    "n": "1199",
+    "ev": "209",
+    "within": "1.12 (0.99-1.27)",
+    "p_within": "0.064",
+    "between": "1.03 (0.75-1.43)",
+    "p_between": "0.802",
+    "patients": "1.08 (0.99-1.19)",
+    "p_pat": "0.098"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1408",
+    "ev": "132",
+    "within": "0.96 (0.86-1.07)",
+    "p_within": "0.400",
+    "between": "1.02 (0.77-1.33)",
+    "p_between": "0.891",
+    "patients": "0.98 (0.89-1.09)",
+    "p_pat": "0.769"
+   },
+   "Beroerte, alle": {
+    "n": "1408",
+    "ev": "171",
+    "within": "0.95 (0.83-1.09)",
+    "p_within": "0.395",
+    "between": "0.97 (0.78-1.21)",
+    "p_between": "0.730",
+    "patients": "0.96 (0.87-1.05)",
+    "p_pat": "0.373"
+   },
+   "Nierfalen": {
+    "n": "1397",
+    "ev": "184",
+    "within": "1.09 (0.94-1.27)",
+    "p_within": "0.225",
+    "between": "1.09 (0.73-1.64)",
+    "p_between": "0.602",
+    "patients": "1.09 (0.99-1.20)",
+    "p_pat": "0.075"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1388",
+    "ev": "53",
+    "within": "1.01 (0.80-1.28)",
+    "p_within": "0.889",
+    "between": "1.32 (0.72-2.42)",
+    "p_between": "0.301",
+    "patients": "1.14 (0.96-1.37)",
+    "p_pat": "0.135"
+   },
+   "Beademing >24 uur": {
+    "n": "1404",
+    "ev": "335",
+    "within": "1.11 (0.98-1.26)",
+    "p_within": "0.087",
+    "between": "0.71 (0.39-1.31)",
+    "p_between": "0.220",
+    "patients": "0.92 (0.86-0.99)",
+    "p_pat": "0.024"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "365",
+    "ev": "83",
+    "within": "1.04 (0.74-1.47)",
+    "p_within": "0.777",
+    "between": "1.04 (0.68-1.61)",
+    "p_between": "0.804",
+    "patients": "1.09 (0.93-1.28)",
+    "p_pat": "0.283"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1204",
+    "ev": "NA",
+    "within": "1.03 (0.98-1.08)",
+    "p_within": "0.203",
+    "between": "0.96 (0.86-1.08)",
+    "p_between": "0.423",
+    "patients": "1.00 (0.98-1.02)",
+    "p_pat": "0.909"
+   }
+  },
+  "Diepe hypothermie": {
+   "Operatieve sterfte": {
+    "n": "1404",
+    "ev": "203",
+    "within": "1.47 (0.94-2.28)",
+    "p_within": "0.079",
+    "between": "1.02 (0.92-1.13)",
+    "p_between": "0.602",
+    "patients": "1.32 (0.93-1.86)",
+    "p_pat": "0.115"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1417",
+    "ev": "188",
+    "within": "1.39 (0.81-2.36)",
+    "p_within": "0.193",
+    "between": "1.01 (0.91-1.13)",
+    "p_between": "0.767",
+    "patients": "1.24 (0.87-1.77)",
+    "p_pat": "0.242"
+   },
+   "30-dagensterfte": {
+    "n": "1401",
+    "ev": "186",
+    "within": "1.53 (0.91-2.59)",
+    "p_within": "0.098",
+    "between": "1.02 (0.91-1.15)",
+    "p_between": "0.597",
+    "patients": "1.36 (0.95-1.94)",
+    "p_pat": "0.093"
+   },
+   "Eenjaarssterfte": {
+    "n": "1199",
+    "ev": "209",
+    "within": "1.63 (1.08-2.48)",
+    "p_within": "0.026",
+    "between": "1.04 (0.93-1.15)",
+    "p_between": "0.368",
+    "patients": "1.48 (1.05-2.09)",
+    "p_pat": "0.025"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1408",
+    "ev": "132",
+    "within": "0.97 (0.51-1.85)",
+    "p_within": "0.926",
+    "between": "1.03 (0.91-1.17)",
+    "p_between": "0.519",
+    "patients": "1.11 (0.74-1.69)",
+    "p_pat": "0.608"
+   },
+   "Beroerte, alle": {
+    "n": "1408",
+    "ev": "171",
+    "within": "1.00 (0.72-1.39)",
+    "p_within": "0.993",
+    "between": "1.00 (0.90-1.12)",
+    "p_between": "0.957",
+    "patients": "1.01 (0.69-1.46)",
+    "p_pat": "0.974"
+   },
+   "Nierfalen": {
+    "n": "1397",
+    "ev": "184",
+    "within": "1.04 (0.59-1.83)",
+    "p_within": "0.866",
+    "between": "1.05 (0.89-1.24)",
+    "p_between": "0.460",
+    "patients": "1.29 (0.91-1.84)",
+    "p_pat": "0.157"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1388",
+    "ev": "53",
+    "within": "0.86 (0.42-1.74)",
+    "p_within": "0.586",
+    "between": "1.14 (0.95-1.37)",
+    "p_between": "0.112",
+    "patients": "1.67 (0.91-3.07)",
+    "p_pat": "0.096"
+   },
+   "Beademing >24 uur": {
+    "n": "1404",
+    "ev": "335",
+    "within": "1.47 (0.80-2.70)",
+    "p_within": "0.179",
+    "between": "0.86 (0.63-1.18)",
+    "p_between": "0.234",
+    "patients": "0.64 (0.47-0.87)",
+    "p_pat": "0.004"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "365",
+    "ev": "83",
+    "within": "0.44 (0.06-2.96)",
+    "p_within": "0.265",
+    "between": "1.00 (0.78-1.27)",
+    "p_between": "0.962",
+    "patients": "0.75 (0.39-1.43)",
+    "p_pat": "0.382"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1204",
+    "ev": "NA",
+    "within": "1.05 (0.92-1.21)",
+    "p_within": "0.416",
+    "between": "0.98 (0.93-1.02)",
+    "p_between": "0.225",
+    "patients": "0.93 (0.85-1.01)",
+    "p_pat": "0.102"
+   }
+  },
+  "Circulatiestilstand, ja versus nee": {
+   "Operatieve sterfte": {
+    "n": "1834",
+    "ev": "256",
+    "within": "0.85 (0.42-1.72)",
+    "p_within": "0.594",
+    "between": "0.95 (0.56-1.61)",
+    "p_between": "0.808",
+    "patients": "0.84 (0.48-1.45)",
+    "p_pat": "0.522"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1847",
+    "ev": "238",
+    "within": "0.92 (0.44-1.93)",
+    "p_within": "0.782",
+    "between": "0.90 (0.53-1.53)",
+    "p_between": "0.634",
+    "patients": "0.86 (0.48-1.53)",
+    "p_pat": "0.604"
+   },
+   "30-dagensterfte": {
+    "n": "1831",
+    "ev": "235",
+    "within": "0.87 (0.44-1.73)",
+    "p_within": "0.631",
+    "between": "0.95 (0.57-1.60)",
+    "p_between": "0.817",
+    "patients": "0.85 (0.48-1.51)",
+    "p_pat": "0.582"
+   },
+   "Eenjaarssterfte": {
+    "n": "1523",
+    "ev": "254",
+    "within": "0.66 (0.27-1.65)",
+    "p_within": "0.316",
+    "between": "0.98 (0.63-1.52)",
+    "p_between": "0.910",
+    "patients": "0.76 (0.43-1.36)",
+    "p_pat": "0.359"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1835",
+    "ev": "165",
+    "within": "0.90 (0.38-2.13)",
+    "p_within": "0.781",
+    "between": "1.02 (0.62-1.67)",
+    "p_between": "0.935",
+    "patients": "0.93 (0.48-1.79)",
+    "p_pat": "0.817"
+   },
+   "Beroerte, alle": {
+    "n": "1835",
+    "ev": "212",
+    "within": "0.76 (0.40-1.46)",
+    "p_within": "0.363",
+    "between": "1.05 (0.62-1.79)",
+    "p_between": "0.808",
+    "patients": "0.82 (0.46-1.46)",
+    "p_pat": "0.500"
+   },
+   "Nierfalen": {
+    "n": "1825",
+    "ev": "227",
+    "within": "1.08 (0.39-3.03)",
+    "p_within": "0.864",
+    "between": "1.49 (0.72-3.07)",
+    "p_between": "0.211",
+    "patients": "1.50 (0.76-2.94)",
+    "p_pat": "0.244"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1815",
+    "ev": "59",
+    "within": "1.23 (0.14-10.48)",
+    "p_within": "0.820",
+    "between": "1.53 (0.51-4.53)",
+    "p_between": "0.359",
+    "patients": "1.68 (0.40-7.04)",
+    "p_pat": "0.478"
+   },
+   "Beademing >24 uur": {
+    "n": "1832",
+    "ev": "413",
+    "within": "1.30 (0.73-2.32)",
+    "p_within": "0.295",
+    "between": "0.84 (0.39-1.81)",
+    "p_between": "0.576",
+    "patients": "1.09 (0.67-1.75)",
+    "p_pat": "0.735"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "548",
+    "ev": "112",
+    "within": "1.90 (0.20-17.87)",
+    "p_within": "0.478",
+    "between": "1.33 (0.74-2.41)",
+    "p_between": "0.252",
+    "patients": "2.39 (0.71-8.12)",
+    "p_pat": "0.161"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1580",
+    "ev": "NA",
+    "within": "1.23 (0.97-1.57)",
+    "p_within": "0.079",
+    "between": "0.92 (0.78-1.09)",
+    "p_between": "0.261",
+    "patients": "1.14 (0.99-1.32)",
+    "p_pat": "0.063"
+   }
+  },
+  "Duur circulatiestilstand, per 10 min": {
+   "Operatieve sterfte": {
+    "n": "1570",
+    "ev": "211",
+    "within": "1.12 (1.04-1.19)",
+    "p_within": "0.005",
+    "between": "0.91 (0.71-1.18)",
+    "p_between": "0.417",
+    "patients": "1.10 (1.04-1.16)",
+    "p_pat": "<.001"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1583",
+    "ev": "195",
+    "within": "1.13 (1.05-1.21)",
+    "p_within": "0.005",
+    "between": "0.95 (0.72-1.24)",
+    "p_between": "0.645",
+    "patients": "1.11 (1.05-1.17)",
+    "p_pat": "<.001"
+   },
+   "30-dagensterfte": {
+    "n": "1567",
+    "ev": "192",
+    "within": "1.10 (1.04-1.17)",
+    "p_within": "0.005",
+    "between": "0.95 (0.76-1.19)",
+    "p_between": "0.607",
+    "patients": "1.09 (1.03-1.15)",
+    "p_pat": "0.003"
+   },
+   "Eenjaarssterfte": {
+    "n": "1311",
+    "ev": "211",
+    "within": "1.14 (1.08-1.21)",
+    "p_within": "<.001",
+    "between": "0.97 (0.82-1.15)",
+    "p_between": "0.718",
+    "patients": "1.12 (1.06-1.19)",
+    "p_pat": "<.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1574",
+    "ev": "139",
+    "within": "1.06 (0.96-1.17)",
+    "p_within": "0.217",
+    "between": "0.78 (0.49-1.24)",
+    "p_between": "0.236",
+    "patients": "1.04 (0.97-1.11)",
+    "p_pat": "0.309"
+   },
+   "Beroerte, alle": {
+    "n": "1574",
+    "ev": "180",
+    "within": "1.10 (1.01-1.20)",
+    "p_within": "0.029",
+    "between": "0.82 (0.58-1.16)",
+    "p_between": "0.213",
+    "patients": "1.08 (1.02-1.14)",
+    "p_pat": "0.010"
+   },
+   "Nierfalen": {
+    "n": "1563",
+    "ev": "200",
+    "within": "1.11 (1.05-1.18)",
+    "p_within": "0.004",
+    "between": "0.86 (0.59-1.28)",
+    "p_between": "0.392",
+    "patients": "1.09 (1.03-1.15)",
+    "p_pat": "0.002"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1554",
+    "ev": "53",
+    "within": "0.98 (0.86-1.13)",
+    "p_within": "0.787",
+    "between": "0.72 (0.46-1.12)",
+    "p_between": "0.116",
+    "patients": "0.95 (0.85-1.07)",
+    "p_pat": "0.401"
+   },
+   "Beademing >24 uur": {
+    "n": "1572",
+    "ev": "347",
+    "within": "1.10 (1.04-1.16)",
+    "p_within": "0.003",
+    "between": "0.67 (0.33-1.35)",
+    "p_between": "0.214",
+    "patients": "1.04 (1.00-1.09)",
+    "p_pat": "0.078"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "493",
+    "ev": "107",
+    "within": "1.05 (0.92-1.20)",
+    "p_within": "0.365",
+    "between": "0.80 (0.46-1.37)",
+    "p_between": "0.342",
+    "patients": "1.02 (0.95-1.11)",
+    "p_pat": "0.551"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1362",
+    "ev": "NA",
+    "within": "1.04 (1.02-1.05)",
+    "p_within": "<.001",
+    "between": "1.03 (0.92-1.14)",
+    "p_between": "0.574",
+    "patients": "1.04 (1.02-1.05)",
+    "p_pat": "<.001"
+   }
+  },
+  "ECC-duur, per 30 min": {
+   "Operatieve sterfte": {
+    "n": "1620",
+    "ev": "231",
+    "within": "1.20 (1.14-1.26)",
+    "p_within": "<.001",
+    "between": "1.07 (0.85-1.34)",
+    "p_between": "0.524",
+    "patients": "1.18 (1.13-1.24)",
+    "p_pat": "<.001"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1633",
+    "ev": "214",
+    "within": "1.22 (1.17-1.28)",
+    "p_within": "<.001",
+    "between": "1.08 (0.86-1.36)",
+    "p_between": "0.459",
+    "patients": "1.20 (1.15-1.26)",
+    "p_pat": "<.001"
+   },
+   "30-dagensterfte": {
+    "n": "1617",
+    "ev": "211",
+    "within": "1.19 (1.13-1.24)",
+    "p_within": "<.001",
+    "between": "1.09 (0.88-1.34)",
+    "p_between": "0.374",
+    "patients": "1.17 (1.12-1.23)",
+    "p_pat": "<.001"
+   },
+   "Eenjaarssterfte": {
+    "n": "1334",
+    "ev": "226",
+    "within": "1.20 (1.14-1.25)",
+    "p_within": "<.001",
+    "between": "1.07 (0.86-1.34)",
+    "p_between": "0.479",
+    "patients": "1.19 (1.13-1.25)",
+    "p_pat": "<.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1622",
+    "ev": "150",
+    "within": "1.07 (1.00-1.15)",
+    "p_within": "0.045",
+    "between": "1.22 (0.88-1.71)",
+    "p_between": "0.196",
+    "patients": "1.08 (1.03-1.14)",
+    "p_pat": "0.003"
+   },
+   "Beroerte, alle": {
+    "n": "1622",
+    "ev": "193",
+    "within": "1.08 (1.03-1.14)",
+    "p_within": "0.009",
+    "between": "1.13 (0.87-1.47)",
+    "p_between": "0.291",
+    "patients": "1.08 (1.03-1.14)",
+    "p_pat": "<.001"
+   },
+   "Nierfalen": {
+    "n": "1612",
+    "ev": "209",
+    "within": "1.10 (1.04-1.16)",
+    "p_within": "0.005",
+    "between": "0.99 (0.68-1.44)",
+    "p_between": "0.942",
+    "patients": "1.09 (1.04-1.14)",
+    "p_pat": "<.001"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1602",
+    "ev": "58",
+    "within": "0.99 (0.91-1.08)",
+    "p_within": "0.786",
+    "between": "1.01 (0.60-1.70)",
+    "p_between": "0.973",
+    "patients": "1.00 (0.91-1.10)",
+    "p_pat": "0.964"
+   },
+   "Beademing >24 uur": {
+    "n": "1620",
+    "ev": "366",
+    "within": "1.12 (1.05-1.20)",
+    "p_within": "0.004",
+    "between": "0.65 (0.37-1.15)",
+    "p_between": "0.113",
+    "patients": "1.04 (1.00-1.08)",
+    "p_pat": "0.078"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "528",
+    "ev": "109",
+    "within": "1.05 (0.91-1.21)",
+    "p_within": "0.413",
+    "between": "0.94 (0.49-1.80)",
+    "p_between": "0.810",
+    "patients": "1.01 (0.94-1.09)",
+    "p_pat": "0.760"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1392",
+    "ev": "NA",
+    "within": "1.05 (1.03-1.08)",
+    "p_within": "<.001",
+    "between": "0.96 (0.89-1.05)",
+    "p_between": "0.307",
+    "patients": "1.04 (1.03-1.06)",
+    "p_pat": "<.001"
+   }
+  },
+  "Klemtijd, per 30 min": {
+   "Operatieve sterfte": {
+    "n": "1686",
+    "ev": "238",
+    "within": "1.18 (1.09-1.29)",
+    "p_within": "0.002",
+    "between": "0.90 (0.57-1.43)",
+    "p_between": "0.577",
+    "patients": "1.16 (1.09-1.23)",
+    "p_pat": "<.001"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1699",
+    "ev": "221",
+    "within": "1.21 (1.11-1.31)",
+    "p_within": "<.001",
+    "between": "0.91 (0.55-1.49)",
+    "p_between": "0.637",
+    "patients": "1.18 (1.11-1.25)",
+    "p_pat": "<.001"
+   },
+   "30-dagensterfte": {
+    "n": "1683",
+    "ev": "219",
+    "within": "1.17 (1.09-1.26)",
+    "p_within": "0.001",
+    "between": "0.92 (0.58-1.46)",
+    "p_between": "0.673",
+    "patients": "1.15 (1.08-1.22)",
+    "p_pat": "<.001"
+   },
+   "Eenjaarssterfte": {
+    "n": "1403",
+    "ev": "235",
+    "within": "1.21 (1.14-1.30)",
+    "p_within": "<.001",
+    "between": "1.02 (0.66-1.57)",
+    "p_between": "0.928",
+    "patients": "1.20 (1.13-1.28)",
+    "p_pat": "<.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1688",
+    "ev": "155",
+    "within": "1.10 (1.01-1.19)",
+    "p_within": "0.031",
+    "between": "1.03 (0.48-2.23)",
+    "p_between": "0.917",
+    "patients": "1.09 (1.02-1.18)",
+    "p_pat": "0.019"
+   },
+   "Beroerte, alle": {
+    "n": "1688",
+    "ev": "200",
+    "within": "1.11 (1.03-1.20)",
+    "p_within": "0.011",
+    "between": "1.05 (0.51-2.16)",
+    "p_between": "0.854",
+    "patients": "1.10 (1.03-1.18)",
+    "p_pat": "0.004"
+   },
+   "Nierfalen": {
+    "n": "1679",
+    "ev": "212",
+    "within": "1.12 (1.05-1.18)",
+    "p_within": "0.004",
+    "between": "1.23 (0.63-2.40)",
+    "p_between": "0.451",
+    "patients": "1.13 (1.06-1.20)",
+    "p_pat": "<.001"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1668",
+    "ev": "57",
+    "within": "1.01 (0.88-1.16)",
+    "p_within": "0.872",
+    "between": "1.23 (0.60-2.56)",
+    "p_between": "0.479",
+    "patients": "1.04 (0.92-1.18)",
+    "p_pat": "0.532"
+   },
+   "Beademing >24 uur": {
+    "n": "1686",
+    "ev": "377",
+    "within": "1.11 (1.03-1.21)",
+    "p_within": "0.012",
+    "between": "0.61 (0.19-1.99)",
+    "p_between": "0.336",
+    "patients": "1.04 (0.99-1.10)",
+    "p_pat": "0.148"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "527",
+    "ev": "110",
+    "within": "1.03 (0.91-1.18)",
+    "p_within": "0.548",
+    "between": "1.32 (0.72-2.39)",
+    "p_between": "0.247",
+    "patients": "1.02 (0.92-1.14)",
+    "p_pat": "0.687"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1451",
+    "ev": "NA",
+    "within": "1.05 (1.02-1.08)",
+    "p_within": "0.003",
+    "between": "0.99 (0.80-1.22)",
+    "p_between": "0.860",
+    "patients": "1.04 (1.03-1.06)",
+    "p_pat": "<.001"
+   }
+  }
+ },
+ "NON-ACUTE 2018-2024": {
+  "Nadirtemperatuur, per 2 C kouder": {
+   "Operatieve sterfte": {
+    "n": "910",
+    "ev": "54",
+    "within": "1.07 (0.74-1.53)",
+    "p_within": "0.677",
+    "between": "0.79 (0.48-1.31)",
+    "p_between": "0.241",
+    "patients": "0.97 (0.84-1.11)",
+    "p_pat": "0.617"
+   },
+   "Ziekenhuissterfte": {
+    "n": "912",
+    "ev": "47",
+    "within": "1.12 (0.72-1.75)",
+    "p_within": "0.532",
+    "between": "0.75 (0.42-1.33)",
+    "p_between": "0.211",
+    "patients": "0.98 (0.84-1.14)",
+    "p_pat": "0.788"
+   },
+   "30-dagensterfte": {
+    "n": "910",
+    "ev": "51",
+    "within": "1.05 (0.72-1.52)",
+    "p_within": "0.760",
+    "between": "0.79 (0.52-1.18)",
+    "p_between": "0.162",
+    "patients": "0.96 (0.83-1.10)",
+    "p_pat": "0.521"
+   },
+   "Eenjaarssterfte": {
+    "n": "800",
+    "ev": "83",
+    "within": "1.08 (0.85-1.36)",
+    "p_within": "0.431",
+    "between": "0.91 (0.52-1.62)",
+    "p_between": "0.656",
+    "patients": "1.00 (0.89-1.12)",
+    "p_pat": "0.990"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "910",
+    "ev": "51",
+    "within": "1.04 (0.83-1.30)",
+    "p_within": "0.692",
+    "between": "0.84 (0.60-1.16)",
+    "p_between": "0.184",
+    "patients": "0.96 (0.84-1.10)",
+    "p_pat": "0.566"
+   },
+   "Beroerte, alle": {
+    "n": "910",
+    "ev": "71",
+    "within": "1.05 (0.85-1.31)",
+    "p_within": "0.595",
+    "between": "0.88 (0.54-1.44)",
+    "p_between": "0.467",
+    "patients": "0.99 (0.88-1.11)",
+    "p_pat": "0.832"
+   },
+   "Nierfalen": {
+    "n": "910",
+    "ev": "45",
+    "within": "1.49 (1.13-1.97)",
+    "p_within": "0.013",
+    "between": "0.83 (0.20-3.41)",
+    "p_between": "0.711",
+    "patients": "1.06 (0.91-1.25)",
+    "p_pat": "0.435"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "905",
+    "ev": "20",
+    "within": "0.96 (0.67-1.36)",
+    "p_within": "0.767",
+    "between": "1.05 (0.50-2.22)",
+    "p_between": "0.855",
+    "patients": "0.99 (0.79-1.24)",
+    "p_pat": "0.914"
+   },
+   "Beademing >24 uur": {
+    "n": "909",
+    "ev": "99",
+    "within": "1.09 (0.96-1.23)",
+    "p_within": "0.144",
+    "between": "0.56 (0.31-1.03)",
+    "p_between": "0.057",
+    "patients": "0.86 (0.78-0.95)",
+    "p_pat": "0.003"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "211",
+    "ev": "22",
+    "within": "1.39 (0.87-2.24)",
+    "p_within": "0.122",
+    "between": "1.27 (0.60-2.69)",
+    "p_between": "0.406",
+    "patients": "1.30 (1.00-1.68)",
+    "p_pat": "0.047"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "859",
+    "ev": "NA",
+    "within": "1.02 (0.98-1.07)",
+    "p_within": "0.263",
+    "between": "0.94 (0.83-1.06)",
+    "p_between": "0.190",
+    "patients": "0.99 (0.96-1.01)",
+    "p_pat": "0.156"
+   }
+  },
+  "Diepe hypothermie": {
+   "Operatieve sterfte": {
+    "n": "910",
+    "ev": "54",
+    "within": "2.60 (0.85-7.90)",
+    "p_within": "0.080",
+    "between": "0.97 (0.77-1.22)",
+    "p_between": "0.666",
+    "patients": "1.56 (0.85-2.89)",
+    "p_pat": "0.154"
+   },
+   "Ziekenhuissterfte": {
+    "n": "912",
+    "ev": "47",
+    "within": "3.21 (0.72-14.32)",
+    "p_within": "0.103",
+    "between": "0.95 (0.72-1.27)",
+    "p_between": "0.596",
+    "patients": "1.63 (0.85-3.13)",
+    "p_pat": "0.143"
+   },
+   "30-dagensterfte": {
+    "n": "910",
+    "ev": "51",
+    "within": "2.54 (0.83-7.79)",
+    "p_within": "0.086",
+    "between": "0.96 (0.75-1.22)",
+    "p_between": "0.579",
+    "patients": "1.50 (0.80-2.81)",
+    "p_pat": "0.206"
+   },
+   "Eenjaarssterfte": {
+    "n": "800",
+    "ev": "83",
+    "within": "2.04 (0.91-4.59)",
+    "p_within": "0.073",
+    "between": "1.01 (0.83-1.24)",
+    "p_between": "0.816",
+    "patients": "1.47 (0.88-2.45)",
+    "p_pat": "0.140"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "910",
+    "ev": "51",
+    "within": "0.64 (0.21-2.00)",
+    "p_within": "0.340",
+    "between": "0.99 (0.82-1.21)",
+    "p_between": "0.928",
+    "patients": "0.72 (0.35-1.48)",
+    "p_pat": "0.378"
+   },
+   "Beroerte, alle": {
+    "n": "910",
+    "ev": "71",
+    "within": "0.64 (0.23-1.76)",
+    "p_within": "0.276",
+    "between": "1.01 (0.87-1.18)",
+    "p_between": "0.821",
+    "patients": "0.78 (0.43-1.42)",
+    "p_pat": "0.411"
+   },
+   "Nierfalen": {
+    "n": "910",
+    "ev": "45",
+    "within": "4.50 (1.50-13.49)",
+    "p_within": "0.018",
+    "between": "1.02 (0.55-1.87)",
+    "p_between": "0.918",
+    "patients": "2.05 (1.09-3.88)",
+    "p_pat": "0.026"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "905",
+    "ev": "20",
+    "within": "1.25 (0.22-7.04)",
+    "p_within": "0.710",
+    "between": "1.07 (0.84-1.37)",
+    "p_between": "0.389",
+    "patients": "1.48 (0.54-4.03)",
+    "p_pat": "0.441"
+   },
+   "Beademing >24 uur": {
+    "n": "909",
+    "ev": "99",
+    "within": "1.76 (0.98-3.16)",
+    "p_within": "0.055",
+    "between": "0.68 (0.51-0.91)",
+    "p_between": "0.024",
+    "patients": "0.52 (0.30-0.91)",
+    "p_pat": "0.022"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "211",
+    "ev": "22",
+    "within": "14.62 (1.48-144.06)",
+    "p_within": "0.032",
+    "between": "0.96 (0.66-1.40)",
+    "p_between": "0.798",
+    "patients": "4.64 (1.57-13.71)",
+    "p_pat": "0.006"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "859",
+    "ev": "NA",
+    "within": "1.17 (1.00-1.38)",
+    "p_within": "0.050",
+    "between": "0.97 (0.93-1.00)",
+    "p_between": "0.063",
+    "patients": "0.97 (0.88-1.07)",
+    "p_pat": "0.542"
+   }
+  },
+  "Circulatiestilstand, ja versus nee": {
+   "Operatieve sterfte": {
+    "n": "1175",
+    "ev": "64",
+    "within": "1.25 (0.16-9.82)",
+    "p_within": "0.780",
+    "between": "0.62 (0.45-0.86)",
+    "p_between": "0.016",
+    "patients": "0.78 (0.36-1.71)",
+    "p_pat": "0.537"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1177",
+    "ev": "56",
+    "within": "1.28 (0.20-8.19)",
+    "p_within": "0.732",
+    "between": "0.59 (0.41-0.84)",
+    "p_between": "0.017",
+    "patients": "0.77 (0.34-1.78)",
+    "p_pat": "0.548"
+   },
+   "30-dagensterfte": {
+    "n": "1175",
+    "ev": "59",
+    "within": "1.11 (0.14-8.73)",
+    "p_within": "0.900",
+    "between": "0.63 (0.47-0.83)",
+    "p_between": "0.011",
+    "patients": "0.71 (0.32-1.57)",
+    "p_pat": "0.400"
+   },
+   "Eenjaarssterfte": {
+    "n": "1014",
+    "ev": "100",
+    "within": "1.23 (0.31-4.82)",
+    "p_within": "0.685",
+    "between": "0.67 (0.41-1.09)",
+    "p_between": "0.083",
+    "patients": "0.88 (0.46-1.68)",
+    "p_pat": "0.692"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1175",
+    "ev": "59",
+    "within": "2.79 (0.24-32.83)",
+    "p_within": "0.307",
+    "between": "0.94 (0.55-1.61)",
+    "p_between": "0.758",
+    "patients": "2.31 (0.71-7.53)",
+    "p_pat": "0.165"
+   },
+   "Beroerte, alle": {
+    "n": "1175",
+    "ev": "81",
+    "within": "3.04 (0.59-15.61)",
+    "p_within": "0.136",
+    "between": "0.92 (0.47-1.78)",
+    "p_between": "0.722",
+    "patients": "2.44 (0.88-6.83)",
+    "p_pat": "0.088"
+   },
+   "Nierfalen": {
+    "n": "1175",
+    "ev": "57",
+    "within": "2.82 (0.13-60.80)",
+    "p_within": "0.316",
+    "between": "0.90 (0.17-4.72)",
+    "p_between": "0.863",
+    "patients": "2.23 (0.68-7.30)",
+    "p_pat": "0.186"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1170",
+    "ev": "23",
+    "within": "2.47 (0.16-37.95)",
+    "p_within": "0.403",
+    "between": "1.11 (0.33-3.72)",
+    "p_between": "0.821",
+    "patients": "2.42 (0.32-18.36)",
+    "p_pat": "0.392"
+   },
+   "Beademing >24 uur": {
+    "n": "1174",
+    "ev": "124",
+    "within": "0.82 (0.31-2.21)",
+    "p_within": "0.636",
+    "between": "0.61 (0.28-1.31)",
+    "p_between": "0.138",
+    "patients": "0.53 (0.32-0.89)",
+    "p_pat": "0.016"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "300",
+    "ev": "32",
+    "within": "2.18 (0.06-81.94)",
+    "p_within": "0.556",
+    "between": "1.67 (0.66-4.18)",
+    "p_between": "0.192",
+    "patients": "2.95 (0.65-13.41)",
+    "p_pat": "0.161"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1114",
+    "ev": "NA",
+    "within": "1.06 (0.91-1.23)",
+    "p_within": "0.402",
+    "between": "0.92 (0.82-1.02)",
+    "p_between": "0.086",
+    "patients": "0.96 (0.85-1.08)",
+    "p_pat": "0.507"
+   }
+  },
+  "Duur circulatiestilstand, per 10 min": {
+   "Operatieve sterfte": {
+    "n": "944",
+    "ev": "49",
+    "within": "1.13 (1.00-1.29)",
+    "p_within": "0.053",
+    "between": "1.17 (0.56-2.42)",
+    "p_between": "0.593",
+    "patients": "1.13 (1.02-1.25)",
+    "p_pat": "0.023"
+   },
+   "Ziekenhuissterfte": {
+    "n": "945",
+    "ev": "42",
+    "within": "1.21 (1.05-1.39)",
+    "p_within": "0.017",
+    "between": "1.12 (0.55-2.29)",
+    "p_between": "0.680",
+    "patients": "1.18 (1.06-1.32)",
+    "p_pat": "0.003"
+   },
+   "30-dagensterfte": {
+    "n": "944",
+    "ev": "44",
+    "within": "1.15 (1.01-1.30)",
+    "p_within": "0.037",
+    "between": "1.10 (0.51-2.39)",
+    "p_between": "0.745",
+    "patients": "1.13 (1.01-1.26)",
+    "p_pat": "0.029"
+   },
+   "Eenjaarssterfte": {
+    "n": "807",
+    "ev": "77",
+    "within": "1.16 (1.04-1.29)",
+    "p_within": "0.020",
+    "between": "1.30 (0.67-2.50)",
+    "p_between": "0.341",
+    "patients": "1.17 (1.07-1.27)",
+    "p_pat": "<.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "944",
+    "ev": "48",
+    "within": "1.15 (1.02-1.29)",
+    "p_within": "0.027",
+    "between": "0.96 (0.44-2.10)",
+    "p_between": "0.903",
+    "patients": "1.13 (1.02-1.26)",
+    "p_pat": "0.024"
+   },
+   "Beroerte, alle": {
+    "n": "944",
+    "ev": "67",
+    "within": "1.11 (1.00-1.24)",
+    "p_within": "0.044",
+    "between": "0.87 (0.40-1.93)",
+    "p_between": "0.648",
+    "patients": "1.10 (1.00-1.20)",
+    "p_pat": "0.060"
+   },
+   "Nierfalen": {
+    "n": "943",
+    "ev": "48",
+    "within": "1.17 (0.99-1.39)",
+    "p_within": "0.058",
+    "between": "1.18 (0.64-2.19)",
+    "p_between": "0.503",
+    "patients": "1.17 (1.06-1.29)",
+    "p_pat": "0.002"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "939",
+    "ev": "21",
+    "within": "0.97 (0.76-1.23)",
+    "p_within": "0.709",
+    "between": "0.89 (0.48-1.65)",
+    "p_between": "0.616",
+    "patients": "0.96 (0.80-1.16)",
+    "p_pat": "0.692"
+   },
+   "Beademing >24 uur": {
+    "n": "943",
+    "ev": "93",
+    "within": "1.22 (1.10-1.34)",
+    "p_within": "0.001",
+    "between": "0.78 (0.35-1.74)",
+    "p_between": "0.413",
+    "patients": "1.09 (1.01-1.18)",
+    "p_pat": "0.025"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "251",
+    "ev": "30",
+    "within": "1.17 (0.94-1.46)",
+    "p_within": "0.112",
+    "between": "0.95 (0.56-1.63)",
+    "p_between": "0.795",
+    "patients": "1.09 (0.94-1.28)",
+    "p_pat": "0.255"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "896",
+    "ev": "NA",
+    "within": "1.06 (1.04-1.08)",
+    "p_within": "<.001",
+    "between": "1.04 (0.86-1.27)",
+    "p_between": "0.555",
+    "patients": "1.06 (1.04-1.07)",
+    "p_pat": "<.001"
+   }
+  },
+  "ECC-duur, per 30 min": {
+   "Operatieve sterfte": {
+    "n": "979",
+    "ev": "49",
+    "within": "1.20 (0.99-1.44)",
+    "p_within": "0.055",
+    "between": "1.31 (0.72-2.38)",
+    "p_between": "0.214",
+    "patients": "1.19 (1.09-1.30)",
+    "p_pat": "<.001"
+   },
+   "Ziekenhuissterfte": {
+    "n": "981",
+    "ev": "42",
+    "within": "1.22 (1.01-1.46)",
+    "p_within": "0.038",
+    "between": "1.33 (0.63-2.84)",
+    "p_between": "0.264",
+    "patients": "1.21 (1.10-1.32)",
+    "p_pat": "<.001"
+   },
+   "30-dagensterfte": {
+    "n": "979",
+    "ev": "45",
+    "within": "1.21 (1.00-1.45)",
+    "p_within": "0.046",
+    "between": "1.25 (0.67-2.33)",
+    "p_between": "0.286",
+    "patients": "1.20 (1.09-1.31)",
+    "p_pat": "<.001"
+   },
+   "Eenjaarssterfte": {
+    "n": "828",
+    "ev": "73",
+    "within": "1.19 (1.05-1.34)",
+    "p_within": "0.015",
+    "between": "1.66 (1.02-2.71)",
+    "p_between": "0.047",
+    "patients": "1.21 (1.12-1.31)",
+    "p_pat": "<.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "979",
+    "ev": "46",
+    "within": "1.05 (0.90-1.21)",
+    "p_within": "0.484",
+    "between": "1.01 (0.53-1.90)",
+    "p_between": "0.978",
+    "patients": "1.05 (0.94-1.18)",
+    "p_pat": "0.360"
+   },
+   "Beroerte, alle": {
+    "n": "979",
+    "ev": "67",
+    "within": "1.06 (0.99-1.14)",
+    "p_within": "0.079",
+    "between": "0.98 (0.54-1.76)",
+    "p_between": "0.894",
+    "patients": "1.07 (0.97-1.17)",
+    "p_pat": "0.179"
+   },
+   "Nierfalen": {
+    "n": "979",
+    "ev": "54",
+    "within": "1.22 (1.10-1.35)",
+    "p_within": "0.004",
+    "between": "1.62 (1.00-2.62)",
+    "p_between": "0.050",
+    "patients": "1.21 (1.12-1.32)",
+    "p_pat": "<.001"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "974",
+    "ev": "21",
+    "within": "1.09 (0.89-1.34)",
+    "p_within": "0.302",
+    "between": "0.96 (0.50-1.84)",
+    "p_between": "0.823",
+    "patients": "1.07 (0.92-1.24)",
+    "p_pat": "0.397"
+   },
+   "Beademing >24 uur": {
+    "n": "978",
+    "ev": "106",
+    "within": "1.16 (1.02-1.32)",
+    "p_within": "0.032",
+    "between": "0.73 (0.32-1.65)",
+    "p_between": "0.293",
+    "patients": "1.08 (1.01-1.16)",
+    "p_pat": "0.030"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "291",
+    "ev": "32",
+    "within": "1.11 (0.99-1.25)",
+    "p_within": "0.075",
+    "between": "0.61 (0.32-1.18)",
+    "p_between": "0.103",
+    "patients": "0.92 (0.77-1.10)",
+    "p_pat": "0.353"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "933",
+    "ev": "NA",
+    "within": "1.08 (1.06-1.10)",
+    "p_within": "<.001",
+    "between": "0.99 (0.88-1.11)",
+    "p_between": "0.690",
+    "patients": "1.06 (1.05-1.08)",
+    "p_pat": "<.001"
+   }
+  },
+  "Klemtijd, per 30 min": {
+   "Operatieve sterfte": {
+    "n": "1066",
+    "ev": "56",
+    "within": "1.15 (0.96-1.39)",
+    "p_within": "0.106",
+    "between": "0.99 (0.38-2.59)",
+    "p_between": "0.972",
+    "patients": "1.15 (1.01-1.31)",
+    "p_pat": "0.030"
+   },
+   "Ziekenhuissterfte": {
+    "n": "1068",
+    "ev": "50",
+    "within": "1.18 (0.95-1.46)",
+    "p_within": "0.110",
+    "between": "0.85 (0.30-2.42)",
+    "p_between": "0.685",
+    "patients": "1.16 (1.02-1.33)",
+    "p_pat": "0.026"
+   },
+   "30-dagensterfte": {
+    "n": "1066",
+    "ev": "51",
+    "within": "1.17 (0.99-1.39)",
+    "p_within": "0.062",
+    "between": "1.01 (0.40-2.51)",
+    "p_between": "0.984",
+    "patients": "1.17 (1.03-1.34)",
+    "p_pat": "0.018"
+   },
+   "Eenjaarssterfte": {
+    "n": "919",
+    "ev": "89",
+    "within": "1.20 (1.02-1.39)",
+    "p_within": "0.029",
+    "between": "1.23 (0.42-3.56)",
+    "p_between": "0.625",
+    "patients": "1.20 (1.07-1.34)",
+    "p_pat": "0.001"
+   },
+   "Beroerte met restverschijnselen": {
+    "n": "1066",
+    "ev": "52",
+    "within": "1.13 (0.94-1.37)",
+    "p_within": "0.168",
+    "between": "0.88 (0.27-2.79)",
+    "p_between": "0.766",
+    "patients": "1.13 (0.98-1.31)",
+    "p_pat": "0.095"
+   },
+   "Beroerte, alle": {
+    "n": "1066",
+    "ev": "72",
+    "within": "1.15 (1.04-1.28)",
+    "p_within": "0.014",
+    "between": "0.91 (0.33-2.47)",
+    "p_between": "0.796",
+    "patients": "1.15 (1.01-1.30)",
+    "p_pat": "0.028"
+   },
+   "Nierfalen": {
+    "n": "1066",
+    "ev": "53",
+    "within": "1.19 (1.01-1.39)",
+    "p_within": "0.041",
+    "between": "1.09 (0.33-3.62)",
+    "p_between": "0.862",
+    "patients": "1.14 (1.01-1.29)",
+    "p_pat": "0.041"
+   },
+   "Gastro-intestinale complicatie": {
+    "n": "1061",
+    "ev": "22",
+    "within": "1.09 (0.85-1.39)",
+    "p_within": "0.439",
+    "between": "1.06 (0.45-2.51)",
+    "p_between": "0.855",
+    "patients": "1.08 (0.88-1.33)",
+    "p_pat": "0.463"
+   },
+   "Beademing >24 uur": {
+    "n": "1065",
+    "ev": "106",
+    "within": "1.10 (0.94-1.29)",
+    "p_within": "0.183",
+    "between": "0.48 (0.16-1.45)",
+    "p_between": "0.134",
+    "patients": "1.02 (0.92-1.13)",
+    "p_pat": "0.708"
+   },
+   "Delier (operaties vanaf 2022)": {
+    "n": "284",
+    "ev": "31",
+    "within": "1.03 (0.84-1.26)",
+    "p_within": "0.714",
+    "between": "0.60 (0.33-1.11)",
+    "p_between": "0.079",
+    "patients": "0.93 (0.75-1.16)",
+    "p_pat": "0.537"
+   },
+   "Opnameduur (ratio; levend ontslagen)": {
+    "n": "1011",
+    "ev": "NA",
+    "within": "1.08 (1.03-1.13)",
+    "p_within": "0.006",
+    "between": "0.90 (0.77-1.05)",
+    "p_between": "0.134",
+    "patients": "1.06 (1.04-1.08)",
+    "p_pat": "<.001"
+   }
+  }
+ }
+}
