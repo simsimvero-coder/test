@@ -22,7 +22,8 @@
 # percentile of the exposure.
 # Outcomes: operative, in-hospital, 30-day and one-year mortality (one-year: operations to
 # CONFIG$d1y_last_year), stroke with deficit, renal failure, gastrointestinal complication,
-# ventilation >24 h; re-exploration for bleeding/tamponade if the registry variable is in the
+# ventilation >24 h; re-intervention for bleeding/tamponade (any approach, puncture included)
+# if the registry variable is in the
 # data (checked at the start). Models only with >= 20 events. Complete case.
 # Output: results/complete_case/paper3_arrest_adjusted/
 # =============================================================================
@@ -61,8 +62,7 @@ if (!length(rc) && length(grep("^reinterv_30d$", raw_names, ignore.case = TRUE))
 if (length(rc)) {
   v <- suppressWarnings(as.numeric(as.character(d0[[rc]]))); v[v %in% -1] <- NA
   d0[, rethor := fifelse(is.na(v), NA_integer_, as.integer(v == 10))]
-  bc <- grep("^reinterv_benadering$", names(d0), ignore.case = TRUE, value = TRUE)
-  if (length(bc)) { b <- suppressWarnings(as.numeric(as.character(d0[[bc]]))); d0[rethor == 1 & b %in% 50, rethor := 0L] }
+  # all approaches count, percutaneous puncture included (bleeding is bleeding)
   HAS_RE <- TRUE
 }
 
@@ -77,7 +77,7 @@ d0[, `:=`(cold2 = -temp_min / 2, deep = fifelse(is.na(temp_min), NA_integer_, as
 OUTS <- c(opmort = "Operatieve sterfte", dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte",
           stroke_def = "Beroerte met restverschijnselen", renal = "Nierfalen", gi = "Gastro-intestinale complicatie")
 if ("vent24" %in% names(d0)) OUTS <- c(OUTS, vent24 = "Beademing >24 uur")
-if (HAS_RE) OUTS <- c(OUTS, rethor = "Rethoracotomie voor bloeding/tamponade")
+if (HAS_RE) OUTS <- c(OUTS, rethor = "Reinterventie voor bloeding/tamponade")
 CURVE_OUTS <- intersect(c("d30", "d1y", "renal", "rethor"), names(OUTS))
 end_of <- function(v) if (v == "d1y") min(CONFIG$d1y_last_year, P1) else P1
 COV <- covar_terms(COVARS_M1, specs)
@@ -159,7 +159,7 @@ for (P0 in PERIODS) for (g in group_labels("D1")) {
     }
   }
   if (HAS_RE) { y <- base[!is.na(rethor)]
-    NN[[length(NN) + 1]] <- data.table(Periode = per, Groep = g, `Rethoracotomie voor bloeding/tamponade` = sprintf("%d/%d (%.1f)", sum(y$rethor == 1), nrow(y), 100 * mean(y$rethor == 1)),
+    NN[[length(NN) + 1]] <- data.table(Periode = per, Groep = g, `Reinterventie voor bloeding/tamponade` = sprintf("%d/%d (%.1f)", sum(y$rethor == 1), nrow(y), 100 * mean(y$rethor == 1)),
       `Bij <=20 C` = y[deep == 1, sprintf("%d/%d (%.1f)", sum(rethor == 1), .N, 100 * mean(rethor == 1))],
       `Bij >20 C` = y[deep == 0, sprintf("%d/%d (%.1f)", sum(rethor == 1), .N, 100 * mean(rethor == 1))]) }
 }
@@ -169,7 +169,7 @@ write_out(RS, SUB, "3_splines"); if (nrow(CU)) write_out(CU, SUB, "4_curven"); i
 pr <- function(x) capture.output(print(x, nrows = 1000, row.names = FALSE, justify = "left"))
 out <- c(sprintf("ARTIKEL 3: TEMPERATUUR GECORRIGEERD VOOR STILSTAND, EN DUUR GECORRIGEERD VOOR TEMPERATUUR (D1, geisoleerde boogoperaties) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
   "0. REINTERVENTIE-/RETHORACOTOMIEKOLOMMEN IN DE DATA", pr(CHK), "")
-if (nrow(NN)) out <- c(out, "0b. RETHORACOTOMIE VOOR BLOEDING/TAMPONADE (reinterv_30d = 10, percutaan uitgezonderd), RUW", pr(NN), "")
+if (nrow(NN)) out <- c(out, "0b. REINTERVENTIE VOOR BLOEDING/TAMPONADE (reinterv_30d = 10, elke benadering, ook punctie), RUW", pr(NN), "")
 for (P0 in PERIODS) { per <- sprintf("%d-%d", P0, P1); lab <- if (P0 == PERIODS[1]) "HOOFDANALYSE" else "SENSITIVITEITSANALYSE"
   out <- c(out, sprintf("######## %s %s ########", lab, per), "",
     "1. NADIRTEMPERATUUR, OR (95% BI), BINNEN CENTRUM", pr(RT[Periode == per, !"Periode"]), "",
