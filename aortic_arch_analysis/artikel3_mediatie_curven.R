@@ -71,7 +71,7 @@ if ("rethor" %in% names(d0)) OUTS <- c(OUTS, rethor = "Reinterventie bloeding/ta
 COVS <- c("age10", "female", "logit_es2", "redo")
 D1Y_LAST <- CONFIG$d1y_last_year; P1 <- max(CONFIG$study_years); P0S <- c(min(CONFIG$study_years), 2018L)
 DO_MED <- TRUE
-# Delirium mode (set by artikel3_delier.R through options(a3.delier = TRUE)): delirium is recorded only from
+# Delirium mode (set by artikel3_delier_samenvatting.R through options(a3.delier = TRUE)): delirium is recorded only from
 # handbook v22.2.0 (operations from July 2022); analysed for operations 2022-2024, records without a value excluded.
 if (isTRUE(getOption("a3.delier"))) {
   if (!"delirium" %in% names(d0)) stop("artikel3_delier: variable 'delirium' (delier) not in the data. Nothing was written.")

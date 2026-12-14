@@ -1,6 +1,6 @@
 # =============================================================================
 # artikel3_samenvatting_curven.R  (standalone; run AFTER artikel3_mediatie_curven.R and/or
-# artikel3_delier.R)   Paper 3.
+# artikel3_delier_samenvatting.R)   Paper 3.
 # Compact, complete check of the stored output; fits NO models. Reads the overview text and the CSV
 # files in results/complete_case/paper3_mediation_curves/ and, if present, paper3_delier/.
 # MAIN = centre fixed effect + CR2. Per population and outcome:
@@ -122,4 +122,4 @@ summarise_run <- function(R) {
   invisible(f_out)
 }
 done <- Filter(Negate(is.null), suppressWarnings(lapply(RUNS, summarise_run)))
-if (!length(done)) stop("Geen uitvoer gevonden: eerst artikel3_mediatie_curven.R en/of artikel3_delier.R draaien.")
+if (!length(done)) stop("Geen uitvoer gevonden: eerst artikel3_mediatie_curven.R en/of artikel3_delier_samenvatting.R draaien.")
