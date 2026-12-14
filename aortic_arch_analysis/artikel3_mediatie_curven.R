@@ -102,7 +102,10 @@ pairs_all <- function(v, x, fac) {
       res[[length(res) + 1]] <- data.table(Vergelijking = paste(a, "vs", b), `A: events/n` = sprintf("%d/%d", ea, na), `B: events/n` = sprintf("%d/%d", eb, nb),
                                            Analyse = k$lab, `OR (95% BI)` = r[1], p = r[2]) } }
   out <- rbindlist(res); if (!nrow(out)) return(NULL)
-  dcast(out, Vergelijking + `A: events/n` + `B: events/n` ~ Analyse, value.var = c("OR (95% BI)", "p"))[, c(1:3, 4, 8, 5, 9, 6, 10, 7, 11), with = FALSE] }
+  w <- dcast(out, Vergelijking + `A: events/n` + `B: events/n` ~ Analyse, value.var = c("OR (95% BI)", "p"))
+  ord <- c("Naief", "CR2", "Centrum vast", "Centrum vast + CR2 (HOOFD)")
+  cols <- c("Vergelijking", "A: events/n", "B: events/n", unlist(lapply(ord, function(o) paste0(c("OR (95% BI)_", "p_"), o))))
+  w[, intersect(cols, names(w)), with = FALSE] }
 
 # ---- B. standardised curves -------------------------------------------------------------------------
 std_curve <- function(m, V, x, grid, setx) {
@@ -139,29 +142,29 @@ curves <- function(v, x, var, adj, grid, ref) {
 plot_or <- function(OL, PL, REF, file, xlab, title) {
   if (!length(OL)) return(invisible(NULL))
   n <- length(OL); nc <- min(4, n); nr <- ceiling(n / nc)
-  png(file, width = 560 * nc, height = 470 * nr, res = 110); op <- par(mfrow = c(nr, nc), mar = c(4.4, 4.6, 2.6, 1), family = "sans")
+  png(file, width = 560 * nc, height = 470 * nr, res = 110); op <- par(mfrow = c(nr, nc), mar = c(4.4, 4.6, 2.6, 1), oma = c(0, 0, 2.2, 0), family = "sans")
   for (nm in names(OL)) { d <- OL[[nm]]; a <- d[Analyse == "Centrum vast + CR2 (HOOFD)"]; u <- d[Analyse == "Ongecorrigeerd (CR2)"]; if (!nrow(a)) next
     yl <- range(c(a$lo, a$hi, u$lo, u$hi, 0.5, 2), na.rm = TRUE); yl <- c(max(yl[1], 0.1), min(yl[2], 10))
     plot(a$x, a$OR, log = "y", type = "n", ylim = yl, xlab = xlab, ylab = "Odds ratio", main = nm, cex.main = .95, las = 1, bty = "o")
-    if (nrow(u)) polygon(c(u$x, rev(u$x)), c(pmax(u$lo, yl[1]), rev(pmin(u$hi, yl[2]))), col = adjustcolor("#8FCDB4", .45), border = NA)
+    if (nrow(u)) polygon(c(u$x, rev(u$x)), c(pmax(u$lo, yl[1]), rev(pmin(u$hi, yl[2]))), col = adjustcolor("#9AA6AA", .35), border = NA)
     polygon(c(a$x, rev(a$x)), c(pmax(a$lo, yl[1]), rev(pmin(a$hi, yl[2]))), col = adjustcolor("#0A7353", .25), border = NA)
-    abline(h = 1, lty = 2, col = "#1F2A2E"); if (nrow(u)) lines(u$x, u$OR, col = "#5C9E86", lwd = 2.2); lines(a$x, a$OR, col = "#0A7353", lwd = 2.6)
+    abline(h = 1, lty = 2, col = "#1F2A2E"); if (nrow(u)) lines(u$x, u$OR, col = "#5C6B70", lwd = 2.2); lines(a$x, a$OR, col = "#0A7353", lwd = 2.6)
     p <- PL[[nm]]; pu <- p[Analyse == "Ongecorrigeerd (CR2)"]; pa <- p[Analyse == "Centrum vast + CR2 (HOOFD)"]
     if (nrow(pu) && nrow(pa)) legend("topright", bty = "n", cex = .72, legend = c(sprintf("p verband: ongecorr. %s, gecorr. %s", pu$`p verband`, pa$`p verband`),
       sprintf("p niet-lineair: ongecorr. %s, gecorr. %s", pu$`p niet-lineair`, pa$`p niet-lineair`), sprintf("referentie: %s", REF[[nm]])))
-    legend("bottomleft", bty = "n", cex = .75, lwd = c(2.2, 2.6), col = c("#5C9E86", "#0A7353"), legend = c("Ongecorrigeerd", "Gecorrigeerd (centrum vast + CR2)")) }
-  mtext(title, outer = TRUE, line = -1.3, cex = .9); par(op); dev.off(); invisible(NULL) }
+    legend("bottomleft", bty = "n", cex = .75, lwd = c(2.2, 2.6), col = c("#5C6B70", "#0A7353"), legend = c("Ongecorrigeerd", "Gecorrigeerd (centrum vast + CR2)")) }
+  mtext(title, outer = TRUE, line = .6, cex = .9); par(op); dev.off(); invisible(NULL) }
 plot_curves <- function(CL, file, xlab, title) {
   if (!length(CL)) return(invisible(NULL))
   n <- length(CL); nc <- min(4, n); nr <- ceiling(n / nc)
-  png(file, width = 520 * nc, height = 430 * nr, res = 110); op <- par(mfrow = c(nr, nc), mar = c(4.2, 4.2, 2.6, 1), family = "sans")
+  png(file, width = 520 * nc, height = 430 * nr, res = 110); op <- par(mfrow = c(nr, nc), mar = c(4.2, 4.2, 2.6, 1), oma = c(0, 0, 2.2, 0), family = "sans")
   for (nm in names(CL)) { d <- CL[[nm]]; h <- d[Analyse == "Centrum vast + CR2 (HOOFD)"]; u <- d[Analyse == "Naief"]; z <- d[Analyse == "Ongecorrigeerd (naief)"]
     if (!nrow(h)) next
     yl <- c(0, max(c(h$hi, u$risk, z$risk), na.rm = TRUE) * 1.05)
     plot(h$x, h$risk, type = "n", ylim = yl, xlab = xlab, ylab = "Gestandaardiseerd risico (%)", main = nm, cex.main = .95, las = 1, bty = "l")
     polygon(c(h$x, rev(h$x)), c(h$lo, rev(h$hi)), col = "#CFE9DC", border = NA)
     lines(h$x, h$risk, col = "#0A7353", lwd = 2.5); lines(u$x, u$risk, col = "#5C6B70", lwd = 1.5, lty = 2); lines(z$x, z$risk, col = "#8FCDB4", lwd = 1.5, lty = 3) }
-  mtext(title, outer = TRUE, line = -1.3, cex = .9)
+  mtext(title, outer = TRUE, line = .6, cex = .9)
   par(op); dev.off()
   invisible(NULL) }
 
