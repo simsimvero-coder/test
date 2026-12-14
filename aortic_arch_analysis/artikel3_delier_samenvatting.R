@@ -293,6 +293,10 @@ FIXED <- c("Stilstand, diep (<=20 C) vs Geen stilstand, >20 C", "Stilstand, diep
 f2 <- function(v) sprintf("%.2f", as.numeric(v)); f1 <- function(v) sprintf("%.1f", as.numeric(v))
 
 summarise_run <- function(R) {
+  # Delirium (few events per centre): MAIN = centre fixed effect (model-based SE); CR2 shown alongside.
+  dl <- identical(R$sub, "paper3_delier")
+  MAIN <- if (dl) "Centrum vast" else MAIN; ALT <- if (dl) "Centrum vast + CR2 (HOOFD)" else CV
+  ML <- if (dl) "HOOFD (centrum vast)" else "HOOFD"; AL <- if (dl) "CR2" else "CV"
   D <- res_path(R$sub); f_in <- file.path(D, R$ov)
   if (!file.exists(f_in)) return(NULL)
   L <- readLines(f_in, warn = FALSE)
@@ -324,20 +328,21 @@ summarise_run <- function(R) {
     s <- seg[i[1]:(if (length(j)) j[1] - 1 else length(seg))]
     g <- function(lab) { k <- grep(paste0("^ ", esc(lab), " "), s); if (!length(k)) return("- / -")
       v <- strsplit(trimws(sub(paste0("^ ", esc(lab)), "", s[k[1]])), "\\s+")[[1]]; paste(v[1], "/", v[2]) }
-    sprintf("ongecorrigeerd %s | HOOFD %s", g(UNADJ), g(MAIN))
+    sprintf("ongecorrigeerd %s | %s %s | %s %s", g(UNADJ), ML, g(MAIN), AL, g(ALT))
   }
   pairs <- function(stem, nm) {
     P <- rd(stem); if (is.null(P)) return(character())
-    pm <- pnum(P[[paste0("p_", MAIN)]]); pc <- pnum(P[[paste0("p_", CV)]])
+    pm <- pnum(P[[paste0("p_", MAIN)]]); pc <- pnum(P[[paste0("p_", ALT)]])
     k <- which((!is.na(pm) & pm < 0.10) | P$Vergelijking %in% FIXED | (!is.na(pc) & pc < 0.05))
     if (!length(k)) return(sprintf("   %s: geen paar met p<0.10", nm))
-    c(sprintf("   %s (HOOFD OR, p; CV p):", nm),
-      sprintf("     %s%s  %s vs %s  %s, p=%s; CV p=%s", ifelse(P$Vergelijking[k] %in% FIXED, "* ", "  "), abbr(P$Vergelijking[k]),
-              P$`A: events/n`[k], P$`B: events/n`[k], P[[paste0("OR (95% BI)_", MAIN)]][k], P[[paste0("p_", MAIN)]][k],
-              paste0(P[[paste0("p_", CV)]][k], ifelse(!is.na(pc[k]) & pc[k] < 0.05 & (is.na(pm[k]) | pm[k] >= 0.05), " [CV]", ""))))
+    c(sprintf("   %s (%s OR, p; %s p):", nm, ML, AL),
+      sprintf("     %s%s  %s vs %s  %s, p=%s; %s p=%s", ifelse(P$Vergelijking[k] %in% FIXED, "* ", "  "), abbr(P$Vergelijking[k]),
+              P$`A: events/n`[k], P$`B: events/n`[k], P[[paste0("OR (95% BI)_", MAIN)]][k], P[[paste0("p_", MAIN)]][k], AL,
+              paste0(P[[paste0("p_", ALT)]][k], ifelse(!is.na(pc[k]) & pc[k] < 0.05 & (is.na(pm[k]) | pm[k] >= 0.05), paste0(" [", AL, "]"), ""))))
   }
   out <- c(sprintf("ARTIKEL 3: CONTROLE-SAMENVATTING (%s) - %s", R$sub, format(Sys.time(), "%Y-%m-%d %H:%M")),
-           "HOOFD = centrum vast + CR2. S = stilstand, GS = geen stilstand; diep <=20, matig 20.1-28, mild >28 C. * = vaste rij. [CV] = alleen centrum vast p<0.05.",
+           if (dl) "HOOFD = centrum vast (modelgebaseerde SE; CR2 onbetrouwbaar bij weinig events per centrum); CR2 = centrum vast + CR2 ter vergelijking. [CR2] = alleen CR2 p<0.05." else "HOOFD = centrum vast + CR2. [CV] = alleen centrum vast p<0.05.",
+           "S = stilstand, GS = geen stilstand; diep <=20, matig 20.1-28, mild >28 C. * = vaste rij.",
            "Risico in %; OR (95% BI). 'BI sluit 1 uit' volgens de afgeronde grenzen.", "")
   H <- grep("^#{10,} ", L); E <- grep("^==== ", L)
   for (h in seq_along(H)) {
@@ -366,7 +371,7 @@ summarise_run <- function(R) {
       if (length(ci)) { cs <- seg[ci:length(seg)]
         grp <- trimws(grep("^ (<=30|31-60|>60) min", cs, value = TRUE))
         out <- c(out, paste0("   C: ", paste(gsub("\\s+", " ", grp), collapse = " | "), " | ", grep("^p \\(chi2\\)", cs, value = TRUE)[1]),
-                 paste0("   C HOOFD (31-60 en >60 vs <=30): ", gsub("\\s{2,}", " ", trimws(sub(paste0("^ ", esc(MAIN)), "", grep(paste0("^ ", esc(MAIN)), cs, value = TRUE)[1])))))
+                 paste0("   C ", ML, " (31-60 en >60 vs <=30): ", gsub("\\s{2,}", " ", trimws(sub(paste0("^ ", esc(MAIN)), "", grep(paste0("^ ", esc(MAIN)), cs, value = TRUE)[1])))))
       }
     }
     m <- rd(paste0("mediatie_", tag))
