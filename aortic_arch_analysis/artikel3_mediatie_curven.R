@@ -1,0 +1,274 @@
+# =============================================================================
+# artikel3_mediatie_curven.R  (standalone; run after run_all.R)   Paper 3.
+# Perfusion strategy and outcome after open aortic arch surgery, groups D1 (acute, non-acute).
+# Populations: (1) without concomitant CABG or mitral, tricuspid or pulmonary valve surgery
+# (MAIN) and (2) all arch operations; periods 2013-2024 (MAIN) and 2018-2024.
+# Every estimate four ways: naive | CR2 | centre fixed effect | centre fixed effect + CR2 (MAIN).
+# Adjustment: age (per 10 y), sex, logit EuroSCORE II, previous cardiac surgery.
+#
+# A  Strategy contrasts, ALL pairs, for two classifications:
+#    S6: arrest yes/no x nadir category (deep <=20, moderate 20.1-28, mild >28 C);
+#    S5: arrest + deep / moderate / mild, no arrest <=20 C, no arrest >20 C.
+#    (includes no arrest >28 C vs arrest <=20 C, and arrest <=20 C vs no arrest >20 C).
+# B  Curves: standardised risk at EVERY degree of nadir temperature (all patients, adjusted for
+#    arrest yes/no) and EVERY minute of circulatory arrest (arrest patients, adjusted for
+#    nadir temperature); restricted cubic spline (4 knots, 5/35/65/95th percentile); grid within
+#    the 2.5th-97.5th (temperature) or 5th-95th percentile (duration); 95% CI by the delta method
+#    with model-based or CR2 covariance; also the unadjusted curve. In addition, as Seese et al.
+#    (JTCVS 2023): odds ratio versus 24 C (temperature) or 30 min (duration), unadjusted (CR2) and
+#    adjusted (centre fixed effect + CR2), log scale, with p for association and non-linearity. Tables (every degree,
+#    every minute) as CSV, every 5 minutes in the overview; figures as PNG.
+# C  As Murana et al., JTCVS Open 2025: arrest duration <=30, 31-60, >60 min (arrest patients):
+#    outcome rates with chi-square p, duration medians, and adjusted OR versus <=30 min.
+# D  Mediation (g-computation, natural direct and indirect effect, risk difference) of deep
+#    hypothermia (<=20 C vs warmer; arrest yes/no and covariates in all models) on in-hospital,
+#    30-day and one-year mortality through (1) arrest duration, (2) renal failure, (3)
+#    re-intervention for bleeding/tamponade; exposure-mediator interaction allowed. Intervals:
+#    bootstrap of patients (naive) and of centres (cluster), without and with centre fixed effect.
+# Outcomes A-C: in-hospital, 30-day, one-year mortality (one-year: operations to
+# CONFIG$d1y_last_year), renal failure, stroke with deficit, GI complication, ventilation >24 h,
+# re-intervention for bleeding/tamponade (reinterv_30d = 10, any approach) if present.
+# Models only with >= 10 events. Exploratory. Complete case.
+# Output: results/complete_case/paper3_mediation_curves/
+# =============================================================================
+if (!file.exists(file.path("R", "00_config.R"))) {
+  .of <- NULL; for (.i in rev(seq_len(sys.nframe()))) { .o <- sys.frame(.i)$ofile; if (!is.null(.o)) { .of <- .o; break } }
+  if (!is.null(.of) && file.exists(file.path(dirname(.of), "R", "00_config.R"))) setwd(dirname(.of)) else setwd(dirname(file.choose()))
+}
+source("R/00_config.R"); source("R/functions.R")
+suppressMessages(library(data.table))
+SUB <- "paper3_mediation_curves"; options(width = 250); set.seed(CONFIG$seed)
+NBOOT <- 200; MIN_EV <- 10
+log_msg("Start artikel3_mediatie_curven")
+d0 <- copy(analysis_datasets()[[1]])
+need <- c("year", "centrum", "conc_cabg", "mklepchir", "tklepchir", "pklepchir", "temp_min", "circ_arrest_b", "ca_min",
+          "age", "female", "logit_es2", "prior_cs", "dzh", "d30", "d1y", "renal", "stroke_def", "gi")
+miss <- setdiff(need, names(d0))
+if (length(miss)) stop("artikel3_mediatie_curven: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written.")
+is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
+d0[, `:=`(grp = group_of(d0, "D1"), iso = !(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir)))]
+d0 <- d0[!is.na(grp)]
+d0[, `:=`(cold2 = -temp_min / 2, deep = fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min <= 20)), arrest = as.integer(circ_arrest_b),
+          age10 = age / 10, female = as.integer(female), redo = as.integer(prior_cs), centrum = factor(as.character(centrum)))]
+d0[, `:=`(cadur = fifelse(arrest %in% 1 & ca_min > 0, as.numeric(ca_min), NA_real_))]
+d0[, cadur0 := fifelse(arrest %in% 0, 0, cadur)]
+d0[, tcat := fcase(temp_min <= 20, "diep (<=20 C)", temp_min > 20 & temp_min <= 28, "matig (20.1-28 C)", temp_min > 28, "mild (>28 C)")]
+d0[, S6 := factor(fifelse(is.na(arrest) | is.na(tcat), NA_character_, paste0(fifelse(arrest == 1, "Stilstand, ", "Geen stilstand, "), tcat)),
+                  c("Stilstand, matig (20.1-28 C)", "Stilstand, diep (<=20 C)", "Stilstand, mild (>28 C)",
+                    "Geen stilstand, diep (<=20 C)", "Geen stilstand, matig (20.1-28 C)", "Geen stilstand, mild (>28 C)"))]
+d0[, S5 := factor(fcase(arrest %in% 1 & !is.na(tcat), paste0("Stilstand, ", tcat),
+                        arrest %in% 0 & temp_min <= 20, "Geen stilstand, <=20 C", arrest %in% 0 & temp_min > 20, "Geen stilstand, >20 C"),
+                  c("Stilstand, matig (20.1-28 C)", "Stilstand, diep (<=20 C)", "Stilstand, mild (>28 C)", "Geen stilstand, <=20 C", "Geen stilstand, >20 C"))]
+d0[, durgrp := factor(fcase(cadur <= 30, "<=30 min", cadur > 30 & cadur <= 60, "31-60 min", cadur > 60, ">60 min"), c("<=30 min", "31-60 min", ">60 min"))]
+rc <- grep("^reinterv_30d$", names(d0), ignore.case = TRUE, value = TRUE)
+if (length(rc)) { v <- suppressWarnings(as.numeric(as.character(d0[[rc]]))); v[v %in% -1] <- NA; d0[, rethor := fifelse(is.na(v), NA_integer_, as.integer(v == 10))] }
+OUTS <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", renal = "Nierfalen",
+          stroke_def = "Beroerte met restverschijnselen", gi = "Gastro-intestinale complicatie")
+if ("vent24" %in% names(d0)) OUTS <- c(OUTS, vent24 = "Beademing >24 uur")
+if ("rethor" %in% names(d0)) OUTS <- c(OUTS, rethor = "Reinterventie bloeding/tamponade")
+COVS <- c("age10", "female", "logit_es2", "redo")
+D1Y_LAST <- CONFIG$d1y_last_year; P1 <- max(CONFIG$study_years); P0S <- c(min(CONFIG$study_years), 2018L)
+
+# ---- helpers --------------------------------------------------------------------------------------
+fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
+fmt <- function(b, lo, hi) ifelse(is.na(b), "-", ifelse(abs(b) > 8 | (hi - lo) > 12, "niet schatbaar", sprintf("%.2f (%.2f-%.2f)", exp(b), exp(lo), exp(hi))))
+pr <- function(x) capture.output(print(x, nrows = 5000, row.names = FALSE, justify = "left"))
+fitg <- function(y, terms, x, fe) suppressWarnings(glm(as.formula(paste(y, "~", paste(c(terms, if (fe) "centrum"), collapse = " + "))), binomial, x))
+vc <- function(m, x, cr2) { b <- coef(m); ok <- names(b)[!is.na(b)]
+  V <- if (cr2) tryCatch(as.matrix(clubSandwich::vcovCR(m, cluster = x$centrum, type = "CR2")), error = function(e) NULL) else vcov(m)
+  if (is.null(V)) NULL else V[ok, ok] }
+lincomb <- function(m, V, w, df) { b <- coef(m); ok <- names(b)[!is.na(b)]; w <- w[ok]; w[is.na(w)] <- 0
+  e <- sum(w * b[ok]); se <- sqrt(max(as.numeric(t(w) %*% V %*% w), 0)); q <- if (is.null(df)) 1.96 else qt(.975, df)
+  c(fmt(e, e - q * se, e + q * se), fp(2 * (if (is.null(df)) pnorm(-abs(e / se)) else pt(-abs(e / se), df)))) }
+odat <- function(x, v) { x <- x[!is.na(get(v))]; if (v == "d1y") x <- x[year <= D1Y_LAST]; x[, centrum := droplevels(centrum)]; x }
+rcs_basis <- function(x, knots) { k <- length(knots); nrm <- (knots[k] - knots[1])^2
+  b <- sapply(seq_len(k - 2), function(j) (pmax(x - knots[j], 0)^3 - pmax(x - knots[k - 1], 0)^3 * (knots[k] - knots[j]) / (knots[k] - knots[k - 1]) +
+         pmax(x - knots[k], 0)^3 * (knots[k - 1] - knots[j]) / (knots[k] - knots[k - 1])) / nrm)
+  m <- cbind(x, matrix(b, ncol = k - 2)); colnames(m) <- paste0("sp", seq_len(ncol(m))); m }
+FOUR <- list(list(lab = "Naief", fe = FALSE, cr2 = FALSE), list(lab = "CR2", fe = FALSE, cr2 = TRUE),
+             list(lab = "Centrum vast", fe = TRUE, cr2 = FALSE), list(lab = "Centrum vast + CR2 (HOOFD)", fe = TRUE, cr2 = TRUE))
+
+# ---- A. all pairwise strategy contrasts -------------------------------------------------------------
+pairs_all <- function(v, x, fac) {
+  lev <- levels(droplevels(x[[fac]])); if (length(lev) < 2) return(NULL)
+  cmb <- combn(lev, 2); res <- list()
+  for (k in FOUR) {
+    m <- fitg(v, c(fac, COVS), x, k$fe); V <- vc(m, x, k$cr2); if (is.null(V)) next
+    df <- if (k$cr2) nlevels(x$centrum) - 1 else NULL
+    for (j in seq_len(ncol(cmb))) { a <- cmb[1, j]; b <- cmb[2, j]
+      w <- setNames(numeric(0), character(0)); if (a != lev[1]) w[paste0(fac, a)] <- 1; if (b != lev[1]) w[paste0(fac, b)] <- -1
+      na <- sum(x[[fac]] == a); nb <- sum(x[[fac]] == b); ea <- sum(x[[fac]] == a & x[[v]] == 1); eb <- sum(x[[fac]] == b & x[[v]] == 1)
+      r <- if (ea == 0 || eb == 0) c("niet schatbaar", "-") else lincomb(m, V, w, df)
+      res[[length(res) + 1]] <- data.table(Vergelijking = paste(a, "vs", b), `A: events/n` = sprintf("%d/%d", ea, na), `B: events/n` = sprintf("%d/%d", eb, nb),
+                                           Analyse = k$lab, `OR (95% BI)` = r[1], p = r[2]) } }
+  out <- rbindlist(res); if (!nrow(out)) return(NULL)
+  dcast(out, Vergelijking + `A: events/n` + `B: events/n` ~ Analyse, value.var = c("OR (95% BI)", "p"))[, c(1:3, 4, 8, 5, 9, 6, 10, 7, 11), with = FALSE] }
+
+# ---- B. standardised curves -------------------------------------------------------------------------
+std_curve <- function(m, V, x, grid, setx) {
+  b <- coef(m); ok <- names(b)[!is.na(b)]; b <- b[ok]
+  rbindlist(lapply(grid, function(g) { xx <- setx(copy(x), g)
+    X <- model.matrix(delete.response(terms(m)), model.frame(delete.response(terms(m)), xx, xlev = m$xlevels))[, ok, drop = FALSE]
+    pr <- as.numeric(plogis(X %*% b)); est <- mean(pr); gr <- colMeans(pr * (1 - pr) * X)
+    se <- sqrt(max(as.numeric(t(gr) %*% V %*% gr), 0)) / (est * (1 - est))
+    data.table(x = g, risk = 100 * est, lo = 100 * plogis(qlogis(est) - 1.96 * se), hi = 100 * plogis(qlogis(est) + 1.96 * se)) })) }
+or_curve <- function(m, V, kn, grid, ref, sp) {
+  b <- coef(m)[sp]; Vs <- V[sp, sp]; Sr <- rcs_basis(ref, kn)[1, ]
+  rbindlist(lapply(grid, function(g) { d <- rcs_basis(g, kn)[1, ] - Sr; e <- sum(d * b); se <- sqrt(max(as.numeric(t(d) %*% Vs %*% d), 0))
+    data.table(x = g, OR = exp(e), lo = exp(e - 1.96 * se), hi = exp(e + 1.96 * se)) })) }
+curves <- function(v, x, var, adj, grid, ref) {
+  kn <- quantile(x[[var]], c(.05, .35, .65, .95)); if (uniqueN(kn) < 4) return(NULL)
+  S <- rcs_basis(x[[var]], kn); x <- cbind(copy(x), S); sp <- colnames(S)
+  setx <- function(xx, g) { S2 <- rcs_basis(rep(g, nrow(xx)), kn); for (j in seq_along(sp)) set(xx, j = sp[j], value = S2[, j]); xx }
+  res <- list(); pv <- list()
+  m0 <- fitg(v, sp, x, FALSE); res[["Ongecorrigeerd"]] <- cbind(Analyse = "Ongecorrigeerd (naief)", std_curve(m0, vc(m0, x, FALSE), x, grid, setx))
+  ref <- grid[which.min(abs(grid - ref))]; orl <- list()
+  pw <- function(m, V) { b <- coef(m); idx <- sp[sp %in% names(b)[!is.na(b)]]; nl <- idx[-1]
+    c(tryCatch(as.numeric(pchisq(t(b[idx]) %*% solve(V[idx, idx]) %*% b[idx], length(idx), lower.tail = FALSE)), error = function(e) NA_real_),
+      tryCatch(as.numeric(pchisq(t(b[nl]) %*% solve(V[nl, nl, drop = FALSE]) %*% b[nl], length(nl), lower.tail = FALSE)), error = function(e) NA_real_)) }
+  V0c <- vc(m0, x, TRUE); if (!is.null(V0c)) { orl[["Ongecorrigeerd (CR2)"]] <- cbind(Analyse = "Ongecorrigeerd (CR2)", or_curve(m0, V0c, kn, grid, ref, sp)); p0 <- pw(m0, V0c)
+    pv[["Ongecorrigeerd (CR2)"]] <- data.table(Analyse = "Ongecorrigeerd (CR2)", `p verband` = fp(p0[1]), `p niet-lineair` = fp(p0[2])) }
+  for (k in FOUR) { m <- fitg(v, c(sp, adj, COVS), x, k$fe); V <- vc(m, x, k$cr2); if (is.null(V)) next
+    res[[k$lab]] <- cbind(Analyse = k$lab, std_curve(m, V, x, grid, setx)); orl[[k$lab]] <- cbind(Analyse = k$lab, or_curve(m, V, kn, grid, ref, sp))
+    b <- coef(m); idx <- sp[sp %in% names(b)[!is.na(b)]]
+    pa <- tryCatch(as.numeric(pchisq(t(b[idx]) %*% solve(V[idx, idx]) %*% b[idx], length(idx), lower.tail = FALSE)), error = function(e) NA_real_)
+    nl <- idx[-1]; pn <- tryCatch(as.numeric(pchisq(t(b[nl]) %*% solve(V[nl, nl, drop = FALSE]) %*% b[nl], length(nl), lower.tail = FALSE)), error = function(e) NA_real_)
+    pv[[k$lab]] <- data.table(Analyse = k$lab, `p verband` = fp(pa), `p niet-lineair` = fp(pn)) }
+  list(curve = rbindlist(res), p = rbindlist(pv), or = rbindlist(orl), ref = ref) }
+# figure as Seese et al. (JTCVS 2023): OR versus reference, unadjusted and adjusted, log scale, p for association/non-linearity
+plot_or <- function(OL, PL, REF, file, xlab, title) {
+  if (!length(OL)) return(invisible(NULL))
+  n <- length(OL); nc <- min(4, n); nr <- ceiling(n / nc)
+  png(file, width = 560 * nc, height = 470 * nr, res = 110); op <- par(mfrow = c(nr, nc), mar = c(4.4, 4.6, 2.6, 1), family = "sans")
+  for (nm in names(OL)) { d <- OL[[nm]]; a <- d[Analyse == "Centrum vast + CR2 (HOOFD)"]; u <- d[Analyse == "Ongecorrigeerd (CR2)"]; if (!nrow(a)) next
+    yl <- range(c(a$lo, a$hi, u$lo, u$hi, 0.5, 2), na.rm = TRUE); yl <- c(max(yl[1], 0.1), min(yl[2], 10))
+    plot(a$x, a$OR, log = "y", type = "n", ylim = yl, xlab = xlab, ylab = "Odds ratio", main = nm, cex.main = .95, las = 1, bty = "o")
+    if (nrow(u)) polygon(c(u$x, rev(u$x)), c(pmax(u$lo, yl[1]), rev(pmin(u$hi, yl[2]))), col = adjustcolor("#8FCDB4", .45), border = NA)
+    polygon(c(a$x, rev(a$x)), c(pmax(a$lo, yl[1]), rev(pmin(a$hi, yl[2]))), col = adjustcolor("#0A7353", .25), border = NA)
+    abline(h = 1, lty = 2, col = "#1F2A2E"); if (nrow(u)) lines(u$x, u$OR, col = "#5C9E86", lwd = 2.2); lines(a$x, a$OR, col = "#0A7353", lwd = 2.6)
+    p <- PL[[nm]]; pu <- p[Analyse == "Ongecorrigeerd (CR2)"]; pa <- p[Analyse == "Centrum vast + CR2 (HOOFD)"]
+    if (nrow(pu) && nrow(pa)) legend("topright", bty = "n", cex = .72, legend = c(sprintf("p verband: ongecorr. %s, gecorr. %s", pu$`p verband`, pa$`p verband`),
+      sprintf("p niet-lineair: ongecorr. %s, gecorr. %s", pu$`p niet-lineair`, pa$`p niet-lineair`), sprintf("referentie: %s", REF[[nm]])))
+    legend("bottomleft", bty = "n", cex = .75, lwd = c(2.2, 2.6), col = c("#5C9E86", "#0A7353"), legend = c("Ongecorrigeerd", "Gecorrigeerd (centrum vast + CR2)")) }
+  mtext(title, outer = TRUE, line = -1.3, cex = .9); par(op); dev.off(); invisible(NULL) }
+plot_curves <- function(CL, file, xlab, title) {
+  if (!length(CL)) return(invisible(NULL))
+  n <- length(CL); nc <- min(4, n); nr <- ceiling(n / nc)
+  png(file, width = 520 * nc, height = 430 * nr, res = 110); op <- par(mfrow = c(nr, nc), mar = c(4.2, 4.2, 2.6, 1), family = "sans")
+  for (nm in names(CL)) { d <- CL[[nm]]; h <- d[Analyse == "Centrum vast + CR2 (HOOFD)"]; u <- d[Analyse == "Naief"]; z <- d[Analyse == "Ongecorrigeerd (naief)"]
+    if (!nrow(h)) next
+    yl <- c(0, max(c(h$hi, u$risk, z$risk), na.rm = TRUE) * 1.05)
+    plot(h$x, h$risk, type = "n", ylim = yl, xlab = xlab, ylab = "Gestandaardiseerd risico (%)", main = nm, cex.main = .95, las = 1, bty = "l")
+    polygon(c(h$x, rev(h$x)), c(h$lo, rev(h$hi)), col = "#CFE9DC", border = NA)
+    lines(h$x, h$risk, col = "#0A7353", lwd = 2.5); lines(u$x, u$risk, col = "#5C6B70", lwd = 1.5, lty = 2); lines(z$x, z$risk, col = "#8FCDB4", lwd = 1.5, lty = 3) }
+  mtext(title, outer = TRUE, line = -1.3, cex = .9)
+  par(op); dev.off()
+  invisible(NULL) }
+
+# ---- D. mediation -------------------------------------------------------------------------------
+med_once <- function(y, v, x, mediator, fe) {
+  rhs <- c("arrest", COVS, if (fe) "centrum")
+  if (mediator == "cadur") {
+    xm <- x[arrest == 1 & !is.na(cadur)]
+    mm <- lm(as.formula(paste("cadur ~ deep +", paste(rhs[-1], collapse = " + "))), xm)
+    my <- suppressWarnings(glm(as.formula(paste(v, "~ deep * cadur0 +", paste(rhs, collapse = " + "))), binomial, x))
+    sd_m <- sigma(mm); draws <- c(-1.5, -.5, .5, 1.5); wts <- rep(.25, 4)
+    pmean <- function(a, z) { zz <- copy(z); zz[, deep := a]; predict(mm, zz) }
+    Q <- function(a, astar) { z <- copy(x); mu <- pmean(astar, z); r <- numeric(nrow(z))
+      for (j in seq_along(draws)) { zz <- copy(z); zz[, `:=`(deep = a, cadur0 = fifelse(arrest == 1, pmax(mu + draws[j] * sd_m, 1), 0))]
+        r <- r + wts[j] * predict(my, zz, type = "response") }
+      mean(r) }
+  } else {
+    mm <- suppressWarnings(glm(as.formula(paste(mediator, "~ deep +", paste(rhs, collapse = " + "))), binomial, x))
+    my <- suppressWarnings(glm(as.formula(paste(v, "~ deep *", mediator, "+", paste(rhs, collapse = " + "))), binomial, x))
+    Q <- function(a, astar) { z <- copy(x); z[, deep := astar]; pm <- predict(mm, z, type = "response")
+      z1 <- copy(x); z1[, deep := a]; set(z1, j = mediator, value = 1L); z0 <- copy(z1); set(z0, j = mediator, value = 0L)
+      mean(predict(my, z1, type = "response") * pm + predict(my, z0, type = "response") * (1 - pm)) } }
+  y11 <- Q(1L, 1L); y10 <- Q(1L, 0L); y00 <- Q(0L, 0L)
+  c(total = y11 - y00, nde = y10 - y00, nie = y11 - y10) }
+mediate <- function(v, x, mediator) {
+  x <- x[complete.cases(x[, c(v, "deep", "arrest", COVS, if (mediator != "cadur") mediator), with = FALSE])]
+  x <- x[!(arrest == 1 & is.na(cadur0))]; x[, centrum := droplevels(centrum)]
+  if (sum(x[[v]] == 1) < MIN_EV || uniqueN(x$deep) < 2) return(NULL)
+  res <- list()
+  for (fe in c(FALSE, TRUE)) {
+    e0 <- tryCatch(med_once(NULL, v, x, mediator, fe), error = function(e) rep(NA_real_, 3)); names(e0) <- c("total", "nde", "nie")
+    for (bt in c("patienten", "centra")) {
+      cl <- levels(x$centrum)
+      B <- t(replicate(NBOOT, { y <- if (bt == "patienten") x[sample(.N, .N, TRUE)] else { s <- sample(cl, length(cl), TRUE); rbindlist(lapply(seq_along(s), function(i) x[centrum == s[i]][, centrum := factor(paste0(s[i], "_", i))])) }
+        y[, centrum := droplevels(factor(centrum))]
+        tryCatch(med_once(NULL, v, y, mediator, fe), error = function(e) rep(NA_real_, 3)) }))
+      ci <- function(k) sprintf("%+.1f (%+.1f tot %+.1f)", 100 * e0[k], 100 * quantile(B[, k], .025, na.rm = TRUE), 100 * quantile(B[, k], .975, na.rm = TRUE))
+      res[[length(res) + 1]] <- data.table(Mediator = c(cadur = "Duur stilstand", renal = "Nierfalen", rethor = "Reinterventie bloeding")[[mediator]],
+        Analyse = paste(if (fe) "Centrum vast" else "Zonder centrum", "| bootstrap", bt), n = nrow(x), Events = sum(x[[v]] == 1),
+        `Totaal effect diep, %-punt (95% BI)` = ci(1), `Direct effect` = ci(2), `Indirect effect via mediator` = ci(3),
+        `Aandeel gemedieerd, %` = if (!is.na(e0[1]) && abs(e0[1]) > 1e-3) sprintf("%.0f", 100 * e0[3] / e0[1]) else "-",
+        `Geslaagde bootstraps` = sum(complete.cases(B))) } }
+  rbindlist(res) }
+
+# ---- run -------------------------------------------------------------------------------------------
+out <- c(sprintf("ARTIKEL 3: STRATEGIEVERGELIJKINGEN, CURVEN, DUURGROEPEN EN MEDIATIE (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+  "Vier analyses: Naief | CR2 | Centrum vast | Centrum vast + CR2 (HOOFD). Correctie: leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie.", "")
+POPS <- list(list(lab = "ZONDER GELIJKTIJDIGE CABG/MITRALIS/TRICUSPIDALIS/PULMONALIS", iso = TRUE), list(lab = "MET GELIJKTIJDIGE CHIRURGIE (ALLE BOOGOPERATIES)", iso = FALSE))
+for (pp in POPS) for (P0 in P0S) for (g in group_labels("D1")) {
+  lab <- sprintf("%s | %s | %d-%d", toupper(g), pp$lab, P0, P1); tag <- paste0(if (pp$iso) "zonder" else "met", "_", P0, "_", gsub("[^A-Za-z]", "", g))
+  log_msg(lab)
+  xg <- d0[grp == g & year >= P0 & year <= P1 & (iso == TRUE | !pp$iso)]
+  xg <- xg[complete.cases(xg[, c(COVS, "centrum"), with = FALSE])]
+  out <- c(out, sprintf("######################## %s: %d patienten ########################", lab, nrow(xg)), "")
+  CT <- list(); CD <- list(); PT <- list(); PD <- list(); OT <- list(); OD <- list(); PTl <- list(); PDl <- list(); RT <- list(); RD <- list()
+  for (v in names(OUTS)) {
+    xv <- odat(xg, v); if (sum(xv[[v]] == 1) < MIN_EV) { out <- c(out, sprintf("== %s: minder dan %d events ==", OUTS[[v]], MIN_EV), ""); next }
+    xs <- xv[!is.na(S6) & !(arrest == 1 & is.na(cadur))]; xs[, centrum := droplevels(centrum)]
+    A6 <- pairs_all(v, xs, "S6"); A5 <- pairs_all(v, xs, "S5")
+    # C. Murana groups
+    xa <- xv[arrest == 1 & !is.na(durgrp) & !is.na(temp_min)]; xa[, centrum := droplevels(centrum)]
+    MG <- xa[, .(n = .N, Events = sum(get(v) == 1), `%` = round(100 * mean(get(v) == 1), 1), `Duur, mediaan [IQR]` = sprintf("%.0f [%.0f-%.0f]", median(cadur), quantile(cadur, .25), quantile(cadur, .75))), by = .(Duurgroep = durgrp)][order(Duurgroep)]
+    pchi <- tryCatch(suppressWarnings(chisq.test(table(xa$durgrp, xa[[v]])))$p.value, error = function(e) NA_real_)
+    MO <- if (sum(xa[[v]] == 1) >= MIN_EV) rbindlist(lapply(FOUR, function(k) { m <- fitg(v, c("durgrp", "cold2", COVS), xa, k$fe); V <- vc(m, xa, k$cr2); df <- if (k$cr2) nlevels(xa$centrum) - 1 else NULL
+      data.table(Analyse = k$lab, `31-60 vs <=30 min` = paste(lincomb(m, V, c(`durgrp31-60 min` = 1), df), collapse = ", p="), `>60 vs <=30 min` = paste(lincomb(m, V, c(`durgrp>60 min` = 1), df), collapse = ", p=")) })) else NULL
+    # B. curves
+    xt <- xv[!is.na(temp_min) & !is.na(arrest)]; xt[, centrum := droplevels(centrum)]
+    gt <- seq(ceiling(quantile(xt$temp_min, .025)), floor(quantile(xt$temp_min, .975)), 1)
+    ct <- if (length(gt) > 2) curves(v, xt, "temp_min", "arrest", gt, 24) else NULL
+    xd <- xv[arrest == 1 & !is.na(cadur) & !is.na(temp_min)]; xd[, centrum := droplevels(centrum)]
+    gd <- seq(ceiling(quantile(xd$cadur, .05)), floor(quantile(xd$cadur, .95)), 1)
+    cd <- if (sum(xd[[v]] == 1) >= MIN_EV && length(gd) > 2) curves(v, xd, "cadur", "cold2", gd, 30) else NULL
+    if (!is.null(ct)) { OT[[OUTS[[v]]]] <- ct$or; PTl[[OUTS[[v]]]] <- ct$p; RT[[OUTS[[v]]]] <- paste0(ct$ref, " C"); write_out(cbind(Uitkomst = OUTS[[v]], ct$or), SUB, paste0("or_temperatuur_", v, "_", tag)); CT[[OUTS[[v]]]] <- ct$curve; PT[[OUTS[[v]]]] <- cbind(Uitkomst = OUTS[[v]], ct$p); write_out(cbind(Uitkomst = OUTS[[v]], ct$curve), SUB, paste0("curve_temperatuur_", v, "_", tag)) }
+    if (!is.null(cd)) { OD[[OUTS[[v]]]] <- cd$or; PDl[[OUTS[[v]]]] <- cd$p; RD[[OUTS[[v]]]] <- paste0(cd$ref, " min"); write_out(cbind(Uitkomst = OUTS[[v]], cd$or), SUB, paste0("or_duur_", v, "_", tag)); CD[[OUTS[[v]]]] <- cd$curve; PD[[OUTS[[v]]]] <- cbind(Uitkomst = OUTS[[v]], cd$p); write_out(cbind(Uitkomst = OUTS[[v]], cd$curve), SUB, paste0("curve_duur_", v, "_", tag)) }
+    if (!is.null(A6)) write_out(cbind(Uitkomst = OUTS[[v]], A6), SUB, paste0("paren_S6_", v, "_", tag))
+    if (!is.null(A5)) write_out(cbind(Uitkomst = OUTS[[v]], A5), SUB, paste0("paren_S5_", v, "_", tag))
+    shortc <- function(c) { if (is.null(c)) return(NULL); w <- dcast(c[, .(Analyse, x, v = sprintf("%.1f (%.1f-%.1f)", risk, lo, hi))], x ~ Analyse, value.var = "v"); w }
+    ctw <- shortc(ct$curve); cdw <- shortc(cd$curve); if (!is.null(cdw)) cdw <- cdw[x %% 5 == 0]
+    shorto <- function(c) { if (is.null(c)) return(NULL); dcast(c[, .(Analyse, x, v = sprintf("%.2f (%.2f-%.2f)", OR, lo, hi))], x ~ Analyse, value.var = "v") }
+    otw <- shorto(ct$or); odw <- shorto(cd$or); if (!is.null(odw)) odw <- odw[x %% 5 == 0]
+    out <- c(out, sprintf("==== %s: %d patienten, %d events ====", OUTS[[v]], nrow(xv), sum(xv[[v]] == 1)), "",
+      "A1. ALLE PAARSGEWIJZE VERGELIJKINGEN, S6 (stilstand ja/nee x temperatuurcategorie)", if (is.null(A6)) "-" else pr(A6), "",
+      "A2. ALLE PAARSGEWIJZE VERGELIJKINGEN, S5 (geen stilstand <=20 C en >20 C samengenomen)", if (is.null(A5)) "-" else pr(A5), "",
+      "B1. GESTANDAARDISEERD RISICO % PER GRAAD NADIRTEMPERATUUR (alle patienten; + stilstand ja/nee)", if (is.null(ctw)) "-" else pr(ctw),
+      if (!is.null(ct)) pr(ct$p) else "", "",
+      sprintf("B1b. ODDS RATIO PER GRAAD TEN OPZICHTE VAN %s C (spline, als Seese et al. 2023)", if (is.null(ct)) "-" else ct$ref), if (is.null(otw)) "-" else pr(otw), "",
+      "B2. GESTANDAARDISEERD RISICO % PER MINUUT STILSTAND (elke 5 min getoond; elke minuut in CSV; + nadirtemperatuur)", if (is.null(cdw)) "-" else pr(cdw),
+      if (!is.null(cd)) pr(cd$p) else "", "",
+      sprintf("B2b. ODDS RATIO PER MINUUT TEN OPZICHTE VAN %s MIN (elke 5 min getoond)", if (is.null(cd)) "-" else cd$ref), if (is.null(odw)) "-" else pr(odw), "",
+      "C. DUURGROEPEN (Murana et al. 2025), patienten met stilstand", pr(MG), sprintf("p (chi2) = %s", fp(pchi)), if (is.null(MO)) "-" else pr(MO), "")
+  }
+  plot_curves(CT, file.path(out_dir(SUB), paste0("figuur_temperatuur_", tag, ".png")), "Nadirtemperatuur (C)", lab)
+  plot_curves(CD, file.path(out_dir(SUB), paste0("figuur_duur_", tag, ".png")), "Duur circulatiestilstand (min)", lab)
+  plot_or(OT, PTl, RT, file.path(out_dir(SUB), paste0("figuur_OR_temperatuur_", tag, ".png")), "Nadirtemperatuur (C)", lab)
+  plot_or(OD, PDl, RD, file.path(out_dir(SUB), paste0("figuur_OR_duur_", tag, ".png")), "Duur circulatiestilstand (min)", lab)
+  # D. mediation (main period only for time; both concomitant settings)
+  if (P0 == P0S[1]) {
+    MD <- list()
+    for (v in intersect(c("dzh", "d30", "d1y"), names(OUTS))) for (md in intersect(c("cadur", "renal", "rethor"), c("cadur", names(xg)))) {
+      r <- tryCatch(mediate(v, odat(xg, v)[!is.na(deep) & !is.na(arrest)], md), error = function(e) NULL)
+      if (!is.null(r)) MD[[length(MD) + 1]] <- cbind(Uitkomst = OUTS[[v]], r) }
+    MD <- rbindlist(MD); if (nrow(MD)) write_out(MD, SUB, paste0("mediatie_", tag))
+    out <- c(out, "D. MEDIATIE: DIEPE HYPOTHERMIE -> MEDIATOR -> STERFTE (g-computatie, risicoverschil in %-punt; bootstrap patienten of centra)", if (nrow(MD)) pr(MD) else "-", "")
+  }
+}
+out <- c(out, sprintf("Figuren (PNG) en alle curven per graad/minuut (CSV) in: %s", normalizePath(out_dir(SUB))),
+         sprintf("Bootstraps mediatie: %d. Eenjaarssterfte t/m operatiejaar %d. Complete case.", NBOOT, D1Y_LAST))
+f_out <- file.path(out_dir(SUB), "overzicht_artikel3_mediatie_curven.txt")
+writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
+if (interactive()) try(file.show(f_out), silent = TRUE)
