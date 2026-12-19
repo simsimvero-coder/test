@@ -324,3 +324,10 @@ Zh 2018 alle boog (vervolg): 3d diep vs matig CV 2.58 (1.03-6.48) .043; HOOFD 2.
 6 cross-level (1019/51, 15 centrum-perioden): interactie RI 0.75 .074; CV+CR2 0.57 (0.37-0.87) .025. OR diep RI zelden 4.87 (1.31-18.04) .018; mediaan 3.21 .019; routine 1.72 .157; CV+CR2 45.0/20.3/6.13 (instabiel)
 ### 30d 2018 alle boog (1017; 905; 58; 51): 1a HOOFD 0.99 .731; 1b alle ns; flexibel .988
 2a: <=18 94/7; 18-20 161/10; 20-22 148/4; 22-24 164/4 ...
+30d 2018 alle boog: 2b HOOFD .083/.036 (nl sign). 2c vs20 HOOFD 18 2.53 (1.13-5.66) SIGN; 22 0.90; 26 2.45; 28 2.16 ns. vs24 22 0.51 (0.26-0.97) SIGN
+2d min 21 (2.8%); 18 7.4%; 26 7.2%. 2e p .027-.288; 5k/vast p .027/.037
+2h uitgebreid (902/51): HOOFD .089/.040; vs20 18 2.51 (1.18-5.34) SIGN
+3d diep vs matig CV 2.25 .061; HOOFD 2.25 .203. 3e 2.01 .293. OW 1.94 .219
+5 diep HOOFD 1.80 .362; WB binnen 1.71 .168. per 2C: WB tussen 0.76 (0.60-0.98) .033. duur/10min HOOFD 1.12 .193; WB binnen 1.11 .044
+6 cross-level: CV+CR2 interactie 0.69 .070; OR diep 14.9/9.1/4.06 (1.09-15.14) .038 (instabiel); RI ns
+### 1j 2018 alle boog (887; 786; 89; 79): 1a naief 0.98 .151 ...
