@@ -318,3 +318,9 @@ B2 HOOFD 15 7.9, 30 13.2, 45 17.2, 60 18.8, 90 17.0; p .266 (nl .172). vs30 alle
 C: 309/34 (11.0), 235/37 (15.7), 112/16 (14.3); chi2 .255. HOOFD 1.51 (0.66-3.47) .305; 1.42 (0.57-3.53) .421
 Slotregel: Bootstraps mediatie 200. Eenjaarssterfte t/m operatiejaar 2023. Complete case. Map results\paper3a_electief_aneurysma_strikt
 NIET ONTVANGEN: STAP 1 samenstellingstabel; alle boog 2018-2024 beroerte C-duurgroepen + B2b-rest; alle boog 2018-2024 GI (volledig); alle boog 2018-2024 beademing A1.
+
+# aanvulling (nagezonden foto's)
+## ALLE BOOG 2018-2024 GI: B1c vs24 HOOFD 21 0.33 (0.11-0.95), 22 0.40 (0.19-0.85), 23 0.61 (0.41-0.89), 25 1.54 (1.09-2.19), 26 2.01 (1.08-3.73). B2 HOOFD p <.001 (nl <.001); 15 1.0, 30 1.4, 40 3.1, 60 5.7, 90 2.0. B2b vs30: 20 0.68 (0.56-0.83), 25 0.75 (0.59-0.93), 35 1.51 (1.00-2.29). C: 312/5, 233/6, 111/4; chi2 .449; HOOFD 1.22 (0.21-7.17) .811; 1.72 (0.18-16.83) .619
+## ALLE BOOG 2018-2024 Beademing 961/95: A1 HOOFD p .964/.578/.346/.993/.897/.210/.913/.607/.326/.840/.148/.466/.955/.982/.493 - alle ns (diep-geenmild 2.22 (0.60-8.15); matig-diep 0.48 (0.17-1.34) .148). naief diep-geenmild 0.24 .006, diep-mild 0.21 .011
+  A2 HOOFD: zie eerder (diep-geen>20 1.64 .338). B1 HOOFD 18 17.2, 20 12.5, 24 9.1, 28 9.5, 34 11.2; naief stijgend 6.7->17.5 (omkering binnen centrum)
+## ALLE BOOG 2018-2024 Reinterventie A1 HOOFD p: geendiep-geenmatig .078; geendiep-geenmild .160; geenmatig-geenmild .211; diep-geendiep .181; diep-geenmatig .077; diep-geenmild .637; diep-mild .622; matig-geendiep .121; matig-geenmatig .154; matig-geenmild .975; matig-diep .431; matig-mild .921; mild-geendiep .182; mild-geenmatig .286; mild-geenmild .919
