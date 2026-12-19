@@ -359,3 +359,9 @@ Beroerte 2018 alle boog (vervolg): 2d vlak 4.5-8.3%; 2e p .55-.73; 2h HOOFD .692
 ### Beademing 2018 alle boog (1016; 904; 124; 106)
 1a HOOFD 1.02 .152; uitgebreid .261. 1b HOOFD 10' bij 22C 1.25 (1.12-1.39); 25C 1.33 (1.20-1.48); 28C 1.42 (1.21-1.67); 18C 1.15 ns; kouder ns (naief kouder beschermend 0.69-0.79 sign, verdwijnt). flexibel .336; nl duur .055
 2a: <=18 95/6; 18-20 159/11; 20-22 148/13 ...
+Beademing 2018 alle boog (vervolg): 2a: 22-24 164/15; 24-26 203/38 (18.7); 26-28 102/17; >28 33/6
+2b HOOFD .032/.013 SIGN; naief <.001. 2c vs20 HOOFD 18 2.11 (1.25-3.58) SIGN; 22 0.83; 26 1.71; 28 1.91 ns; vs24 26 1.36 (1.03-1.80) SIGN. naief warmer sterk >1 (28 5.14)
+2d min 21 (7.9%); 18 15.7%; 28 14.7% -> U-vorm. 2e min 21-23; p .031-.386
+2h uitgebreid (901/105): HOOFD .054/.031; vs20 18 2.09 (1.22-3.59) SIGN; vs24 26 1.35 (1.00-1.80); min 22
+3d diep vs matig: naief 0.44 .004; HOOFD 1.53 (0.62-3.80) .285. 3e 1.42 .445. OW 1.58 / 1.72 ns
+5 diep: naief 0.45 (0.26-0.76) .003 ... (rest volgt)
