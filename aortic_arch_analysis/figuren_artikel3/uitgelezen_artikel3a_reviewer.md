@@ -373,3 +373,8 @@ Beademing 2018 alle boog 5 diep: naief 0.45 .003; RI 1.23 .528; CV 1.47 .253; HO
 1a HOOFD 1.00 .863; uitgebreid .746. 1b HOOFD 10' bij 18C 1.13 (1.02-1.26) .022; 22C 1.13 (1.05-1.21) .003; 25C 1.12 .055; 28C 1.11 .229; kouder ns. flexibel .717
 2a: <=18 95/14 (14.7); 18-20 161/30 (18.6); 20-22 148/22; 22-24 163/21; 24-26 199/21 (10.6); 26-28 102/17; >28 33/4
 2b HOOFD .465/.717 -> geen verband. 2c vs20 HOOFD alle ns (24 0.69, 28 0.60). 2d monotoon dalend 19.1% (18) -> 12.0% (25), min 29 (ns)
+Reint 2018 alle boog (vervolg): 2e knopen alle min 27-29, p .38-.63, OR28v20 0.56-0.60 ns. 2h HOOFD .383. 3d diep vs matig HOOFD 1.53 (0.67-3.47) .235; 3e 8 centra (589/89) ns. OW 1.47 / 1.49 ns
+5 diep: CV 1.70 (1.02-2.81) .040; HOOFD 1.70 .216; WB binnen 1.70 (1.03-2.82) .038; tussen 1.06. per 2C ns. duur/10min (901/129) HOOFD 1.13 (1.04-1.23) .016; WB binnen 1.13 <.001
+6 cross-level (1014/141): interactie RI 0.84 (0.71-1.00) .045; CV+CR2 0.83 (0.71-0.98) .038 SIGN. OR diep RI zelden 3.21 (1.48-6.93) .003; mediaan 2.51 .002; routine 1.73 .020; CV+CR2 2.59 .037 / 2.01 .059 / 1.36 .195
+EINDE OUTPUT. Map results\paper3a_reviewer. Bootstrap 200.
+NIET ONTVANGEN: beroerte 2013-2024 zonder secties 2b-5 (en 2018 zonder beroerte 3f/3g, geen KEY-uitkomst). GI zit niet in dit script.
