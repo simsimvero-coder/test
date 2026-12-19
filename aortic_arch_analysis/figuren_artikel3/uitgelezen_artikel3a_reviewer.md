@@ -224,3 +224,34 @@ NIER 2018 6 cross-level: OR diep CV+CR2 routine(41%) 5.57 (1.31-23.79) .024; zel
 6 cross-level (992/138; 20 centrum-perioden): interactie RI 0.84 (0.69-1.03) .088; CV+CR2 0.83 (0.68-1.00) .052. OR diep CV+CR2: zelden(0%) 3.33 (2.04-5.41) <.001; mediaan(8%) 2.85 (1.87-4.35) <.001; routine(40%) 1.54 (1.10-2.15) .015 -> diep vooral schadelijk waar zelden toegepast
 ## 2018-2024 zonder: 1178 pt; geincl 861 vs uitgesl 317: leeftijd 66 vs 69 p<.001; ES2 -3.0 vs -2.7 p<.001; aneurysma 88.0 vs 80.1% p<.001; reint 13.7 vs 18.5% p .049; overige uitkomsten ns. Ontbrekend: nadir 266 (22.6%), duur 98 (8.3%), ES2 20 (1.7%)
 3 per centrum 2018: n 17-194; % diep 0-71.1; mediane nadir 19.2-28.0 C; 6 centra 0% diep
+### REINTERVENTIE 2018 (vervolg)
+1b HOOFD 10' bij 18C 1.15 .009; 22C 1.15 <.001; 25C 1.15 .019; 28C 1.15 .106; kouder alle 1.15 ns. flexibel .912
+2b HOOFD .480/.620; 2c vs20 alle ns (28 0.61); 2d 18 19.2% -> 29 10.8% (monotoon, ns); knopen p .47-.57
+2g: 17 10/4; 18 82/9; 19 56/13; 20 80/12; 22 87/12; 24 85/12; 25 95/12; 26 51/1; 28 43/5
+2h (753/105) HOOFD .320
+3d diep vs matig: CV 1.79 (1.01-3.16) .046; HOOFD 1.79 (0.77-4.13) .136. 3e 1.62 .195. OW 1.68 .155 / 1.72 .245
+5 diep: naief 1.58 .034; RI 1.79 (1.09-2.94) .021; CV 1.95 (1.12-3.39) .018; HOOFD 1.95 (0.75-5.07) .134; WB binnen 1.95 (1.13-3.38) .017; tussen 1.21
+5 per 2C: HOOFD 1.14 .225; WB binnen 1.14 .081. duur/10min (756/106): HOOFD 1.15 (1.06-1.26) .010; WB binnen 1.15 <.001
+6 cross-level (856/117): interactie RI 0.81 (0.66-0.98) .035; CV+CR2 0.80 (0.64-0.99) .046 SIGN. OR diep CV+CR2: zelden 3.87 (1.36-10.95) .015; mediaan 2.86 (1.22-6.69) .019; routine 1.55 (0.97-2.46) .063; RI 4.23/3.19/1.79 alle sign
+
+## ALLE BOOG 2013-2024: 2254 pt; geincl 1322 vs uitgesl 932
+ES2 -2.9 vs -2.7 p<.001; jaar 2020 vs 2017 p<.001; electief 78.7 vs 82.9% p .014; aneurysma 71.5 vs 60.2% p<.001; 1j 9.8 vs 13.7% p .010; beademing 13.4 vs 8.5% p<.001; overige ns. Ontbrekend nadir 793 (35.2%), duur 612 (27.2%), ES2 403 (17.9%)
+3 per centrum: n 25-326; % diep 0-65.0; mediane nadir 20.0-27.1
+3a: 15 centra; 12 diep; 9 informatief (732 pt); % diep 0/2/15/31/71; per periode 2013-17 1, 2018-24 8. 3b SMD max -0.20; OW 0.00. 3c diep 290 100%, matig 771 80%
+### Zh (1322; 1097 stilstand; 70 ev; 59)
+1a HOOFD 0.99 .801; uitgebreid (1082/59) .786. 1b HOOFD 10' bij 22C 1.17 (1.01-1.36) .039?; 25C 1.15 (1.02-1.30); 18C 1.20 (0.87-1.64); kouder ns. flexibel .705
+1c (uitgebreid): 18C 4.8/6.3/8.1/10.4 (4.1-23.9); 22C 4.2/5.3/6.6/8.2; 25C 3.8/4.6/5.6/6.8; 28C 3.5/4.1/onv/onv
+2a: <=18 114/7; 18-20 176/8; 20-22 172/6; 22-24 222/11; 24-26 261/15; 26-28 116/11 (9.5%); >28 36/1
+2b HOOFD .174/.100; CR2 <.001. 2c vs20 HOOFD 18 2.46 (1.09-5.55) SIGN; 22 0.73; 28 1.29. 2d min 22 (3.4%); 18 9.2%
+2e: p .004 (5k) - .288. 2h (1082/59) HOOFD .182; vs20 18 2.38 (1.08-5.22)
+3d diep vs matig: CV 2.25 .058; HOOFD 2.25 (0.55-9.27) .226. 3e 9 centra (732/28): CV 2.74 .029; HOOFD 2.74 .183
+3f LOCO: 1.33-2.97, >1 15/15, p<.05 0/15. 3g: 1.37-3.04, 15/15, 0/15
+4 OW 1.85 .313; 2.15 .298
+5 diep: CV 2.15 (1.00-4.64) .051; HOOFD 2.15 .225; WB binnen 2.00 .065; tussen 0.31 .259
+5 per 2C: HOOFD 1.14 .392; WB tussen 0.69 (0.50-0.96) .026; geaggr 0.70 .043
+5 duur/10min (1097/59): HOOFD 1.17 (1.01-1.36) .039; WB binnen 1.17 (1.06-1.29) .002
+6 cross-level (1299/69): RI 0.86 .333; CV 0.78 .159. OR diep CV+CR2 4.81 .087 / 3.90 .095 / 1.96 .185
+### 30d alle boog (1316; 1094; 75; 64)
+1a HOOFD 0.99 .773. 1b 10' bij 22C 1.12 ns; kouder ns. flexibel .781
+2c vs20 HOOFD 18 2.15 (0.96-4.80). 2d min 21 (3.6%); 18 8.4%; 26 6.8%. 2e p .27-.44. 2h HOOFD .310
+3d CV 2.12 .064; HOOFD 2.12 .167. 3e CV 2.40 .041; HOOFD 2.40 .142. OW 1.79 / 2.05 ns
