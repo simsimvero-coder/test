@@ -1502,7 +1502,7 @@ Alle gevraagde secties van beide populaties zijn in de transcripties gevonden. E
 
 Onzekerheden:
 - **Toewijzing op basis van afleiding:** een aantal B1-, B1b-, B1c- en B2-blokken is toegewezen zonder zichtbare uitkomst-header. Het gaat om ACUTE a003, a011, a013, a014/a037, a036, a046/a048 en a052, en om NON-ACUTE a043, a047, a069, a071, a079, a084 en a089. De onderbouwing staat bovenaan, bij "Toewijzing en beslissingen". Elke toewijzing berust op aansluitende rijen, identieke overlappende waarden, aansluitende n/events of uitsluiting.
-- **Tegenstrijdige transcripties:** er is geen numeriek conflict tussen dubbel gefotografeerde tabellen gevonden. Overlappende output geven dezelfde waarden (bijv. a001/a012, a018/a031, a019/a053, a086/a090, b0970/b0971 en b0974/b0975). De twee transcribers verschillen alleen in labels:
+- **Tegenstrijdige transcripties:** er is geen numeriek conflict tussen dubbel aangeleverde tabellen gevonden. Overlappende output geven dezelfde waarden (bijv. a001/a012, a018/a031, a019/a053, a086/a090, b0970/b0971 en b0974/b0975). De twee transcribers verschillen alleen in labels:
   - p3out_01 noemt a084-a095 en b0969-b0975 "ACUTE 2013". Hier is dat NON-ACUTE.
   - p3out_00 noemt a047 "waarschijnlijk 30-dagen". Hier is dat NON-ACUTE Ziekenhuissterfte, omdat de 30-dagen-B1 op a056/a057/a059 staat.
 - **Afwijkende HOOFD-waarde:** de HOOFD-OR bij NON-ACUTE GI A1 rij 1, 1.93 (1.41-2.63) p <.001, is opvallend maar staat zo in de output (afbeelding a083 gecontroleerd).
@@ -2099,7 +2099,7 @@ Bronnen: A1 b1177/b1178; A2, B1, B1 p b1169/b1170; B1b/B1c 18-33 b1171; B1c 34, 
 ---------------------------------------------------------------------
 # 3. Ontbrekend / onzekerheden
 
-Ontbrekend (in geen enkele foto): voor de gevraagde items van deze twee populaties niets. Alle gevraagde waarden zijn gevonden, deels via toewijzing.
+Ontbrekend (in geen enkele output): voor de gevraagde items van deze twee populaties niets. Alle gevraagde waarden zijn gevonden, deels via toewijzing.
 
 Toewijzingen zonder uitkomstnaam in de output (gebaseerd op eventtellingen en consolevolgorde, niet op een zichtbare header):
 - ACUTE Ziekenhuissterfte: B1b/B1c (b1290), B2/B2b/C (b1291/b1292).
