@@ -349,3 +349,8 @@ Zh 2018 alle boog (vervolg): 3d diep vs matig CV 2.58 (1.03-6.48) .043; HOOFD 2.
 2g: 16 7/0; 17 11/0; 18 94/4; 19 65/7; 20 95/7; 21 50/2; 22 104/6; 23 72/5; 24 97/3; 25 124/12; 26 64/2; 27 47/4; 28 48/0; 29 2/0; 30 9/2
 2h uitgebreid (901/54): HOOFD .013/.011; vs20 28 0.21 (0.06-0.75) SIGN; vs24 26 0.55 (0.37-0.81), 28 0.28 (0.10-0.79); knopen alle min 29, OR28v20 0.19-0.22 sign
 3d diep vs matig HOOFD 1.57 (0.79-3.12) .121. 3e 8 centra (588/28) naief 2.01 .083 ...
+NIER 2018 alle boog (vervolg): 3e 8 centra HOOFD 1.35 (0.68-2.68) .211. 3f LOCO diep vs matig 1.35-1.67, 15/15 >1, 0/15 sign. 3g 1.39-1.79, 0/15. OW 1.55 .181
+5 diep HOOFD 1.62 (0.77-3.41) .123; WB binnen 1.58 .273. per 2C: HOOFD 1.21 .187; WB binnen 1.16 (1.00-1.35) .051; WB tussen 0.78 (0.71-0.86) <.001
+5 duur/10min (904/54): HOOFD 1.13 (1.01-1.28) .046; WB binnen 1.14 .012. 6 cross-level ns
+### Beroerte 2018 alle boog (1017; 905; 61; 58): 1a HOOFD 1.00 .858. 1b HOOFD 10' bij 22C 1.09 (1.00-1.19); overige ns; kouder ns (naief kouder beschermend 0.86 sign). flexibel .573
+2a: <=18 95/4; 18-20 160/7; 20-22 148/9; 22-24 164/9; 24-26 203/17 (8.4); 26-28 102/10 (9.8); >28 33/2. 2b HOOFD .647 (geen verband). 2c HOOFD alle ns; naief 24-28 sign >1
