@@ -96,3 +96,28 @@ NIER 6 cross-level (1081/45): interactie RI 1.48 (0.93-2.36) .094; CV+CR2 1.26 .
 flexibel interactie 0.99 p .628
 2a: <=18 99/3; 18-20 149/6; 20-22 140/8; 22-24 194/10; 24-26 208/16 (7.7%); 26-28 99/7; >28 31/2
 NB: 20 nagezonden foto's waren duplicaten van foto 1-20
+BEROERTE: 2b-5 NIET ONTVANGEN (gat tussen foto 40 en 41). Alleen gezien: 5 duur/10min CV 1.17 (1.04-1.30) .006; HOOFD 1.17 (1.06-1.28) .008; WB binnen 1.17 .004; tussen 1.07 .797
+BEROERTE 6 cross-level: interactie RI .537; CV+CR2 .765. OR diep: RI 0.34/0.38/0.54; CV+CR2 zelden 0.44 .438, mediaan 0.47 .391, routine 0.62 .318 (alle ns)
+### BEADEMING >24u (1107, 919 stilstand, 133 ev, 107 bij stilstand)
+1a interactie: naief 1.02 (0.99-1.04) .172; CR2 .122; CV .234; HOOFD 1.02 (0.98-1.05) .291; uitgebreid 1.01 .422
+1b HOOFD 10' bij 18C 1.13 .253; 22C 1.21 (1.07-1.37) .006; 25C 1.27 (1.15-1.41) <.001; 28C 1.33 (1.15-1.54) <.001; kouder 20' 1.06 .600; 40' 0.99; 60' 0.93 .420; 80' 0.87 .296. Naief: 2C kouder 60' 0.74 (0.64-0.85) <.001, 80' 0.70 <.001 (verdwijnt binnen centrum)
+flexibel interactie 1.01 p .599; nl duur .027
+2a: <=18 99/5 (5.1%); 18-20 148/11 (7.4); 20-22 140/11 (7.9); 22-24 194/23 (11.9); 24-26 208/38 (18.3); 26-28 99/15 (15.2); >28 31/4 (12.9)
+2b: naief <.001/.024; CR2 .218/.142; CV .385/.234; HOOFD .181/.097
+2c HOOFD vs20: 18 1.62 (0.92-2.82); 22 0.91; 24 1.31; 26 1.59 (0.80-3.18); 28 1.56 (0.81-2.99). Naief 24 3.09 (1.88-5.06), 26 4.05, 28 3.56 -> naief warmer=slechter, binnen centrum ns
+2d risico HOOFD: 18 13.7, 20 9.5, 21 8.7 (min), 22 8.9, 24 11.7, 26 13.5, 28 13.3; knopen min 21-23; 5k p .036
+2h uitgebreid (906/104): HOOFD .355/.199; min 22
+3d diep vs matig: naief 0.42 (0.24-0.74) .002; CR2 0.42 .316; CV 1.49 .272; HOOFD 1.49 (0.77-2.89) .198 -> naief beschermend, binnen centrum omgekeerd
+3e 8 centra (559/39): HOOFD 1.55 (0.67-3.58) .236
+4 OW: 1.57 (0.83-2.97) .124; + cov + CV 1.68 .122
+5 diep: naief 0.49 (0.30-0.81) .005; CR2 .238; RI 1.17 .623; CV 1.52 .192; HOOFD 1.52 (1.04-2.23) .036; WB binnen 1.52 .189; WB tussen 0.03 (0.01-0.15) <.001; geaggr 0.05 (0.01-0.23) .001 -> STERK tussen-centrum effect (centra die vaak diep koelen: minder lang beademd)
+5 per 2C kouder: naief 0.89 .011; CV 1.16 (1.01-1.32) .033; HOOFD 1.16 (1.04-1.29) .016; WB binnen 1.15 .042; WB tussen 0.60 (0.44-0.81) <.001; geaggr 0.63 .002
+5 duur/10min (919/107): HOOFD 1.23 (1.10-1.37) .002; WB binnen 1.21 (1.11-1.33) <.001; tussen 0.94 .888
+6 cross-level (1080/129): interactie RI 0.93 .644; CV 0.90 .320. OR diep CV+CR2: zelden 2.06 (1.01-4.21) .048; mediaan 1.90 (1.05-3.45) .037; routine 1.36 .107
+### REINTERVENTIE BLOEDING (1005, 885 stilstand, 140 ev, 126 bij stilstand)
+1a interactie HOOFD 0.99 (0.96-1.02) .572; uitgebreid (881/125) .470
+1b HOOFD 10' bij 18C 1.14 (1.03-1.28) .019; 22C 1.11 (1.02-1.21) .015; 25C 1.09 .194; 28C 1.06 .518; kouder 20-80' 1.06-1.16 ns
+flexibel interactie 0.99 .623
+2a: <=18 91/14 (15.4); 18-20 146/28 (19.2); 20-22 137/18 (13.1); 22-24 187/23 (12.3); 24-26 199/23 (11.6); 26-28 95/15 (15.8); >28 30/5
+2b: naief .292; CR2 .811; CV .243; HOOFD .722/.665 -> GEEN temperatuurverband bij stilstand (gecorr. voor duur)
+2c HOOFD vs20: 18 1.52 (0.63-3.65); 22 0.81; 24 0.86; 28 0.91 ns. 2d risico 18 20.1, 20 14.5, min 22
