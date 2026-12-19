@@ -111,3 +111,55 @@ for j, s in enumerate(["Restricted cubic spline, 4 knots (5th/35th/65th/95th", "
     b.append(T(x0, y0 + 48 + j * 16, s, 10.5, fill=MUTE))
 open("fig3a_risk_nadir_all_arch_2018_2024.svg", "w").write(svg(W, H, b))
 print("ok")
+
+# ------------------------------------------------------------------ Figure 4: standardised risk by nadir temperature at arrest, 2013-2024
+# Arrest patients with recorded duration (model includes duration). Point estimates per degree from the output; 95% CI drawn only
+# where it was printed in the output (not available for every degree). x: (risk %, lo, hi) or risk %.
+ISO = {
+ "In-hospital mortality": {18: (8.6, 3.1, 21.5), 19: 6.3, 20: (4.7, 2.2, 9.4), 21: 3.7, 22: 3.3, 23: 3.3, 24: 3.6, 25: 3.8, 26: 4.0, 27: 4.2, 28: (4.3, 1.4, 12.8), 29: (4.5, 1.0, 18.2)},
+ "30-day mortality": {18: 7.8, 21: 3.5, 22: 3.3, 23: 3.6, 24: 4.1, 25: 4.6, 26: 5.0, 27: 5.1, 28: (5.2, 2.0, 12.9), 29: 5.3},
+ "One-year mortality": {18: 12.2, 20: 8.7, 22: 7.7, 24: 8.6, 26: 8.3, 28: 7.1, 29: 6.5},
+ "Renal failure": {18: 4.7, 19: 5.2, 20: 5.6, 21: 5.7, 22: 5.5, 23: 4.9, 24: 4.3, 25: 4.0, 26: 3.9, 27: 4.1, 28: (4.3, 1.4, 12.1), 29: 4.6},
+ "Stroke with deficit": {18: 4.6, 20: 5.0, 22: 5.7, 24: 6.6, 26: 6.3, 28: 5.2},
+ "Ventilation >24 h": {18: 13.7, 20: 9.5, 22: 8.9, 24: 11.7, 26: 13.5, 28: 13.3, 29: 13.1},
+ "Re-exploration for bleeding": {18: 20.1, 20: 14.5, 22: 12.2, 24: 12.7, 26: 13.4, 28: 13.4}}
+ALL = {
+ "In-hospital mortality": {18: 9.2, 19: 6.3, 20: 4.5, 21: 3.6, 22: 3.4, 23: 3.9, 24: 4.8, 25: 5.5, 26: 5.8, 27: 5.7, 28: 5.5, 29: 5.3},
+ "30-day mortality": {18: 8.4, 20: 4.4, 21: 3.6, 22: 3.6, 24: 5.5, 26: 6.8, 28: 6.5},
+ "One-year mortality": {18: 11.9, 20: 7.9, 21: 7.2, 22: 7.5, 24: 10.5, 26: 11.5, 28: 10.0, 29: 9.1},
+ "Renal failure": {18: 5.8, 19: 6.2, 20: 6.6, 21: 6.7, 22: 6.5, 23: 5.9, 24: 5.4, 25: 5.1, 26: 5.1, 27: 5.1, 28: (5.3, 1.7, 15.5), 29: 5.5},
+ "Stroke with deficit": dict(zip(range(18, 30), [(5.6, 3.1, 9.9), (5.5, 3.6, 8.2), (5.5, 3.6, 8.2), (5.6, 3.5, 8.9), (6.0, 4.0, 9.0), (6.7, 5.1, 8.8), (7.4, 5.4, 10.1), (7.7, 5.2, 11.2), (7.4, 5.1, 10.7), (6.9, 4.8, 9.7), (6.1, 3.9, 9.6), (5.5, 2.8, 10.4)])),
+ "Ventilation >24 h": dict(zip(range(18, 30), [(15.5, 9.9, 23.5), (13.3, 9.4, 18.4), (11.6, 8.9, 15.0), (10.6, 8.5, 13.2), (10.5, 8.7, 12.5), (11.1, 9.8, 12.7), (12.3, 10.8, 14.0), (13.5, 11.7, 15.6), (14.5, 12.6, 16.6), (15.3, 13.2, 17.7), (16.0, 13.1, 19.4), (16.8, 12.7, 21.9)])),
+ "Re-exploration for bleeding": dict(zip(range(18, 30), [(19.8, 11.5, 31.9), (17.2, 12.7, 22.8), (15.1, 11.6, 19.4), (13.6, 9.5, 19.2), (12.9, 8.8, 18.5), (12.7, 9.5, 16.7), (12.9, 10.5, 15.7), (13.1, 10.4, 16.3), (13.1, 10.0, 17.0), (13.1, 9.5, 17.7), (13.1, 8.9, 18.9), (13.0, 8.0, 20.4)]))}
+P13 = {"In-hospital mortality": (.295, .174), "30-day mortality": (.227, .284), "One-year mortality": (.170, .209), "Renal failure": (.543, .867),
+       "Stroke with deficit": (.865, .760), "Ventilation >24 h": (.181, .095), "Re-exploration for bleeding": (.722, .683)}
+SER = [("Isolated arch", ISO, POPC["iso13"], -0.12), ("All arch", ALL, POPC["all13"], 0.12)]
+def val(v): return v if isinstance(v, tuple) else (v, None, None)
+pw = 250; ph = 180; W = 4 * (pw + 80) + 40; H = 2 * (ph + 110) + 110
+b = [T(30, 36, "Standardised risk by nadir temperature in patients with circulatory arrest, 2013–2024", 15, weight="bold")]
+for i, o in enumerate(OUT):
+    r, c = divmod(i, 4); x0 = 80 + c * (pw + 80); y0 = 90 + r * (ph + 110)
+    allv = [val(v) for _, D, _, _ in SER for v in D[o].values()]
+    ymax = max(max(e if h is None else h for e, _, h in allv), 1); step = 5 if ymax <= 25 else 10; ymax = step * math.ceil(ymax / step)
+    sx = lambda x: x0 + pw * (x - 18) / 11; sy = lambda v: y0 + ph - ph * v / ymax
+    b.append(T(x0, y0 - 24, o, 12.5, weight="bold"))
+    b.append(T(x0, y0 - 9, f"overall p: isolated {fp(P13[o][0])[2:]}; all arch {fp(P13[o][1])[2:]}", 10.5, fill=MUTE))
+    for t in range(0, ymax + 1, step): b.append(L(x0, sy(t), x0 + pw, sy(t), GRID)); b.append(T(x0 - 7, sy(t) + 4, str(t), 10.5, "end", MUTE))
+    for t in range(18, 30, 2): b.append(T(sx(t), y0 + ph + 16, str(t), 10.5, "middle", MUTE)); b.append(L(sx(t), y0 + ph, sx(t), y0 + ph + 4, INK))
+    b.append(L(x0, y0 + ph, x0 + pw, y0 + ph, INK))
+    for nm, D, col, off in SER:
+        pts = sorted((x, val(v)) for x, v in D[o].items())
+        for x, (e, l, h) in pts:
+            if l is not None: b.append(L(sx(x + off), sy(max(l, 0)), sx(x + off), sy(min(h, ymax)), col, 1.4))
+        b.append(f'<polyline points="{" ".join(f"{sx(x + off):.1f},{sy(e):.1f}" for x, (e, _, _) in pts)}" fill="none" stroke="{col}" stroke-width="2" stroke-linejoin="round"/>')
+        for x, (e, _, _) in pts: b.append(f'<circle cx="{sx(x + off):.1f}" cy="{sy(e):.1f}" r="3" fill="{col}" stroke="#fff" stroke-width="1"/>')
+    b.append(T(x0 + pw / 2, y0 + ph + 34, "Nadir temperature (°C)", 11, "middle"))
+    if c == 0: b.append(T(x0 - 42, y0 + ph / 2, "Standardised risk (%)", 11, "middle", rot=-90))
+x0 = 80 + 3 * (pw + 80); y0 = 90 + (ph + 110)
+for j, (nm, _, col, _) in enumerate(SER):
+    yy = y0 + 14 + j * 22; b.append(L(x0, yy, x0 + 26, yy, col, 2)); b.append(f'<circle cx="{x0 + 13}" cy="{yy}" r="3" fill="{col}" stroke="#fff" stroke-width="1"/>')
+    b.append(T(x0 + 34, yy + 4, f"{nm}, 2013–2024", 11))
+for j, s in enumerate(["Points: standardised risk at the degrees printed", "in the output; vertical bars: 95% CI where printed.", "Arrest patients with recorded duration; spline,", "4 knots; model includes arrest duration. Centre", "fixed effect, CR2; adjusted for age, sex,", "EuroSCORE II (logit), previous cardiac surgery."]):
+    b.append(T(x0, y0 + 74 + j * 16, s, 10.5, fill=MUTE))
+open("fig3a_risk_nadir_2013_2024.svg", "w").write(svg(W, H, b))
+print("ok4")
