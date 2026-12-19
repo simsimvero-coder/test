@@ -337,3 +337,15 @@ Zh 2018 alle boog (vervolg): 3d diep vs matig CV 2.58 (1.03-6.48) .043; HOOFD 2.
 2e: 5k p <.001; overige .055-.598. 2h (784/78) HOOFD .183/.143; vs20 18 2.09 (1.05-4.15) SIGN; min 21
 3d diep vs matig HOOFD 1.78 (0.72-4.41) .158. 3e 8 centra (518/48) 1.76 .210. OW 1.43 / 1.55 ns
 5 diep HOOFD 1.59 .223; WB binnen 1.53 .185; tussen 1.02. per 2C alle ns. duur/10min naief 1.16 <.001; CR2 1.16 .006 (rest volgt)
+1j 2018 alle boog: duur/10min HOOFD 1.15 (1.06-1.26) .012; WB binnen 1.16 <.001. 6 cross-level ns (CV+CR2 routine 2.41 .085)
+### NIERFALEN 2018 alle boog (1017; 904; 56; 54)
+1a HOOFD 1.02 .566; uitgebreid (901/54) .524. 1b HOOFD 10' alle ns (25C 1.22 .250); CV 22C 1.16, 25C 1.22, 28C 1.28 sign; uitgebr 22C 1.14 (1.00-) .046; kouder ns. flexibel interactie .636; nl temp .006
+1c (uitgebreid): 18C 7.5/8.3/9.2/10.2; 22C 4.9/6.0/7.3/8.8; 25C 3.5/4.6/6.1/7.9; 28C 2.4/3.5/onv/onv -> warmer en korter = laagst
+2a: <=18 95/4 (4.2); 18-20 160/14 (8.8); 20-22 148/7; 22-24 164/8; 24-26 203/15 (7.4); 26-28 102/4 (3.9); >28 32/2
+2b HOOFD .010/.029 SIGN (naief .821, CR2 .818, CV .155)
+2c HOOFD vs20: 18 0.64; 22 1.09; 24 0.74; 26 0.41 (0.15-1.08); 28 0.20 (0.06-0.65) SIGN. vs24: 26 0.54 (0.37-0.80) SIGN; 28 0.27 (0.08-0.96) SIGN
+2d risico: 18 6.2, 20 8.6, 21 9.2, 22 9.1, 24 6.9, 26 4.4, 27 3.3, 28 2.5, 29 1.8 (min aan rand)
+2e knopen: ALLE 5 min 29; OR 28v20 0.19-0.22 alle sign; p .023 tot <.001
+2g: 16 7/0; 17 11/0; 18 94/4; 19 65/7; 20 95/7; 21 50/2; 22 104/6; 23 72/5; 24 97/3; 25 124/12; 26 64/2; 27 47/4; 28 48/0; 29 2/0; 30 9/2
+2h uitgebreid (901/54): HOOFD .013/.011; vs20 28 0.21 (0.06-0.75) SIGN; vs24 26 0.55 (0.37-0.81), 28 0.28 (0.10-0.79); knopen alle min 29, OR28v20 0.19-0.22 sign
+3d diep vs matig HOOFD 1.57 (0.79-3.12) .121. 3e 8 centra (588/28) naief 2.01 .083 ...
