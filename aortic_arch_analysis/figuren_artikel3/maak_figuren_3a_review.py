@@ -5,7 +5,7 @@ import math, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 FONT = "Arial, Helvetica, sans-serif"
 INK = "#1F2A2E"; MUTE = "#5C6B70"; GRID = "#E3E8E6"; PINE = "#0A7353"; LIGHT = "#8FCDB4"; BAND = "#CFE9DC"
-POPC = {"iso13": "#05402E", "iso18": "#0A7353", "all13": "#3FA37C", "all18": "#8FCDB4"}
+POPC = {"iso13": "#05402E", "iso18": "#0A7353", "all13": "#0A7353", "all18": "#8FCDB4"}
 POPN = {"iso13": "Isolated arch, 2013–2024", "iso18": "Isolated arch, 2018–2024", "all13": "All arch, 2013–2024", "all18": "All arch, 2018–2024"}
 
 def T(x, y, s, size=12, anchor="start", fill=INK, weight="normal", rot=None):
@@ -65,14 +65,14 @@ def forest(D, pops, LO, HI, ticks, title, xlab, note, fname):
     b.append(T(lx, yl + 20, "Centre fixed effect with CR2 variance (Satterthwaite df); adjusted for age, sex, EuroSCORE II (logit) and previous cardiac surgery. Arrow: limit beyond the axis.", 11, fill=MUTE))
     open(fname, "w").write(svg(W, H, b))
 
-forest(DEEP, ["iso13", "iso18", "all13", "all18"], 0.1, 25, [0.1, 0.25, 0.5, 1, 2, 4, 8, 16],
+forest(DEEP, ["all13", "all18"], 0.1, 25, [0.1, 0.25, 0.5, 1, 2, 4, 8, 16],
        "Deep (≤20 °C) versus moderate (20.1–28 °C) hypothermia in patients with circulatory arrest",
        "Odds ratio, deep versus moderate (log scale)",
        "Duration of arrest not in the model (total effect); complete case per analysis.", "fig3a_deep_vs_moderate.svg")
-forest(DUR, ["iso13", "all13", "all18"], 0.8, 1.6, [0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.6],
+forest(DUR, ["all13", "all18"], 0.8, 1.6, [0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.6],
        "Duration of circulatory arrest and outcome, per 10 minutes longer",
        "Odds ratio per 10 min (log scale)",
-       "Patients with arrest and recorded duration; model includes nadir temperature. Isolated 2018–2024: see results table.", "fig3a_arrest_duration.svg")
+       "Patients with arrest and recorded duration; model includes nadir temperature.", "fig3a_arrest_duration.svg")
 
 # ------------------------------------------------------------------ Figure 3: standardised risk by nadir temperature at arrest, all arch 2018-2024
 # Only population with the full per-degree curve (estimate + 95% CI) for all seven outcomes in the output.
@@ -135,18 +135,18 @@ P13 = {  # (isolated overall, isolated non-linear, all arch overall, all arch no
  "In-hospital mortality": (.295, .348, .174, .100), "30-day mortality": (.227, .156, .284, .151), "One-year mortality": (.170, .167, .209, .119),
  "Renal failure": (.543, .344, .867, .870), "Stroke with deficit": (.865, .757, .760, .601), "Ventilation >24 h": (.181, .097, .095, .083),
  "Re-exploration for bleeding": (.722, .665, .683, .708)}
-SER = [("Isolated arch", ISO, POPC["iso13"], -0.12), ("All arch", ALL, POPC["all13"], 0.12)]
+N13 = {"In-hospital mortality": (1097, 59), "30-day mortality": (1094, 64), "One-year mortality": (965, 96), "Renal failure": (1094, 63), "Stroke with deficit": (1095, 71), "Ventilation >24 h": (1094, 143), "Re-exploration for bleeding": (1054, 151)}
+SER = [("All arch", ALL, PINE, 0.0)]
 def val(v): return v if isinstance(v, tuple) else (v, None, None)
 pw = 250; ph = 180; W = 4 * (pw + 80) + 40; H = 2 * (ph + 110) + 110
-H = H + 20; b = [T(30, 36, "Standardised risk by nadir temperature in patients with circulatory arrest, 2013–2024", 15, weight="bold")]
+H = H + 20; b = [T(30, 36, "Standardised risk by nadir temperature in patients with circulatory arrest — all arch operations, 2013–2024", 15, weight="bold")]
 for i, o in enumerate(OUT):
     r, c = divmod(i, 4); x0 = 80 + c * (pw + 80); y0 = 106 + r * (ph + 120)
     allv = [val(v) for _, D, _, _ in SER for v in D[o].values()]
     ymax = max(max(e if h is None else h for e, _, h in allv), 1); step = 5 if ymax <= 25 else 10; ymax = step * math.ceil(ymax / step)
     sx = lambda x: x0 + pw * (x - 18) / 11; sy = lambda v: y0 + ph - ph * v / ymax
-    q = P13[o]; b.append(T(x0, y0 - 40, o, 12.5, weight="bold"))
-    b.append(T(x0, y0 - 24, f"Isolated: overall {fp(q[0])}; non-linear {fp(q[1])}", 10.5, fill=POPC["iso13"]))
-    b.append(T(x0, y0 - 9, f"All arch: overall {fp(q[2])}; non-linear {fp(q[3])}", 10.5, fill=POPC["all13"]))
+    q = P13[o]; b.append(T(x0, y0 - 26, o, 12.5, weight="bold"))
+    b.append(T(x0, y0 - 9, f"overall {fp(q[2])}; non-linear {fp(q[3])} · n={N13[o][0]}, events={N13[o][1]}", 10.5, fill=MUTE))
     for t in range(0, ymax + 1, step): b.append(L(x0, sy(t), x0 + pw, sy(t), GRID)); b.append(T(x0 - 7, sy(t) + 4, str(t), 10.5, "end", MUTE))
     for t in range(18, 30, 2): b.append(T(sx(t), y0 + ph + 16, str(t), 10.5, "middle", MUTE)); b.append(L(sx(t), y0 + ph, sx(t), y0 + ph + 4, INK))
     b.append(L(x0, y0 + ph, x0 + pw, y0 + ph, INK))
