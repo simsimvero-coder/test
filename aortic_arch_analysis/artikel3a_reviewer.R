@@ -109,7 +109,7 @@ GREENS <- colorRampPalette(c("#F3FAF6", "#CFE9DC", "#8FCDB4", "#3FA37C", "#0A735
 
 # ---- 0. complete case: included versus excluded -----------------------------------------------------------
 cc_table <- function(x) {
-  x <- copy(x); x[, inc := complete.cases(x[, c(COVS, "temp_min", "arrest"), with = FALSE]) & !(arrest %in% 1 & is.na(cadur))]
+  x <- copy(x); x[, inc := complete.cases(x[, c(COVS, "temp_min", "arrest"), with = FALSE])]   # duration NOT required here (only in analyses that use it)
   a <- x[inc == TRUE]; b <- x[inc == FALSE]
   rows <- list(c("Patienten", sprintf("%d", nrow(a)), sprintf("%d", nrow(b)), "-"),
     c("Leeftijd, jaar", med(a$age), med(b$age), fp(ptest(a$age, b$age, TRUE))),
@@ -365,9 +365,9 @@ for (pp in POPS) for (P0 in P0S) {
   out <- c(out, sprintf("######################## %s: %d patienten ########################", lab, nrow(xall)), "")
   # 0
   cc0 <- cc_table(xall); write_out(cc0$tab, SUB, paste0("complete_case_", tag))
-  out <- c(out, "0. COMPLETE CASE: GEINCLUDEERDE VERSUS UITGESLOTEN PATIENTEN (inclusie: covariaten, temperatuur, stilstand ja/nee en bij stilstand de duur bekend)", pr(cc0$tab), "",
+  out <- c(out, "0. COMPLETE CASE: GEINCLUDEERDE VERSUS UITGESLOTEN PATIENTEN (inclusie: covariaten, temperatuur en stilstand ja/nee bekend; duur alleen vereist in de analyses met duur: 1, 2 en 5-duur)", pr(cc0$tab), "",
            "0b. ONTBREKENDE WAARDEN PER VARIABELE", pr(cc0$miss), "")
-  xg <- xall[complete.cases(xall[, c(COVS, "centrum", "temp_min", "arrest"), with = FALSE]) & !(arrest %in% 1 & is.na(cadur))]; xg[, centrum := droplevels(centrum)]
+  xg <- xall[complete.cases(xall[, c(COVS, "centrum", "temp_min", "arrest"), with = FALSE])]; xg[, centrum := droplevels(centrum)]   # duration required only where it is used
   xa <- xg[arrest == 1]; xa[, centrum := droplevels(centrum)]
   # 3 (overlap of strategies) - deep versus moderate, arrest patients
   xdm <- xa[temp_min <= 28]; xdm[, centrum := droplevels(centrum)]
@@ -381,29 +381,30 @@ for (pp in POPS) for (P0 in P0S) {
   for (v in names(OUTS)) {
     xv <- odat(xg, v); if (sum(xv[[v]] == 1) < MIN_EV) { out <- c(out, sprintf("== %s: minder dan %d events ==", OUTS[[v]], MIN_EV), ""); next }
     xav <- xv[arrest == 1]; xav[, centrum := droplevels(centrum)]
-    out <- c(out, sprintf("==== %s: %d patienten (%d met stilstand), %d events (%d bij stilstand) ====", OUTS[[v]], nrow(xv), nrow(xav), sum(xv[[v]] == 1), sum(xav[[v]] == 1)), "")
+    xad <- xav[!is.na(cadur)]; xad[, centrum := droplevels(centrum)]   # arrest with registered duration: only for analyses that use duration
+    out <- c(out, sprintf("==== %s: %d patienten (%d met stilstand, waarvan %d met geregistreerde duur), %d events (%d bij stilstand, %d bij stilstand met duur) ====", OUTS[[v]], nrow(xv), nrow(xav), nrow(xad), sum(xv[[v]] == 1), sum(xav[[v]] == 1), sum(xad[[v]] == 1)), "")
     # 1. interaction
-    if (sum(xav[[v]] == 1) >= MIN_EV) {
-      IB <- tryCatch(interaction_block(v, xav), error = function(e) NULL)
+    if (sum(xad[[v]] == 1) >= MIN_EV) {
+      IB <- tryCatch(interaction_block(v, xad), error = function(e) NULL)
       if (!is.null(IB)) { if (v %in% KEY) { MAPS[[OUTS[[v]]]] <- IB$map; LINES[[OUTS[[v]]]] <- IB$lines; if (!is.null(IB$lines)) write_out(cbind(Uitkomst = OUTS[[v]], IB$lines), SUB, paste0("risico_temperatuur_per_duur_", v, "_", tag)) }
         out <- c(out, "1a. INTERACTIE NADIRTEMPERATUUR x DUUR STILSTAND (alleen stilstand; lineair; temperatuur gecentreerd op 24 C, duur op 40 min)", pr(IB$int), "",
                  "1b. EFFECT VAN DUUR PER TEMPERATUUR EN VAN TEMPERATUUR PER DUUR", pr(IB$eff), "", IB$flex, "")
         if (v %in% KEY && !is.null(IB$grid)) out <- c(out, sprintf("1c. GECORRIGEERD ABSOLUUT RISICO (gestandaardiseerd; uitgebreid model indien mogelijk, zie kolom Model); alleen waar >= %d patienten binnen +-2 C en +-10 min", MIN_CELL), pr(IB$grid), "")
         if (!is.null(IB$grid)) write_out(cbind(Uitkomst = OUTS[[v]], IB$grid), SUB, paste0("risicotabel_", v, "_", tag)) } }
     # 2. temperature curves, arrest patients only
-    if (sum(xav[[v]] == 1) >= MIN_EV) {
-      CB <- tryCatch(curve_block(v, xav, boot = MAIN && v %in% KEY), error = function(e) NULL)
+    if (sum(xad[[v]] == 1) >= MIN_EV) {
+      CB <- tryCatch(curve_block(v, xad, boot = MAIN && v %in% KEY), error = function(e) NULL)
       if (!is.null(CB)) {
         if (!is.null(CB$risk) && length(CB$risk)) write_out(cbind(Uitkomst = OUTS[[v]], CB$risk[, .(x, `Risico % (95% BI)`)]), SUB, paste0("risico_temperatuur_stilstand_", v, "_", tag))
-        out <- c(out, "2a. AANTALLEN PER TEMPERATUURGEBIED (alleen stilstand)", pr(bands(v, copy(xav))), "",
+        out <- c(out, "2a. AANTALLEN PER TEMPERATUURGEBIED (alleen stilstand)", pr(bands(v, copy(xad))), "",
                  "2b. TEMPERATUURCURVE ALLEEN BIJ STILSTAND (+ duur stilstand): p voor verband en niet-lineariteit", pr(CB$p), "",
                  "2c. ODDS RATIO PER GRAAD (alleen stilstand; elke graad in CSV)", if (is.null(CB$orw)) "-" else pr(CB$orw), "",
                  sprintf("2d. GESTANDAARDISEERD RISICO PER GRAAD (HOOFD); laagste risico bij %s C", CB$min), if (is.null(CB$risk) || !length(CB$risk)) "-" else pr(CB$risk[, .(x, `Risico % (95% BI)`)]), "",
                  "2e. GEVOELIGHEID VOOR AANTAL EN POSITIE VAN DE KNOPEN (centrum vast + CR2)", pr(CB$knots), "")
         if (!is.null(CB$boot)) out <- c(out, sprintf("2f. BOOTSTRAP VAN DE LOCATIE VAN HET MINIMUM (%d herhalingen)", NBOOT), pr(CB$boot), "")
-        tl <- xav[, .(n = .N, Events = sum(get(v) == 1), Centra = uniqueN(centrum)), by = .(`Temperatuur (C, afgerond)` = round(temp_min))][order(`Temperatuur (C, afgerond)`)]
+        tl <- xad[, .(n = .N, Events = sum(get(v) == 1), Centra = uniqueN(centrum)), by = .(`Temperatuur (C, afgerond)` = round(temp_min))][order(`Temperatuur (C, afgerond)`)]
         out <- c(out, "2g. AANTALLEN PER GRAAD AAN DE UITEINDEN VAN DE CURVE (alle graden; curve getoond tussen P2.5 en P97.5)", pr(tl), "") }
-      if (length(EXTRA)) { xe <- xav[complete.cases(xav[, EXTRA, with = FALSE])]; xe[, centrum := droplevels(centrum)]
+      if (length(EXTRA)) { xe <- xad[complete.cases(xad[, EXTRA, with = FALSE])]; xe[, centrum := droplevels(centrum)]
         CE <- if (sum(xe[[v]] == 1) >= MIN_EV) tryCatch(curve_block(v, xe, boot = FALSE, extra = EXTRA), error = function(e) NULL) else NULL
         if (!is.null(CE)) out <- c(out, sprintf("2h. TEMPERATUURCURVE ALLEEN BIJ STILSTAND, UITGEBREIDE CORRECTIE: + %s (%d patienten, %d events)", EXTRA_LAB, nrow(xe), sum(xe[[v]] == 1)),
                                    pr(CE$p), if (is.null(CE$orw)) "-" else pr(CE$orw), sprintf("Laagste risico bij %s C. Knopen:", CE$min), pr(CE$knots), "") } }
@@ -421,7 +422,7 @@ for (pp in POPS) for (P0 in P0S) {
       OW <- tryCatch(ow_block(v, BL$x), error = function(e) NULL)
       if (!is.null(OW)) out <- c(out, "4. PROPENSITY SCORE OVERLAP WEIGHTING, DIEP VERSUS MATIG BIJ STILSTAND (gevoeligheidsanalyse)", pr(OW), "") }
     # 5. model comparison
-    for (e in names(EXPOS)) { xe <- if (e == "ca10") xav else xv
+    for (e in names(EXPOS)) { xe <- if (e == "ca10") xad else xv
       MB <- tryCatch(models_block(v, xe, e), error = function(e) NULL)
       if (!is.null(MB)) { out <- c(out, sprintf("5. MODELVERGELIJKING: %s", EXPOS[[e]]$lab),
           "   Within-between: logit P(Y=1) = b0 + bW*(x_ij - xbar_j) + bB*xbar_j + covariaten + u_j, u_j ~ N(0, s2); xbar_j = centrumgemiddelde van x in dezelfde analysepopulatie.",
