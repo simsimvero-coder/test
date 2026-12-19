@@ -50,6 +50,14 @@ if (length(miss)) stop("artikel3_mediatie_curven: variable(s) not in the data: "
 is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
 d0[, `:=`(grp = group_of(d0, "D1"), iso = !(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir)))]
 d0 <- d0[!is.na(grp)]
+GRPS <- group_labels("D1")
+# Strict elective-aneurysm mode (set by artikel3a_electief_strikt.R through options(a3.strict = TRUE)):
+# the non-acute group restricted to urgentie 10 (elective) AND aneurysm as pathology (path3); acute group not analysed.
+if (isTRUE(getOption("a3.strict"))) {
+  if (!all(c("urgentie", "path3") %in% names(d0))) stop("a3.strict: urgentie/path3 not in the data. Nothing was written.")
+  d0 <- d0[grp == "Non-acute" & urgentie %in% 10 & path3 %in% "Aneurysm"]; GRPS <- "Non-acute"
+  SUB <- "paper3a_electief_aneurysma_strikt"
+}
 d0[, `:=`(cold2 = -temp_min / 2, deep = fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min <= 20)), arrest = as.integer(circ_arrest_b),
           age10 = age / 10, female = as.integer(female), redo = as.integer(prior_cs), centrum = factor(as.character(centrum)))]
 d0[, `:=`(cadur = fifelse(arrest %in% 1 & ca_min > 0, as.numeric(ca_min), NA_real_))]
@@ -223,10 +231,10 @@ mediate <- function(v, x, mediator) {
   rbindlist(res) }
 
 # ---- run -------------------------------------------------------------------------------------------
-out <- c(sprintf(if (DO_MED) "ARTIKEL 3: STRATEGIEVERGELIJKINGEN, CURVEN, DUURGROEPEN EN MEDIATIE (D1) - %s" else "ARTIKEL 3: DELIER (OPERATIES 2022-2024): STRATEGIEVERGELIJKINGEN, CURVEN EN DUURGROEPEN (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
+out <- c(sprintf(if (isTRUE(getOption("a3.strict"))) "ARTIKEL 3a GEVOELIGHEIDSANALYSE: STRIKT ELECTIEF (urgentie 10) EN ANEURYSMA - %s" else if (DO_MED) "ARTIKEL 3: STRATEGIEVERGELIJKINGEN, CURVEN, DUURGROEPEN EN MEDIATIE (D1) - %s" else "ARTIKEL 3: DELIER (OPERATIES 2022-2024): STRATEGIEVERGELIJKINGEN, CURVEN EN DUURGROEPEN (D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
   "Vier analyses: Naief | CR2 | Centrum vast | Centrum vast + CR2 (HOOFD). Correctie: leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie.", "")
 POPS <- list(list(lab = "ZONDER GELIJKTIJDIGE CABG/MITRALIS/TRICUSPIDALIS/PULMONALIS", iso = TRUE), list(lab = "MET GELIJKTIJDIGE CHIRURGIE (ALLE BOOGOPERATIES)", iso = FALSE))
-for (pp in POPS) for (P0 in P0S) for (g in group_labels("D1")) {
+for (pp in POPS) for (P0 in P0S) for (g in GRPS) {
   lab <- sprintf("%s | %s | %d-%d", toupper(g), pp$lab, P0, P1); tag <- paste0(if (pp$iso) "zonder" else "met", "_", P0, "_", gsub("[^A-Za-z]", "", g))
   log_msg(lab)
   xg <- d0[grp == g & year >= P0 & year <= P1 & (iso == TRUE | !pp$iso)]
@@ -289,6 +297,6 @@ for (pp in POPS) for (P0 in P0S) for (g in group_labels("D1")) {
 }
 out <- c(out, sprintf("Figuren (PNG) en alle curven per graad/minuut (CSV) in: %s", normalizePath(out_dir(SUB))),
          if (DO_MED) sprintf("Bootstraps mediatie: %d. Eenjaarssterfte t/m operatiejaar %d. Complete case.", NBOOT, D1Y_LAST) else "Delier: operaties 2022-2024 met geregistreerde waarde (handboek v22.2.0, vanaf juli 2022). Geen mediatie. Complete case.")
-f_out <- file.path(out_dir(SUB), if (DO_MED) "overzicht_artikel3_mediatie_curven.txt" else "overzicht_artikel3_delier.txt")
+f_out <- file.path(out_dir(SUB), if (isTRUE(getOption("a3.strict"))) "overzicht_artikel3a_electief_strikt.txt" else if (DO_MED) "overzicht_artikel3_mediatie_curven.txt" else "overzicht_artikel3_delier.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
 if (interactive()) try(file.show(f_out), silent = TRUE)
