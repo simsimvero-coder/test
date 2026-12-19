@@ -286,3 +286,27 @@ ES2 -2.9 vs -2.7 p<.001; jaar 2020 vs 2017 p<.001; electief 78.7 vs 82.9% p .014
 6 cross-level ns (OR diep 0.39-0.60)
 ### Beademing alle boog 2013 (1318; 1094; 177; 143)
 1a HOOFD 1.02 .273; uitgebreid .400. 1b HOOFD 10' bij 22C 1.22 (1.09-1.36); 25C 1.27 (1.16-1.39); 28C 1.33 (1.16-1.53); 18C 1.14 ns
+Beademing alle boog 2013 (vervolg): kouder 60' HOOFD 0.89 ns (naief 0.72 <.001 -> verdwijnt); flexibel .364; nl temp .058
+2a: <=18 114/6 (5.3); 18-20 173/14 (8.1); 20-22 172/17 (9.9); 22-24 222/28 (12.6); 24-26 261/51 (19.5); 26-28 116/21 (18.1); >28 36/6
+2b HOOFD .095/.083; naief <.001. 2c vs24 HOOFD: 26 1.25 (1.05-1.49) SIGN; 28 1.45 (0.98-2.14); vs20 18 1.49 (0.96-2.31). 2d min 22 (10.5%) -> 18 15.5%, 28 16.0%, 29 16.8% (U-vorm warm=slechter)
+2e: 5k p <.001; vast knopen p .045; overige .095-.109. 2h (1079/139) HOOFD .096; vs24 26 1.26 (1.04-1.52), 28 1.52 (1.08-2.15) SIGN
+3d diep vs matig: naief 0.41 <.001; HOOFD 1.40 (0.71-2.77) .283. 3e 1.53 .274. OW 1.40 / 1.60 ns
+5 diep: naief 0.49 .001; HOOFD 1.54 (0.98-2.43) .057; WB binnen 1.55 .121; WB tussen 0.03 (0.01-0.16) <.001; geaggr 0.05 .002
+5 per 2C kouder: naief 0.88 .002; HOOFD 1.14 (1.03-1.26) .016; WB binnen 1.13 (1.01-1.28) .037; WB tussen 0.60 (0.44-0.84) .003 -> TEGENGESTELD binnen vs tussen
+5 duur/10min (1094/143): HOOFD 1.23 (1.12-1.36) <.001; WB binnen 1.22 <.001
+6 cross-level: OR diep CV+CR2 zelden 2.13 (1.15-3.95) .020; mediaan 1.91 (1.10-3.33) .025; routine 1.33 .250
+### Reinterventie alle boog 2013 (1192; 1054; 166; 151)
+1a HOOFD 0.99 .497; uitgebreid .440. 1b HOOFD 10' bij 18C 1.13 (1.01-1.26) .031; 22C 1.09 (1.01-1.18) .032; 25C/28C ns; kouder ns. flexibel .470
+2a: <=18 105/17 (16.2); 18-20 171/30 (17.5); 20-22 168/24; 22-24 214/26; 24-26 249/29; 26-28 112/20; >28 35/5
+2b HOOFD .683/.708 -> geen temp-verband bij stilstand. 2d min 23 (12.7%); 18 19.8%. 2e p .37-.73. 2h HOOFD .649
+3d diep vs matig: CV 1.53 .086; HOOFD 1.53 (0.74-3.17) .194. 3e 9 centra 1.53 .202. OW 1.47 / 1.50 ns
+5 diep: RI 1.51 .058; CV 1.64 (1.02-2.64) .040; HOOFD 1.64 .166; WB binnen 1.64 (1.02-2.63) .040; tussen 1.06
+5 per 2C: HOOFD 1.10 .217. duur/10min (1054/151): HOOFD 1.10 (1.00-1.21) .050; WB binnen 1.10 .005
+6 cross-level (1175/164; 20 centrum-perioden): interactie RI 0.87 .132; CV 0.85 .138. OR diep CV+CR2: zelden 2.58 (1.56-4.26) .001; mediaan 2.27 (1.52-3.38) <.001; routine 1.47 (1.09-1.98) .016; RI 2.65/2.38/1.65 alle sign
+
+## ALLE BOOG 2018-2024: 1388 pt; geincl 1019 vs uitgesl 369
+leeftijd 67 vs 69 p<.001; ES2 p<.001; aneurysma 88.3 vs 78.9% p<.001; 1j 10.0 vs 14.6% p .039; overige ns. Ontbrekend nadir 307 (22.1%), duur 113 (8.1%), ES2 29 (2.1%)
+3 per centrum: n 21-234; % diep 0-70.1; mediane nadir 19.5-28.0
+3a: 11 diep; 8 informatief (589 pt); % diep 0/1/15/34/71. SMD max -0.19; OW 0.00. PS diep 256 100%, matig 617 73%
+### Zh 2018 alle boog (1019; 906; 51; 45)
+1a HOOFD 0.99 .712; uitgebreid (903/45) .730
