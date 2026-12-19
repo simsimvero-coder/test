@@ -365,3 +365,11 @@ Beademing 2018 alle boog (vervolg): 2a: 22-24 164/15; 24-26 203/38 (18.7); 26-28
 2h uitgebreid (901/105): HOOFD .054/.031; vs20 18 2.09 (1.22-3.59) SIGN; vs24 26 1.35 (1.00-1.80); min 22
 3d diep vs matig: naief 0.44 .004; HOOFD 1.53 (0.62-3.80) .285. 3e 1.42 .445. OW 1.58 / 1.72 ns
 5 diep: naief 0.45 (0.26-0.76) .003 ... (rest volgt)
+Beademing 2018 alle boog 5 diep: naief 0.45 .003; RI 1.23 .528; CV 1.47 .253; HOOFD 1.47 (0.67-3.23) .269; WB binnen 1.51 .224; WB tussen 0.02 (0.00-0.20) <.001; geaggr 0.03 .010
+5 per 2C: naief 0.84 <.001; HOOFD 1.07 .229; WB binnen 1.07 .337; WB tussen 0.54 (0.37-0.80) .002; geaggr 0.61 .011
+5 duur/10min (904/106): HOOFD 1.26 (1.14-1.40) <.001; WB binnen 1.25 <.001; tussen 0.71 .349
+6 cross-level: CV+CR2 zelden 2.22 (1.12-4.38) .025; mediaan 1.33 .337; routine 0.62 .248; RI zelden 2.79 .055
+### Reinterventie 2018 alle boog (1014; 901; 141; 129)
+1a HOOFD 1.00 .863; uitgebreid .746. 1b HOOFD 10' bij 18C 1.13 (1.02-1.26) .022; 22C 1.13 (1.05-1.21) .003; 25C 1.12 .055; 28C 1.11 .229; kouder ns. flexibel .717
+2a: <=18 95/14 (14.7); 18-20 161/30 (18.6); 20-22 148/22; 22-24 163/21; 24-26 199/21 (10.6); 26-28 102/17; >28 33/4
+2b HOOFD .465/.717 -> geen verband. 2c vs20 HOOFD alle ns (24 0.69, 28 0.60). 2d monotoon dalend 19.1% (18) -> 12.0% (25), min 29 (ns)
