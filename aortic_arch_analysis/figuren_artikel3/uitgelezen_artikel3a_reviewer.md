@@ -159,3 +159,39 @@ flexibel interactie .467; nl temp .027
 5 diep: CV 2.44 (1.01-5.87) .047; HOOFD 2.44 .164; WB binnen 2.27 (0.98-5.26) .055; tussen 0.88
 5 per 2C: HOOFD 1.00 .998; WB tussen 0.80 .089
 5 duur/10min (760/36): HOOFD 1.13 (0.99-1.29) .064; WB binnen 1.12 .063
+30d 2018 6 cross-level (859/43): interactie RI 0.90 .520; CV 0.80 .227 (df 2.0). OR diep RI 3.07 .089 / 2.67 .052 / 1.96 .126; CV+CR2 14.3 .012 / 10.8 .008 / 5.77 (2.11-15.83) .002 (instabiel)
+### 1j 2018 (752; 663 stilstand; 69 ev; 59 bij stilstand)
+1a HOOFD 0.98 (0.94-1.02) .226; uitgebreid .230
+1b HOOFD 10' bij 18C 1.20 (1.01-1.41) .038; 22C 1.09 .135; 25C 1.02; 28C 0.95; kouder 80' 1.41 (1.04-1.91) .028; uitgebr kouder 80' 1.45 (1.03-2.05) .035
+flexibel .191
+2a: <=18 72/9 (12.5); 18-20 127/14 (11.0); 20-22 107/6 (5.6); 22-24 128/7 (5.5); 24-26 132/13 (9.8); 26-28 71/8; >28 26/2
+2b: HOOFD .002/.079; CV .172
+2c HOOFD vs20: 18 2.12 (1.27-3.52) SIGN; 22 0.88; 24 1.23; 28 1.07. 2d min 21 (6.4%); 18 13.1%
+2e knopen: min 21-26; p .093 tot <.001
+2h uitgebreid (661/58): HOOFD <.001/.051; vs20 18 2.14 (1.23-3.72); min 22
+3d diep vs matig: CV 2.46 (1.10-5.53) .029; HOOFD 2.46 (1.12-5.42) .032 SIGN. 3e 8 centra (440/37): HOOFD 2.42 (0.94-6.24) .061
+4 OW: 1.77 .126; + cov + CV 1.91 (0.95-3.83) .062
+5 diep: RI 1.74 .096; CV 2.00 .062; HOOFD 2.00 (0.83-4.78) .096; WB binnen 1.88 .080; tussen 1.08
+5 per 2C: HOOFD 1.05 .681. 5 duur/10min (663/59): HOOFD 1.12 (1.00-1.25) .051; WB binnen 1.12 (1.02-1.23) .021
+6 cross-level: RI 1.10 .527; CV 1.04 .670; OR diep CV+CR2 routine (39%) 2.58 (1.16-5.72) .023
+### NIERFALEN 2018 (859; 759 stilstand; 40 ev; 38 bij stilstand)
+1a interactie HOOFD 1.00 (0.90-1.11) .956 df3.4; uitgebreid .957
+1b HOOFD 10' bij 18C 1.14 .063; 22C 1.13 .371; kouder 20-80' 1.42-1.46 ns (.18-.38); CV kouder 40' 1.43 .079
+flexibel .874
+1c (uitgebreid): 18C 7.3/8.5/9.9/11.4 (6.0-20.4); 22C 4.6/5.4/6.2/7.2; 25C 3.2/3.7/4.3/onv.; 28C 2.1/2.5/onv/onv -> kouder en langer = hoger, warmste/kortste laagst
+2a: <=18 82/3 (3.7); 18-20 137/11 (8.0); 20-22 118/3; 22-24 144/6; 24-26 162/10 (6.2); 26-28 89/3 (3.4); >28 27/2
+2b: naief .893; CR2 .942; CV .246; HOOFD .302/.194
+2c HOOFD vs20: 18 0.86; 22 0.84; 24 0.47 (0.16-1.39); 26 0.25 (0.05-1.25); 28 0.14 (0.02-1.26). vs24: 26 0.53 (0.27-1.07); CV vs24 26 0.53 (0.29-0.99)
+2d risico: 18 7.9, 20 8.8, 22 7.8, 24 5.2, 26 3.2, 28 2.0, 29 1.6 (min aan rand) -> MONOTOON dalend met warmer
+2e knopen: alle min 29 (rand); OR 28v20 0.11-0.16; p .086-.390
+2g per graad: 18 82/3; 19 55/6; 20 80/5; 21 35/0; 22 87/3; 23 65/5; 24 85/1; 25 99/9; 26 51/1; 27 38/3; 28 43/0; 29 2/0; 30 8/2
+2h uitgebreid (756/38): HOOFD .290/.180; vs20 26 0.22, 28 0.12 (0.01-1.19); min 29
+3d diep vs matig: CV 2.90 (1.00-8.41) .051; HOOFD 2.90 (1.27-6.61) .023 SIGN (df4.0)
+3e 8 centra (499/18): naief 3.73 .015; CR2 .022; HOOFD 3.07 (1.07-8.83) .043 SIGN
+3f LOCO diep vs matig: OR 2.26-3.31, >1 15/15, p<.05 11/15
+3g LOCO diep alle pt: OR 2.56-3.50, >1 15/15, p<.05 14/15
+4 OW: 3.24 (1.53-6.89) .012 SIGN; + cov + CV niet geschat
+5 diep: naief 1.41 .326; RI 2.29 .085; CV 3.06 (1.05-8.91) .041; HOOFD 3.06 (1.41-6.64) .016; WB binnen 2.68 (0.99-7.23) .052; tussen 0.44 .614; geaggr 0.69 .782
+5 per 2C kouder: CV 1.35 .077; HOOFD 1.35 (0.99-1.85) .054; WB binnen 1.26 .133; tussen 0.74 .258
+5 duur/10min (759/38): HOOFD 1.13 .281 (df2.6); WB binnen 1.14 (1.01-1.28) .034
+6 cross-level (859/40): RI 1.29 .290; CV 1.01 .954; OR diep RI zelden 1.11, mediaan 1.57 (rest volgt)
