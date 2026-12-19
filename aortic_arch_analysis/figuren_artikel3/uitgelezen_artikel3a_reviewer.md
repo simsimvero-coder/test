@@ -267,3 +267,22 @@ ES2 -2.9 vs -2.7 p<.001; jaar 2020 vs 2017 p<.001; electief 78.7 vs 82.9% p .014
 6 cross-level ns
 ### Nierfalen alle boog (1319; 1094; 69; 63)
 1a HOOFD 1.01 .828; uitgebreid (1079/63) .951
+### Nierfalen alle boog 2013 (1319; 1094; 69; 63) vervolg
+1b HOOFD 10' bij 22C 1.13 (1.02-1.26) .025; 25C 1.15 .270; kouder ns. flexibel .786
+1c (uitgebreid): 18C 4.9/5.8/6.8/7.9; 22C 4.7/5.5/6.5/7.7; 25C 4.5/5.3/6.3/7.5; 28C 4.3/5.1/onv/onv -> bijna vlak over temperatuur, stijgt met duur
+2a: <=18 114/5 (4.4); 18-20 174/15 (8.6); 20-22 172/7; 22-24 222/13; 24-26 261/15; 26-28 116/5 (4.3); >28 35/3
+2b HOOFD .867/.870 -> GEEN temperatuurverband. 2c vs20 alle ns (28 0.77). 2d min 26 (5.1%) maar vlak 5.1-6.7. 2e p .53-.99. 2h .933
+3d diep vs matig HOOFD 1.59 (0.72-3.52) .177. 3e 9 centra 1.72 .144. 3f LOCO 1.22-1.69, 15/15 >1, 0/15 sign. 3g 1.54-2.08, 0/15 sign (p .054-.23)
+4 OW 1.47 .287
+5 diep: CV 1.93 .083; HOOFD 1.93 (0.93-4.01) .067; WB binnen 1.85 .093. per 2C ns. duur/10min (1094/63) HOOFD 1.12 (1.01-1.25) .035; WB binnen 1.13 .010
+6 cross-level: ns; OR diep CV+CR2 routine 2.01 (0.98-4.12) .056
+### Beroerte alle boog 2013 (1319; 1095; 80; 71)
+1a HOOFD 1.00 .527. 1b HOOFD 10' langer: 18C 1.10 (1.01-1.20) .025; 22C 1.12 .003; 25C 1.14 .007; 28C 1.15 .023; kouder alle ns (naief 2C kouder beschermend 0.84 .031, verdwijnt binnen centrum)
+2a: <=18 114/4 (3.5); 18-20 174/8; 20-22 172/11; 22-24 222/12; 24-26 261/22 (8.4); 26-28 116/12 (10.3); >28 36/2
+2b HOOFD .760/.601; naief .089. 2c vs20 HOOFD 24 1.41, 26 1.41 ns; naief 24-28 sign >1. 2d min 20 (5.5%); max 25 (7.7%). 2e: 5k p .014; overige .43-.77. 2h HOOFD .710
+3d diep vs matig HOOFD 0.77 .477. 3e 0.81 .573. OW 0.73 .473
+5 diep: HOOFD 0.62 (0.32-1.20) .108; WB tussen 0.44 .109; geaggr 0.25 (0.08-0.77) .020. per 2C: WB tussen 0.77 (0.63-0.94) .008; geaggr 0.73 <.001 (centra die kouder opereren: minder beroerte - tussen-centrum)
+5 duur/10min (1095/71): HOOFD 1.12 (1.04-1.22) .012; WB binnen 1.13 .013
+6 cross-level ns (OR diep 0.39-0.60)
+### Beademing alle boog 2013 (1318; 1094; 177; 143)
+1a HOOFD 1.02 .273; uitgebreid .400. 1b HOOFD 10' bij 22C 1.22 (1.09-1.36); 25C 1.27 (1.16-1.39); 28C 1.33 (1.16-1.53); 18C 1.14 ns
