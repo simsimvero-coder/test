@@ -195,3 +195,32 @@ flexibel .874
 5 per 2C kouder: CV 1.35 .077; HOOFD 1.35 (0.99-1.85) .054; WB binnen 1.26 .133; tussen 0.74 .258
 5 duur/10min (759/38): HOOFD 1.13 .281 (df2.6); WB binnen 1.14 (1.01-1.28) .034
 6 cross-level (859/40): RI 1.29 .290; CV 1.01 .954; OR diep RI zelden 1.11, mediaan 1.57 (rest volgt)
+NIER 2018 6 cross-level: OR diep CV+CR2 routine(41%) 5.57 (1.31-23.79) .024; zelden 5.37 .196; mediaan 5.43 .129; RI routine 3.15 .060
+### BEROERTE 2018 (859; 760 stilstand; 44 ev; 41 bij stilstand)
+1a HOOFD 0.99 .603; 1b HOOFD 10' bij 22C 1.11 (1.00-1.23) .042; 18C 1.14 .135; kouder alle ns; flexibel .334
+2a: <=18 82/3; 18-20 137/6; 20-22 118/6; 22-24 144/7; 24-26 162/11; 26-28 89/6; >28 28/2. 2b HOOFD .905/.760 (geen verband); 2h .903
+3d diep vs matig HOOFD 0.73 (0.16-3.34) .609; 3e 0.73 .600; OW 0.73 .598
+5 diep HOOFD 0.68 .393; WB binnen 0.69; tussen 0.68. per 2C: WB tussen 0.78 (0.61-0.99) .041. duur/10min HOOFD 1.11 .098; WB binnen 1.13 .052
+6 cross-level ns
+### BEADEMING 2018 (858; 759 stilstand; 95 ev; 79 bij stilstand)
+1a HOOFD 1.02 .224; uitgebreid 1.02 .377. 1b HOOFD 10' bij 22C 1.21 (1.05-1.40) .014; 25C 1.28 (1.13-1.46) <.001; 28C 1.36 (1.14-1.63) .002; 18C 1.11 .353. Naief 2C kouder 40-80' 0.70-0.79 sign -> binnen centrum ns. Flexibel interactie .665; nl duur .002
+2a: <=18 82/5; 18-20 136/9; 20-22 118/9; 22-24 144/12; 24-26 162/27 (16.7%); 26-28 89/13; >28 28/4
+2b HOOFD .011/.010; naief <.001. 2c HOOFD vs20: 18 2.29 (1.34-3.93) SIGN; 22 0.85; 24 1.40; 26 1.80; 28 1.68 ns. 2d min 21 (6.8%); 18 14.6%; 26-27 12.4%
+2e knopen min 21-24; p .006-.680. 2h uitgebreid (756/78) HOOFD .043/.056; vs20 18 2.15 (1.24-3.73)
+3d diep vs matig: naief 0.47 (0.25-0.87) .017; HOOFD 1.74 (0.73-4.14) .160. 3e 1.79 .185. OW 1.88 .108
+5 diep: naief 0.48 .016; HOOFD 1.60 (0.89-2.90) .097; WB binnen 1.66 .180; WB tussen 0.02 (0.00-0.18) <.001; geaggr 0.03 .009
+5 per 2C: HOOFD 1.12 .101; WB tussen 0.55 (0.39-0.77) <.001. duur/10min (759/79): HOOFD 1.22 (1.07-1.40) .009; WB binnen 1.21 <.001
+6 cross-level: CV+CR2 zelden 2.16 (1.07-4.40) .035; mediaan 1.64 .098; routine 0.93 .807
+### REINTERVENTIE 2018 (856; 756 stilstand; 117 ev; 106 bij stilstand)
+1a HOOFD 1.00 .996; uitgebreid .812
+
+## AANVULLING REINTERVENTIE 2013-2024 zonder (gat gevuld)
+2d risico ~12-13% vlak (21-29 C). 2e knopen min 22-24; p .50-.72. 2g per graad: 17 14/7; 18 87/9; 19 59/13; 20 87/13; 22 102/13; 24 110/16; 25 128/18; 26 55/2; 28 47/7
+2h uitgebreid (881/125): HOOFD .632; vs20 18 1.51, 22 0.79, 28 0.83 ns; min 23
+3d diep vs matig: naief 1.50 (1.00-2.27) .052; CV 1.78 (1.04-3.05) .034; HOOFD 1.78 (0.82-3.87) .116. 3e 8 centra (537/80): HOOFD 1.68 .160. OW 1.65 .135; 1.72 .149
+5 diep: naief 1.51 (1.02-2.25) .041; RI 1.72 (1.08-2.75) .022; CV 1.86 (1.11-3.11) .019; HOOFD 1.86 (0.84-4.10) .103; WB binnen 1.86 (1.11-3.12) .018; tussen 1.17 .785
+5 per 2C kouder: HOOFD 1.12 .182; WB binnen 1.12 .077; tussen 0.99
+5 duur/10min (885/126): HOOFD 1.12 (1.01-1.24) .034; WB binnen 1.12 (1.04-1.20) .002
+6 cross-level (992/138; 20 centrum-perioden): interactie RI 0.84 (0.69-1.03) .088; CV+CR2 0.83 (0.68-1.00) .052. OR diep CV+CR2: zelden(0%) 3.33 (2.04-5.41) <.001; mediaan(8%) 2.85 (1.87-4.35) <.001; routine(40%) 1.54 (1.10-2.15) .015 -> diep vooral schadelijk waar zelden toegepast
+## 2018-2024 zonder: 1178 pt; geincl 861 vs uitgesl 317: leeftijd 66 vs 69 p<.001; ES2 -3.0 vs -2.7 p<.001; aneurysma 88.0 vs 80.1% p<.001; reint 13.7 vs 18.5% p .049; overige uitkomsten ns. Ontbrekend: nadir 266 (22.6%), duur 98 (8.3%), ES2 20 (1.7%)
+3 per centrum 2018: n 17-194; % diep 0-71.1; mediane nadir 19.2-28.0 C; 6 centra 0% diep
