@@ -8,14 +8,16 @@
 #       S2 as S1, original knots, but arrest patients without registered duration excluded (selection of the review script)
 #       S3 arrest patients only (duration NOT required), original knots
 #       S4 as S3, knots re-estimated in arrest patients
-#       S5 as S4, arrest patients with registered duration only
+#       S5a as S4 but with the knots of S4, arrest patients with registered duration only (selection only)
+#       S5b as S5a, knots re-estimated in that population (knots only)
 #       S6 as S5, + arrest duration in the model (= curve of the review script)
 #     and, in the original population, the model built up: unadjusted -> + arrest -> + covariates -> + centre fixed.
 #     Per step: n, events, centres, % arrest; global test and non-linearity test with three inference methods:
 #       (a) Wald chi-square with CR2 covariance (as in the original script), (b) Wald test with CR2 and small-sample
 #       HTZ correction (clubSandwich::Wald_test), (c) likelihood ratio test (model-based); OR 18, 24, 28 vs 20 C with
 #       CR2 and t distribution (centres - 1 df); standardised risk at 20 and 28 C.
-#  2  Deep hypothermia (<=20 C), all patients (+ arrest yes/no): original selection versus selection of the review script;
+#  2  Deep hypothermia (<=20 C), all patients: models A-D = original selection / duration required x without / with adjustment
+#     for arrest yes/no (A = design of run A, artikel3_alles.R: age as natural spline as in run A, no arrest term);
 #     and deep versus moderate in arrest patients with (centres - 1) degrees of freedom (as the original strategy contrasts)
 #     versus Satterthwaite degrees of freedom (as the review script).
 #  3  Figure: the three curves side by side (1 all patients + arrest yes/no; 2 arrest only, no duration; 3 arrest only + duration).
@@ -27,7 +29,8 @@ if (!file.exists(file.path("R", "00_config.R"))) {
   if (!is.null(.of) && file.exists(file.path(dirname(.of), "R", "00_config.R"))) setwd(dirname(.of)) else setwd(dirname(file.choose()))
 }
 source("R/00_config.R"); source("R/functions.R")
-suppressMessages(library(data.table))
+suppressMessages({ library(data.table); library(splines) })
+specs <- load_derived("specs.rds"); BASE <- covar_terms(COVARS_M1, specs)   # covariates exactly as in run A (artikel3_alles.R)
 SUB <- "paper3a_controle"; options(width = 250); set.seed(CONFIG$seed); MIN_EV <- 10
 log_msg("Start artikel3a_controle_selectie")
 d0 <- copy(analysis_datasets()[[1]])
@@ -108,15 +111,20 @@ dm_row <- function(v, x) { x <- copy(x[arrest == 1 & temp_min <= 28]); x[, centr
   data.table(n = nrow(x), Events = sum(x[[v]] == 1), `CR2, normaal (1.96)` = f(1.96), p = fp(2 * pnorm(-abs(b / se))),
              `CR2, centra-1 df (origineel)` = f(qt(.975, d14)), `p ` = fp(2 * pt(-abs(b / se), d14)), `df ` = d14,
              `CR2, Satterthwaite (review)` = f(qt(.975, r$df_Satt)), `p  ` = fp(r$p_Satt), df = sprintf("%.1f", r$df_Satt)) }
-deep_row <- function(step, v, x) { x <- copy(x); x[, centrum := droplevels(centrum)]; ev <- sum(x[[v]] == 1)
-  base <- data.table(Selectie = step, n = nrow(x), Events = ev, `n met stilstand zonder duur` = sum(x$arrest == 1 & is.na(x$cadur)))
-  if (ev < MIN_EV) return(base)
-  m <- suppressWarnings(glm(as.formula(paste(v, "~ deep + arrest +", paste(COVS, collapse = " + "), "+ centrum")), binomial, x))
-  s <- summary(m)$coefficients["deep", ]; r <- tryCatch(clubSandwich::coef_test(m, vcov = "CR2", cluster = x$centrum, test = "Satterthwaite"), error = function(e) NULL)
-  r <- if (is.null(r)) NULL else r[r$Coef == "deep", ]
-  cbind(base, `Centrum vast` = sprintf("%.2f (%.2f-%.2f)", exp(s[1]), exp(s[1] - 1.96 * s[2]), exp(s[1] + 1.96 * s[2])), p = fp(s[4]),
-        `HOOFD (CR2, Satterthwaite)` = if (is.null(r)) "-" else sprintf("%.2f (%.2f-%.2f)", exp(r$beta), exp(r$beta - qt(.975, r$df_Satt) * r$SE), exp(r$beta + qt(.975, r$df_Satt) * r$SE)),
-        `p ` = if (is.null(r)) "-" else fp(r$p_Satt), df = if (is.null(r)) "-" else sprintf("%.1f", r$df_Satt)) }
+deep4 <- function(v, x) {   # x: covariates + centre + temperature + outcome known (arrest/duration not required)
+  one <- function(lab, sel, xx, arr) { xx <- copy(xx); if (arr) xx <- xx[!is.na(arrest)]; xx[, centrum := droplevels(centrum)]; ev <- sum(xx[[v]] == 1)
+    row <- data.table(Model = lab, Selectie = sel, `Correctie stilstand` = if (arr) "ja" else "nee", n = nrow(xx), Events = ev,
+                      `waarvan stilstand zonder duur` = sum(xx$arrest %in% 1 & is.na(xx$cadur)))
+    if (ev < MIN_EV) return(row)
+    m <- suppressWarnings(glm(as.formula(paste(v, "~", paste(c("deep", if (arr) "arrest", BASE, "factor(centrum)"), collapse = " + "))), binomial, xx))
+    s <- summary(m)$coefficients["deep", ]; r <- tryCatch(clubSandwich::coef_test(m, vcov = "CR2", cluster = xx$centrum, test = "Satterthwaite"), error = function(e) NULL)
+    r <- if (is.null(r)) NULL else r[r$Coef == "deep", ]
+    cbind(row, `nobs(model)` = nobs(m), `Centrum vast (Wald)` = sprintf("%.2f (%.2f-%.2f)", exp(s[1]), exp(s[1] - 1.96 * s[2]), exp(s[1] + 1.96 * s[2])), p = fp(s[4]),
+          `HOOFD (CR2, Satterthwaite)` = if (is.null(r)) "-" else sprintf("%.2f (%.2f-%.2f)", exp(r$beta), exp(r$beta - qt(.975, r$df_Satt) * r$SE), exp(r$beta + qt(.975, r$df_Satt) * r$SE)),
+          `p ` = if (is.null(r)) "-" else fp(r$p_Satt), df = if (is.null(r)) "-" else sprintf("%.1f", r$df_Satt)) }
+  xd <- x[!(arrest %in% 1 & is.na(cadur))]
+  rbindlist(list(one("A", "oorspronkelijk (run A)", x, FALSE), one("B", "oorspronkelijk", x, TRUE),
+                 one("C", "bekende duur vereist bij stilstand", xd, FALSE), one("D", "bekende duur vereist bij stilstand", xd, TRUE)), fill = TRUE) }
 
 # ---- run ----------------------------------------------------------------------------------------
 out <- c(sprintf("ARTIKEL 3a: CONTROLE VAN PATIENTSELECTIE, MODELSPECIFICATIE EN INFERENTIE (NON-ACUUT, D1) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")), "",
@@ -151,11 +159,11 @@ for (pp in POPS) for (P0 in P0S) {
       spline_row("S2 als S1, stilstand zonder geregistreerde duur uitgesloten", v, x2, kn0, c("arrest", COVS), TRUE),
       spline_row("S3 alleen stilstand (duur niet vereist), originele knopen", v, x3, kn0, COVS, TRUE),
       spline_row("S4 als S3, knopen opnieuw bepaald bij stilstand", v, x3, kn3, COVS, TRUE),
-      spline_row("S5 als S4, alleen stilstand met geregistreerde duur", v, x5, kn5, COVS, TRUE),
+      spline_row("S5a als S4 (knopen S4), alleen stilstand met geregistreerde duur", v, x5, kn3, COVS, TRUE),
+      spline_row("S5b als S5a, knopen opnieuw bepaald", v, x5, kn5, COVS, TRUE),
       spline_row("S6 NIEUW: als S5, + duur stilstand in het model", v, x5, kn5, c("ca10", COVS), TRUE)), fill = TRUE)
     write_out(cbind(Uitkomst = OUTS[[v]], R), SUB, paste0("ladder_", v, "_", tag))
-    D <- rbindlist(list(deep_row("Originele selectie (temperatuur en stilstand ja/nee bekend)", v, x1),
-                        deep_row("Selectie reviewscript (ook duur vereist bij stilstand)", v, x2)), fill = TRUE)
+    D <- deep4(v, odat(xc[!is.na(temp_min)], v)); write_out(cbind(Uitkomst = OUTS[[v]], D), SUB, paste0("diep_ABCD_", v, "_", tag))
     ALL[[length(ALL) + 1]] <- cbind(Populatie = lab, Uitkomst = OUTS[[v]], R)
     grid <- seq(ceiling(quantile(x1$temp_min, .025)), floor(quantile(x1$temp_min, .975)), 1)
     CR <- rbindlist(list(risk_curve("1 Alle patienten, + stilstand ja/nee", v, x1, kn0, c("arrest", COVS), grid),
@@ -164,14 +172,17 @@ for (pp in POPS) for (P0 in P0S) {
     if (nrow(CR)) { CURVES[[OUTS[[v]]]] <- CR; write_out(cbind(Uitkomst = OUTS[[v]], CR), SUB, paste0("drie_curven_", v, "_", tag)) }
     DM <- tryCatch(dm_row(v, x1), error = function(e) NULL)
     out <- c(out, sprintf("==== %s ====", OUTS[[v]]), "1. TEMPERATUURCURVE: STAP VOOR STAP (een verandering per stap)", pr(R), "",
-             "2. DIEPE HYPOTHERMIE (<=20 C), ALLE PATIENTEN (+ stilstand ja/nee, covariaten, centrum vast): ORIGINELE SELECTIE VERSUS SELECTIE REVIEWSCRIPT", pr(D), "",
+             "2. DIEPE HYPOTHERMIE (<=20 C) VERSUS WARMER, ALLE PATIENTEN (covariaten als run A, centrum vast): MODELLEN A-D (selectie x correctie voor stilstand)", pr(D), "",
              "2b. DIEP VERSUS MATIG BIJ STILSTAND (duur niet vereist): ZELFDE MODEL, DRIE MANIEREN VAN INFERENTIE", if (is.null(DM)) "-" else pr(DM), "",
              "3. DRIE CURVEN NAAST ELKAAR: gestandaardiseerd risico % (95% BI, CR2 en t met centra-1 df) per graad", if (nrow(CR)) pr(dcast(CR[, .(Curve, x, v = sprintf("%.1f (%.1f-%.1f)", risk, lo, hi))], x ~ Curve, value.var = "v")) else "-", "")
   }
   plot3(CURVES[intersect(c("Ziekenhuissterfte", "Nierfalen", "Eenjaarssterfte"), names(CURVES))], file.path(out_dir(SUB), paste0("figuur_drie_curven_", tag, ".png")), paste(lab, "- drie curven"))
 }
-out <- c(out, "Leeswijzer: verschil M1->S1 = modelspecificatie (correctie); S1->S2 = selectie door vereiste duur; S2->S3/S4 = beperking tot stilstand;",
-         "S4->S5 = selectie door vereiste duur binnen stilstand; S5->S6 = correctie voor duur. Per stap: verschil tussen Wald CR2, HTZ en LR = inferentie.",
+out <- c(out, "Leeswijzer temperatuurcurve: M1->M2->M3->S1 = modelspecificatie (correctie voor stilstand, covariaten, centrum); S1->S2 = selectie door vereiste duur;",
+         "S1->S3 = beperking tot stilstand (zuivere vergelijking: S2->S3 brengt patienten zonder duur terug); S3->S4 = positie van de knopen;",
+         "S4->S5a = selectie door vereiste duur binnen stilstand (knopen gelijk); S5a->S5b = knopen; S5b->S6 = correctie voor duur.",
+         "Per stap: verschil tussen Wald CR2, HTZ en LR = inferentie.",
+         "Leeswijzer diepe hypothermie: A->B = correctie voor stilstand; A->C = selectie; A->D = beide (D komt overeen met sectie 5 van het reviewscript, daar met leeftijd lineair).",
          sprintf("Tabellen (CSV) in: %s", normalizePath(out_dir(SUB))))
 f_out <- file.path(out_dir(SUB), "overzicht_artikel3a_controle.txt")
 writeLines(out, f_out); cat(out, sep = "\n"); cat("\nKLAAR. Overzicht:", normalizePath(f_out), "\n")
