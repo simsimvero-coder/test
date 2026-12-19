@@ -131,19 +131,22 @@ ALL = {
  "Stroke with deficit": dict(zip(range(18, 30), [(5.6, 3.1, 9.9), (5.5, 3.6, 8.2), (5.5, 3.6, 8.2), (5.6, 3.5, 8.9), (6.0, 4.0, 9.0), (6.7, 5.1, 8.8), (7.4, 5.4, 10.1), (7.7, 5.2, 11.2), (7.4, 5.1, 10.7), (6.9, 4.8, 9.7), (6.1, 3.9, 9.6), (5.5, 2.8, 10.4)])),
  "Ventilation >24 h": dict(zip(range(18, 30), [(15.5, 9.9, 23.5), (13.3, 9.4, 18.4), (11.6, 8.9, 15.0), (10.6, 8.5, 13.2), (10.5, 8.7, 12.5), (11.1, 9.8, 12.7), (12.3, 10.8, 14.0), (13.5, 11.7, 15.6), (14.5, 12.6, 16.6), (15.3, 13.2, 17.7), (16.0, 13.1, 19.4), (16.8, 12.7, 21.9)])),
  "Re-exploration for bleeding": dict(zip(range(18, 30), [(19.8, 11.5, 31.9), (17.2, 12.7, 22.8), (15.1, 11.6, 19.4), (13.6, 9.5, 19.2), (12.9, 8.8, 18.5), (12.7, 9.5, 16.7), (12.9, 10.5, 15.7), (13.1, 10.4, 16.3), (13.1, 10.0, 17.0), (13.1, 9.5, 17.7), (13.1, 8.9, 18.9), (13.0, 8.0, 20.4)]))}
-P13 = {"In-hospital mortality": (.295, .174), "30-day mortality": (.227, .284), "One-year mortality": (.170, .209), "Renal failure": (.543, .867),
-       "Stroke with deficit": (.865, .760), "Ventilation >24 h": (.181, .095), "Re-exploration for bleeding": (.722, .683)}
+P13 = {  # (isolated overall, isolated non-linear, all arch overall, all arch non-linear); HOOFD Wald CR2
+ "In-hospital mortality": (.295, .348, .174, .100), "30-day mortality": (.227, .156, .284, .151), "One-year mortality": (.170, .167, .209, .119),
+ "Renal failure": (.543, .344, .867, .870), "Stroke with deficit": (.865, .757, .760, .601), "Ventilation >24 h": (.181, .097, .095, .083),
+ "Re-exploration for bleeding": (.722, .665, .683, .708)}
 SER = [("Isolated arch", ISO, POPC["iso13"], -0.12), ("All arch", ALL, POPC["all13"], 0.12)]
 def val(v): return v if isinstance(v, tuple) else (v, None, None)
 pw = 250; ph = 180; W = 4 * (pw + 80) + 40; H = 2 * (ph + 110) + 110
-b = [T(30, 36, "Standardised risk by nadir temperature in patients with circulatory arrest, 2013–2024", 15, weight="bold")]
+H = H + 20; b = [T(30, 36, "Standardised risk by nadir temperature in patients with circulatory arrest, 2013–2024", 15, weight="bold")]
 for i, o in enumerate(OUT):
-    r, c = divmod(i, 4); x0 = 80 + c * (pw + 80); y0 = 90 + r * (ph + 110)
+    r, c = divmod(i, 4); x0 = 80 + c * (pw + 80); y0 = 106 + r * (ph + 120)
     allv = [val(v) for _, D, _, _ in SER for v in D[o].values()]
     ymax = max(max(e if h is None else h for e, _, h in allv), 1); step = 5 if ymax <= 25 else 10; ymax = step * math.ceil(ymax / step)
     sx = lambda x: x0 + pw * (x - 18) / 11; sy = lambda v: y0 + ph - ph * v / ymax
-    b.append(T(x0, y0 - 24, o, 12.5, weight="bold"))
-    b.append(T(x0, y0 - 9, f"overall p: isolated {fp(P13[o][0])[2:]}; all arch {fp(P13[o][1])[2:]}", 10.5, fill=MUTE))
+    q = P13[o]; b.append(T(x0, y0 - 40, o, 12.5, weight="bold"))
+    b.append(T(x0, y0 - 24, f"Isolated: overall {fp(q[0])}; non-linear {fp(q[1])}", 10.5, fill=POPC["iso13"]))
+    b.append(T(x0, y0 - 9, f"All arch: overall {fp(q[2])}; non-linear {fp(q[3])}", 10.5, fill=POPC["all13"]))
     for t in range(0, ymax + 1, step): b.append(L(x0, sy(t), x0 + pw, sy(t), GRID)); b.append(T(x0 - 7, sy(t) + 4, str(t), 10.5, "end", MUTE))
     for t in range(18, 30, 2): b.append(T(sx(t), y0 + ph + 16, str(t), 10.5, "middle", MUTE)); b.append(L(sx(t), y0 + ph, sx(t), y0 + ph + 4, INK))
     b.append(L(x0, y0 + ph, x0 + pw, y0 + ph, INK))
@@ -155,11 +158,11 @@ for i, o in enumerate(OUT):
         for x, (e, _, _) in pts: b.append(f'<circle cx="{sx(x + off):.1f}" cy="{sy(e):.1f}" r="3" fill="{col}" stroke="#fff" stroke-width="1"/>')
     b.append(T(x0 + pw / 2, y0 + ph + 34, "Nadir temperature (°C)", 11, "middle"))
     if c == 0: b.append(T(x0 - 42, y0 + ph / 2, "Standardised risk (%)", 11, "middle", rot=-90))
-x0 = 80 + 3 * (pw + 80); y0 = 90 + (ph + 110)
+x0 = 80 + 3 * (pw + 80); y0 = 106 + (ph + 120)
 for j, (nm, _, col, _) in enumerate(SER):
     yy = y0 + 14 + j * 22; b.append(L(x0, yy, x0 + 26, yy, col, 2)); b.append(f'<circle cx="{x0 + 13}" cy="{yy}" r="3" fill="{col}" stroke="#fff" stroke-width="1"/>')
     b.append(T(x0 + 34, yy + 4, f"{nm}, 2013–2024", 11))
-for j, s in enumerate(["Points: standardised risk at the degrees printed", "in the output; vertical bars: 95% CI where printed.", "Arrest patients with recorded duration; spline,", "4 knots; model includes arrest duration. Centre", "fixed effect, CR2; adjusted for age, sex,", "EuroSCORE II (logit), previous cardiac surgery."]):
+for j, s in enumerate(["Points: standardised risk at the degrees printed", "in the output; vertical bars: 95% CI where printed.", "Arrest patients with recorded duration; spline,", "4 knots; model includes arrest duration. Centre", "fixed effect, CR2; adjusted for age, sex,", "EuroSCORE II (logit), previous cardiac surgery.", "p: Wald test (CR2) for any association and", "for non-linearity of the spline."]):
     b.append(T(x0, y0 + 74 + j * 16, s, 10.5, fill=MUTE))
 open("fig3a_risk_nadir_2013_2024.svg", "w").write(svg(W, H, b))
 print("ok4")
