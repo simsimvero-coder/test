@@ -121,3 +121,19 @@ flexibel interactie 0.99 .623
 2a: <=18 91/14 (15.4); 18-20 146/28 (19.2); 20-22 137/18 (13.1); 22-24 187/23 (12.3); 24-26 199/23 (11.6); 26-28 95/15 (15.8); >28 30/5
 2b: naief .292; CR2 .811; CV .243; HOOFD .722/.665 -> GEEN temperatuurverband bij stilstand (gecorr. voor duur)
 2c HOOFD vs20: 18 1.52 (0.63-3.65); 22 0.81; 24 0.86; 28 0.91 ns. 2d risico 18 20.1, 20 14.5, min 22
+REINTERVENTIE 2d-6 NIET ONTVANGEN (gat). Ook kop + 0/3 van 2018-2024 zonder niet ontvangen.
+
+## ZONDER gelijktijdige chir., 2018-2024
+3a: 15 centra; 10 diep; 15 matig; 8 informatief (500 pt); % diep 0/0/14/35/72; <10% 6, 10-50% 7, >50% 2
+3b SMD max -0.15; na OW 0.00. 3c diep n=220 100% overlap; matig n=513 58%
+### Zh-sterfte (861; 761 stilstand; 38 ev; 32 bij stilstand)
+1a interactie HOOFD 0.98 (0.93-1.02) .241 df5.2; uitgebreid (758/32) 0.97 .244
+1b HOOFD 10' bij 18C 1.28 (1.01-1.61) .039; 22C 1.15 (1.01-1.32) .035; 25C 1.07 .365; 28C 0.99 .963; kouder 20' 1.05; 40' 1.16; 60' 1.28 .365; 80' 1.42 (0.82-2.43) .191
+flexibel: interactie 0.99 .596; nl temp .044
+1c risico (uitgebreid): 18C 3.9/5.4/7.2/9.6 (3.3-25.0); 22C 3.5/4.0/4.7/5.4; 25C 3.2/3.2/3.3/onv.; 28C 2.9/2.6/onv./onv.
+2a: <=18 82/6 (7.3); 18-20 138/8 (5.8); 20-22 118/2 (1.7); 22-24 144/2 (1.4); 24-26 162/6 (3.7); 26-28 89/7 (7.9); >28 28/1
+2b: naief .001/<.001; CR2 <.001/<.001; CV .037/.033; HOOFD <.001/<.001 -> U-CURVE SIGNIFICANT
+2c HOOFD vs20: 18 3.45 (1.49-7.99) SIGN; 22 0.69 (0.40-1.19); 24 1.17; 26 1.70; 28 1.89 (0.32-10.97). vs24: 18 2.95 (0.62-14.18); 22 0.59
+2d risico: 18 7.3, 19 4.3, 20 2.7, 21 2.0, 22 2.0 (min), 23 2.4, 24 3.1, 26 4.2, 28 4.6, 29 4.7
+2e knopen: min 22-24; p verband .018 tot <.001 in alle 5 varianten; OR28v20 0.80-2.61 ns
+2g per graad: 16 6/2; 17 10/2; 18 82/3; 19 56/5; 20 80/2; 21 35/1; 22 87/1; 23 65/0; 24 85/3; 25 99/2; 26 51/3; 27 38/5; 28 43/2; >=29 weinig
