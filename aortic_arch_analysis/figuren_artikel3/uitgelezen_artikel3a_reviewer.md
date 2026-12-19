@@ -255,3 +255,15 @@ ES2 -2.9 vs -2.7 p<.001; jaar 2020 vs 2017 p<.001; electief 78.7 vs 82.9% p .014
 1a HOOFD 0.99 .773. 1b 10' bij 22C 1.12 ns; kouder ns. flexibel .781
 2c vs20 HOOFD 18 2.15 (0.96-4.80). 2d min 21 (3.6%); 18 8.4%; 26 6.8%. 2e p .27-.44. 2h HOOFD .310
 3d CV 2.12 .064; HOOFD 2.12 .167. 3e CV 2.40 .041; HOOFD 2.40 .142. OW 1.79 / 2.05 ns
+30d alle boog 5 diep: CV 1.96 .070; HOOFD 1.96 .188; WB binnen 1.86 .082; tussen 0.40. per 2C: WB tussen 0.74 (0.57-0.95) .019; geaggr 0.76 .042. duur/10min (1094/64): HOOFD 1.12 .095; WB binnen 1.12 .022
+30d alle boog 6: RI 0.95 .734; CV 0.85 .249; OR diep ns
+### 1j alle boog (1173; 965; 115; 96)
+1a HOOFD 0.99 .478. 1b HOOFD 10' bij 18C 1.22 (1.04-1.42) .016; 22C 1.16 (1.06-1.27) .004; 25C 1.12 .130; kouder ns. flexibel .644
+2a: <=18 103/12; 18-20 158/15; 20-22 157/10; 22-24 203/19; 24-26 218/26; 26-28 95/11; >28 31/3
+2b HOOFD .209/.119; CR2 <.001. 2c vs20 HOOFD 18 1.67 (1.02-2.74) SIGN; 26 1.61; 28 1.34 ns. 2d min 21 (7.2%); 18 11.9%; 25-26 11.5%
+2e p .21-.75. 2h (951/95) HOOFD .309; vs20 18 1.71 (0.97-3.00)
+3d diep vs matig HOOFD 1.60 (0.71-3.57) .202. 3e 9 centra (656/55) HOOFD 1.75 .129. OW 1.36 / 1.49 ns
+5 diep: CV 1.61 .112; HOOFD 1.61 .175; WB binnen 1.56 .130. per 2C ns. duur/10min (965/96): HOOFD 1.17 (1.09-1.26) .003; WB binnen 1.17 <.001
+6 cross-level ns
+### Nierfalen alle boog (1319; 1094; 69; 63)
+1a HOOFD 1.01 .828; uitgebreid (1079/63) .951
