@@ -324,3 +324,9 @@ NIET ONTVANGEN: STAP 1 samenstellingstabel; alle boog 2018-2024 beroerte C-duurg
 ## ALLE BOOG 2018-2024 Beademing 961/95: A1 HOOFD p .964/.578/.346/.993/.897/.210/.913/.607/.326/.840/.148/.466/.955/.982/.493 - alle ns (diep-geenmild 2.22 (0.60-8.15); matig-diep 0.48 (0.17-1.34) .148). naief diep-geenmild 0.24 .006, diep-mild 0.21 .011
   A2 HOOFD: zie eerder (diep-geen>20 1.64 .338). B1 HOOFD 18 17.2, 20 12.5, 24 9.1, 28 9.5, 34 11.2; naief stijgend 6.7->17.5 (omkering binnen centrum)
 ## ALLE BOOG 2018-2024 Reinterventie A1 HOOFD p: geendiep-geenmatig .078; geendiep-geenmild .160; geenmatig-geenmild .211; diep-geendiep .181; diep-geenmatig .077; diep-geenmild .637; diep-mild .622; matig-geendiep .121; matig-geenmatig .154; matig-geenmild .975; matig-diep .431; matig-mild .921; mild-geendiep .182; mild-geenmatig .286; mild-geenmild .919
+
+# aanvulling 2 (nagezonden)
+## ALLE BOOG 2018-2024 Beroerte C: 312/15 (4.8), 235/17 (7.2), 111/13 (11.7); chi2 .045. HOOFD 31-60 1.45 (0.66-3.18) .331; >60 2.65 (0.83-8.46) .092 (FE 2.65 (1.08-6.50) .033; naief 3.38 .004; CR2 .015). B2b HOOFD vs30 60 1.43, 90 1.40 ns
+## ALLE BOOG 2018-2024 GI 960/18. events 0/5,0/28,1/46,4/192,10/442,1/22; geen>20 1/74
+A1/A2 HOOFD: alle ns of niet schatbaar (diep-geenmild 0.97 .979; matig-diep 1.34 .729; diep-geen>20 1.34 .805; matig-geen>20 1.78 .474)
+B1 HOOFD 18 1.6, 20 1.0, 22 1.1, 24 2.7, 25 4.0, 26 5.0, 27 5.5, 28 5.3, 30 3.8, 34 1.2; p .027 (nl .010); FE .337. vs20 HOOFD 27 6.37 (0.86-47.11) - alle ns
