@@ -137,3 +137,25 @@ flexibel: interactie 0.99 .596; nl temp .044
 2d risico: 18 7.3, 19 4.3, 20 2.7, 21 2.0, 22 2.0 (min), 23 2.4, 24 3.1, 26 4.2, 28 4.6, 29 4.7
 2e knopen: min 22-24; p verband .018 tot <.001 in alle 5 varianten; OR28v20 0.80-2.61 ns
 2g per graad: 16 6/2; 17 10/2; 18 82/3; 19 56/5; 20 80/2; 21 35/1; 22 87/1; 23 65/0; 24 85/3; 25 99/2; 26 51/3; 27 38/5; 28 43/2; >=29 weinig
+Zh 2018 2h uitgebreid (758/32): HOOFD p .005/.003; vs20 18 3.22 (1.19-8.72) SIGN; 22 0.64; 28 1.32; min 22; knopen p .004-.011 alle
+Zh 2018 3d diep vs matig: CV 4.49 (1.54-13.05) .006; HOOFD 4.49 (0.80-25.22) .077. 3e 8 centra (500/20): CV 3.63 .019; HOOFD 3.63 .176
+Zh 2018 3f LOCO: OR 2.69-8.89, >1 15/15, p<.05 1/15. 3g LOCO diep alle: 1.97-6.99, 15/15, 1/15
+Zh 2018 4 OW 3.46 (0.49-24.74) .154; + cov niet schatbaar
+Zh 2018 5 diep: RI 2.52 (1.07-5.95) .035; CV 3.34 (1.26-8.86) .015; HOOFD 3.34 (0.50-22.30) .169; WB binnen 2.94 (1.18-7.37) .021; tussen 0.82 .871
+Zh 2018 5 per 2C kouder: HOOFD 1.08 .715; WB binnen 1.12 .311; tussen 0.75 .095
+Zh 2018 5 duur/10min (761/32): HOOFD 1.18 (1.00-1.38) .046; WB binnen 1.16 (1.02-1.33) .022
+Zh 2018 6 cross-level (861/38; 15 centrum-perioden): interactie RI 0.81 .264; CV 0.64 .116. OR diep RI: zelden 5.35 (1.27-22.55) .022, mediaan(13%) 4.02 (1.37-11.79) .011, routine(41%) 2.24 .086; CV+CR2 71.3/39.1/11.5 (instabiel, df 2.2)
+### 30d 2018 (859; 760 stilstand; 43 ev; 36 bij stilstand)
+1a interactie HOOFD 0.98 (0.93-1.02) .240; uitgebreid .315
+1b HOOFD 10' bij 18C 1.23 (0.97-1.55) .081; 22C 1.11 .076; 25C 1.04; 28C 0.97; kouder 80' 1.28 .228
+flexibel interactie .467; nl temp .027
+2a: <=18 81/6; 18-20 138/9; 20-22 118/2; 22-24 144/3; 24-26 162/7; 26-28 89/7; >28 28/2
+2b: HOOFD <.001/<.001; CV .073/.038
+2c HOOFD vs20: 18 2.93 (1.47-5.82) SIGN; 22 0.79; 24 1.49; 26 2.25; 28 2.44 (0.66-9.09). vs24: 22 0.53 (0.32-0.87); 26 1.51 (1.07-2.12)
+2d risico: 18 6.9, 20 2.8, 21 2.2 (min), 22 2.3, 24 4.0, 26 5.6, 28 6.0; knopen min 21-24, p alle <.01
+2h uitgebreid (757/36): HOOFD .002/<.001; vs20 18 2.81 (1.36-5.79); min 21
+3d diep vs matig: CV 3.21 (1.22-8.41) .018; HOOFD 3.21 (0.85-12.08) .074. 3e 8 centra (499/24): CV 2.69 .047; HOOFD 2.69 .153
+4 OW 2.79 (0.61-12.68) .134
+5 diep: CV 2.44 (1.01-5.87) .047; HOOFD 2.44 .164; WB binnen 2.27 (0.98-5.26) .055; tussen 0.88
+5 per 2C: HOOFD 1.00 .998; WB tussen 0.80 .089
+5 duur/10min (760/36): HOOFD 1.13 (0.99-1.29) .064; WB binnen 1.12 .063
