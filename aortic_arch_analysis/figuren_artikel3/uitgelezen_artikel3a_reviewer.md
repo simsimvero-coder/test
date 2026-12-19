@@ -1,0 +1,98 @@
+# ARTIKEL 3a REVIEWER-ANALYSES (run 2026-12-19 16:48) - uitgelezen uit foto's
+## ZONDER gelijktijdige chir., 2013-2024: 1882 non-acute pt
+### 0. Complete case: geincludeerd 1111 vs uitgesloten 771
+Leeftijd 66.0 [57-72] vs 67.0 [59-73] p=.029; vrouw 44.6% vs 44.5% p=1.000; logit ES2 -3.0 vs -2.7 p<.001; redo 20.8% vs 24.5% p=.064;
+operatiejaar 2020 [2018-2022] vs 2017 [2014-2020] p<.001; electief 79.9% vs 83.7% p=.047; aneurysma 72.0% vs 61.1% p<.001
+Zh-sterfte 50/1111 (4.5%) vs 42/771 (5.4%) p=.408; 30d 54/1105 (4.9%) vs 38/762 (5.0%) p=1.000; 1j 87/989 (8.8%) vs 75/661 (11.3%) p=.105;
+nierfalen 47/1108 (4.2%) vs 44/765 (5.8%) p=.166; beroerte 57/1108 (5.1%) vs 39/765 (5.1%) p=1.000; beademing 133/1107 (12.0%) vs 60/765 (7.8%) p=.005; reint 140/1005 (13.9%) vs 104/675 (15.4%) p=.440
+0b ontbrekend: nadirtemp 659 (35.0%); stilstand ja/nee 1 (0.1%); duur bij stilstand 500 (26.6%); EuroSCORE II 319 (17.0%); overig 0
+### 3. Per centrum (anoniem, willekeurig): 15 centra; n 21-269; % diep 0-65.4; mediane nadir 19.8-27.2 C; mediane duur 21-48 min
+### 3a. Overlap: 15 centra met stilstand; 12 passen diep toe; 15 matig; 8 centra >=5 diep EN >=5 matig (562 pt); % diep per centrum min/P25/med/P75/max 0/2/14/33/72; <10% diep 6, 10-50% 8, >50% 1. Per periode informatief: 2013-2017 1 centrum, 2018-2024 8 centra
+### 3b. SMD diep vs matig: leeftijd 6.21 vs 6.39 (-0.15); vrouw 0.42 vs 0.47 (-0.10); ES2 -2.94 vs -2.90 (-0.04); redo 0.23 vs 0.20 (0.06); na overlap weighting alle 0.00
+### 3c. PS: diep n=250, P5/med/P95 0.12/0.69/0.80, 100% binnen gemeensch. bereik; matig n=641, 0.00/0.11/0.70, 72%
+### Ziekenhuissterfte: 1111 pt (922 stilstand), 50 events (42 bij stilstand)
+1a interactie (per 1 C warmer x 10 min langer): naief 0.99 (0.96-1.03) .703; CR2 0.99 (0.93-1.06) .830 df7.8; CV 0.99 (0.95-1.02) .391; HOOFD 0.99 (0.93-1.05) .559 df5.5; uitgebreid (n909, 42 ev) 0.98 (0.92-1.05) .546 df5.7
+1b HOOFD: 10 min langer bij 18 C 1.28 (0.99-1.66) p=.056; 22 C 1.21 (1.08-1.35) .002; 25 C 1.16 (0.99-1.36) .064; 28 C 1.11 (0.83-1.48) .454; 2 C kouder bij 20 min 1.10 (0.52-2.35) .791; 40 min 1.17 (0.64-2.12) .589; 60 min 1.24 (0.77-1.98) .349; 80 min 1.31 (0.87-1.97) .177
+   CV: 1.28 (1.08-1.53) .005; 1.21 .002; 1.16 .078; 1.11 .403. Naief: 1.22 .012; 1.19 .001; 1.17 .034; 1.15 .212
+   Uitgebreid: 1.26 (0.95-1.67) .101; 1.17 (1.02-1.34) .029; 1.11 .351; 1.05 .794; kouder 1.10 .797, 1.19 .559, 1.28 .288, 1.37 .141
+Flexibel: interactie 1.00 (0.96-1.04) p=.969 df6.2; niet-lin temp .296, duur .042
+1c risico (uitgebreid) T x D [n omgeving/events]: 18C: 20' 3.9 (0.7-18.0) [101/3]; 40' 5.6 (1.5-18.2) [49/2]; 60' 7.9 (2.9-19.7) [32/0]; 80' 10.8 (4.5-23.7) [32/5]
+  22C: 3.3 (1.9-5.7) [139/3]; 4.3 (2.7-6.6) [134/4]; 5.5 (3.5-8.4) [65/1]; 6.9 (4.2-11.3) [34/2]
+  25C: 2.9 (1.5-5.6) [139/3]; 3.5 (2.5-4.8) [175/9]; 4.1 (3.4-5.0) [57/2]; 4.8 (3.1-7.5) [20/1]
+  28C: 2.6 (0.5-11.3) [63/2]; 2.8 (1.0-7.5) [56/6]; 60' onvoldoende [13/0]; 80' onvoldoende [4/2]
+2a per band (stilstand): <=18 99/6 (6.1%) 8 centra (4 met>=5) duur 26 [18-70]; 18.1-20 151/8 (5.3%) 12 (6) 41 [21-71.5]; 20.1-22 140/4 (2.9%) 13 (8) 39; 22.1-24 194/9 (4.6%) 15 (10) 37; 24.1-26 208/7 (3.4%) 15 (11) 36; 26.1-28 99/7 (7.1%) 14 (4) 31; >28 31/1 (3.2%) 10 (2) 30
+2b curve stilstand: naief p .057 / nl .024; CR2 .022/.020; CV .108/.129; HOOFD .295/.348
+2c HOOFD OR vs20: 18 2.25 (0.91-5.59); 22 0.65 (0.42-1.02); 24 0.72 (0.36-1.42); 26 0.83; 28 0.91 (0.12-6.74). CV 18 2.25 (1.06-4.76), 22 0.65 (0.45-0.96). Naief/CR2: 18 2.54 (1.24-5.21), 26 2.75 (1.03-7.36), 28 2.91 (1.07-7.89)
+   vs24 HOOFD: 18 3.15 (0.90-11.01); 20 1.40; 22 0.91; 26 1.16; 28 1.27. CV 18 3.15 (1.08-9.13)
+2d risico HOOFD: 18 8.6, 19 6.3, 20 4.7, 21 3.7, 22 3.3 (1.8-5.9) MIN, 23 3.3, 24 3.6, 25 3.8, 26 4.0, 27 4.2, 28 4.3, 29 4.5 (1.1-16.3)
+2e knopen: 3k min 24, OR28v20 0.72 p .186; 4k HOOFD min 22, 0.91, p .295/.348; 5k min 21, 1.02, p .004/.005; 4k gelijk min 22; vast 18/22/26/30 min 23. AIC 296.0-299.1
+2f bootstrap minimum: patienten mediaan 23 (21-29), 25% aan rand, 29% in 26-29; centra 22 (18-29), 38% rand, 34% 26-29
+2g per graad (stilstand) n/ev/centra: 15 1/0/1; 16 6/2/4; 17 16/2/6; 18 93/3/7; 19 62/5/9; 20 89/2/12; 21 44/2/9; 22 105/2/14; 23 87/4/15; 24 110/7/14; 25 135/2/15; 26 57/3/9; 27 42/5/9; 28 48/2/8; 29 3/0/2; 30 9/0/4; 31-38 totaal ~15 pt, 1 event
+2h uitgebreid (909/42): p naief .098/.043, CR2 .014/.017, CV .140/.210, HOOFD .350/.385; OR HOOFD vs20 18 2.03 (0.78-5.29), 22 0.66, 28 0.74; vs24 18 3.21 (0.77-13.41) (CV 1.10-9.36); min 23 C; knopen min 23-26, 5k p .009
+3d diep vs matig bij stilstand (totaal): naief 1.34 (0.68-2.66) .398; CR2 1.34 .671 df5.4; CV 3.22 (1.28-8.08) .013; HOOFD 3.22 (0.82-12.57) .083 df7.8
+3e alleen 8 centra (562 pt, 20 ev): naief 2.62 (1.01-6.83) .048; CR2 .185; CV 3.97 (1.38-11.46) .011; HOOFD 3.97 (0.54-28.96) .134 df4.9
+3f LOCO diep vs matig (HOOFD): 15 weglatingen, OR 2.03-4.92, OR>1 15/15, p<.05 1/15 (meeste p .065-.28)
+3g LOCO diep alle pt: OR 1.80-4.64, >1 15/15, p<.05 1/15
+4 overlap weighting: alleen diep 2.85 (0.52-15.68) .169 df4.5; + cov + CV niet schatbaar (df 1.0)
+5 diep alle pt (1111/50): naief 1.22 (0.65-2.32) .537; CR2 1.22 .742; RI 2.09 (0.95-4.58) .066; CV 2.77 (1.17-6.54) .020; HOOFD 2.77 (0.67-11.40) .134 df7.5; WB binnen 2.54 (1.11-5.81) .028; WB tussen 0.37 (0.04-3.89) .409; geaggr 0.45 .563
+5 per 2C kouder: naief 0.96 .607; RI 1.09 .360; CV 1.16 (0.94-1.42) .156; HOOFD 1.16 .458; WB binnen 1.18 (0.96-1.45) .117; WB tussen 0.72 (0.49-1.05) .088; geaggr 0.71 .104
+5 duur per 10 min (922/42): naief 1.20 (1.08-1.33) <.001; CR2 1.20 .006; RI 1.20 .002; CV 1.22 (1.08-1.37) .001; HOOFD 1.22 (1.08-1.37) .006 df6.4; WB binnen 1.20 (1.07-1.35) .002; WB tussen 1.02 .965; geaggr 0.98 .959
+6 cross-level (1084/48, 15 centra, 22 centrum-perioden): interactie RI 0.90 (0.63-1.28) .558; CV+CR2 0.85 (0.49-1.46) .363 df2.5. OR diep: RI zelden(0%) 3.37 (0.92-12.35) .067, mediaan(8%) 3.09 (1.04-9.20) .042, routine(41%) 2.18 (0.88-5.44) .094; CV+CR2 4.94 .088 / 4.32 .080 / 2.49 .102
+### 30d (1105, 919 stilstand, 54 ev, 45 bij stilstand)
+1a interactie HOOFD 0.98 (0.93-1.04) .466; uitgebreid 0.98 .506
+1b HOOFD 10' bij 18C 1.23 (0.96-1.56) .092; 22C 1.15 (1.03-1.28) .014; 25C 1.09 .162; 28C 1.04 .718; kouder 20' 1.01; 40' 1.08; 60' 1.15; 80' 1.23 (0.85-1.77) .245
+flexibel interactie 1.00 p .852
+2a: <=18 98/6; 18-20 151/9; 20-22 140/4; 22-24 193/9; 24-26 207/8; 26-28 99/7; >28 31/2
+2b: naief .053/.023; CR2 <.001/.004; CV .198/.139; HOOFD .227/.156
+2c HOOFD vs20: 18 2.08 (0.96-4.54); 22 0.74; 24 0.97; 28 1.28; CV 18 2.08 (1.03-4.21). 2d min 22 C (3.3%), 18 7.8%, 28 5.2%. knopen min 22-24
+2h uitgebreid: HOOFD .268/.195; min 22
+3d diep vs matig: CV 2.70 (1.13-6.46) .026; HOOFD 2.70 (0.88-8.24) .073 df6.8. 3e 8 centra: CV 2.92 .029; HOOFD 2.92 (0.67-12.71) .119
+4 OW: 2.47 (0.62-9.76) .147; + cov + CV 2.80 (0.73-10.80) .109
+5 diep: RI 1.84 .098; CV 2.35 (1.06-5.20) .035; HOOFD 2.35 .121; WB binnen 2.24 (1.04-4.85) .041; tussen 0.51 .472
+5 per 2C kouder: CV 1.05; WB binnen 1.07 .509; tussen 0.77 .075
+5 duur/10min: HOOFD 1.16 (1.04-1.29) .016; WB binnen 1.15 .015; tussen 1.06 .884
+6 cross-level: interactie RI 0.96 .789; CV 0.90 .524; OR diep CV+CR2 zelden 3.47 .070, mediaan 3.19 .059, routine 2.28 .117
+### 1j (989, 815 stilstand, 87 ev, 72 bij stilstand)
+1a interactie HOOFD 0.99 (0.94-1.04) .567; uitgebreid 0.98 .505
+1b HOOFD 10' bij 18C 1.20 (1.01-1.42) .038; 22C 1.14 (1.03-1.27) .013; 25C 1.10 .277; 28C 1.06 .670; kouder 80' 1.25 (0.96-1.63) .087
+flexibel interactie 0.99 p .623
+1j 2a: <=18 89/9 (10.1%); 18-20 138/14 (10.1%); 20-22 129/8 (6.2%); 22-24 177/16 (9.0%); 24-26 174/15 (8.6%); 26-28 80/8 (10.0%); >28 28/2
+1j 2b: naief .213/.111; CR2 <.001/<.001; CV .448/.566; HOOFD .170/.167
+1j 2c HOOFD vs20: 18 1.56 (1.05-2.31) SIGN; 22 0.86; 24 0.99; 26 0.95; 28 0.78. vs24 18 1.58 (0.74-3.37)
+1j 2d risico: 18 12.2, 20 8.7, 22 7.7, 24 8.6, 25 8.7, 28 7.1, 29 6.5 (min aan rand 29 C)
+1j 2e knopen: alle min 29 C (rand); OR 28v20 0.62-0.79 ns
+1j 2h uitgebreid (803/71): HOOFD .280/.445; vs20 18 1.57 (0.97-2.54); min 29
+1j 3d diep vs matig: CV 2.02 (0.96-4.27) .064; HOOFD 2.02 (0.91-4.49) .073. 3e 8 centra (502/38): HOOFD 2.19 (0.84-5.69) .087
+1j 4 OW: 1.59 (0.70-3.62) .198; + cov + CV 1.75 (0.88-3.47) .093
+1j 5 diep: RI 1.63 .117; CV 1.96 (1.00-3.83) .049; HOOFD 1.96 (0.83-4.64) .100; WB binnen 1.85 (0.96-3.55) .064; tussen 0.61 .586
+1j 5 per 2C kouder: CV 1.06 .488; WB binnen 1.05 .504; tussen 0.84 .257
+1j 5 duur/10min (815/72): HOOFD 1.15 (1.06-1.25) .008; WB binnen 1.16 (1.06-1.26) .001; tussen 1.20 .580; geaggr 1.25 .481
+1j 6 cross-level (970/84): interactie RI 1.17 (0.88-1.55) .294; CV 1.08 .356. OR diep CV+CR2: zelden 1.72 .244; mediaan 1.84 .155; routine(39%) 2.30 (1.19-4.45) .017
+### NIERFALEN (1108, 919 stilstand, 47 ev, 43 bij stilstand)
+1a interactie: naief 0.99 .501; CR2 0.99 .558; CV .498; HOOFD 0.99 (0.92-1.06) .696 df4.9; uitgebreid (906/43) 0.99 (0.93-1.05) .571
+1b HOOFD: 10' bij 18C 1.19 (0.98-1.45) .081; 22C 1.14 (1.00-1.30) .056; 25C 1.10 .443; 28C 1.07 .750; kouder 20' 0.97 .917; 40' 1.01; 60' 1.06; 80' 1.10 .605. CV 18C 1.19 (1.02-1.39) .029; 22C 1.14 .031. Uitgebreid 1.18 .068; 1.11 .103
+flexibel interactie 0.99 (0.94-1.04) .603; nl temp .880 duur .987
+1c risico (uitgebreid) [n/ev]: 18C 3.4 (0.9-12.3)[100/3], 4.4 [49/3], 5.8 [32/2], 7.6 (3.9-14.0)[32/2]; 22C 3.6 [138/1], 4.3 [134/7], 5.1 [65/5], 6.1 [34/3]; 25C 3.7 [139/1], 4.2 [175/6], 4.7 [57/5], 5.2 [20/7]; 28C 3.9 (1.0-13.8)[62/3], 4.1 [56/1], 60' en 80' onvoldoende
+2a: <=18 99/3 (3.0%); 18-20 149/11 (7.4%); 20-22 140/3 (2.1%); 22-24 194/10 (5.2%); 24-26 208/10 (4.8%); 26-28 99/3 (3.0%); >28 30/3 (10.0%)
+2b: naief .795/.992; CR2 .864/.986; CV .902/.758; HOOFD .543/.344 -> GEEN temperatuurverband bij stilstand
+2c HOOFD vs20: 18 0.81; 22 0.97; 24 0.73 (0.37-1.46); 26 0.66; 28 0.73 (0.12-4.34). vs24: 20 1.37 (0.69-2.74)
+2d risico: 18 4.7, 20 5.6, 21 5.7, 22 5.5, 24 4.3, 25 4.0, 26 3.9 (min), 27 4.1, 28 4.3, 29 4.6 (1.2-16.1)
+2e knopen min 26-29; OR28v20 0.61-0.91 ns; p verband .26-.99
+2f bootstrap min: patienten mediaan 25 (18-29), 56% aan rand, 43% 26-29; centra 25 (18-29), 66% rand, 49% 26-29
+2g per graad n/ev: 16 6/0; 17 16/0; 18 93/3; 19 61/6; 20 88/5; 21 44/0; 22 105/4; 23 87/7; 24 110/2; 25 135/9; 26 57/1; 27 42/3; 28 48/0; 29 2/0; 30 9/2; 32 7/1
+2h uitgebreid (906/43): HOOFD .592/.404; vs20 24 0.69, 28 0.66 ns; min 26
+NIER 3d diep vs matig: naief 1.36 .381; CR2 1.36 .559; CV 2.08 (0.80-5.39) .132; HOOFD 2.08 (0.74-5.85) .127 df4.6
+NIER 3e 8 centra (560/19): naief 3.05 (1.13-8.26) .028; CR2 3.05 (1.05-8.84) .043; CV 2.51 .107; HOOFD 2.51 (0.86-7.36) .073
+NIER 3f LOCO diep vs matig: OR 1.42-2.34, >1 15/15, p<.05 0/15
+NIER 3g LOCO diep alle pt: OR 1.57-2.78, >1 15/15, p<.05 0/15
+NIER 4 OW: 2.10 (0.73-6.07) .129; + cov + CV niet schatbaar
+NIER 5 diep: naief 1.30 .423; RI 1.84 .147; CV 2.38 (0.94-6.03) .067; HOOFD 2.38 (0.81-6.99) .092; WB binnen 2.08 (0.87-4.95) .099; tussen 0.55 .666
+NIER 5 per 2C kouder: CV 1.10 .441; HOOFD 1.10 .562; WB binnen 1.07 .558; tussen 0.82 .418
+NIER 5 duur/10min (919/43): naief 1.16 (1.04-1.29) .006; CR2 .041; RI 1.15 .012; CV 1.15 (1.02-1.29) .019; HOOFD 1.15 (0.94-1.39) .118 df3.7; WB binnen 1.16 (1.03-1.29) .010; tussen 0.89 .785
+NIER 6 cross-level (1081/45): interactie RI 1.48 (0.93-2.36) .094; CV+CR2 1.26 .226. OR diep CV+CR2: zelden(0%) 1.26 .750; mediaan(8%) 1.52 .498; routine(41%) 3.29 (1.78-6.08) <.001; RI routine 3.60 (1.02-12.78) .047
+### BEROERTE (1108, 920 stilstand, 57 ev, 52 bij stilstand)
+1a interactie HOOFD 1.00 (0.97-1.03) .980; uitgebreid (907/52) 1.00 .920
+1b HOOFD 10' bij 18C 1.17 (1.01-1.35) .040; 22C 1.17 (1.07-1.28) .003; 25C 1.16 (1.03-1.32) .021; 28C 1.16 (0.96-1.41) .120; kouder 20-80' alle 1.00 (p>.97). Uitgebreid 1.15 .052; 1.16 .011; 1.16 .042; 1.17 .138
+flexibel interactie 0.99 p .628
+2a: <=18 99/3; 18-20 149/6; 20-22 140/8; 22-24 194/10; 24-26 208/16 (7.7%); 26-28 99/7; >28 31/2
+NB: 20 nagezonden foto's waren duplicaten van foto 1-20
