@@ -354,3 +354,8 @@ NIER 2018 alle boog (vervolg): 3e 8 centra HOOFD 1.35 (0.68-2.68) .211. 3f LOCO 
 5 duur/10min (904/54): HOOFD 1.13 (1.01-1.28) .046; WB binnen 1.14 .012. 6 cross-level ns
 ### Beroerte 2018 alle boog (1017; 905; 61; 58): 1a HOOFD 1.00 .858. 1b HOOFD 10' bij 22C 1.09 (1.00-1.19); overige ns; kouder ns (naief kouder beschermend 0.86 sign). flexibel .573
 2a: <=18 95/4; 18-20 160/7; 20-22 148/9; 22-24 164/9; 24-26 203/17 (8.4); 26-28 102/10 (9.8); >28 33/2. 2b HOOFD .647 (geen verband). 2c HOOFD alle ns; naief 24-28 sign >1
+Beroerte 2018 alle boog (vervolg): 2d vlak 4.5-8.3%; 2e p .55-.73; 2h HOOFD .692. 3d diep vs matig HOOFD 0.69 .483; 3e 0.70 .530; OW 0.68 ns
+5 diep HOOFD 0.65 .318; per 2C: WB tussen 0.75 (0.61-0.93) .007; geaggr 0.77 .028. duur/10min HOOFD 1.09 .083. 6 cross-level ns
+### Beademing 2018 alle boog (1016; 904; 124; 106)
+1a HOOFD 1.02 .152; uitgebreid .261. 1b HOOFD 10' bij 22C 1.25 (1.12-1.39); 25C 1.33 (1.20-1.48); 28C 1.42 (1.21-1.67); 18C 1.15 ns; kouder ns (naief kouder beschermend 0.69-0.79 sign, verdwijnt). flexibel .336; nl duur .055
+2a: <=18 95/6; 18-20 159/11; 20-22 148/13 ...
