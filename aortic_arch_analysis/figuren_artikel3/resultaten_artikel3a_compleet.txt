@@ -1,0 +1,1836 @@
+ARTIKEL 3a (NON-ACUUT, D1) - ALLE RESULTATEN
+Afkortingen: HOOFD = centrum vast effect + CR2; CV = centrum vast (zonder CR2); WB = within-between random effects; RI = random intercept;
+OW = overlap weighting; LOCO = leave-one-centre-out; zh = ziekenhuissterfte; 30d = 30-dagensterfte; 1j = eenjaarssterfte; S = stilstand.
+Correctie (alle modellen): leeftijd, geslacht, EuroSCORE II (logit), eerdere hartchirurgie (+ centrum).
+'Uitgebreid' = HOOFD + eGFR + type ingreep (zonder toestemming toegevoegd; alleen ter informatie, besluit volgt).
+Getallen overgenomen uit de R-output (foto's); niet in de foto's = expliciet vermeld.
+
+========================================================================
+DEEL 1. AANVULLENDE ANALYSES NA REVIEW (artikel3a_reviewer.R; 209 foto's)
+Secties: 0 complete case | 1a-c interactie temperatuur x duur | 2a-h temperatuurcurve alleen bij stilstand |
+3/3a-g overlap, per centrum, diep vs matig, LOCO | 4 overlap weighting | 5 modelvergelijking | 6 cross-level
+========================================================================
+# ARTIKEL 3a REVIEWER-ANALYSES (run 2026-12-19 16:48) - uitgelezen uit foto's
+## ZONDER gelijktijdige chir., 2013-2024: 1882 non-acute pt
+### 0. Complete case: geincludeerd 1111 vs uitgesloten 771
+Leeftijd 66.0 [57-72] vs 67.0 [59-73] p=.029; vrouw 44.6% vs 44.5% p=1.000; logit ES2 -3.0 vs -2.7 p<.001; redo 20.8% vs 24.5% p=.064;
+operatiejaar 2020 [2018-2022] vs 2017 [2014-2020] p<.001; electief 79.9% vs 83.7% p=.047; aneurysma 72.0% vs 61.1% p<.001
+Zh-sterfte 50/1111 (4.5%) vs 42/771 (5.4%) p=.408; 30d 54/1105 (4.9%) vs 38/762 (5.0%) p=1.000; 1j 87/989 (8.8%) vs 75/661 (11.3%) p=.105;
+nierfalen 47/1108 (4.2%) vs 44/765 (5.8%) p=.166; beroerte 57/1108 (5.1%) vs 39/765 (5.1%) p=1.000; beademing 133/1107 (12.0%) vs 60/765 (7.8%) p=.005; reint 140/1005 (13.9%) vs 104/675 (15.4%) p=.440
+0b ontbrekend: nadirtemp 659 (35.0%); stilstand ja/nee 1 (0.1%); duur bij stilstand 500 (26.6%); EuroSCORE II 319 (17.0%); overig 0
+### 3. Per centrum (anoniem, willekeurig): 15 centra; n 21-269; % diep 0-65.4; mediane nadir 19.8-27.2 C; mediane duur 21-48 min
+### 3a. Overlap: 15 centra met stilstand; 12 passen diep toe; 15 matig; 8 centra >=5 diep EN >=5 matig (562 pt); % diep per centrum min/P25/med/P75/max 0/2/14/33/72; <10% diep 6, 10-50% 8, >50% 1. Per periode informatief: 2013-2017 1 centrum, 2018-2024 8 centra
+### 3b. SMD diep vs matig: leeftijd 6.21 vs 6.39 (-0.15); vrouw 0.42 vs 0.47 (-0.10); ES2 -2.94 vs -2.90 (-0.04); redo 0.23 vs 0.20 (0.06); na overlap weighting alle 0.00
+### 3c. PS: diep n=250, P5/med/P95 0.12/0.69/0.80, 100% binnen gemeensch. bereik; matig n=641, 0.00/0.11/0.70, 72%
+### Ziekenhuissterfte: 1111 pt (922 stilstand), 50 events (42 bij stilstand)
+1a interactie (per 1 C warmer x 10 min langer): naief 0.99 (0.96-1.03) .703; CR2 0.99 (0.93-1.06) .830 df7.8; CV 0.99 (0.95-1.02) .391; HOOFD 0.99 (0.93-1.05) .559 df5.5; uitgebreid (n909, 42 ev) 0.98 (0.92-1.05) .546 df5.7
+1b HOOFD: 10 min langer bij 18 C 1.28 (0.99-1.66) p=.056; 22 C 1.21 (1.08-1.35) .002; 25 C 1.16 (0.99-1.36) .064; 28 C 1.11 (0.83-1.48) .454; 2 C kouder bij 20 min 1.10 (0.52-2.35) .791; 40 min 1.17 (0.64-2.12) .589; 60 min 1.24 (0.77-1.98) .349; 80 min 1.31 (0.87-1.97) .177
+   CV: 1.28 (1.08-1.53) .005; 1.21 .002; 1.16 .078; 1.11 .403. Naief: 1.22 .012; 1.19 .001; 1.17 .034; 1.15 .212
+   Uitgebreid: 1.26 (0.95-1.67) .101; 1.17 (1.02-1.34) .029; 1.11 .351; 1.05 .794; kouder 1.10 .797, 1.19 .559, 1.28 .288, 1.37 .141
+Flexibel: interactie 1.00 (0.96-1.04) p=.969 df6.2; niet-lin temp .296, duur .042
+1c risico (uitgebreid) T x D [n omgeving/events]: 18C: 20' 3.9 (0.7-18.0) [101/3]; 40' 5.6 (1.5-18.2) [49/2]; 60' 7.9 (2.9-19.7) [32/0]; 80' 10.8 (4.5-23.7) [32/5]
+  22C: 3.3 (1.9-5.7) [139/3]; 4.3 (2.7-6.6) [134/4]; 5.5 (3.5-8.4) [65/1]; 6.9 (4.2-11.3) [34/2]
+  25C: 2.9 (1.5-5.6) [139/3]; 3.5 (2.5-4.8) [175/9]; 4.1 (3.4-5.0) [57/2]; 4.8 (3.1-7.5) [20/1]
+  28C: 2.6 (0.5-11.3) [63/2]; 2.8 (1.0-7.5) [56/6]; 60' onvoldoende [13/0]; 80' onvoldoende [4/2]
+2a per band (stilstand): <=18 99/6 (6.1%) 8 centra (4 met>=5) duur 26 [18-70]; 18.1-20 151/8 (5.3%) 12 (6) 41 [21-71.5]; 20.1-22 140/4 (2.9%) 13 (8) 39; 22.1-24 194/9 (4.6%) 15 (10) 37; 24.1-26 208/7 (3.4%) 15 (11) 36; 26.1-28 99/7 (7.1%) 14 (4) 31; >28 31/1 (3.2%) 10 (2) 30
+2b curve stilstand: naief p .057 / nl .024; CR2 .022/.020; CV .108/.129; HOOFD .295/.348
+2c HOOFD OR vs20: 18 2.25 (0.91-5.59); 22 0.65 (0.42-1.02); 24 0.72 (0.36-1.42); 26 0.83; 28 0.91 (0.12-6.74). CV 18 2.25 (1.06-4.76), 22 0.65 (0.45-0.96). Naief/CR2: 18 2.54 (1.24-5.21), 26 2.75 (1.03-7.36), 28 2.91 (1.07-7.89)
+   vs24 HOOFD: 18 3.15 (0.90-11.01); 20 1.40; 22 0.91; 26 1.16; 28 1.27. CV 18 3.15 (1.08-9.13)
+2d risico HOOFD: 18 8.6, 19 6.3, 20 4.7, 21 3.7, 22 3.3 (1.8-5.9) MIN, 23 3.3, 24 3.6, 25 3.8, 26 4.0, 27 4.2, 28 4.3, 29 4.5 (1.1-16.3)
+2e knopen: 3k min 24, OR28v20 0.72 p .186; 4k HOOFD min 22, 0.91, p .295/.348; 5k min 21, 1.02, p .004/.005; 4k gelijk min 22; vast 18/22/26/30 min 23. AIC 296.0-299.1
+2f bootstrap minimum: patienten mediaan 23 (21-29), 25% aan rand, 29% in 26-29; centra 22 (18-29), 38% rand, 34% 26-29
+2g per graad (stilstand) n/ev/centra: 15 1/0/1; 16 6/2/4; 17 16/2/6; 18 93/3/7; 19 62/5/9; 20 89/2/12; 21 44/2/9; 22 105/2/14; 23 87/4/15; 24 110/7/14; 25 135/2/15; 26 57/3/9; 27 42/5/9; 28 48/2/8; 29 3/0/2; 30 9/0/4; 31-38 totaal ~15 pt, 1 event
+2h uitgebreid (909/42): p naief .098/.043, CR2 .014/.017, CV .140/.210, HOOFD .350/.385; OR HOOFD vs20 18 2.03 (0.78-5.29), 22 0.66, 28 0.74; vs24 18 3.21 (0.77-13.41) (CV 1.10-9.36); min 23 C; knopen min 23-26, 5k p .009
+3d diep vs matig bij stilstand (totaal): naief 1.34 (0.68-2.66) .398; CR2 1.34 .671 df5.4; CV 3.22 (1.28-8.08) .013; HOOFD 3.22 (0.82-12.57) .083 df7.8
+3e alleen 8 centra (562 pt, 20 ev): naief 2.62 (1.01-6.83) .048; CR2 .185; CV 3.97 (1.38-11.46) .011; HOOFD 3.97 (0.54-28.96) .134 df4.9
+3f LOCO diep vs matig (HOOFD): 15 weglatingen, OR 2.03-4.92, OR>1 15/15, p<.05 1/15 (meeste p .065-.28)
+3g LOCO diep alle pt: OR 1.80-4.64, >1 15/15, p<.05 1/15
+4 overlap weighting: alleen diep 2.85 (0.52-15.68) .169 df4.5; + cov + CV niet schatbaar (df 1.0)
+5 diep alle pt (1111/50): naief 1.22 (0.65-2.32) .537; CR2 1.22 .742; RI 2.09 (0.95-4.58) .066; CV 2.77 (1.17-6.54) .020; HOOFD 2.77 (0.67-11.40) .134 df7.5; WB binnen 2.54 (1.11-5.81) .028; WB tussen 0.37 (0.04-3.89) .409; geaggr 0.45 .563
+5 per 2C kouder: naief 0.96 .607; RI 1.09 .360; CV 1.16 (0.94-1.42) .156; HOOFD 1.16 .458; WB binnen 1.18 (0.96-1.45) .117; WB tussen 0.72 (0.49-1.05) .088; geaggr 0.71 .104
+5 duur per 10 min (922/42): naief 1.20 (1.08-1.33) <.001; CR2 1.20 .006; RI 1.20 .002; CV 1.22 (1.08-1.37) .001; HOOFD 1.22 (1.08-1.37) .006 df6.4; WB binnen 1.20 (1.07-1.35) .002; WB tussen 1.02 .965; geaggr 0.98 .959
+6 cross-level (1084/48, 15 centra, 22 centrum-perioden): interactie RI 0.90 (0.63-1.28) .558; CV+CR2 0.85 (0.49-1.46) .363 df2.5. OR diep: RI zelden(0%) 3.37 (0.92-12.35) .067, mediaan(8%) 3.09 (1.04-9.20) .042, routine(41%) 2.18 (0.88-5.44) .094; CV+CR2 4.94 .088 / 4.32 .080 / 2.49 .102
+### 30d (1105, 919 stilstand, 54 ev, 45 bij stilstand)
+1a interactie HOOFD 0.98 (0.93-1.04) .466; uitgebreid 0.98 .506
+1b HOOFD 10' bij 18C 1.23 (0.96-1.56) .092; 22C 1.15 (1.03-1.28) .014; 25C 1.09 .162; 28C 1.04 .718; kouder 20' 1.01; 40' 1.08; 60' 1.15; 80' 1.23 (0.85-1.77) .245
+flexibel interactie 1.00 p .852
+2a: <=18 98/6; 18-20 151/9; 20-22 140/4; 22-24 193/9; 24-26 207/8; 26-28 99/7; >28 31/2
+2b: naief .053/.023; CR2 <.001/.004; CV .198/.139; HOOFD .227/.156
+2c HOOFD vs20: 18 2.08 (0.96-4.54); 22 0.74; 24 0.97; 28 1.28; CV 18 2.08 (1.03-4.21). 2d min 22 C (3.3%), 18 7.8%, 28 5.2%. knopen min 22-24
+2h uitgebreid: HOOFD .268/.195; min 22
+3d diep vs matig: CV 2.70 (1.13-6.46) .026; HOOFD 2.70 (0.88-8.24) .073 df6.8. 3e 8 centra: CV 2.92 .029; HOOFD 2.92 (0.67-12.71) .119
+4 OW: 2.47 (0.62-9.76) .147; + cov + CV 2.80 (0.73-10.80) .109
+5 diep: RI 1.84 .098; CV 2.35 (1.06-5.20) .035; HOOFD 2.35 .121; WB binnen 2.24 (1.04-4.85) .041; tussen 0.51 .472
+5 per 2C kouder: CV 1.05; WB binnen 1.07 .509; tussen 0.77 .075
+5 duur/10min: HOOFD 1.16 (1.04-1.29) .016; WB binnen 1.15 .015; tussen 1.06 .884
+6 cross-level: interactie RI 0.96 .789; CV 0.90 .524; OR diep CV+CR2 zelden 3.47 .070, mediaan 3.19 .059, routine 2.28 .117
+### 1j (989, 815 stilstand, 87 ev, 72 bij stilstand)
+1a interactie HOOFD 0.99 (0.94-1.04) .567; uitgebreid 0.98 .505
+1b HOOFD 10' bij 18C 1.20 (1.01-1.42) .038; 22C 1.14 (1.03-1.27) .013; 25C 1.10 .277; 28C 1.06 .670; kouder 80' 1.25 (0.96-1.63) .087
+flexibel interactie 0.99 p .623
+1j 2a: <=18 89/9 (10.1%); 18-20 138/14 (10.1%); 20-22 129/8 (6.2%); 22-24 177/16 (9.0%); 24-26 174/15 (8.6%); 26-28 80/8 (10.0%); >28 28/2
+1j 2b: naief .213/.111; CR2 <.001/<.001; CV .448/.566; HOOFD .170/.167
+1j 2c HOOFD vs20: 18 1.56 (1.05-2.31) SIGN; 22 0.86; 24 0.99; 26 0.95; 28 0.78. vs24 18 1.58 (0.74-3.37)
+1j 2d risico: 18 12.2, 20 8.7, 22 7.7, 24 8.6, 25 8.7, 28 7.1, 29 6.5 (min aan rand 29 C)
+1j 2e knopen: alle min 29 C (rand); OR 28v20 0.62-0.79 ns
+1j 2h uitgebreid (803/71): HOOFD .280/.445; vs20 18 1.57 (0.97-2.54); min 29
+1j 3d diep vs matig: CV 2.02 (0.96-4.27) .064; HOOFD 2.02 (0.91-4.49) .073. 3e 8 centra (502/38): HOOFD 2.19 (0.84-5.69) .087
+1j 4 OW: 1.59 (0.70-3.62) .198; + cov + CV 1.75 (0.88-3.47) .093
+1j 5 diep: RI 1.63 .117; CV 1.96 (1.00-3.83) .049; HOOFD 1.96 (0.83-4.64) .100; WB binnen 1.85 (0.96-3.55) .064; tussen 0.61 .586
+1j 5 per 2C kouder: CV 1.06 .488; WB binnen 1.05 .504; tussen 0.84 .257
+1j 5 duur/10min (815/72): HOOFD 1.15 (1.06-1.25) .008; WB binnen 1.16 (1.06-1.26) .001; tussen 1.20 .580; geaggr 1.25 .481
+1j 6 cross-level (970/84): interactie RI 1.17 (0.88-1.55) .294; CV 1.08 .356. OR diep CV+CR2: zelden 1.72 .244; mediaan 1.84 .155; routine(39%) 2.30 (1.19-4.45) .017
+### NIERFALEN (1108, 919 stilstand, 47 ev, 43 bij stilstand)
+1a interactie: naief 0.99 .501; CR2 0.99 .558; CV .498; HOOFD 0.99 (0.92-1.06) .696 df4.9; uitgebreid (906/43) 0.99 (0.93-1.05) .571
+1b HOOFD: 10' bij 18C 1.19 (0.98-1.45) .081; 22C 1.14 (1.00-1.30) .056; 25C 1.10 .443; 28C 1.07 .750; kouder 20' 0.97 .917; 40' 1.01; 60' 1.06; 80' 1.10 .605. CV 18C 1.19 (1.02-1.39) .029; 22C 1.14 .031. Uitgebreid 1.18 .068; 1.11 .103
+flexibel interactie 0.99 (0.94-1.04) .603; nl temp .880 duur .987
+1c risico (uitgebreid) [n/ev]: 18C 3.4 (0.9-12.3)[100/3], 4.4 [49/3], 5.8 [32/2], 7.6 (3.9-14.0)[32/2]; 22C 3.6 [138/1], 4.3 [134/7], 5.1 [65/5], 6.1 [34/3]; 25C 3.7 [139/1], 4.2 [175/6], 4.7 [57/5], 5.2 [20/7]; 28C 3.9 (1.0-13.8)[62/3], 4.1 [56/1], 60' en 80' onvoldoende
+2a: <=18 99/3 (3.0%); 18-20 149/11 (7.4%); 20-22 140/3 (2.1%); 22-24 194/10 (5.2%); 24-26 208/10 (4.8%); 26-28 99/3 (3.0%); >28 30/3 (10.0%)
+2b: naief .795/.992; CR2 .864/.986; CV .902/.758; HOOFD .543/.344 -> GEEN temperatuurverband bij stilstand
+2c HOOFD vs20: 18 0.81; 22 0.97; 24 0.73 (0.37-1.46); 26 0.66; 28 0.73 (0.12-4.34). vs24: 20 1.37 (0.69-2.74)
+2d risico: 18 4.7, 20 5.6, 21 5.7, 22 5.5, 24 4.3, 25 4.0, 26 3.9 (min), 27 4.1, 28 4.3, 29 4.6 (1.2-16.1)
+2e knopen min 26-29; OR28v20 0.61-0.91 ns; p verband .26-.99
+2f bootstrap min: patienten mediaan 25 (18-29), 56% aan rand, 43% 26-29; centra 25 (18-29), 66% rand, 49% 26-29
+2g per graad n/ev: 16 6/0; 17 16/0; 18 93/3; 19 61/6; 20 88/5; 21 44/0; 22 105/4; 23 87/7; 24 110/2; 25 135/9; 26 57/1; 27 42/3; 28 48/0; 29 2/0; 30 9/2; 32 7/1
+2h uitgebreid (906/43): HOOFD .592/.404; vs20 24 0.69, 28 0.66 ns; min 26
+NIER 3d diep vs matig: naief 1.36 .381; CR2 1.36 .559; CV 2.08 (0.80-5.39) .132; HOOFD 2.08 (0.74-5.85) .127 df4.6
+NIER 3e 8 centra (560/19): naief 3.05 (1.13-8.26) .028; CR2 3.05 (1.05-8.84) .043; CV 2.51 .107; HOOFD 2.51 (0.86-7.36) .073
+NIER 3f LOCO diep vs matig: OR 1.42-2.34, >1 15/15, p<.05 0/15
+NIER 3g LOCO diep alle pt: OR 1.57-2.78, >1 15/15, p<.05 0/15
+NIER 4 OW: 2.10 (0.73-6.07) .129; + cov + CV niet schatbaar
+NIER 5 diep: naief 1.30 .423; RI 1.84 .147; CV 2.38 (0.94-6.03) .067; HOOFD 2.38 (0.81-6.99) .092; WB binnen 2.08 (0.87-4.95) .099; tussen 0.55 .666
+NIER 5 per 2C kouder: CV 1.10 .441; HOOFD 1.10 .562; WB binnen 1.07 .558; tussen 0.82 .418
+NIER 5 duur/10min (919/43): naief 1.16 (1.04-1.29) .006; CR2 .041; RI 1.15 .012; CV 1.15 (1.02-1.29) .019; HOOFD 1.15 (0.94-1.39) .118 df3.7; WB binnen 1.16 (1.03-1.29) .010; tussen 0.89 .785
+NIER 6 cross-level (1081/45): interactie RI 1.48 (0.93-2.36) .094; CV+CR2 1.26 .226. OR diep CV+CR2: zelden(0%) 1.26 .750; mediaan(8%) 1.52 .498; routine(41%) 3.29 (1.78-6.08) <.001; RI routine 3.60 (1.02-12.78) .047
+### BEROERTE (1108, 920 stilstand, 57 ev, 52 bij stilstand)
+1a interactie HOOFD 1.00 (0.97-1.03) .980; uitgebreid (907/52) 1.00 .920
+1b HOOFD 10' bij 18C 1.17 (1.01-1.35) .040; 22C 1.17 (1.07-1.28) .003; 25C 1.16 (1.03-1.32) .021; 28C 1.16 (0.96-1.41) .120; kouder 20-80' alle 1.00 (p>.97). Uitgebreid 1.15 .052; 1.16 .011; 1.16 .042; 1.17 .138
+flexibel interactie 0.99 p .628
+2a: <=18 99/3; 18-20 149/6; 20-22 140/8; 22-24 194/10; 24-26 208/16 (7.7%); 26-28 99/7; >28 31/2
+NB: 20 nagezonden foto's waren duplicaten van foto 1-20
+BEROERTE: 2b-5 NIET ONTVANGEN (gat tussen foto 40 en 41). Alleen gezien: 5 duur/10min CV 1.17 (1.04-1.30) .006; HOOFD 1.17 (1.06-1.28) .008; WB binnen 1.17 .004; tussen 1.07 .797
+BEROERTE 6 cross-level: interactie RI .537; CV+CR2 .765. OR diep: RI 0.34/0.38/0.54; CV+CR2 zelden 0.44 .438, mediaan 0.47 .391, routine 0.62 .318 (alle ns)
+### BEADEMING >24u (1107, 919 stilstand, 133 ev, 107 bij stilstand)
+1a interactie: naief 1.02 (0.99-1.04) .172; CR2 .122; CV .234; HOOFD 1.02 (0.98-1.05) .291; uitgebreid 1.01 .422
+1b HOOFD 10' bij 18C 1.13 .253; 22C 1.21 (1.07-1.37) .006; 25C 1.27 (1.15-1.41) <.001; 28C 1.33 (1.15-1.54) <.001; kouder 20' 1.06 .600; 40' 0.99; 60' 0.93 .420; 80' 0.87 .296. Naief: 2C kouder 60' 0.74 (0.64-0.85) <.001, 80' 0.70 <.001 (verdwijnt binnen centrum)
+flexibel interactie 1.01 p .599; nl duur .027
+2a: <=18 99/5 (5.1%); 18-20 148/11 (7.4); 20-22 140/11 (7.9); 22-24 194/23 (11.9); 24-26 208/38 (18.3); 26-28 99/15 (15.2); >28 31/4 (12.9)
+2b: naief <.001/.024; CR2 .218/.142; CV .385/.234; HOOFD .181/.097
+2c HOOFD vs20: 18 1.62 (0.92-2.82); 22 0.91; 24 1.31; 26 1.59 (0.80-3.18); 28 1.56 (0.81-2.99). Naief 24 3.09 (1.88-5.06), 26 4.05, 28 3.56 -> naief warmer=slechter, binnen centrum ns
+2d risico HOOFD: 18 13.7, 20 9.5, 21 8.7 (min), 22 8.9, 24 11.7, 26 13.5, 28 13.3; knopen min 21-23; 5k p .036
+2h uitgebreid (906/104): HOOFD .355/.199; min 22
+3d diep vs matig: naief 0.42 (0.24-0.74) .002; CR2 0.42 .316; CV 1.49 .272; HOOFD 1.49 (0.77-2.89) .198 -> naief beschermend, binnen centrum omgekeerd
+3e 8 centra (559/39): HOOFD 1.55 (0.67-3.58) .236
+4 OW: 1.57 (0.83-2.97) .124; + cov + CV 1.68 .122
+5 diep: naief 0.49 (0.30-0.81) .005; CR2 .238; RI 1.17 .623; CV 1.52 .192; HOOFD 1.52 (1.04-2.23) .036; WB binnen 1.52 .189; WB tussen 0.03 (0.01-0.15) <.001; geaggr 0.05 (0.01-0.23) .001 -> STERK tussen-centrum effect (centra die vaak diep koelen: minder lang beademd)
+5 per 2C kouder: naief 0.89 .011; CV 1.16 (1.01-1.32) .033; HOOFD 1.16 (1.04-1.29) .016; WB binnen 1.15 .042; WB tussen 0.60 (0.44-0.81) <.001; geaggr 0.63 .002
+5 duur/10min (919/107): HOOFD 1.23 (1.10-1.37) .002; WB binnen 1.21 (1.11-1.33) <.001; tussen 0.94 .888
+6 cross-level (1080/129): interactie RI 0.93 .644; CV 0.90 .320. OR diep CV+CR2: zelden 2.06 (1.01-4.21) .048; mediaan 1.90 (1.05-3.45) .037; routine 1.36 .107
+### REINTERVENTIE BLOEDING (1005, 885 stilstand, 140 ev, 126 bij stilstand)
+1a interactie HOOFD 0.99 (0.96-1.02) .572; uitgebreid (881/125) .470
+1b HOOFD 10' bij 18C 1.14 (1.03-1.28) .019; 22C 1.11 (1.02-1.21) .015; 25C 1.09 .194; 28C 1.06 .518; kouder 20-80' 1.06-1.16 ns
+flexibel interactie 0.99 .623
+2a: <=18 91/14 (15.4); 18-20 146/28 (19.2); 20-22 137/18 (13.1); 22-24 187/23 (12.3); 24-26 199/23 (11.6); 26-28 95/15 (15.8); >28 30/5
+2b: naief .292; CR2 .811; CV .243; HOOFD .722/.665 -> GEEN temperatuurverband bij stilstand (gecorr. voor duur)
+2c HOOFD vs20: 18 1.52 (0.63-3.65); 22 0.81; 24 0.86; 28 0.91 ns. 2d risico 18 20.1, 20 14.5, min 22
+REINTERVENTIE 2d-6 NIET ONTVANGEN (gat). Ook kop + 0/3 van 2018-2024 zonder niet ontvangen.
+
+## AANVULLING REINTERVENTIE 2013-2024 zonder (gat gevuld)
+2d risico ~12-13% vlak (21-29 C). 2e knopen min 22-24; p .50-.72. 2g per graad: 17 14/7; 18 87/9; 19 59/13; 20 87/13; 22 102/13; 24 110/16; 25 128/18; 26 55/2; 28 47/7
+2h uitgebreid (881/125): HOOFD .632; vs20 18 1.51, 22 0.79, 28 0.83 ns; min 23
+3d diep vs matig: naief 1.50 (1.00-2.27) .052; CV 1.78 (1.04-3.05) .034; HOOFD 1.78 (0.82-3.87) .116. 3e 8 centra (537/80): HOOFD 1.68 .160. OW 1.65 .135; 1.72 .149
+5 diep: naief 1.51 (1.02-2.25) .041; RI 1.72 (1.08-2.75) .022; CV 1.86 (1.11-3.11) .019; HOOFD 1.86 (0.84-4.10) .103; WB binnen 1.86 (1.11-3.12) .018; tussen 1.17 .785
+5 per 2C kouder: HOOFD 1.12 .182; WB binnen 1.12 .077; tussen 0.99
+5 duur/10min (885/126): HOOFD 1.12 (1.01-1.24) .034; WB binnen 1.12 (1.04-1.20) .002
+6 cross-level (992/138; 20 centrum-perioden): interactie RI 0.84 (0.69-1.03) .088; CV+CR2 0.83 (0.68-1.00) .052. OR diep CV+CR2: zelden(0%) 3.33 (2.04-5.41) <.001; mediaan(8%) 2.85 (1.87-4.35) <.001; routine(40%) 1.54 (1.10-2.15) .015 -> diep vooral schadelijk waar zelden toegepast
+## ZONDER gelijktijdige chir., 2018-2024
+### 0. Complete case geincl 861 vs uitgesl 317: leeftijd 66 vs 69 p<.001; ES2 -3.0 vs -2.7 p<.001; aneurysma 88.0 vs 80.1% p<.001; reint 13.7 vs 18.5% p .049; overige uitkomsten ns. Ontbrekend: nadir 266 (22.6%), duur 98 (8.3%), ES2 20 (1.7%)
+3a: 15 centra; 10 diep; 15 matig; 8 informatief (500 pt); % diep 0/0/14/35/72; <10% 6, 10-50% 7, >50% 2
+3b SMD max -0.15; na OW 0.00. 3c diep n=220 100% overlap; matig n=513 58%
+### Zh-sterfte (861; 761 stilstand; 38 ev; 32 bij stilstand)
+1a interactie HOOFD 0.98 (0.93-1.02) .241 df5.2; uitgebreid (758/32) 0.97 .244
+1b HOOFD 10' bij 18C 1.28 (1.01-1.61) .039; 22C 1.15 (1.01-1.32) .035; 25C 1.07 .365; 28C 0.99 .963; kouder 20' 1.05; 40' 1.16; 60' 1.28 .365; 80' 1.42 (0.82-2.43) .191
+flexibel: interactie 0.99 .596; nl temp .044
+1c risico (uitgebreid): 18C 3.9/5.4/7.2/9.6 (3.3-25.0); 22C 3.5/4.0/4.7/5.4; 25C 3.2/3.2/3.3/onv.; 28C 2.9/2.6/onv./onv.
+2a: <=18 82/6 (7.3); 18-20 138/8 (5.8); 20-22 118/2 (1.7); 22-24 144/2 (1.4); 24-26 162/6 (3.7); 26-28 89/7 (7.9); >28 28/1
+2b: naief .001/<.001; CR2 <.001/<.001; CV .037/.033; HOOFD <.001/<.001 -> U-CURVE SIGNIFICANT
+2c HOOFD vs20: 18 3.45 (1.49-7.99) SIGN; 22 0.69 (0.40-1.19); 24 1.17; 26 1.70; 28 1.89 (0.32-10.97). vs24: 18 2.95 (0.62-14.18); 22 0.59
+2d risico: 18 7.3, 19 4.3, 20 2.7, 21 2.0, 22 2.0 (min), 23 2.4, 24 3.1, 26 4.2, 28 4.6, 29 4.7
+2e knopen: min 22-24; p verband .018 tot <.001 in alle 5 varianten; OR28v20 0.80-2.61 ns
+2g per graad: 16 6/2; 17 10/2; 18 82/3; 19 56/5; 20 80/2; 21 35/1; 22 87/1; 23 65/0; 24 85/3; 25 99/2; 26 51/3; 27 38/5; 28 43/2; >=29 weinig
+Zh 2018 2h uitgebreid (758/32): HOOFD p .005/.003; vs20 18 3.22 (1.19-8.72) SIGN; 22 0.64; 28 1.32; min 22; knopen p .004-.011 alle
+Zh 2018 3d diep vs matig: CV 4.49 (1.54-13.05) .006; HOOFD 4.49 (0.80-25.22) .077. 3e 8 centra (500/20): CV 3.63 .019; HOOFD 3.63 .176
+Zh 2018 3f LOCO: OR 2.69-8.89, >1 15/15, p<.05 1/15. 3g LOCO diep alle: 1.97-6.99, 15/15, 1/15
+Zh 2018 4 OW 3.46 (0.49-24.74) .154; + cov niet schatbaar
+Zh 2018 5 diep: RI 2.52 (1.07-5.95) .035; CV 3.34 (1.26-8.86) .015; HOOFD 3.34 (0.50-22.30) .169; WB binnen 2.94 (1.18-7.37) .021; tussen 0.82 .871
+Zh 2018 5 per 2C kouder: HOOFD 1.08 .715; WB binnen 1.12 .311; tussen 0.75 .095
+Zh 2018 5 duur/10min (761/32): HOOFD 1.18 (1.00-1.38) .046; WB binnen 1.16 (1.02-1.33) .022
+Zh 2018 6 cross-level (861/38; 15 centrum-perioden): interactie RI 0.81 .264; CV 0.64 .116. OR diep RI: zelden 5.35 (1.27-22.55) .022, mediaan(13%) 4.02 (1.37-11.79) .011, routine(41%) 2.24 .086; CV+CR2 71.3/39.1/11.5 (instabiel, df 2.2)
+### 30d 2018 (859; 760 stilstand; 43 ev; 36 bij stilstand)
+1a interactie HOOFD 0.98 (0.93-1.02) .240; uitgebreid .315
+1b HOOFD 10' bij 18C 1.23 (0.97-1.55) .081; 22C 1.11 .076; 25C 1.04; 28C 0.97; kouder 80' 1.28 .228
+flexibel interactie .467; nl temp .027
+2a: <=18 81/6; 18-20 138/9; 20-22 118/2; 22-24 144/3; 24-26 162/7; 26-28 89/7; >28 28/2
+2b: HOOFD <.001/<.001; CV .073/.038
+2c HOOFD vs20: 18 2.93 (1.47-5.82) SIGN; 22 0.79; 24 1.49; 26 2.25; 28 2.44 (0.66-9.09). vs24: 22 0.53 (0.32-0.87); 26 1.51 (1.07-2.12)
+2d risico: 18 6.9, 20 2.8, 21 2.2 (min), 22 2.3, 24 4.0, 26 5.6, 28 6.0; knopen min 21-24, p alle <.01
+2h uitgebreid (757/36): HOOFD .002/<.001; vs20 18 2.81 (1.36-5.79); min 21
+3d diep vs matig: CV 3.21 (1.22-8.41) .018; HOOFD 3.21 (0.85-12.08) .074. 3e 8 centra (499/24): CV 2.69 .047; HOOFD 2.69 .153
+4 OW 2.79 (0.61-12.68) .134
+5 diep: CV 2.44 (1.01-5.87) .047; HOOFD 2.44 .164; WB binnen 2.27 (0.98-5.26) .055; tussen 0.88
+5 per 2C: HOOFD 1.00 .998; WB tussen 0.80 .089
+5 duur/10min (760/36): HOOFD 1.13 (0.99-1.29) .064; WB binnen 1.12 .063
+30d 2018 6 cross-level (859/43): interactie RI 0.90 .520; CV 0.80 .227 (df 2.0). OR diep RI 3.07 .089 / 2.67 .052 / 1.96 .126; CV+CR2 14.3 .012 / 10.8 .008 / 5.77 (2.11-15.83) .002 (instabiel)
+### 1j 2018 (752; 663 stilstand; 69 ev; 59 bij stilstand)
+1a HOOFD 0.98 (0.94-1.02) .226; uitgebreid .230
+1b HOOFD 10' bij 18C 1.20 (1.01-1.41) .038; 22C 1.09 .135; 25C 1.02; 28C 0.95; kouder 80' 1.41 (1.04-1.91) .028; uitgebr kouder 80' 1.45 (1.03-2.05) .035
+flexibel .191
+2a: <=18 72/9 (12.5); 18-20 127/14 (11.0); 20-22 107/6 (5.6); 22-24 128/7 (5.5); 24-26 132/13 (9.8); 26-28 71/8; >28 26/2
+2b: HOOFD .002/.079; CV .172
+2c HOOFD vs20: 18 2.12 (1.27-3.52) SIGN; 22 0.88; 24 1.23; 28 1.07. 2d min 21 (6.4%); 18 13.1%
+2e knopen: min 21-26; p .093 tot <.001
+2h uitgebreid (661/58): HOOFD <.001/.051; vs20 18 2.14 (1.23-3.72); min 22
+3d diep vs matig: CV 2.46 (1.10-5.53) .029; HOOFD 2.46 (1.12-5.42) .032 SIGN. 3e 8 centra (440/37): HOOFD 2.42 (0.94-6.24) .061
+4 OW: 1.77 .126; + cov + CV 1.91 (0.95-3.83) .062
+5 diep: RI 1.74 .096; CV 2.00 .062; HOOFD 2.00 (0.83-4.78) .096; WB binnen 1.88 .080; tussen 1.08
+5 per 2C: HOOFD 1.05 .681. 5 duur/10min (663/59): HOOFD 1.12 (1.00-1.25) .051; WB binnen 1.12 (1.02-1.23) .021
+6 cross-level: RI 1.10 .527; CV 1.04 .670; OR diep CV+CR2 routine (39%) 2.58 (1.16-5.72) .023
+### NIERFALEN 2018 (859; 759 stilstand; 40 ev; 38 bij stilstand)
+1a interactie HOOFD 1.00 (0.90-1.11) .956 df3.4; uitgebreid .957
+1b HOOFD 10' bij 18C 1.14 .063; 22C 1.13 .371; kouder 20-80' 1.42-1.46 ns (.18-.38); CV kouder 40' 1.43 .079
+flexibel .874
+1c (uitgebreid): 18C 7.3/8.5/9.9/11.4 (6.0-20.4); 22C 4.6/5.4/6.2/7.2; 25C 3.2/3.7/4.3/onv.; 28C 2.1/2.5/onv/onv -> kouder en langer = hoger, warmste/kortste laagst
+2a: <=18 82/3 (3.7); 18-20 137/11 (8.0); 20-22 118/3; 22-24 144/6; 24-26 162/10 (6.2); 26-28 89/3 (3.4); >28 27/2
+2b: naief .893; CR2 .942; CV .246; HOOFD .302/.194
+2c HOOFD vs20: 18 0.86; 22 0.84; 24 0.47 (0.16-1.39); 26 0.25 (0.05-1.25); 28 0.14 (0.02-1.26). vs24: 26 0.53 (0.27-1.07); CV vs24 26 0.53 (0.29-0.99)
+2d risico: 18 7.9, 20 8.8, 22 7.8, 24 5.2, 26 3.2, 28 2.0, 29 1.6 (min aan rand) -> MONOTOON dalend met warmer
+2e knopen: alle min 29 (rand); OR 28v20 0.11-0.16; p .086-.390
+2g per graad: 18 82/3; 19 55/6; 20 80/5; 21 35/0; 22 87/3; 23 65/5; 24 85/1; 25 99/9; 26 51/1; 27 38/3; 28 43/0; 29 2/0; 30 8/2
+2h uitgebreid (756/38): HOOFD .290/.180; vs20 26 0.22, 28 0.12 (0.01-1.19); min 29
+3d diep vs matig: CV 2.90 (1.00-8.41) .051; HOOFD 2.90 (1.27-6.61) .023 SIGN (df4.0)
+3e 8 centra (499/18): naief 3.73 .015; CR2 .022; HOOFD 3.07 (1.07-8.83) .043 SIGN
+3f LOCO diep vs matig: OR 2.26-3.31, >1 15/15, p<.05 11/15
+3g LOCO diep alle pt: OR 2.56-3.50, >1 15/15, p<.05 14/15
+4 OW: 3.24 (1.53-6.89) .012 SIGN; + cov + CV niet geschat
+5 diep: naief 1.41 .326; RI 2.29 .085; CV 3.06 (1.05-8.91) .041; HOOFD 3.06 (1.41-6.64) .016; WB binnen 2.68 (0.99-7.23) .052; tussen 0.44 .614; geaggr 0.69 .782
+5 per 2C kouder: CV 1.35 .077; HOOFD 1.35 (0.99-1.85) .054; WB binnen 1.26 .133; tussen 0.74 .258
+5 duur/10min (759/38): HOOFD 1.13 .281 (df2.6); WB binnen 1.14 (1.01-1.28) .034
+6 cross-level (859/40): RI 1.29 .290; CV 1.01 .954; OR diep RI zelden 1.11, mediaan 1.57 (rest volgt)
+NIER 2018 6 cross-level: OR diep CV+CR2 routine(41%) 5.57 (1.31-23.79) .024; zelden 5.37 .196; mediaan 5.43 .129; RI routine 3.15 .060
+### BEROERTE 2018 (859; 760 stilstand; 44 ev; 41 bij stilstand)
+1a HOOFD 0.99 .603; 1b HOOFD 10' bij 22C 1.11 (1.00-1.23) .042; 18C 1.14 .135; kouder alle ns; flexibel .334
+2a: <=18 82/3; 18-20 137/6; 20-22 118/6; 22-24 144/7; 24-26 162/11; 26-28 89/6; >28 28/2. 2b HOOFD .905/.760 (geen verband); 2h .903
+3d diep vs matig HOOFD 0.73 (0.16-3.34) .609; 3e 0.73 .600; OW 0.73 .598
+5 diep HOOFD 0.68 .393; WB binnen 0.69; tussen 0.68. per 2C: WB tussen 0.78 (0.61-0.99) .041. duur/10min HOOFD 1.11 .098; WB binnen 1.13 .052
+6 cross-level ns
+### BEADEMING 2018 (858; 759 stilstand; 95 ev; 79 bij stilstand)
+1a HOOFD 1.02 .224; uitgebreid 1.02 .377. 1b HOOFD 10' bij 22C 1.21 (1.05-1.40) .014; 25C 1.28 (1.13-1.46) <.001; 28C 1.36 (1.14-1.63) .002; 18C 1.11 .353. Naief 2C kouder 40-80' 0.70-0.79 sign -> binnen centrum ns. Flexibel interactie .665; nl duur .002
+2a: <=18 82/5; 18-20 136/9; 20-22 118/9; 22-24 144/12; 24-26 162/27 (16.7%); 26-28 89/13; >28 28/4
+2b HOOFD .011/.010; naief <.001. 2c HOOFD vs20: 18 2.29 (1.34-3.93) SIGN; 22 0.85; 24 1.40; 26 1.80; 28 1.68 ns. 2d min 21 (6.8%); 18 14.6%; 26-27 12.4%
+2e knopen min 21-24; p .006-.680. 2h uitgebreid (756/78) HOOFD .043/.056; vs20 18 2.15 (1.24-3.73)
+3d diep vs matig: naief 0.47 (0.25-0.87) .017; HOOFD 1.74 (0.73-4.14) .160. 3e 1.79 .185. OW 1.88 .108
+5 diep: naief 0.48 .016; HOOFD 1.60 (0.89-2.90) .097; WB binnen 1.66 .180; WB tussen 0.02 (0.00-0.18) <.001; geaggr 0.03 .009
+5 per 2C: HOOFD 1.12 .101; WB tussen 0.55 (0.39-0.77) <.001. duur/10min (759/79): HOOFD 1.22 (1.07-1.40) .009; WB binnen 1.21 <.001
+6 cross-level: CV+CR2 zelden 2.16 (1.07-4.40) .035; mediaan 1.64 .098; routine 0.93 .807
+### REINTERVENTIE 2018 (856; 756 stilstand; 117 ev; 106 bij stilstand)
+1a HOOFD 1.00 .996; uitgebreid .812
+
+3 per centrum 2018: n 17-194; % diep 0-71.1; mediane nadir 19.2-28.0 C; 6 centra 0% diep
+### REINTERVENTIE 2018 (vervolg)
+1b HOOFD 10' bij 18C 1.15 .009; 22C 1.15 <.001; 25C 1.15 .019; 28C 1.15 .106; kouder alle 1.15 ns. flexibel .912
+2b HOOFD .480/.620; 2c vs20 alle ns (28 0.61); 2d 18 19.2% -> 29 10.8% (monotoon, ns); knopen p .47-.57
+2g: 17 10/4; 18 82/9; 19 56/13; 20 80/12; 22 87/12; 24 85/12; 25 95/12; 26 51/1; 28 43/5
+2h (753/105) HOOFD .320
+3d diep vs matig: CV 1.79 (1.01-3.16) .046; HOOFD 1.79 (0.77-4.13) .136. 3e 1.62 .195. OW 1.68 .155 / 1.72 .245
+5 diep: naief 1.58 .034; RI 1.79 (1.09-2.94) .021; CV 1.95 (1.12-3.39) .018; HOOFD 1.95 (0.75-5.07) .134; WB binnen 1.95 (1.13-3.38) .017; tussen 1.21
+5 per 2C: HOOFD 1.14 .225; WB binnen 1.14 .081. duur/10min (756/106): HOOFD 1.15 (1.06-1.26) .010; WB binnen 1.15 <.001
+6 cross-level (856/117): interactie RI 0.81 (0.66-0.98) .035; CV+CR2 0.80 (0.64-0.99) .046 SIGN. OR diep CV+CR2: zelden 3.87 (1.36-10.95) .015; mediaan 2.86 (1.22-6.69) .019; routine 1.55 (0.97-2.46) .063; RI 4.23/3.19/1.79 alle sign
+
+## ALLE BOOG 2013-2024: 2254 pt; geincl 1322 vs uitgesl 932
+ES2 -2.9 vs -2.7 p<.001; jaar 2020 vs 2017 p<.001; electief 78.7 vs 82.9% p .014; aneurysma 71.5 vs 60.2% p<.001; 1j 9.8 vs 13.7% p .010; beademing 13.4 vs 8.5% p<.001; overige ns. Ontbrekend nadir 793 (35.2%), duur 612 (27.2%), ES2 403 (17.9%)
+3 per centrum: n 25-326; % diep 0-65.0; mediane nadir 20.0-27.1
+3a: 15 centra; 12 diep; 9 informatief (732 pt); % diep 0/2/15/31/71; per periode 2013-17 1, 2018-24 8. 3b SMD max -0.20; OW 0.00. 3c diep 290 100%, matig 771 80%
+### Zh (1322; 1097 stilstand; 70 ev; 59)
+1a HOOFD 0.99 .801; uitgebreid (1082/59) .786. 1b HOOFD 10' bij 22C 1.17 (1.01-1.36) .039?; 25C 1.15 (1.02-1.30); 18C 1.20 (0.87-1.64); kouder ns. flexibel .705
+1c (uitgebreid): 18C 4.8/6.3/8.1/10.4 (4.1-23.9); 22C 4.2/5.3/6.6/8.2; 25C 3.8/4.6/5.6/6.8; 28C 3.5/4.1/onv/onv
+2a: <=18 114/7; 18-20 176/8; 20-22 172/6; 22-24 222/11; 24-26 261/15; 26-28 116/11 (9.5%); >28 36/1
+2b HOOFD .174/.100; CR2 <.001. 2c vs20 HOOFD 18 2.46 (1.09-5.55) SIGN; 22 0.73; 28 1.29. 2d min 22 (3.4%); 18 9.2%
+2e: p .004 (5k) - .288. 2h (1082/59) HOOFD .182; vs20 18 2.38 (1.08-5.22)
+3d diep vs matig: CV 2.25 .058; HOOFD 2.25 (0.55-9.27) .226. 3e 9 centra (732/28): CV 2.74 .029; HOOFD 2.74 .183
+3f LOCO: 1.33-2.97, >1 15/15, p<.05 0/15. 3g: 1.37-3.04, 15/15, 0/15
+4 OW 1.85 .313; 2.15 .298
+5 diep: CV 2.15 (1.00-4.64) .051; HOOFD 2.15 .225; WB binnen 2.00 .065; tussen 0.31 .259
+5 per 2C: HOOFD 1.14 .392; WB tussen 0.69 (0.50-0.96) .026; geaggr 0.70 .043
+5 duur/10min (1097/59): HOOFD 1.17 (1.01-1.36) .039; WB binnen 1.17 (1.06-1.29) .002
+6 cross-level (1299/69): RI 0.86 .333; CV 0.78 .159. OR diep CV+CR2 4.81 .087 / 3.90 .095 / 1.96 .185
+### 30d alle boog (1316; 1094; 75; 64)
+1a HOOFD 0.99 .773. 1b 10' bij 22C 1.12 ns; kouder ns. flexibel .781
+2c vs20 HOOFD 18 2.15 (0.96-4.80). 2d min 21 (3.6%); 18 8.4%; 26 6.8%. 2e p .27-.44. 2h HOOFD .310
+3d CV 2.12 .064; HOOFD 2.12 .167. 3e CV 2.40 .041; HOOFD 2.40 .142. OW 1.79 / 2.05 ns
+30d alle boog 5 diep: CV 1.96 .070; HOOFD 1.96 .188; WB binnen 1.86 .082; tussen 0.40. per 2C: WB tussen 0.74 (0.57-0.95) .019; geaggr 0.76 .042. duur/10min (1094/64): HOOFD 1.12 .095; WB binnen 1.12 .022
+30d alle boog 6: RI 0.95 .734; CV 0.85 .249; OR diep ns
+### 1j alle boog (1173; 965; 115; 96)
+1a HOOFD 0.99 .478. 1b HOOFD 10' bij 18C 1.22 (1.04-1.42) .016; 22C 1.16 (1.06-1.27) .004; 25C 1.12 .130; kouder ns. flexibel .644
+2a: <=18 103/12; 18-20 158/15; 20-22 157/10; 22-24 203/19; 24-26 218/26; 26-28 95/11; >28 31/3
+2b HOOFD .209/.119; CR2 <.001. 2c vs20 HOOFD 18 1.67 (1.02-2.74) SIGN; 26 1.61; 28 1.34 ns. 2d min 21 (7.2%); 18 11.9%; 25-26 11.5%
+2e p .21-.75. 2h (951/95) HOOFD .309; vs20 18 1.71 (0.97-3.00)
+3d diep vs matig HOOFD 1.60 (0.71-3.57) .202. 3e 9 centra (656/55) HOOFD 1.75 .129. OW 1.36 / 1.49 ns
+5 diep: CV 1.61 .112; HOOFD 1.61 .175; WB binnen 1.56 .130. per 2C ns. duur/10min (965/96): HOOFD 1.17 (1.09-1.26) .003; WB binnen 1.17 <.001
+6 cross-level ns
+### Nierfalen alle boog (1319; 1094; 69; 63)
+1a HOOFD 1.01 .828; uitgebreid (1079/63) .951
+### Nierfalen alle boog 2013 (1319; 1094; 69; 63) vervolg
+1b HOOFD 10' bij 22C 1.13 (1.02-1.26) .025; 25C 1.15 .270; kouder ns. flexibel .786
+1c (uitgebreid): 18C 4.9/5.8/6.8/7.9; 22C 4.7/5.5/6.5/7.7; 25C 4.5/5.3/6.3/7.5; 28C 4.3/5.1/onv/onv -> bijna vlak over temperatuur, stijgt met duur
+2a: <=18 114/5 (4.4); 18-20 174/15 (8.6); 20-22 172/7; 22-24 222/13; 24-26 261/15; 26-28 116/5 (4.3); >28 35/3
+2b HOOFD .867/.870 -> GEEN temperatuurverband. 2c vs20 alle ns (28 0.77). 2d min 26 (5.1%) maar vlak 5.1-6.7. 2e p .53-.99. 2h .933
+3d diep vs matig HOOFD 1.59 (0.72-3.52) .177. 3e 9 centra 1.72 .144. 3f LOCO 1.22-1.69, 15/15 >1, 0/15 sign. 3g 1.54-2.08, 0/15 sign (p .054-.23)
+4 OW 1.47 .287
+5 diep: CV 1.93 .083; HOOFD 1.93 (0.93-4.01) .067; WB binnen 1.85 .093. per 2C ns. duur/10min (1094/63) HOOFD 1.12 (1.01-1.25) .035; WB binnen 1.13 .010
+6 cross-level: ns; OR diep CV+CR2 routine 2.01 (0.98-4.12) .056
+### Beroerte alle boog 2013 (1319; 1095; 80; 71)
+1a HOOFD 1.00 .527. 1b HOOFD 10' langer: 18C 1.10 (1.01-1.20) .025; 22C 1.12 .003; 25C 1.14 .007; 28C 1.15 .023; kouder alle ns (naief 2C kouder beschermend 0.84 .031, verdwijnt binnen centrum)
+2a: <=18 114/4 (3.5); 18-20 174/8; 20-22 172/11; 22-24 222/12; 24-26 261/22 (8.4); 26-28 116/12 (10.3); >28 36/2
+2b HOOFD .760/.601; naief .089. 2c vs20 HOOFD 24 1.41, 26 1.41 ns; naief 24-28 sign >1. 2d min 20 (5.5%); max 25 (7.7%). 2e: 5k p .014; overige .43-.77. 2h HOOFD .710
+3d diep vs matig HOOFD 0.77 .477. 3e 0.81 .573. OW 0.73 .473
+5 diep: HOOFD 0.62 (0.32-1.20) .108; WB tussen 0.44 .109; geaggr 0.25 (0.08-0.77) .020. per 2C: WB tussen 0.77 (0.63-0.94) .008; geaggr 0.73 <.001 (centra die kouder opereren: minder beroerte - tussen-centrum)
+5 duur/10min (1095/71): HOOFD 1.12 (1.04-1.22) .012; WB binnen 1.13 .013
+6 cross-level ns (OR diep 0.39-0.60)
+### Beademing alle boog 2013 (1318; 1094; 177; 143)
+1a HOOFD 1.02 .273; uitgebreid .400. 1b HOOFD 10' bij 22C 1.22 (1.09-1.36); 25C 1.27 (1.16-1.39); 28C 1.33 (1.16-1.53); 18C 1.14 ns
+Beademing alle boog 2013 (vervolg): kouder 60' HOOFD 0.89 ns (naief 0.72 <.001 -> verdwijnt); flexibel .364; nl temp .058
+2a: <=18 114/6 (5.3); 18-20 173/14 (8.1); 20-22 172/17 (9.9); 22-24 222/28 (12.6); 24-26 261/51 (19.5); 26-28 116/21 (18.1); >28 36/6
+2b HOOFD .095/.083; naief <.001. 2c vs24 HOOFD: 26 1.25 (1.05-1.49) SIGN; 28 1.45 (0.98-2.14); vs20 18 1.49 (0.96-2.31). 2d min 22 (10.5%) -> 18 15.5%, 28 16.0%, 29 16.8% (U-vorm warm=slechter)
+2e: 5k p <.001; vast knopen p .045; overige .095-.109. 2h (1079/139) HOOFD .096; vs24 26 1.26 (1.04-1.52), 28 1.52 (1.08-2.15) SIGN
+3d diep vs matig: naief 0.41 <.001; HOOFD 1.40 (0.71-2.77) .283. 3e 1.53 .274. OW 1.40 / 1.60 ns
+5 diep: naief 0.49 .001; HOOFD 1.54 (0.98-2.43) .057; WB binnen 1.55 .121; WB tussen 0.03 (0.01-0.16) <.001; geaggr 0.05 .002
+5 per 2C kouder: naief 0.88 .002; HOOFD 1.14 (1.03-1.26) .016; WB binnen 1.13 (1.01-1.28) .037; WB tussen 0.60 (0.44-0.84) .003 -> TEGENGESTELD binnen vs tussen
+5 duur/10min (1094/143): HOOFD 1.23 (1.12-1.36) <.001; WB binnen 1.22 <.001
+6 cross-level: OR diep CV+CR2 zelden 2.13 (1.15-3.95) .020; mediaan 1.91 (1.10-3.33) .025; routine 1.33 .250
+### Reinterventie alle boog 2013 (1192; 1054; 166; 151)
+1a HOOFD 0.99 .497; uitgebreid .440. 1b HOOFD 10' bij 18C 1.13 (1.01-1.26) .031; 22C 1.09 (1.01-1.18) .032; 25C/28C ns; kouder ns. flexibel .470
+2a: <=18 105/17 (16.2); 18-20 171/30 (17.5); 20-22 168/24; 22-24 214/26; 24-26 249/29; 26-28 112/20; >28 35/5
+2b HOOFD .683/.708 -> geen temp-verband bij stilstand. 2d min 23 (12.7%); 18 19.8%. 2e p .37-.73. 2h HOOFD .649
+3d diep vs matig: CV 1.53 .086; HOOFD 1.53 (0.74-3.17) .194. 3e 9 centra 1.53 .202. OW 1.47 / 1.50 ns
+5 diep: RI 1.51 .058; CV 1.64 (1.02-2.64) .040; HOOFD 1.64 .166; WB binnen 1.64 (1.02-2.63) .040; tussen 1.06
+5 per 2C: HOOFD 1.10 .217. duur/10min (1054/151): HOOFD 1.10 (1.00-1.21) .050; WB binnen 1.10 .005
+6 cross-level (1175/164; 20 centrum-perioden): interactie RI 0.87 .132; CV 0.85 .138. OR diep CV+CR2: zelden 2.58 (1.56-4.26) .001; mediaan 2.27 (1.52-3.38) <.001; routine 1.47 (1.09-1.98) .016; RI 2.65/2.38/1.65 alle sign
+
+## ALLE BOOG 2018-2024: 1388 pt; geincl 1019 vs uitgesl 369
+leeftijd 67 vs 69 p<.001; ES2 p<.001; aneurysma 88.3 vs 78.9% p<.001; 1j 10.0 vs 14.6% p .039; overige ns. Ontbrekend nadir 307 (22.1%), duur 113 (8.1%), ES2 29 (2.1%)
+3 per centrum: n 21-234; % diep 0-70.1; mediane nadir 19.5-28.0
+3a: 11 diep; 8 informatief (589 pt); % diep 0/1/15/34/71. SMD max -0.19; OW 0.00. PS diep 256 100%, matig 617 73%
+### Zh 2018 alle boog (1019; 906; 51; 45)
+1a HOOFD 0.99 .712; uitgebreid (903/45) .730
+Zh 2018 alle boog: 1b HOOFD 10' bij 18C 1.19 .251; 22C 1.15 .112; kouder ns (80' 1.22 .388). flexibel .997
+1c (uitgebreid): 18C 4.9/6.3/8.0/10.1 (3.2-27.8); 22C 4.1/5.0/6.1/7.4; 25C 3.5/4.2/4.9/5.8; 28C 3.1/3.5/onv/onv
+2a: <=18 95/7 (7.4); 18-20 161/8; 20-22 148/4 (2.7); 22-24 164/3 (1.8); 24-26 203/13 (6.4); 26-28 102/9 (8.8); >28 33/1
+2b HOOFD <.001/<.001 (CV .038) -> U-curve sign
+2c HOOFD vs20: 18 3.13 (1.49-6.60) SIGN; 22 0.81; 24 1.60; 26 2.22; 28 1.92 (0.36-10.17). vs24 22 0.50 (0.25-1.01)
+2d min 21 (2.4%); 18 7.8%; 26 5.9%. 2e min 21-24; p <.001 (4 van 5 knoopvarianten; 3k .293)
+2h uitgebreid (903/45): HOOFD <.001/<.001; vs20 18 3.06 (1.56-6.01) SIGN; min 21
+Zh 2018 alle boog (vervolg): 3d diep vs matig CV 2.58 (1.03-6.48) .043; HOOFD 2.58 (0.43-15.58) .252. 3e 8 centra (589/25) HOOFD 2.25 .355
+3f LOCO 1.39-3.95, 15/15 >1, 0/15 sign. 3g 1.15-3.34, 0/15. OW 2.06 .291; + cov niet schatbaar
+5 diep: RI 1.67 .198; CV 2.07 .101; HOOFD 2.07 .404; WB binnen 1.92 .122; tussen 0.60
+5 per 2C: HOOFD 1.08 .694; WB tussen 0.71 (0.53-0.97) .029. duur/10min (906/45) HOOFD 1.16 (0.96-1.41) .109; WB binnen 1.15 (1.03-1.29) .011
+6 cross-level (1019/51, 15 centrum-perioden): interactie RI 0.75 .074; CV+CR2 0.57 (0.37-0.87) .025. OR diep RI zelden 4.87 (1.31-18.04) .018; mediaan 3.21 .019; routine 1.72 .157; CV+CR2 45.0/20.3/6.13 (instabiel)
+### 30d 2018 alle boog (1017; 905; 58; 51): 1a HOOFD 0.99 .731; 1b alle ns; flexibel .988
+2a: <=18 94/7; 18-20 161/10; 20-22 148/4; 22-24 164/4 ...
+30d 2018 alle boog: 2b HOOFD .083/.036 (nl sign). 2c vs20 HOOFD 18 2.53 (1.13-5.66) SIGN; 22 0.90; 26 2.45; 28 2.16 ns. vs24 22 0.51 (0.26-0.97) SIGN
+2d min 21 (2.8%); 18 7.4%; 26 7.2%. 2e p .027-.288; 5k/vast p .027/.037
+2h uitgebreid (902/51): HOOFD .089/.040; vs20 18 2.51 (1.18-5.34) SIGN
+3d diep vs matig CV 2.25 .061; HOOFD 2.25 .203. 3e 2.01 .293. OW 1.94 .219
+5 diep HOOFD 1.80 .362; WB binnen 1.71 .168. per 2C: WB tussen 0.76 (0.60-0.98) .033. duur/10min HOOFD 1.12 .193; WB binnen 1.11 .044
+6 cross-level: CV+CR2 interactie 0.69 .070; OR diep 14.9/9.1/4.06 (1.09-15.14) .038 (instabiel); RI ns
+### 1j 2018 alle boog (887; 786; 89; 79): 1a naief 0.98 .151 ...
+1j 2018 alle boog: 1a HOOFD 0.98 .302; uitgebreid .414. 1b HOOFD 10' bij 18C 1.21 (1.03-1.42); 22C 1.14 (1.03-1.26); 25/28C ns; kouder 80' 1.22 ns. flexibel .309
+2a: <=18 84/12 (14.3); 18-20 145/15; 20-22 134/8 (6.0); 22-24 147/9; 24-26 165/23 (13.9); 26-28 82/9; >28 29/3
+2b HOOFD .129/.112; CR2 .002. 2c vs20 HOOFD 18 2.06 (1.11-3.82) SIGN; 22 1.02; 26 2.00 ns. 2d min 21 (6.3%); 18 12.5%; 25 12.3%
+2e: 5k p <.001; overige .055-.598. 2h (784/78) HOOFD .183/.143; vs20 18 2.09 (1.05-4.15) SIGN; min 21
+3d diep vs matig HOOFD 1.78 (0.72-4.41) .158. 3e 8 centra (518/48) 1.76 .210. OW 1.43 / 1.55 ns
+5 diep HOOFD 1.59 .223; WB binnen 1.53 .185; tussen 1.02. per 2C alle ns. duur/10min naief 1.16 <.001; CR2 1.16 .006 (rest volgt)
+1j 2018 alle boog: duur/10min HOOFD 1.15 (1.06-1.26) .012; WB binnen 1.16 <.001. 6 cross-level ns (CV+CR2 routine 2.41 .085)
+### NIERFALEN 2018 alle boog (1017; 904; 56; 54)
+1a HOOFD 1.02 .566; uitgebreid (901/54) .524. 1b HOOFD 10' alle ns (25C 1.22 .250); CV 22C 1.16, 25C 1.22, 28C 1.28 sign; uitgebr 22C 1.14 (1.00-) .046; kouder ns. flexibel interactie .636; nl temp .006
+1c (uitgebreid): 18C 7.5/8.3/9.2/10.2; 22C 4.9/6.0/7.3/8.8; 25C 3.5/4.6/6.1/7.9; 28C 2.4/3.5/onv/onv -> warmer en korter = laagst
+2a: <=18 95/4 (4.2); 18-20 160/14 (8.8); 20-22 148/7; 22-24 164/8; 24-26 203/15 (7.4); 26-28 102/4 (3.9); >28 32/2
+2b HOOFD .010/.029 SIGN (naief .821, CR2 .818, CV .155)
+2c HOOFD vs20: 18 0.64; 22 1.09; 24 0.74; 26 0.41 (0.15-1.08); 28 0.20 (0.06-0.65) SIGN. vs24: 26 0.54 (0.37-0.80) SIGN; 28 0.27 (0.08-0.96) SIGN
+2d risico: 18 6.2, 20 8.6, 21 9.2, 22 9.1, 24 6.9, 26 4.4, 27 3.3, 28 2.5, 29 1.8 (min aan rand)
+2e knopen: ALLE 5 min 29; OR 28v20 0.19-0.22 alle sign; p .023 tot <.001
+2g: 16 7/0; 17 11/0; 18 94/4; 19 65/7; 20 95/7; 21 50/2; 22 104/6; 23 72/5; 24 97/3; 25 124/12; 26 64/2; 27 47/4; 28 48/0; 29 2/0; 30 9/2
+2h uitgebreid (901/54): HOOFD .013/.011; vs20 28 0.21 (0.06-0.75) SIGN; vs24 26 0.55 (0.37-0.81), 28 0.28 (0.10-0.79); knopen alle min 29, OR28v20 0.19-0.22 sign
+3d diep vs matig HOOFD 1.57 (0.79-3.12) .121. 3e 8 centra (588/28) naief 2.01 .083 ...
+NIER 2018 alle boog (vervolg): 3e 8 centra HOOFD 1.35 (0.68-2.68) .211. 3f LOCO diep vs matig 1.35-1.67, 15/15 >1, 0/15 sign. 3g 1.39-1.79, 0/15. OW 1.55 .181
+5 diep HOOFD 1.62 (0.77-3.41) .123; WB binnen 1.58 .273. per 2C: HOOFD 1.21 .187; WB binnen 1.16 (1.00-1.35) .051; WB tussen 0.78 (0.71-0.86) <.001
+5 duur/10min (904/54): HOOFD 1.13 (1.01-1.28) .046; WB binnen 1.14 .012. 6 cross-level ns
+### Beroerte 2018 alle boog (1017; 905; 61; 58): 1a HOOFD 1.00 .858. 1b HOOFD 10' bij 22C 1.09 (1.00-1.19); overige ns; kouder ns (naief kouder beschermend 0.86 sign). flexibel .573
+2a: <=18 95/4; 18-20 160/7; 20-22 148/9; 22-24 164/9; 24-26 203/17 (8.4); 26-28 102/10 (9.8); >28 33/2. 2b HOOFD .647 (geen verband). 2c HOOFD alle ns; naief 24-28 sign >1
+Beroerte 2018 alle boog (vervolg): 2d vlak 4.5-8.3%; 2e p .55-.73; 2h HOOFD .692. 3d diep vs matig HOOFD 0.69 .483; 3e 0.70 .530; OW 0.68 ns
+5 diep HOOFD 0.65 .318; per 2C: WB tussen 0.75 (0.61-0.93) .007; geaggr 0.77 .028. duur/10min HOOFD 1.09 .083. 6 cross-level ns
+### Beademing 2018 alle boog (1016; 904; 124; 106)
+1a HOOFD 1.02 .152; uitgebreid .261. 1b HOOFD 10' bij 22C 1.25 (1.12-1.39); 25C 1.33 (1.20-1.48); 28C 1.42 (1.21-1.67); 18C 1.15 ns; kouder ns (naief kouder beschermend 0.69-0.79 sign, verdwijnt). flexibel .336; nl duur .055
+2a: <=18 95/6; 18-20 159/11; 20-22 148/13 ...
+Beademing 2018 alle boog (vervolg): 2a: 22-24 164/15; 24-26 203/38 (18.7); 26-28 102/17; >28 33/6
+2b HOOFD .032/.013 SIGN; naief <.001. 2c vs20 HOOFD 18 2.11 (1.25-3.58) SIGN; 22 0.83; 26 1.71; 28 1.91 ns; vs24 26 1.36 (1.03-1.80) SIGN. naief warmer sterk >1 (28 5.14)
+2d min 21 (7.9%); 18 15.7%; 28 14.7% -> U-vorm. 2e min 21-23; p .031-.386
+2h uitgebreid (901/105): HOOFD .054/.031; vs20 18 2.09 (1.22-3.59) SIGN; vs24 26 1.35 (1.00-1.80); min 22
+3d diep vs matig: naief 0.44 .004; HOOFD 1.53 (0.62-3.80) .285. 3e 1.42 .445. OW 1.58 / 1.72 ns
+5 diep: naief 0.45 (0.26-0.76) .003 ... (rest volgt)
+Beademing 2018 alle boog 5 diep: naief 0.45 .003; RI 1.23 .528; CV 1.47 .253; HOOFD 1.47 (0.67-3.23) .269; WB binnen 1.51 .224; WB tussen 0.02 (0.00-0.20) <.001; geaggr 0.03 .010
+5 per 2C: naief 0.84 <.001; HOOFD 1.07 .229; WB binnen 1.07 .337; WB tussen 0.54 (0.37-0.80) .002; geaggr 0.61 .011
+5 duur/10min (904/106): HOOFD 1.26 (1.14-1.40) <.001; WB binnen 1.25 <.001; tussen 0.71 .349
+6 cross-level: CV+CR2 zelden 2.22 (1.12-4.38) .025; mediaan 1.33 .337; routine 0.62 .248; RI zelden 2.79 .055
+### Reinterventie 2018 alle boog (1014; 901; 141; 129)
+1a HOOFD 1.00 .863; uitgebreid .746. 1b HOOFD 10' bij 18C 1.13 (1.02-1.26) .022; 22C 1.13 (1.05-1.21) .003; 25C 1.12 .055; 28C 1.11 .229; kouder ns. flexibel .717
+2a: <=18 95/14 (14.7); 18-20 161/30 (18.6); 20-22 148/22; 22-24 163/21; 24-26 199/21 (10.6); 26-28 102/17; >28 33/4
+2b HOOFD .465/.717 -> geen verband. 2c vs20 HOOFD alle ns (24 0.69, 28 0.60). 2d monotoon dalend 19.1% (18) -> 12.0% (25), min 29 (ns)
+Reint 2018 alle boog (vervolg): 2e knopen alle min 27-29, p .38-.63, OR28v20 0.56-0.60 ns. 2h HOOFD .383. 3d diep vs matig HOOFD 1.53 (0.67-3.47) .235; 3e 8 centra (589/89) ns. OW 1.47 / 1.49 ns
+5 diep: CV 1.70 (1.02-2.81) .040; HOOFD 1.70 .216; WB binnen 1.70 (1.03-2.82) .038; tussen 1.06. per 2C ns. duur/10min (901/129) HOOFD 1.13 (1.04-1.23) .016; WB binnen 1.13 <.001
+6 cross-level (1014/141): interactie RI 0.84 (0.71-1.00) .045; CV+CR2 0.83 (0.71-0.98) .038 SIGN. OR diep RI zelden 3.21 (1.48-6.93) .003; mediaan 2.51 .002; routine 1.73 .020; CV+CR2 2.59 .037 / 2.01 .059 / 1.36 .195
+EINDE OUTPUT. Map results\paper3a_reviewer. Bootstrap 200.
+NIET ONTVANGEN: beroerte 2013-2024 zonder secties 2b-5 (en 2018 zonder beroerte 3f/3g, geen KEY-uitkomst). GI zit niet in dit script.
+
+
+========================================================================
+DEEL 2. HOOFDTABEL BINNEN vs TUSSEN CENTRA (artikel3_alles.R, run A) - NON-ACUUT
+Model: zonder gelijktijdige chirurgie; binnen = centrum vast + CR2 (Satterthwaite)
+========================================================================
+## NON-ACUTE 2013-2024
+### Nadirtemperatuur, per 2 C kouder
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 1212 | 74 | 1.14 (0.84-1.56) (0.333) | 0.75 (0.42-1.34) (0.229) | 0.99 (0.87-1.12) (0.874)
+Ziekenhuissterfte | 1223 | 65 | 1.21 (0.84-1.74) (0.245) | 0.70 (0.36-1.35) (0.192) | 1.00 (0.87-1.15) (0.999)
+30-dagensterfte | 1211 | 65 | 1.10 (0.80-1.52) (0.473) | 0.78 (0.49-1.23) (0.194) | 0.98 (0.86-1.12) (0.751)
+Eenjaarssterfte | 1091 | 108 | 1.09 (0.86-1.39) (0.383) | 0.86 (0.50-1.45) (0.434) | 0.98 (0.88-1.09) (0.761)
+Beroerte met restverschijnselen | 1216 | 65 | 1.09 (0.87-1.35) (0.413) | 0.76 (0.58-1.01) (0.056) | 0.96 (0.84-1.08) (0.468)
+Beroerte, alle | 1189 | 91 | 1.10 (0.89-1.36) (0.351) | 0.82 (0.56-1.22) (0.222) | 0.99 (0.89-1.10) (0.815)
+Nierfalen | 1216 | 56 | 1.21 (0.87-1.68) (0.205) | 0.86 (0.31-2.35) (0.674) | 1.03 (0.89-1.19) (0.687)
+Gastro-intestinale complicatie | 1211 | 29 | 0.99 (0.76-1.28) (0.920) | 1.08 (0.57-2.05) (0.730) | 1.01 (0.83-1.24) (0.889)
+Beademing >24 uur | 1215 | 145 | 1.08 (0.99-1.19) (0.088) | 0.59 (0.35-0.99) (0.047) | 0.89 (0.81-0.97) (0.005)
+Delier (operaties vanaf 2022) | 211 | 22 | 1.39 (0.87-2.24) (0.122) | 1.16 (0.56-2.40) (0.622) | 1.30 (1.00-1.68) (0.047)
+Opnameduur (ratio; levend ontslagen) | 1147 | NA | 1.02 (0.99-1.06) (0.097) | 0.93 (0.83-1.05) (0.155) | 0.99 (0.97-1.01) (0.180)
+### Diepe hypothermie
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 1212 | 74 | 2.56 (1.04-6.29) (0.043) | 0.93 (0.72-1.20) (0.398) | 1.35 (0.78-2.35) (0.289)
+Ziekenhuissterfte | 1223 | 65 | 2.97 (1.01-8.73) (0.049) | 0.90 (0.64-1.25) (0.351) | 1.31 (0.72-2.38) (0.378)
+30-dagensterfte | 1211 | 65 | 2.56 (1.02-6.40) (0.046) | 0.94 (0.75-1.18) (0.426) | 1.41 (0.80-2.51) (0.234)
+Eenjaarssterfte | 1091 | 108 | 2.08 (0.91-4.78) (0.072) | 0.97 (0.78-1.21) (0.716) | 1.30 (0.81-2.07) (0.278)
+Beroerte met restverschijnselen | 1216 | 65 | 0.66 (0.25-1.75) (0.305) | 0.93 (0.77-1.12) (0.277) | 0.57 (0.29-1.14) (0.114)
+Beroerte, alle | 1189 | 91 | 0.74 (0.34-1.62) (0.336) | 0.96 (0.81-1.13) (0.421) | 0.70 (0.40-1.22) (0.205)
+Nierfalen | 1216 | 56 | 3.37 (1.02-11.09) (0.047) | 0.98 (0.59-1.61) (0.888) | 1.71 (0.95-3.09) (0.076)
+Gastro-intestinale complicatie | 1211 | 29 | 0.92 (0.22-3.90) (0.840) | 1.06 (0.78-1.44) (0.561) | 1.14 (0.47-2.75) (0.776)
+Beademing >24 uur | 1215 | 145 | 1.61 (1.10-2.37) (0.021) | 0.71 (0.57-0.88) (0.016) | 0.53 (0.33-0.85) (0.008)
+Delier (operaties vanaf 2022) | 211 | 22 | 14.62 (1.48-144.06) (0.032) | 0.92 (0.64-1.31) (0.548) | 4.64 (1.57-13.71) (0.006)
+Opnameduur (ratio; levend ontslagen) | 1147 | NA | 1.14 (0.94-1.40) (0.128) | 0.96 (0.93-1.00) (0.049) | 0.96 (0.88-1.05) (0.418)
+### Circulatiestilstand, ja versus nee
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 1867 | 102 | 0.96 (0.27-3.36) (0.937) | 0.65 (0.33-1.27) (0.159) | 0.78 (0.43-1.43) (0.419)
+Ziekenhuissterfte | 1881 | 91 | 0.97 (0.29-3.25) (0.955) | 0.61 (0.28-1.34) (0.170) | 0.80 (0.42-1.52) (0.492)
+30-dagensterfte | 1866 | 91 | 0.91 (0.27-3.12) (0.863) | 0.70 (0.38-1.29) (0.195) | 0.77 (0.41-1.44) (0.411)
+Eenjaarssterfte | 1649 | 161 | 0.98 (0.38-2.51) (0.961) | 0.71 (0.40-1.29) (0.206) | 0.83 (0.51-1.37) (0.470)
+Beroerte met restverschijnselen | 1872 | 96 | 1.95 (0.57-6.71) (0.235) | 0.99 (0.55-1.77) (0.952) | 1.91 (0.86-4.21) (0.110)
+Beroerte, alle | 1842 | 131 | 1.98 (0.79-4.94) (0.117) | 0.80 (0.49-1.34) (0.322) | 1.82 (0.93-3.56) (0.079)
+Nierfalen | 1872 | 91 | 2.63 (1.01-6.85) (0.048) | 0.68 (0.29-1.64) (0.320) | 2.38 (0.94-6.01) (0.067)
+Gastro-intestinale complicatie | 1867 | 43 | 1.68 (0.45-6.25) (0.323) | 0.81 (0.44-1.49) (0.424) | 1.59 (0.48-5.30) (0.451)
+Beademing >24 uur | 1871 | 193 | 0.67 (0.35-1.26) (0.178) | 1.04 (0.34-3.21) (0.925) | 0.75 (0.50-1.14) (0.178)
+Delier (operaties vanaf 2022) | 300 | 32 | 2.18 (0.06-81.94) (0.556) | 1.50 (0.51-4.43) (0.354) | 2.95 (0.65-13.41) (0.161)
+Opnameduur (ratio; levend ontslagen) | 1777 | NA | 1.07 (0.98-1.18) (0.124) | 1.06 (0.90-1.26) (0.399) | 1.07 (0.98-1.17) (0.142)
+### Duur circulatiestilstand, per 10 min
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 1130 | 64 | 1.17 (1.06-1.30) (0.008) | 1.19 (0.64-2.23) (0.498) | 1.16 (1.05-1.27) (0.002)
+Ziekenhuissterfte | 1134 | 56 | 1.25 (1.12-1.38) (0.002) | 1.23 (0.67-2.29) (0.423) | 1.21 (1.09-1.33) (<.001)
+30-dagensterfte | 1130 | 55 | 1.17 (1.06-1.30) (0.008) | 1.12 (0.58-2.17) (0.675) | 1.15 (1.04-1.27) (0.006)
+Eenjaarssterfte | 985 | 95 | 1.19 (1.10-1.29) (0.003) | 1.36 (0.79-2.35) (0.207) | 1.19 (1.10-1.29) (<.001)
+Beroerte met restverschijnselen | 1130 | 59 | 1.19 (1.08-1.31) (0.003) | 0.93 (0.51-1.71) (0.781) | 1.16 (1.05-1.28) (0.002)
+Beroerte, alle | 1130 | 83 | 1.15 (1.05-1.26) (0.008) | 0.86 (0.46-1.60) (0.549) | 1.13 (1.03-1.23) (0.007)
+Nierfalen | 1129 | 56 | 1.16 (1.00-1.34) (0.045) | 1.05 (0.55-2.01) (0.849) | 1.16 (1.05-1.27) (0.003)
+Gastro-intestinale complicatie | 1125 | 28 | 0.98 (0.81-1.20) (0.828) | 0.60 (0.39-0.92) (0.030) | 0.95 (0.80-1.13) (0.532)
+Beademing >24 uur | 1129 | 123 | 1.21 (1.11-1.33) (<.001) | 0.78 (0.28-2.19) (0.553) | 1.11 (1.03-1.19) (0.004)
+Delier (operaties vanaf 2022) | 251 | 30 | 1.17 (0.94-1.46) (0.112) | 0.90 (0.54-1.50) (0.608) | 1.09 (0.94-1.28) (0.255)
+Opnameduur (ratio; levend ontslagen) | 1067 | NA | 1.06 (1.04-1.08) (<.001) | 1.04 (0.86-1.27) (0.582) | 1.06 (1.04-1.07) (<.001)
+### ECC-duur, per 30 min
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 1302 | 69 | 1.22 (1.02-1.44) (0.034) | 1.27 (0.77-2.10) (0.233) | 1.19 (1.11-1.28) (<.001)
+Ziekenhuissterfte | 1313 | 60 | 1.22 (1.03-1.44) (0.029) | 1.39 (0.81-2.38) (0.149) | 1.19 (1.10-1.29) (<.001)
+30-dagensterfte | 1301 | 59 | 1.21 (1.01-1.44) (0.042) | 1.20 (0.73-1.96) (0.329) | 1.18 (1.10-1.28) (<.001)
+Eenjaarssterfte | 1140 | 98 | 1.19 (1.03-1.36) (0.025) | 1.56 (1.00-2.42) (0.050) | 1.19 (1.11-1.28) (<.001)
+Beroerte met restverschijnselen | 1305 | 63 | 1.10 (0.98-1.23) (0.101) | 0.91 (0.56-1.50) (0.591) | 1.09 (0.99-1.19) (0.070)
+Beroerte, alle | 1278 | 90 | 1.10 (1.02-1.19) (0.023) | 0.93 (0.57-1.51) (0.656) | 1.09 (1.01-1.17) (0.031)
+Nierfalen | 1305 | 67 | 1.18 (1.10-1.27) (0.002) | 1.49 (0.92-2.42) (0.079) | 1.19 (1.10-1.27) (<.001)
+Gastro-intestinale complicatie | 1300 | 30 | 1.10 (0.95-1.27) (0.146) | 0.74 (0.41-1.33) (0.199) | 1.06 (0.93-1.21) (0.361)
+Beademing >24 uur | 1304 | 153 | 1.15 (1.04-1.27) (0.010) | 0.81 (0.38-1.73) (0.434) | 1.10 (1.04-1.17) (0.001)
+Delier (operaties vanaf 2022) | 291 | 32 | 1.11 (0.99-1.25) (0.075) | 0.54 (0.29-1.02) (0.054) | 0.92 (0.77-1.10) (0.353)
+Opnameduur (ratio; levend ontslagen) | 1242 | NA | 1.08 (1.05-1.10) (<.001) | 1.00 (0.90-1.11) (0.976) | 1.07 (1.05-1.08) (<.001)
+### Klemtijd, per 30 min
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 1384 | 75 | 1.17 (1.01-1.36) (0.042) | 0.72 (0.22-2.36) (0.477) | 1.15 (1.03-1.28) (0.016)
+Ziekenhuissterfte | 1395 | 67 | 1.20 (1.02-1.41) (0.036) | 0.68 (0.17-2.70) (0.471) | 1.16 (1.03-1.30) (0.011)
+30-dagensterfte | 1383 | 64 | 1.18 (1.03-1.35) (0.026) | 0.78 (0.28-2.20) (0.535) | 1.16 (1.03-1.30) (0.013)
+Eenjaarssterfte | 1226 | 113 | 1.18 (1.05-1.34) (0.014) | 0.96 (0.22-4.14) (0.943) | 1.17 (1.06-1.29) (0.001)
+Beroerte met restverschijnselen | 1388 | 68 | 1.16 (1.01-1.34) (0.042) | 0.79 (0.23-2.67) (0.607) | 1.15 (1.02-1.31) (0.022)
+Beroerte, alle | 1361 | 94 | 1.17 (1.07-1.28) (0.004) | 0.83 (0.28-2.45) (0.656) | 1.16 (1.04-1.29) (0.006)
+Nierfalen | 1388 | 64 | 1.17 (0.99-1.39) (0.060) | 1.04 (0.27-3.95) (0.939) | 1.15 (1.02-1.28) (0.017)
+Gastro-intestinale complicatie | 1383 | 31 | 1.07 (0.93-1.22) (0.289) | 0.66 (0.15-2.87) (0.472) | 1.04 (0.87-1.26) (0.661)
+Beademing >24 uur | 1387 | 151 | 1.09 (0.99-1.20) (0.061) | 0.60 (0.16-2.24) (0.328) | 1.05 (0.96-1.14) (0.315)
+Delier (operaties vanaf 2022) | 284 | 31 | 1.03 (0.84-1.26) (0.714) | 0.48 (0.28-0.85) (0.022) | 0.93 (0.75-1.16) (0.537)
+Opnameduur (ratio; levend ontslagen) | 1316 | NA | 1.07 (1.02-1.11) (0.009) | 0.95 (0.82-1.10) (0.347) | 1.06 (1.04-1.08) (<.001)
+## NON-ACUTE 2018-2024
+### Nadirtemperatuur, per 2 C kouder
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 910 | 54 | 1.07 (0.74-1.53) (0.677) | 0.79 (0.48-1.31) (0.241) | 0.97 (0.84-1.11) (0.617)
+Ziekenhuissterfte | 912 | 47 | 1.12 (0.72-1.75) (0.532) | 0.75 (0.42-1.33) (0.211) | 0.98 (0.84-1.14) (0.788)
+30-dagensterfte | 910 | 51 | 1.05 (0.72-1.52) (0.760) | 0.79 (0.52-1.18) (0.162) | 0.96 (0.83-1.10) (0.521)
+Eenjaarssterfte | 800 | 83 | 1.08 (0.85-1.36) (0.431) | 0.91 (0.52-1.62) (0.656) | 1.00 (0.89-1.12) (0.990)
+Beroerte met restverschijnselen | 910 | 51 | 1.04 (0.83-1.30) (0.692) | 0.84 (0.60-1.16) (0.184) | 0.96 (0.84-1.10) (0.566)
+Beroerte, alle | 910 | 71 | 1.05 (0.85-1.31) (0.595) | 0.88 (0.54-1.44) (0.467) | 0.99 (0.88-1.11) (0.832)
+Nierfalen | 910 | 45 | 1.49 (1.13-1.97) (0.013) | 0.83 (0.20-3.41) (0.711) | 1.06 (0.91-1.25) (0.435)
+Gastro-intestinale complicatie | 905 | 20 | 0.96 (0.67-1.36) (0.767) | 1.05 (0.50-2.22) (0.855) | 0.99 (0.79-1.24) (0.914)
+Beademing >24 uur | 909 | 99 | 1.09 (0.96-1.23) (0.144) | 0.56 (0.31-1.03) (0.057) | 0.86 (0.78-0.95) (0.003)
+Delier (operaties vanaf 2022) | 211 | 22 | 1.39 (0.87-2.24) (0.122) | 1.27 (0.60-2.69) (0.406) | 1.30 (1.00-1.68) (0.047)
+Opnameduur (ratio; levend ontslagen) | 859 | NA | 1.02 (0.98-1.07) (0.263) | 0.94 (0.83-1.06) (0.190) | 0.99 (0.96-1.01) (0.156)
+### Diepe hypothermie
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 910 | 54 | 2.60 (0.85-7.90) (0.080) | 0.97 (0.77-1.22) (0.666) | 1.56 (0.85-2.89) (0.154)
+Ziekenhuissterfte | 912 | 47 | 3.21 (0.72-14.32) (0.103) | 0.95 (0.72-1.27) (0.596) | 1.63 (0.85-3.13) (0.143)
+30-dagensterfte | 910 | 51 | 2.54 (0.83-7.79) (0.086) | 0.96 (0.75-1.22) (0.579) | 1.50 (0.80-2.81) (0.206)
+Eenjaarssterfte | 800 | 83 | 2.04 (0.91-4.59) (0.073) | 1.01 (0.83-1.24) (0.816) | 1.47 (0.88-2.45) (0.140)
+Beroerte met restverschijnselen | 910 | 51 | 0.64 (0.21-2.00) (0.340) | 0.99 (0.82-1.21) (0.928) | 0.72 (0.35-1.48) (0.378)
+Beroerte, alle | 910 | 71 | 0.64 (0.23-1.76) (0.276) | 1.01 (0.87-1.18) (0.821) | 0.78 (0.43-1.42) (0.411)
+Nierfalen | 910 | 45 | 4.50 (1.50-13.49) (0.018) | 1.02 (0.55-1.87) (0.918) | 2.05 (1.09-3.88) (0.026)
+Gastro-intestinale complicatie | 905 | 20 | 1.25 (0.22-7.04) (0.710) | 1.07 (0.84-1.37) (0.389) | 1.48 (0.54-4.03) (0.441)
+Beademing >24 uur | 909 | 99 | 1.76 (0.98-3.16) (0.055) | 0.68 (0.51-0.91) (0.024) | 0.52 (0.30-0.91) (0.022)
+Delier (operaties vanaf 2022) | 211 | 22 | 14.62 (1.48-144.06) (0.032) | 0.96 (0.66-1.40) (0.798) | 4.64 (1.57-13.71) (0.006)
+Opnameduur (ratio; levend ontslagen) | 859 | NA | 1.17 (1.00-1.38) (0.050) | 0.97 (0.93-1.00) (0.063) | 0.97 (0.88-1.07) (0.542)
+### Circulatiestilstand, ja versus nee
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 1175 | 64 | 1.25 (0.16-9.82) (0.780) | 0.62 (0.45-0.86) (0.016) | 0.78 (0.36-1.71) (0.537)
+Ziekenhuissterfte | 1177 | 56 | 1.28 (0.20-8.19) (0.732) | 0.59 (0.41-0.84) (0.017) | 0.77 (0.34-1.78) (0.548)
+30-dagensterfte | 1175 | 59 | 1.11 (0.14-8.73) (0.900) | 0.63 (0.47-0.83) (0.011) | 0.71 (0.32-1.57) (0.400)
+Eenjaarssterfte | 1014 | 100 | 1.23 (0.31-4.82) (0.685) | 0.67 (0.41-1.09) (0.083) | 0.88 (0.46-1.68) (0.692)
+Beroerte met restverschijnselen | 1175 | 59 | 2.79 (0.24-32.83) (0.307) | 0.94 (0.55-1.61) (0.758) | 2.31 (0.71-7.53) (0.165)
+Beroerte, alle | 1175 | 81 | 3.04 (0.59-15.61) (0.136) | 0.92 (0.47-1.78) (0.722) | 2.44 (0.88-6.83) (0.088)
+Nierfalen | 1175 | 57 | 2.82 (0.13-60.80) (0.316) | 0.90 (0.17-4.72) (0.863) | 2.23 (0.68-7.30) (0.186)
+Gastro-intestinale complicatie | 1170 | 23 | 2.47 (0.16-37.95) (0.403) | 1.11 (0.33-3.72) (0.821) | 2.42 (0.32-18.36) (0.392)
+Beademing >24 uur | 1174 | 124 | 0.82 (0.31-2.21) (0.636) | 0.61 (0.28-1.31) (0.138) | 0.53 (0.32-0.89) (0.016)
+Delier (operaties vanaf 2022) | 300 | 32 | 2.18 (0.06-81.94) (0.556) | 1.67 (0.66-4.18) (0.192) | 2.95 (0.65-13.41) (0.161)
+Opnameduur (ratio; levend ontslagen) | 1114 | NA | 1.06 (0.91-1.23) (0.402) | 0.92 (0.82-1.02) (0.086) | 0.96 (0.85-1.08) (0.507)
+### Duur circulatiestilstand, per 10 min
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 944 | 49 | 1.13 (1.00-1.29) (0.053) | 1.17 (0.56-2.42) (0.593) | 1.13 (1.02-1.25) (0.023)
+Ziekenhuissterfte | 945 | 42 | 1.21 (1.05-1.39) (0.017) | 1.12 (0.55-2.29) (0.680) | 1.18 (1.06-1.32) (0.003)
+30-dagensterfte | 944 | 44 | 1.15 (1.01-1.30) (0.037) | 1.10 (0.51-2.39) (0.745) | 1.13 (1.01-1.26) (0.029)
+Eenjaarssterfte | 807 | 77 | 1.16 (1.04-1.29) (0.020) | 1.30 (0.67-2.50) (0.341) | 1.17 (1.07-1.27) (<.001)
+Beroerte met restverschijnselen | 944 | 48 | 1.15 (1.02-1.29) (0.027) | 0.96 (0.44-2.10) (0.903) | 1.13 (1.02-1.26) (0.024)
+Beroerte, alle | 944 | 67 | 1.11 (1.00-1.24) (0.044) | 0.87 (0.40-1.93) (0.648) | 1.10 (1.00-1.20) (0.060)
+Nierfalen | 943 | 48 | 1.17 (0.99-1.39) (0.058) | 1.18 (0.64-2.19) (0.503) | 1.17 (1.06-1.29) (0.002)
+Gastro-intestinale complicatie | 939 | 21 | 0.97 (0.76-1.23) (0.709) | 0.89 (0.48-1.65) (0.616) | 0.96 (0.80-1.16) (0.692)
+Beademing >24 uur | 943 | 93 | 1.22 (1.10-1.34) (0.001) | 0.78 (0.35-1.74) (0.413) | 1.09 (1.01-1.18) (0.025)
+Delier (operaties vanaf 2022) | 251 | 30 | 1.17 (0.94-1.46) (0.112) | 0.95 (0.56-1.63) (0.795) | 1.09 (0.94-1.28) (0.255)
+Opnameduur (ratio; levend ontslagen) | 896 | NA | 1.06 (1.04-1.08) (<.001) | 1.04 (0.86-1.27) (0.555) | 1.06 (1.04-1.07) (<.001)
+### ECC-duur, per 30 min
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 979 | 49 | 1.20 (0.99-1.44) (0.055) | 1.31 (0.72-2.38) (0.214) | 1.19 (1.09-1.30) (<.001)
+Ziekenhuissterfte | 981 | 42 | 1.22 (1.01-1.46) (0.038) | 1.33 (0.63-2.84) (0.264) | 1.21 (1.10-1.32) (<.001)
+30-dagensterfte | 979 | 45 | 1.21 (1.00-1.45) (0.046) | 1.25 (0.67-2.33) (0.286) | 1.20 (1.09-1.31) (<.001)
+Eenjaarssterfte | 828 | 73 | 1.19 (1.05-1.34) (0.015) | 1.66 (1.02-2.71) (0.047) | 1.21 (1.12-1.31) (<.001)
+Beroerte met restverschijnselen | 979 | 46 | 1.05 (0.90-1.21) (0.484) | 1.01 (0.53-1.90) (0.978) | 1.05 (0.94-1.18) (0.360)
+Beroerte, alle | 979 | 67 | 1.06 (0.99-1.14) (0.079) | 0.98 (0.54-1.76) (0.894) | 1.07 (0.97-1.17) (0.179)
+Nierfalen | 979 | 54 | 1.22 (1.10-1.35) (0.004) | 1.62 (1.00-2.62) (0.050) | 1.21 (1.12-1.32) (<.001)
+Gastro-intestinale complicatie | 974 | 21 | 1.09 (0.89-1.34) (0.302) | 0.96 (0.50-1.84) (0.823) | 1.07 (0.92-1.24) (0.397)
+Beademing >24 uur | 978 | 106 | 1.16 (1.02-1.32) (0.032) | 0.73 (0.32-1.65) (0.293) | 1.08 (1.01-1.16) (0.030)
+Delier (operaties vanaf 2022) | 291 | 32 | 1.11 (0.99-1.25) (0.075) | 0.61 (0.32-1.18) (0.103) | 0.92 (0.77-1.10) (0.353)
+Opnameduur (ratio; levend ontslagen) | 933 | NA | 1.08 (1.06-1.10) (<.001) | 0.99 (0.88-1.11) (0.690) | 1.06 (1.05-1.08) (<.001)
+### Klemtijd, per 30 min
+Uitkomst | n | events | BINNEN centrum (p) | TUSSEN centra (p) | patienten (p)
+Operatieve sterfte | 1066 | 56 | 1.15 (0.96-1.39) (0.106) | 0.99 (0.38-2.59) (0.972) | 1.15 (1.01-1.31) (0.030)
+Ziekenhuissterfte | 1068 | 50 | 1.18 (0.95-1.46) (0.110) | 0.85 (0.30-2.42) (0.685) | 1.16 (1.02-1.33) (0.026)
+30-dagensterfte | 1066 | 51 | 1.17 (0.99-1.39) (0.062) | 1.01 (0.40-2.51) (0.984) | 1.17 (1.03-1.34) (0.018)
+Eenjaarssterfte | 919 | 89 | 1.20 (1.02-1.39) (0.029) | 1.23 (0.42-3.56) (0.625) | 1.20 (1.07-1.34) (0.001)
+Beroerte met restverschijnselen | 1066 | 52 | 1.13 (0.94-1.37) (0.168) | 0.88 (0.27-2.79) (0.766) | 1.13 (0.98-1.31) (0.095)
+Beroerte, alle | 1066 | 72 | 1.15 (1.04-1.28) (0.014) | 0.91 (0.33-2.47) (0.796) | 1.15 (1.01-1.30) (0.028)
+Nierfalen | 1066 | 53 | 1.19 (1.01-1.39) (0.041) | 1.09 (0.33-3.62) (0.862) | 1.14 (1.01-1.29) (0.041)
+Gastro-intestinale complicatie | 1061 | 22 | 1.09 (0.85-1.39) (0.439) | 1.06 (0.45-2.51) (0.855) | 1.08 (0.88-1.33) (0.463)
+Beademing >24 uur | 1065 | 106 | 1.10 (0.94-1.29) (0.183) | 0.48 (0.16-1.45) (0.134) | 1.02 (0.92-1.13) (0.708)
+Delier (operaties vanaf 2022) | 284 | 31 | 1.03 (0.84-1.26) (0.714) | 0.60 (0.33-1.11) (0.079) | 0.93 (0.75-1.16) (0.537)
+Opnameduur (ratio; levend ontslagen) | 1011 | NA | 1.08 (1.03-1.13) (0.006) | 0.90 (0.77-1.05) (0.134) | 1.06 (1.04-1.08) (<.001)
+
+========================================================================
+DEEL 3. STRATEGIEVERGELIJKINGEN, CURVEN, DUURGROEPEN, MEDIATIE (artikel3_mediatie_curven.R) - NON-ACUUT
+========================================================================
+### 3.1 ZONDER gelijktijdige chirurgie, 2013-2024
+# POPULATIE 2: NON-ACUTE | ZONDER GELIJKTIJDIGE CABG/MITRALIS/TRICUSPIDALIS/PULMONALIS | 2013-2024: 1563 patienten (header a044)
+In deze populatie loopt de temperatuuras van 18 tot 34 C. Er is geen x = 17. De duur-as begint bij 15 min en eindigt bij 90 of 95 min.
+
+## 2.1 Ziekenhuissterfte – n 1563, events 74 (a044)
+**A1** (OR uit a049/a045, HOOFD p uit a051). Geen HOOFD p < 0.10 (laagste 0.124).
+- Vast: Stilstand, diep vs Geen stilstand, mild | 14/250 | 4/65 | HOOFD 2.42 (0.51-11.62) p 0.245
+- Vast: Stilstand, diep vs Stilstand, mild | 14/250 | 1/31 | HOOFD 5.87 (0.19-179.63) p 0.286
+- [CV-only] Stilstand, matig vs Stilstand, diep | 27/641 | 14/250 | CV 0.35 (0.14-0.85) p 0.020 | HOOFD 0.35 (0.09-1.38) p 0.124
+
+**A2** (a045). Geen HOOFD p < 0.10.
+- Vast: Stilstand, diep vs Geen stilstand, >20 C | 14/250 | 7/154 | HOOFD 2.65 (0.62-11.27) p 0.170
+- Vast: Stilstand, diep vs Stilstand, mild | 14/250 | 1/31 | HOOFD 5.93 (0.19-181.87) p 0.284
+- [CV-only] Stilstand, matig vs Stilstand, diep | 27/641 | 14/250 | CV 0.35 (0.14-0.84) p 0.019 | HOOFD 0.35 (0.09-1.34) p 0.116
+
+**B1 p-tabel** (a047, afgeleid; de transcriber gokte 30-dagen, maar die B1 staat op a056/a057/a059). Ongecorrigeerd (CR2): 0.117 / 0.111. HOOFD: 0.152 / 0.139.
+
+**B1 risico HOOFD** (a047): 18 (laagste): 10.0 (4.4-21.1) | 20: 7.2 (3.7-13.5) | 24: 3.8 (2.9-4.9) | 28: 3.2 (1.9-5.3) | 34 (hoogste): 4.8 (1.2-17.1)
+
+**B1b OR vs 20 C** (a047 rijen 18-26 + a043 rijen 27-34): 18: 1.55 (0.89-2.71) | 24: 0.46 (0.21-0.99) | 28: 0.38 (0.09-1.56) | 34: 0.61 (0.07-5.56).
+- **BI sluit 1 uit:** 22: 0.66 (0.45-0.97), 23: 0.54 (0.31-0.95) en 24: 0.46 (0.21-0.99).
+- 21: 0.81 (0.65-1.00) raakt 1.
+
+**B1c OR vs 24 C** (a043): 18: 3.38 (1.11-10.25). **BI sluit 1 uit.** Dat geldt ook voor 19: 2.71 (1.09-6.75) en 20: 2.18 (1.01-4.69).
+
+**B2 p-tabel** (a055). Ongecorrigeerd (CR2): <.001 / 0.342. HOOFD: <.001 / 0.064.
+
+**B2 risico HOOFD** (a043 rijen 15-45 + a055 rijen 50-90): 15 (laagste): 4.0 (2.9-5.5) | 30: 3.0 (1.4-6.4) | 60: 4.0 (2.7-5.9) | 90: 8.3 (5.7-11.9)
+
+**B2b OR vs 30 min** (a055): 15: 1.38 (0.64-2.96) | 45: 1.06 (0.51-2.19) | 60: 1.39 (0.42-4.61) | 90 (hoogste): 3.44 (1.14-10.40)
+
+**C** (a042):
+- <=30 min: 369 / 10 / 2.7%
+- 31-60 min: 385 / 15 / 3.9%
+- >60 min: 168 / 17 / 10.1%
+- p (chi2) = <.001
+- HOOFD: 31-60 vs <=30: 0.90 (0.34-2.40), p=0.825 | >60 vs <=30: 2.30 (0.99-5.33), p=0.052
+
+## 2.2 30-dagensterfte – n 1557, events 78 (a042)
+**A1** (OR uit a054, HOOFD p uit a042 + a057). Geen HOOFD p < 0.10 (laagste 0.110).
+- Vast: Stilstand, diep vs Geen stilstand, mild | 15/249 | 5/64 | HOOFD 1.58 (0.34-7.39) p 0.537
+- Vast: Stilstand, diep vs Stilstand, mild | 15/249 | 2/31 | HOOFD 2.16 (0.17-26.71) p 0.523
+- [CV-only] Stilstand, matig vs Stilstand, diep | 28/639 | 15/249 | CV 0.43 (0.19-0.99) p 0.048 | HOOFD 0.43 (0.15-1.24) p 0.110
+
+**A2** (a056/a057).
+- p < 0.10: Stilstand, matig vs Stilstand, diep | 28/639 | 15/249 | HOOFD 0.42 (0.15-1.17) p 0.090. Centrum vast geeft hier 0.42 (0.18-0.96), p 0.039: significant bij CV, niet bij HOOFD.
+- Vast: Stilstand, diep vs Geen stilstand, >20 C | 15/249 | 7/152 | HOOFD 2.22 (0.63-7.82) p 0.196
+- Vast: Stilstand, diep vs Stilstand, mild | 15/249 | 2/31 | HOOFD 2.25 (0.18-27.62) p 0.498
+
+**B1 p-tabel** (a059). Ongecorrigeerd (CR2): 0.005 / 0.003. HOOFD: 0.251 / 0.168.
+
+**B1 risico HOOFD** (a056/a057 + a059): 18: 8.4 (4.0-16.5) | 20: 5.7 (3.5-9.3) | 24: 4.2 (3.4-5.2) | 28: 4.6 (2.9-7.3) | 34: 5.3 (1.4-18.4)
+
+**B1b OR vs 20 C** (a059): 18: 1.57 (1.00-2.47) | 24: 0.71 (0.38-1.31) | 28: 0.78 (0.26-2.28) | 34: 0.91 (0.13-6.23). Bij geen enkele x sluit het BI 1 strikt uit. De ondergrens van 18 en van 19 (1.24 (1.00-1.54)) is 1.00, en 21: 0.84 (0.70-1.01) raakt 1 net.
+
+**B1c OR vs 24 C** (a059/a065): 18: 2.22 (0.85-5.76). BI bevat 1.
+
+**B2 p-tabel** (a064). Ongecorrigeerd (CR2): <.001 / 0.289. HOOFD: 0.020 / 0.168.
+
+**B2 risico HOOFD** (a065): 15: 4.6 (3.1-6.8) | 30: 3.6 (2.0-6.3) | 60: 4.5 (3.1-6.4) | 90: 8.1 (5.7-11.4). Ter info: 95 (a064) is 9.0 (5.9-13.3).
+
+**B2b OR vs 30 min** (a064): 15: 1.32 (0.69-2.53) | 45: 1.04 (0.56-1.93) | 60: 1.29 (0.48-3.45) | 90: 2.58 (1.06-6.28) | 95 (hoogste): 2.95 (1.23-7.07)
+
+**C** (a064 + a062):
+- <=30 min: 367 / 12 / 3.3%
+- 31-60 min: 384 / 17 / 4.4%
+- >60 min: 168 / 16 / 9.5%
+- p (chi2) = 0.007
+- HOOFD: 31-60 vs <=30: 0.94 (0.36-2.49), p=0.897 | >60 vs <=30: 1.91 (0.85-4.25), p=0.106
+
+## 2.3 Eenjaarssterfte – n 1341, events 130 (a062)
+**A1** (a060/a062).
+- p < 0.10: Stilstand, matig vs Stilstand, diep | 47/560 | 23/227 | HOOFD 0.51 (0.24-1.08) p 0.074 (CV p 0.060)
+- Vast: Stilstand, diep vs Geen stilstand, mild | 23/227 | 7/58 | HOOFD 1.52 (0.36-6.36) p 0.539
+- Vast: Stilstand, diep vs Stilstand, mild | 23/227 | 2/28 | HOOFD 3.28 (0.33-32.92) p 0.288
+- CV-only: geen.
+
+**A2** (a060/a061/a062).
+- p < 0.10: Stilstand, matig vs Stilstand, diep | 47/560 | 23/227 | HOOFD 0.50 (0.23-1.09) p 0.077. CV p is 0.050, dus niet < 0.05.
+- Vast: Stilstand, diep vs Geen stilstand, >20 C | 23/227 | 12/140 | HOOFD 1.99 (0.67-5.95) p 0.199
+- Vast: Stilstand, diep vs Stilstand, mild | 23/227 | 2/28 | HOOFD 3.42 (0.35-33.45) p 0.267
+- CV-only: geen.
+
+**B1 p-tabel** (a058). Ongecorrigeerd (CR2): 0.506 / 0.317. HOOFD: 0.460 / 0.429.
+
+**B1 risico HOOFD** (a058): 18: 13.4 (8.0-21.5) | 20: 11.4 (7.7-16.6) | 24: 8.0 (6.6-9.6) | 28: 7.1 (4.8-10.4) | 34: 8.9 (3.3-21.5)
+
+**B1b OR vs 20 C** (a058 + a063): 18: 1.23 (0.83-1.82) | 24: 0.64 (0.37-1.12) | 28: 0.56 (0.21-1.45) | 34: 0.73 (0.17-3.12). Bij geen enkele x sluit het BI 1 uit.
+
+**B1c OR vs 24 C** (a063): 18: 1.92 (0.85-4.30). BI bevat 1.
+
+**B2 p-tabel** (a076). Ongecorrigeerd (CR2): <.001 / 0.542. HOOFD: <.001 / 0.608.
+
+**B2 risico HOOFD** (a063 rijen 15-30 + a076 rijen 35-95): 15: 7.0 (4.8-10.0) | 30: 6.6 (4.0-10.5) | 60: 9.4 (6.9-12.6) | 90: 14.2 (11.1-17.8)
+
+**B2b OR vs 30 min** (a076): 15: 1.08 (0.52-2.23) | 45: 1.19 (0.74-1.92) | 60: 1.53 (0.67-3.46) | 90: 2.59 (1.17-5.73) | 95 (hoogste): 2.83 (1.32-6.09)
+
+**C** (a077):
+- <=30 min: 314 / 18 / 5.7%
+- 31-60 min: 347 / 29 / 8.4%
+- >60 min: 154 / 25 / 16.2%
+- p (chi2) = <.001
+- HOOFD: 31-60 vs <=30: 1.14 (0.52-2.51), p=0.729 | >60 vs <=30: 2.06 (0.95-4.49), p=0.066
+
+## 2.4 Nierfalen – n 1556, events 75 (a077)
+**A1** (OR uit a068, HOOFD p uit a077 + a078).
+- p < 0.10: Stilstand, diep vs Geen stilstand, matig | 14/248 | 1/89 | HOOFD 7.95 (0.77-81.71) p 0.077
+- p < 0.10: Stilstand, diep vs Geen stilstand, mild | 14/248 | 2/65 | HOOFD 3.34 (0.86-13.01) p 0.077. Dit is ook een vaste rij.
+- p < 0.10: Stilstand, matig vs Stilstand, diep | 26/641 | 14/248 | HOOFD 0.41 (0.19-0.92) p 0.033
+- Vast: Stilstand, diep vs Stilstand, mild | 14/248 | 3/30 | HOOFD 1.17 (0.08-17.06) p 0.899
+- CV-only: geen.
+
+**A2** (a072/a078).
+- p < 0.10: Stilstand, diep vs Geen stilstand, >20 C | 14/248 | 3/154 | HOOFD 4.90 (1.32-18.12) p 0.021. Dit is ook een vaste rij. CV p is 0.033.
+- p < 0.10: Stilstand, matig vs Stilstand, diep | 26/641 | 14/248 | HOOFD 0.41 (0.18-0.91) p 0.031
+- Vast: Stilstand, diep vs Stilstand, mild | 14/248 | 3/30 | HOOFD 1.21 (0.08-17.94) p 0.880
+- CV-only: geen.
+
+**B1 p-tabel** (a084, afgeleid). Ongecorrigeerd (CR2): 0.979 / 0.913. HOOFD: <.001 / <.001.
+
+**B1 risico HOOFD** (a072/a078 rijen 18-27 + a084 rijen 28-34): 18: 7.4 (3.7-14.3) | 20: 8.0 (3.8-16.2) | 24: 3.6 (3.2-4.2) | 28: 2.4 (1.0-5.8) | 34: 8.1 (3.2-18.9)
+
+**B1b OR vs 20 C** (a084): 18: 0.90 (0.53-1.51) | 24: 0.38 (0.14-1.03) | 28: 0.24 (0.03-1.80) | 34: 1.01 (0.13-7.87). Bij geen enkele x sluit het BI 1 uit. De bovengrens van 23 (0.56 (0.31-1.01)) is 1.01.
+
+**B1c OR vs 24 C** (a071/a084): 18: 2.36 (0.89-6.26). BI bevat 1.
+
+**B2 p-tabel** (a069, afgeleid). Ongecorrigeerd (CR2): <.001 / 0.007. HOOFD: 0.066 / 0.031.
+
+**B2 risico HOOFD** (a071): 15: 3.6 (1.8-7.2) | 30: 2.4 (1.4-4.1) | 60: 6.4 (3.8-10.5) | 90: 8.5 (4.8-14.6)
+
+**B2b OR vs 30 min** (a069): 15: 1.58 (0.60-4.16) | 45: 1.81 (1.06-3.09) | 60: 3.00 (1.26-7.13) | 90 (hoogste): 4.23 (1.32-13.53)
+
+**C** (a069):
+- <=30 min: 367 / 9 / 2.5%
+- 31-60 min: 385 / 17 / 4.4%
+- >60 min: 167 / 17 / 10.2%
+- p (chi2) = <.001
+- HOOFD: 31-60 vs <=30: 1.35 (0.28-6.43), p=0.689 | >60 vs <=30: 2.90 (0.90-9.30), p=0.070
+- [CV-only]: >60 vs <=30, Centrum vast 2.90 (1.13-7.41), p=0.026.
+
+## 2.5 Beroerte met restverschijnselen – n 1556, events 78 (a070)
+**A1** (a067/a070). Geen HOOFD p < 0.10 (laagste 0.305). Rijen 1, 2, 4, 8 en 13 zijn niet schatbaar (Geen stilstand, diep 0/35).
+- Vast: Stilstand, diep vs Geen stilstand, mild | 9/248 | 2/64 | HOOFD 2.12 (0.28-16.01) p 0.438
+- Vast: Stilstand, diep vs Stilstand, mild | 9/248 | 2/31 | HOOFD 1.04 (0.11-9.97) p 0.974
+- CV-only: geen.
+
+**A2** (a073/a075). Geen HOOFD p < 0.10.
+- Vast: Stilstand, diep vs Geen stilstand, >20 C | 9/248 | 5/153 | HOOFD 1.46 (0.43-5.00) p 0.520
+- Vast: Stilstand, diep vs Stilstand, mild | 9/248 | 2/31 | HOOFD 0.99 (0.10-9.44) p 0.995
+- CV-only: geen.
+
+**B1 p-tabel** (a073). Ongecorrigeerd (CR2): 0.068 / 0.462. HOOFD: 0.663 / 0.572.
+
+**B1 risico HOOFD** (a073): 18: 3.9 (2.6-5.9) | 20: 5.5 (3.4-8.7) | 24: 6.0 (4.1-8.6) | 28: 4.5 (2.8-7.3) | 34: 3.4 (0.9-12.9)
+
+**B1b OR vs 20 C** (a079, afgeleid): 18: 0.69 (0.37-1.30) | 24: 1.09 (0.70-1.71) | 28: 0.81 (0.29-2.24) | 34: 0.61 (0.10-3.64). Bij geen enkele x sluit het BI 1 uit.
+
+**B1c OR vs 24 C** (a079): 18: 0.63 (0.29-1.35). BI bevat 1.
+
+**B2 p-tabel** (a074). Ongecorrigeerd (CR2): 0.205 / 0.603. HOOFD: <.001 / 0.472.
+
+**B2 risico HOOFD** (a074): 15: 2.1 (0.8-5.1) | 30: 6.1 (3.4-10.8) | 60: 6.5 (3.6-11.5) | 90: 9.2 (6.2-13.5)
+
+**B2b OR vs 30 min** (a074 rijen 15-50 + a085/a083 rijen 50-90): 15: 0.31 (0.07-1.35) | 45: 1.07 (0.54-2.11) | 60: 1.08 (0.36-3.29) | 90 (hoogste): 1.60 (0.59-4.37)
+
+**C** (a085):
+- <=30 min: 368 / 14 / 3.8%
+- 31-60 min: 385 / 25 / 6.5%
+- >60 min: 167 / 13 / 7.8%
+- p (chi2) = 0.117
+- HOOFD: 31-60 vs <=30: 1.80 (1.08-3.02), p=0.028 | >60 vs <=30: 2.47 (0.88-6.94), p=0.081
+
+## 2.6 Gastro-intestinale complicatie – n 1551, events 32 (a085)
+**A1** (OR uit a083/a066/a080, HOOFD p uit a080).
+- p < 0.10: Geen stilstand, diep vs Geen stilstand, matig | 1/35 | 1/89 | HOOFD 1.93 (1.41-2.63) p <.001. Gecontroleerd in afbeelding a083. Centrum vast geeft hier 1.93 (0.11-32.81), p 0.651.
+- p < 0.10: Stilstand, mild vs Geen stilstand, matig | 2/31 | 1/89 | HOOFD 8.99 (0.90-89.82) p 0.060
+- Vast: Stilstand, diep vs Geen stilstand, mild | 6/248 | 1/64 | HOOFD 1.37 (0.15-12.69) p 0.765
+- Vast: Stilstand, diep vs Stilstand, mild | 6/248 | 2/31 | HOOFD 0.20 (0.03-1.49) p 0.107
+- CV-only: geen.
+
+**A2** (a066/a080). Geen HOOFD p < 0.10.
+- Vast: Stilstand, diep vs Geen stilstand, >20 C | 6/248 | 2/153 | HOOFD 1.59 (0.55-4.58) p 0.360
+- Vast: Stilstand, diep vs Stilstand, mild | 6/248 | 2/31 | HOOFD 0.20 (0.03-1.62) p 0.122
+- CV-only: geen.
+
+**B1 p-tabel** (a082). Ongecorrigeerd (CR2): 0.484 / 0.603. HOOFD: 0.700 / 0.493.
+
+**B1 risico HOOFD** (a082): 18: 2.2 (1.1-4.4) | 20: 1.8 (1.1-3.1) | 24: 2.4 (1.7-3.4) | 28: 3.2 (1.1-8.7) | 34: 2.5 (0.4-15.1)
+
+**B1b OR vs 20 C** (a082 + a081): 18: 1.20 (0.61-2.33) | 24: 1.33 (0.64-2.74) | 28: 1.79 (0.37-8.81) | 34: 1.37 (0.12-15.39). Bij geen enkele x sluit het BI 1 uit.
+
+**B1c OR vs 24 C** (a081): 18: 0.90 (0.33-2.45). BI bevat 1.
+
+**B2 p-tabel** (a087). Ongecorrigeerd (CR2): 0.012 / 0.007. HOOFD: <.001 / <.001.
+
+**B2 risico HOOFD** (a081 rijen 15-45 + a087 rijen 50-90): 15: 1.5 (0.9-2.5) | 30: 2.2 (1.5-3.2) | 60: 4.5 (2.3-8.8) | 90: 2.3 (0.6-8.2)
+
+**B2b OR vs 30 min** (a087): 15: 0.69 (0.39-1.21) | 45: 1.83 (0.98-3.43) | 60: 2.18 (0.72-6.63) | 90 (hoogste): 1.05 (0.20-5.53)
+
+**C** (a088):
+- <=30 min: 367 / 10 / 2.7%
+- 31-60 min: 383 / 9 / 2.3%
+- >60 min: 165 / 5 / 3.0%
+- p (chi2) = 0.890
+- HOOFD: 31-60 vs <=30: 0.68 (0.30-1.51), p=0.318 | >60 vs <=30: 1.03 (0.26-4.11), p=0.968
+
+## 2.7 Beademing >24 uur – n 1555, events 185 (a088)
+**A1** (OR uit a091, HOOFD p rijen 1-5 uit a088 en rijen 6-15 uit a093).
+- p < 0.10: Geen stilstand, diep vs Geen stilstand, mild | 5/35 | 10/64 | HOOFD 5.48 (0.93-32.17) p 0.059 (CV p 0.017)
+- p < 0.10: Stilstand, matig vs Geen stilstand, diep | 87/641 | 5/35 | HOOFD 0.18 (0.03-0.96) p 0.045
+- p < 0.10: Stilstand, mild vs Geen stilstand, diep | 4/31 | 5/35 | HOOFD 0.16 (0.02-1.35) p 0.087 (CV p 0.030)
+- Vast: Stilstand, diep vs Geen stilstand, mild | 16/247 | 10/64 | HOOFD 1.29 (0.40-4.18) p 0.651
+- Vast: Stilstand, diep vs Stilstand, mild | 16/247 | 4/31 | HOOFD 1.44 (0.42-4.94) p 0.539
+- [CV-only] Stilstand, diep vs Geen stilstand, diep | 16/247 | 5/35 | CV 0.24 (0.07-0.80) p 0.020 | HOOFD 0.24 (0.03-1.98) p 0.167
+- Ook CV-only, maar met HOOFD p tussen 0.05 en 0.10, en daarom hierboven al opgenomen: rij 2 (CV p 0.017) en rij 13 (CV p 0.030).
+
+**A2** (a093/a095).
+- p < 0.10: Geen stilstand, <=20 C vs Geen stilstand, >20 C | 5/35 | 21/153 | HOOFD 4.01 (0.76-21.08) p 0.094 (CV p 0.033)
+- p < 0.10: Stilstand, matig vs Geen stilstand, <=20 C | 87/641 | 5/35 | HOOFD 0.19 (0.04-0.94) p 0.043
+- p < 0.10: Stilstand, mild vs Geen stilstand, <=20 C | 4/31 | 5/35 | HOOFD 0.17 (0.02-1.36) p 0.089 (CV p 0.034)
+- Vast: Stilstand, diep vs Geen stilstand, >20 C | 16/247 | 21/153 | HOOFD 0.96 (0.43-2.13) p 0.908
+- Vast: Stilstand, diep vs Stilstand, mild | 16/247 | 4/31 | HOOFD 1.38 (0.41-4.62) p 0.576
+- [CV-only] Stilstand, diep vs Geen stilstand, <=20 C | 16/247 | 5/35 | CV 0.24 (0.07-0.80) p 0.021 | HOOFD 0.24 (0.03-1.95) p 0.166
+
+**B1 p-tabel** (a094). Ongecorrigeerd (CR2): 0.454 / 0.293. HOOFD: 0.018 / 0.798.
+
+**B1 risico HOOFD** (a093 + a094): 18: 17.4 (12.6-23.5) | 20: 14.5 (11.0-18.8) | 24: 12.2 (11.1-13.5) | 28: 10.6 (8.4-13.3) | 34: 6.8 (3.9-11.5)
+
+**B1b OR vs 20 C** (a094): 18: 1.28 (0.90-1.83) | 24: 0.80 (0.54-1.18) | 28: 0.67 (0.36-1.26) | 34: 0.39 (0.21-0.75).
+- **BI sluit 1 uit:** 30: 0.57 (0.33-0.99), 31: 0.52 (0.31-0.88), 32: 0.47 (0.28-0.80), 33: 0.43 (0.24-0.76) en 34: 0.39 (0.21-0.75).
+
+**B1c OR vs 24 C** (a094): 18: 1.61 (0.98-2.63). BI bevat 1. Ter info, op a089: 30 t/m 33 sluiten 1 uit, namelijk 0.71 (0.51-0.99), 0.65 (0.44-0.96), 0.59 (0.36-0.96) en 0.54 (0.30-0.98).
+
+**B2 p-tabel** (a089, afgeleid). Ongecorrigeerd (CR2): 0.002 / 0.009. HOOFD: <.001 / 0.015.
+
+**B2 risico HOOFD** (a089): 15: 4.3 (3.2-5.8) | 30: 8.1 (5.6-11.5) | 60: 18.9 (14.4-24.4) | 90: 20.9 (14.7-28.8)
+
+**B2b OR vs 30 min** (a086/a090): 15: 0.49 (0.25-0.95) | 45: 2.03 (1.27-3.25) | 60: 3.06 (1.41-6.64) | 90 (hoogste): 3.57 (1.56-8.16)
+
+**C** (a086):
+- <=30 min: 368 / 17 / 4.6%
+- 31-60 min: 384 / 59 / 15.4%
+- >60 min: 167 / 31 / 18.6%
+- p (chi2) = <.001
+- HOOFD: 31-60 vs <=30: 3.15 (1.52-6.54), p=0.005 | >60 vs <=30: 5.61 (2.86-11.03), p=<.001
+
+## 2.8 Reinterventie bloeding/tamponade – n 1374, events 203 (a086)
+**A1** (HOOFD OR uit b0969, HOOFD p uit a092).
+- p < 0.10: Stilstand, diep vs Geen stilstand, matig | 42/237 | 3/49 | HOOFD 4.43 (0.88-22.37) p 0.069 (CV p 0.024)
+- Vast: Stilstand, diep vs Geen stilstand, mild | 42/237 | 9/62 | HOOFD 1.74 (0.52-5.84) p 0.342
+- Vast: Stilstand, diep vs Stilstand, mild | 42/237 | 5/30 | HOOFD 1.72 (0.47-6.32) p 0.383
+- [CV-only] Stilstand, matig vs Stilstand, diep | 79/618 | 42/237 | CV 0.56 (0.33-0.95) p 0.031 | HOOFD 0.56 (0.27-1.15) p 0.105
+
+**A2** (b0969 + b0971; CV uit a092/b0970).
+- p < 0.10: Stilstand, diep vs Geen stilstand, >20 C | 42/237 | 12/111 | HOOFD 2.45 (0.86-7.00) p 0.087. Dit is ook een vaste rij. CV geeft 2.45 (1.09-5.55), p 0.031.
+- Vast: Stilstand, diep vs Stilstand, mild | 42/237 | 5/30 | HOOFD 1.77 (0.47-6.66) p 0.368
+- [CV-only] Stilstand, matig vs Stilstand, diep | 79/618 | 42/237 | CV 0.55 (0.33-0.94) p 0.028 | HOOFD 0.55 (0.27-1.15) p 0.104
+
+**B1 p-tabel** (b0970). Ongecorrigeerd (CR2): 0.602 / 0.580. HOOFD: 0.405 / 0.640.
+
+**B1 risico HOOFD** (b0970): 18: 21.4 (13.0-33.2) | 20: 16.9 (13.0-21.7) | 24: 12.6 (10.2-15.5) | 28: 11.6 (8.1-16.3) | 34: 11.1 (4.3-25.9)
+
+**B1b OR vs 20 C** (b0970 + b0972): 18: 1.36 (0.80-2.31) | 24: 0.70 (0.46-1.07) | 28: 0.63 (0.31-1.32) | 34: 0.60 (0.17-2.17). Bij geen enkele x sluit het BI 1 uit.
+
+**B1c OR vs 24 C** (b0972): 18: 1.94 (0.84-4.50). BI bevat 1.
+
+**B2 p-tabel** (b0973). Ongecorrigeerd (CR2): <.001 / 0.145. HOOFD: <.001 / 0.112.
+
+**B2 risico HOOFD** (b0973): 15: 8.7 (5.2-14.4) | 30: 15.2 (12.1-19.0) | 60: 13.7 (9.6-19.2) | 90: 19.3 (14.5-25.2). Ter info: 95 is 20.8 (15.8-26.9).
+
+**B2b OR vs 30 min** (b0973 + b0974): 15: 0.52 (0.26-1.05) | 45: 0.91 (0.62-1.33) | 60: 0.88 (0.49-1.60) | 90: 1.35 (0.77-2.37) | 95 (hoogste): 1.49 (0.86-2.59)
+
+**C** (b0974):
+- <=30 min: 345 / 41 / 11.9%
+- 31-60 min: 375 / 53 / 14.1%
+- >60 min: 165 / 32 / 19.4%
+- p (chi2) = 0.076
+- HOOFD: 31-60 vs <=30: 1.06 (0.53-2.12), p=0.859 | >60 vs <=30: 1.66 (0.80-3.47), p=0.161
+
+## 2.D MEDIATIE (NON-ACUTE 2013-2024): DIEPE HYPOTHERMIE -> MEDIATOR -> STERFTE (g-computatie, risicoverschil in %-punt)
+Bron: b0974/b0975 (rijen 1-16) en b0976/b0977 (rijen 17-36). De transcriber van p3out_01 kende deze tabel toe aan ACUTE 2013. Op grond van n (1111/1108/1005) hoort hij bij NON-ACUTE.
+
+| # | Uitkomst | Mediator | Analyse | Bootstrap | n | Ev | Totaal | Direct | Indirect | Aandeel % | BS |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Ziekenhuissterfte | Duur stilstand | Zonder centrum | patienten | 1111 | 50 | +0.5 (-2.2 tot +3.3) | +0.0 (-2.4 tot +2.4) | +0.5 (+0.1 tot +1.1) | 94 | 200 |
+| 2 | Ziekenhuissterfte | Duur stilstand | Zonder centrum | centra | 1111 | 50 | +0.5 (-4.2 tot +7.6) | +0.0 (-4.6 tot +5.7) | +0.5 (+0.1 tot +3.1) | 94 | 200 |
+| 3 | Ziekenhuissterfte | Duur stilstand | Centrum vast | patienten | 1111 | 50 | +4.7 (+0.4 tot +10.9) | +3.5 (-0.5 tot +8.9) | +1.3 (+0.3 tot +2.4) | 27 | 200 |
+| 4 | Ziekenhuissterfte | Duur stilstand | Centrum vast | centra | 1111 | 50 | +4.7 (-1.3 tot +10.0) | +3.5 (-1.7 tot +7.8) | +1.3 (+0.3 tot +3.5) | 27 | 200 |
+| 5 | Ziekenhuissterfte | Nierfalen | Zonder centrum | patienten | 1108 | 50 | +0.7 (-2.2 tot +3.4) | +0.6 (-2.3 tot +3.1) | +0.2 (-0.3 tot +0.7) | 23 | 200 |
+| 6 | Ziekenhuissterfte | Nierfalen | Zonder centrum | centra | 1108 | 50 | +0.7 (-3.7 tot +6.6) | +0.6 (-3.6 tot +6.8) | +0.2 (-1.5 tot +0.6) | 23 | 200 |
+| 7 | Ziekenhuissterfte | Nierfalen | Centrum vast | patienten | 1108 | 50 | +5.7 (+1.2 tot +11.2) | +4.4 (+0.6 tot +10.1) | +1.3 (-0.3 tot +3.4) | 23 | 200 |
+| 8 | Ziekenhuissterfte | Nierfalen | Centrum vast | centra | 1108 | 50 | +5.7 (-0.9 tot +12.2) | +4.4 (-1.4 tot +10.3) | +1.3 (-1.0 tot +2.2) | 23 | 200 |
+| 9 | Ziekenhuissterfte | Reinterventie bloeding | Zonder centrum | patienten | 1005 | 47 | +1.0 (-1.4 tot +3.9) | +0.3 (-2.1 tot +3.2) | +0.7 (-0.0 tot +1.6) | 73 | 200 |
+| 10 | Ziekenhuissterfte | Reinterventie bloeding | Zonder centrum | centra | 1005 | 47 | +1.0 (-4.2 tot +7.7) | +0.3 (-4.8 tot +4.7) | +0.7 (-0.0 tot +3.4) | 73 | 200 |
+| 11 | Ziekenhuissterfte | Reinterventie bloeding | Centrum vast | patienten | 1005 | 47 | +4.9 (-0.5 tot +11.1) | +3.2 (-1.1 tot +8.6) | +1.7 (+0.2 tot +4.0) | 35 | 200 |
+| 12 | Ziekenhuissterfte | Reinterventie bloeding | Centrum vast | centra | 1005 | 47 | +4.9 (-1.2 tot +16.5) | +3.2 (-2.2 tot +11.2) | +1.7 (+0.2 tot +6.9) | 35 | 200 |
+| 13 | 30-dagensterfte | Duur stilstand | Zonder centrum | patienten | 1105 | 54 | +1.2 (-2.2 tot +3.9) | +0.7 (-2.6 tot +3.4) | +0.4 (+0.0 tot +0.9) | 39 | 200 |
+| 14 | 30-dagensterfte | Duur stilstand | Zonder centrum | centra | 1105 | 54 | +1.2 (-3.2 tot +7.2) | +0.7 (-3.3 tot +4.3) | +0.4 (+0.1 tot +2.8) | 39 | 200 |
+| 15 | 30-dagensterfte | Duur stilstand | Centrum vast | patienten | 1105 | 54 | +4.4 (+0.3 tot +10.2) | +3.4 (-0.2 tot +9.0) | +1.0 (+0.2 tot +2.1) | 23 | 200 |
+| 16 | 30-dagensterfte | Duur stilstand | Centrum vast | centra | 1105 | 54 | +4.4 (-2.4 tot +8.7) | +3.4 (-3.5 tot +7.5) | +1.0 (+0.2 tot +3.4) | 23 | 200 |
+| 17 | 30-dagensterfte | Nierfalen | Zonder centrum | patienten | 1102 | 54 | +1.2 (-1.3 tot +3.6) | +1.0 (-1.7 tot +3.2) | +0.2 (-0.4 tot +1.0) | 19 | 200 |
+| 18 | 30-dagensterfte | Nierfalen | Zonder centrum | centra | 1102 | 54 | +1.2 (-2.6 tot +7.2) | +1.0 (-2.1 tot +7.2) | +0.2 (-1.3 tot +0.8) | 19 | 200 |
+| 19 | 30-dagensterfte | Nierfalen | Centrum vast | patienten | 1102 | 54 | +5.5 (+1.3 tot +10.6) | +4.0 (+0.3 tot +8.3) | +1.5 (+0.0 tot +4.1) | 27 | 200 |
+| 20 | 30-dagensterfte | Nierfalen | Centrum vast | centra | 1102 | 54 | +5.5 (-0.9 tot +10.6) | +4.0 (-1.1 tot +9.9) | +1.5 (-0.3 tot +2.7) | 27 | 200 |
+| 21 | 30-dagensterfte | Reinterventie bloeding | Zonder centrum | patienten | 1002 | 51 | +1.2 (-1.4 tot +4.4) | +0.4 (-2.0 tot +3.8) | +0.8 (-0.2 tot +2.0) | 68 | 200 |
+| 22 | 30-dagensterfte | Reinterventie bloeding | Zonder centrum | centra | 1002 | 51 | +1.2 (-3.1 tot +7.2) | +0.4 (-3.9 tot +4.5) | +0.8 (+0.0 tot +3.7) | 68 | 200 |
+| 23 | 30-dagensterfte | Reinterventie bloeding | Centrum vast | patienten | 1002 | 51 | +4.4 (-0.0 tot +10.1) | +2.7 (-1.3 tot +7.1) | +1.8 (+0.1 tot +4.1) | 40 | 200 |
+| 24 | 30-dagensterfte | Reinterventie bloeding | Centrum vast | centra | 1002 | 51 | +4.4 (-1.9 tot +15.1) | +2.7 (-3.7 tot +9.6) | +1.8 (+0.3 tot +6.3) | 40 | 200 |
+| 25 | Eenjaarssterfte | Duur stilstand | Zonder centrum | patienten | 989 | 87 | +1.0 (-2.6 tot +5.1) | +0.2 (-2.9 tot +3.9) | +0.8 (+0.2 tot +1.9) | 81 | 200 |
+| 26 | Eenjaarssterfte | Duur stilstand | Zonder centrum | centra | 989 | 87 | +1.0 (-4.0 tot +6.2) | +0.2 (-5.2 tot +4.4) | +0.8 (+0.1 tot +2.2) | 81 | 200 |
+| 27 | Eenjaarssterfte | Duur stilstand | Centrum vast | patienten | 989 | 87 | +5.5 (+0.2 tot +11.8) | +4.0 (-1.0 tot +9.9) | +1.6 (+0.3 tot +3.4) | 28 | 200 |
+| 28 | Eenjaarssterfte | Duur stilstand | Centrum vast | centra | 989 | 87 | +5.5 (-2.3 tot +10.6) | +4.0 (-3.9 tot +8.5) | +1.6 (-0.1 tot +2.5) | 28 | 200 |
+| 29 | Eenjaarssterfte | Nierfalen | Zonder centrum | patienten | 986 | 87 | +1.4 (-2.4 tot +5.0) | +1.0 (-2.7 tot +4.5) | +0.4 (-0.4 tot +1.6) | 30 | 200 |
+| 30 | Eenjaarssterfte | Nierfalen | Zonder centrum | centra | 986 | 87 | +1.4 (-4.3 tot +7.1) | +1.0 (-4.2 tot +7.4) | +0.4 (-1.1 tot +1.1) | 30 | 200 |
+| 31 | Eenjaarssterfte | Nierfalen | Centrum vast | patienten | 986 | 87 | +6.1 (+0.6 tot +12.2) | +4.9 (-0.0 tot +10.6) | +1.2 (+0.0 tot +3.3) | 20 | 200 |
+| 32 | Eenjaarssterfte | Nierfalen | Centrum vast | centra | 986 | 87 | +6.1 (-3.4 tot +10.6) | +4.9 (-3.7 tot +9.4) | +1.2 (-0.2 tot +2.2) | 20 | 200 |
+| 33 | Eenjaarssterfte | Reinterventie bloeding | Zonder centrum | patienten | 894 | 83 | +2.1 (-2.4 tot +6.9) | +1.1 (-3.0 tot +5.6) | +1.0 (-0.0 tot +2.3) | 49 | 200 |
+| 34 | Eenjaarssterfte | Reinterventie bloeding | Zonder centrum | centra | 894 | 83 | +2.1 (-4.9 tot +7.7) | +1.1 (-7.1 tot +5.9) | +1.0 (+0.1 tot +3.5) | 49 | 200 |
+| 35 | Eenjaarssterfte | Reinterventie bloeding | Centrum vast | patienten | 894 | 83 | +5.5 (-0.5 tot +13.0) | +3.8 (-1.2 tot +9.5) | +1.8 (-0.1 tot +4.9) | 32 | 200 |
+| 36 | Eenjaarssterfte | Reinterventie bloeding | Centrum vast | centra | 894 | 83 | +5.5 (-3.1 tot +11.1) | +3.8 (-4.1 tot +8.9) | +1.8 (+0.2 tot +5.6) | 32 | 200 |
+
+---
+
+# Ontbrekend / onzeker
+
+Alle gevraagde secties van beide populaties zijn in de transcripties gevonden. Er geldt "niet in foto's" alleen voor het volgende:
+- **x = 17 voor alle NON-ACUTE uitkomsten:** niet in foto's. De as begint daar bij 18, dus de laagste x is 18.
+- **B2 bij 105 min voor NON-ACUTE:** niet in foto's. De as eindigt bij 90 min (Ziekenhuis, Nierfalen, Beroerte, GI, Beademing) of bij 95 min (30-dagen, Eenjaar, Reinterventie).
+
+Onzekerheden:
+- **Toewijzing op basis van afleiding:** een aantal B1-, B1b-, B1c- en B2-blokken is toegewezen zonder zichtbare uitkomst-header. Het gaat om ACUTE a003, a011, a013, a014/a037, a036, a046/a048 en a052, en om NON-ACUTE a043, a047, a069, a071, a079, a084 en a089. De onderbouwing staat bovenaan, bij "Toewijzing en beslissingen". Elke toewijzing berust op aansluitende rijen, identieke overlappende waarden, aansluitende n/events of uitsluiting.
+- **Tegenstrijdige transcripties:** er is geen numeriek conflict tussen dubbel gefotografeerde tabellen gevonden. Overlappende foto's geven dezelfde waarden (bijv. a001/a012, a018/a031, a019/a053, a086/a090, b0970/b0971 en b0974/b0975). De twee transcribers verschillen alleen in labels:
+  - p3out_01 noemt a084-a095 en b0969-b0975 "ACUTE 2013". Hier is dat NON-ACUTE.
+  - p3out_00 noemt a047 "waarschijnlijk 30-dagen". Hier is dat NON-ACUTE Ziekenhuissterfte, omdat de 30-dagen-B1 op a056/a057/a059 staat.
+- **Afwijkende HOOFD-waarde:** de HOOFD-OR bij NON-ACUTE GI A1 rij 1, 1.93 (1.41-2.63) p <.001, is opvallend maar staat zo in de output (afbeelding a083 gecontroleerd).
+- **Afgesneden kolommen in D (ACUTE):** de kolommen Uitkomst en Mediator ontbreken op a041. Ze zijn aangevuld uit a050 en a044, waar de rijen dezelfde getallen hebben.
+
+
+### 3.2 ZONDER gelijktijdige chirurgie, 2018-2024
+# POPULATIE 2: NON-ACUTE | ZONDER GELIJKTIJDIGE CABG/MITRALIS/TRICUSPIDALIS/PULMONALIS | 2018-2024 (1158 patiënten; header b1028)
+
+## 2.1 Ziekenhuissterfte — n 1158, events 54 (b1028-b1036)
+**A1**:
+- Stilstand matig vs Stilstand diep: 17/513 vs 14/220; HOOFD 0.26 (0.05-1.26), p 0.088 [CV 0.26 (0.09-0.71), p=0.009: CV<0.05]
+- Altijd: Stilstand diep vs Stilstand mild: 14/220 vs 1/28; HOOFD 8.06 (0.23-284.56), p 0.230 [CV p=0.075]
+- CV<0.05 maar HOOFD niet: alleen de rij hierboven (HOOFD p 0.088, dus wel <0.10).
+- Niet schatbaar: alle vergelijkingen met Geen st. diep (0/8).
+
+**A2**:
+- Stilstand matig vs Stilstand diep: 17/513 vs 14/220; HOOFD 0.25 (0.05-1.25), p 0.087 [CV 0.25 (0.09-0.70), p=0.008: CV<0.05]
+- Altijd: Stilstand diep vs Geen stilstand >20 C: 14/220 vs 6/92; HOOFD 2.80 (0.34-22.91), p 0.311 [CV p=0.129]
+- Altijd: Stilstand diep vs Stilstand mild: 14/220 vs 1/28; HOOFD 8.07 (0.23-285.17), p 0.229 [CV p=0.074]
+
+**B1 p-tabel**: Ongecorrigeerd (CR2) 0.019 | 0.010; HOOFD 0.316 | 0.179
+**B1 risico HOOFD**: 18: 8.4 (3.1-21.0); 20: 5.2 (2.4-11.0); 24: 3.7 (2.6-5.0); 28: 4.2 (2.2-8.0); 34: 5.2 (1.2-19.3)
+**B1b HOOFD**: 18: 1.80 (0.92-3.52); 24: 0.67 (0.26-1.75); 28: 0.79 (0.15-4.11); 34: 1.01 (0.10-10.11). Bij geen enkele x (18-34) sluit het BI 1 uit.
+**B1c HOOFD**: 18: 2.69 (0.67-10.88)
+**B2 p-tabel**: Ongecorrigeerd (CR2) <.001 | 0.281; HOOFD 0.025 | 0.578
+**B2 risico HOOFD** (laagste x = 15): 15: 3.3 (2.0-5.4); 30: 3.3 (1.3-7.7); 60: 3.9 (2.4-6.0); 90: 6.7 (4.1-10.7)
+**B2b HOOFD**: 15: 1.01 (0.43-2.39); 45: 1.02 (0.42-2.46); 60: 1.22 (0.30-5.01); 90: 2.44 (0.62-9.63); 95: 2.80 (0.73-10.67)
+**C** (b1036): <=30 315 / 8 / 2.5%; 31-60 300 / 11 / 3.7%; >60 146 / 13 / 8.9%; p chi2 = 0.006
+- HOOFD: 31-60 vs <=30: 1.20 (0.20-7.02), p=0.829 | >60 vs <=30: 2.27 (0.67-7.69), p=0.173
+
+## 2.2 30-dagensterfte — n 1156, events 58 (b1036-b1044)
+**A1**:
+- Stilstand matig vs Stilstand diep: 19/513 vs 15/219; HOOFD 0.33 (0.11-1.01), p 0.052 [CV 0.33 (0.13-0.83), p=0.019: CV<0.05]
+- Altijd: Stilstand diep vs Stilstand mild: 15/219 vs 2/28; HOOFD 2.71 (0.22-33.37), p 0.410 [CV p=0.268]
+- CV<0.05 maar HOOFD niet: alleen de rij hierboven (HOOFD p 0.052, dus wel <0.10).
+
+**A2**:
+- Stilstand matig vs Stilstand diep: 19/513 vs 15/219; HOOFD 0.33 (0.11-1.01), p 0.051 [CV p=0.018: CV<0.05]
+- Altijd: Stilstand diep vs Geen stilstand >20 C: 15/219 vs 7/92; HOOFD 1.81 (0.34-9.78), p 0.462 [CV p=0.331]
+- Altijd: Stilstand diep vs Stilstand mild: 15/219 vs 2/28; HOOFD 2.75 (0.22-33.93), p 0.403 [CV p=0.261]
+
+**B1 p-tabel**: Ongecorrigeerd (CR2) 0.026 | 0.012; HOOFD 0.188 | 0.091
+**B1 risico HOOFD**: 18: 7.4 (3.4-15.7); 20: 4.5 (2.7-7.6); 24: 4.3 (3.2-5.9); 28: 6.2 (3.6-10.3); 34: 6.2 (1.6-21.1)
+**B1b HOOFD**: 18: 1.77 (0.97-3.23); 24: 0.95 (0.48-1.88); 28: 1.43 (0.44-4.64); 34: 1.42 (0.19-10.41). Bij geen enkele x sluit het BI 1 uit.
+**B1c HOOFD**: 18: 1.86 (0.60-5.78)
+**B2 p-tabel**: Ongecorrigeerd (CR2) <.001 | 0.154; HOOFD 0.115 | 0.642
+**B2 risico HOOFD**: 15: 4.0 (2.4-6.7); 30: 3.8 (2.0-7.2); 60: 4.5 (2.8-7.0); 90: 7.1 (4.8-10.2)
+**B2b HOOFD**: 15: 1.07 (0.53-2.17); 45: 1.03 (0.48-2.23); 60: 1.21 (0.37-3.96); 90: 2.10 (0.74-5.96); 95: 2.33 (0.85-6.43)
+**C** (b1043/b1044): <=30 314 / 9 / 2.9%; 31-60 300 / 14 / 4.7%; >60 146 / 13 / 8.9%; p chi2 = 0.018
+- HOOFD: 31-60 vs <=30: 1.35 (0.31-5.84), p=0.667 | >60 vs <=30: 2.04 (0.70-5.93), p=0.175
+
+## 2.3 Eenjaarssterfte — n 995, events 96 (b1044-b1050)
+**A1**:
+- Stilstand matig vs Stilstand diep: 34/438 vs 23/199; HOOFD 0.48 (0.25-0.90), p 0.025 [CV 0.48 (0.22-1.02), p=0.057]
+- Altijd: Stilstand diep vs Stilstand mild: 23/199 vs 2/26; HOOFD 3.30 (0.33-32.52), p 0.283 [CV p=0.168]
+- CV<0.05 maar HOOFD niet: geen.
+
+**A2**:
+- Stilstand matig vs Stilstand diep: 34/438 vs 23/199; HOOFD 0.48 (0.25-0.90), p 0.025 [CV p=0.056]
+- Altijd: Stilstand diep vs Geen stilstand >20 C: 23/199 vs 9/82; HOOFD 1.80 (0.48-6.74), p 0.357 [CV p=0.274]
+- Altijd: Stilstand diep vs Stilstand mild: 23/199 vs 2/26; HOOFD 3.33 (0.34-32.76), p 0.277 [CV p=0.164]
+- CV<0.05 maar HOOFD niet: geen.
+
+**B1 p-tabel**: Ongecorrigeerd (CR2) 0.272 | 0.142; HOOFD 0.492 | 0.371
+**B1 risico HOOFD**: 18: 13.1 (7.7-21.3); 20: 9.8 (6.7-14.2); 24: 8.9 (7.3-10.9); 28: 9.7 (6.2-14.8); 34: 8.5 (3.5-19.4)
+**B1b HOOFD**: 18: 1.43 (0.91-2.26); 24: 0.89 (0.50-1.59); 28: 0.98 (0.36-2.65); 34: 0.84 (0.21-3.30). Bij geen enkele x sluit het BI 1 uit.
+**B1c HOOFD**: 18: 1.61 (0.70-3.70)
+**B2 p-tabel**: Ongecorrigeerd (CR2) <.001 | 0.295; HOOFD 0.001 | 0.975
+**B2 risico HOOFD**: 15: 6.6 (4.3-9.9); 30: 7.1 (3.9-12.7); 60: 10.1 (7.4-13.6); 90: 12.9 (8.9-18.3)
+**B2b HOOFD**: 15: 0.91 (0.40-2.03); 45: 1.24 (0.71-2.18); 60: 1.53 (0.56-4.14); 90: 2.09 (0.69-6.31); 95: 2.19 (0.75-6.44)
+**C**: <=30 264 / 15 / 5.7%; 31-60 266 / 24 / 9.0%; >60 133 / 20 / 15.0%; p chi2 = 0.008
+- HOOFD: 31-60 vs <=30: 1.42 (0.50-4.04), p=0.479 | >60 vs <=30: 1.82 (0.60-5.45), p=0.264
+
+## 2.4 Nierfalen — n 1156, events 56 (b1050-b1057)
+**A1** (veel niet schatbaar: Geen st. diep 0/8, Geen st. matig 0/40):
+- Stilstand diep vs Geen st. mild: 14/219 vs 2/52; HOOFD 7.51 (0.71-79.32), p 0.088 [CV 7.51 (1.11-50.96), p=0.039: CV<0.05]
+- Stilstand matig vs Stilstand diep: 22/513 vs 14/219; HOOFD 0.33 (0.18-0.60), p 0.001 [CV p=0.041]
+- Altijd: Stilstand diep vs Stilstand mild: 14/219 vs 2/27; HOOFD 3.61 (0.50-26.20), p 0.187 [CV p=0.196]
+- CV<0.05 maar HOOFD niet: alleen Stilstand diep vs Geen st. mild (HOOFD p 0.088, dus wel <0.10).
+
+**A2**:
+- Stilstand diep vs Geen stilstand >20 C (altijd): 14/219 vs 2/92; HOOFD 10.85 (1.40-84.35), p 0.026 [CV 10.85 (1.63-72.23), p=0.014]
+- Stilstand matig vs Stilstand diep: 22/513 vs 14/219; HOOFD 0.33 (0.18-0.59), p 0.001 [CV p=0.040]
+- Altijd: Stilstand diep vs Stilstand mild: 14/219 vs 2/27; HOOFD 3.61 (0.49-26.56), p 0.189 [CV p=0.196]
+- CV<0.05 maar HOOFD niet: geen.
+
+**B1 p-tabel**: Ongecorrigeerd (CR2) 0.863 | 0.927; HOOFD 0.002 | 0.001
+**B1 risico HOOFD**: 18: 11.7 (7.1-18.6); 20: 13.3 (7.6-22.2); 24: 4.4 (3.4-5.6); 28: 1.7 (1.1-2.5); 34: 4.9 (2.9-8.0)
+**B1b HOOFD**: 18: 0.80 (0.46-1.41); 24: 0.18 (0.07-0.44)*; 28: 0.05 (0.01-0.28)*; 34: 0.21 (0.06-0.70)*
+- BI sluit 1 uit bij x = 22 t/m 34: 22: 0.65 (0.49-0.85); 23: 0.35 (0.21-0.60); 24: 0.18 (0.07-0.44); 25: 0.10 (0.03-0.34); 26: 0.07 (0.01-0.30); 27: 0.05 (0.01-0.28); 28: 0.05 (0.01-0.28); 29: 0.06 (0.01-0.29); 30: 0.07 (0.01-0.32); 31: 0.09 (0.02-0.38); 32: 0.12 (0.03-0.45); 33: 0.15 (0.04-0.55); 34: 0.21 (0.06-0.70)
+**B1c HOOFD**: 18: 4.51 (1.94-10.47) *
+**B2 p-tabel**: Ongecorrigeerd (CR2) <.001 | 0.007; HOOFD 0.486 | 0.462
+**B2 risico HOOFD**: 15: 3.9 (2.0-7.4); 30: 3.3 (1.7-6.5); 60: 5.9 (3.3-10.2); 90: 7.8 (3.7-15.6)
+**B2b HOOFD**: 15: 1.20 (0.76-1.87); 45: 1.44 (0.61-3.38); 60: 1.98 (0.48-8.20); 90: 2.82 (0.55-14.51); 95: 2.94 (0.57-15.06)
+**C** (b1057): <=30 314 / 8 / 2.5%; 31-60 300 / 15 / 5.0%; >60 145 / 15 / 10.3%; p chi2 = 0.002
+- HOOFD: 31-60 vs <=30: 1.25 (0.27-5.77), p=0.756 | >60 vs <=30: 2.04 (0.35-11.81), p=0.399
+
+## 2.5 Beroerte met restverschijnselen — n 1156, events 56 (b1057-b1064)
+**A1**: geen rij met HOOFD p<0.10.
+- Altijd: Stilstand diep vs Stilstand mild: 9/219 vs 2/28; HOOFD 1.03 (0.09-11.53), p 0.977 [CV p=0.970]
+- CV<0.05 maar HOOFD niet: geen.
+
+**A2**: geen rij met HOOFD p<0.10.
+- Altijd: Stilstand diep vs Geen stilstand >20 C: 9/219 vs 3/91; HOOFD 1.55 (0.20-12.01), p 0.651 [CV p=0.576]
+- Altijd: Stilstand diep vs Stilstand mild: 9/219 vs 2/28; HOOFD 1.03 (0.09-11.49), p 0.982 [CV p=0.976]
+- CV<0.05 maar HOOFD niet: geen.
+
+**B1 p-tabel**: Ongecorrigeerd (CR2) 0.548 | 0.720; HOOFD 0.829 | 0.711
+**B1 risico HOOFD**: 18: 3.9 (2.2-6.8); 20: 5.3 (2.7-10.2); 24: 6.3 (3.7-10.5); 28: 5.3 (3.0-9.1); 34: 3.8 (0.9-14.4)
+**B1b HOOFD**: 18: 0.72 (0.28-1.88); 24: 1.21 (0.64-2.29); 28: 1.00 (0.27-3.71); 34: 0.69 (0.11-4.39). Bij geen enkele x sluit het BI 1 uit.
+**B1c HOOFD**: 18: 0.60 (0.20-1.77)
+**B2 p-tabel**: Ongecorrigeerd (CR2) 0.620 | 0.558; HOOFD 0.375 | 0.469
+**B2 risico HOOFD**: 15: 2.0 (0.6-6.6); 30: 6.2 (3.1-11.9); 60: 6.7 (3.3-13.3); 90: 7.3 (4.2-12.2)
+**B2b HOOFD**: 15: 0.30 (0.05-1.79); 45: 1.11 (0.48-2.59); 60: 1.10 (0.30-4.04); 90: 1.21 (0.41-3.56); 95: 1.23 (0.44-3.48)
+**C**: <=30 315 / 12 / 3.8%; 31-60 300 / 19 / 6.3%; >60 145 / 10 / 6.9%; p chi2 = 0.258
+- HOOFD: 31-60 vs <=30: 1.70 (0.83-3.47), p=0.132 | >60 vs <=30: 1.83 (0.39-8.60), p=0.413
+
+## 2.6 Gastro-intestinale complicatie — n 1151, events 22 (b1064-b1070)
+**A1**: geen rij met HOOFD p<0.10 (veel niet schatbaar).
+- Altijd: Stilstand diep vs Stilstand mild: 6/219 vs 2/28; HOOFD 0.33 (0.03-3.92), p 0.349 [CV p=0.279]
+- CV<0.05 maar HOOFD niet: geen.
+
+**A2**: geen rij met HOOFD p<0.10.
+- Altijd: Stilstand diep vs Geen stilstand >20 C: 6/219 vs 1/91; HOOFD 2.53 (0.37-17.06), p 0.316 [CV p=0.443]
+- Altijd: Stilstand diep vs Stilstand mild: 6/219 vs 2/28; HOOFD 0.33 (0.03-3.98), p 0.356 [CV p=0.287]
+- CV<0.05 maar HOOFD niet: geen.
+
+**B1 p-tabel**: Ongecorrigeerd (CR2) 0.019 | 0.084; HOOFD 0.167 | 0.115
+**B1 risico HOOFD**: 18: 2.4 (1.2-4.8); 20: 1.2 (0.7-2.2); 24: 1.9 (1.2-3.2); 28: 4.5 (1.3-14.6); 34: 4.3 (0.4-32.7)
+**B1b HOOFD**: 18: 1.98 (0.94-4.17); 24: 1.57 (0.65-3.80); 28: 3.88 (0.58-26.19); 34: 3.72 (0.19-71.69). Bij geen enkele x sluit het BI 1 uit.
+**B1c HOOFD**: 18: 1.26 (0.41-3.87)
+**B2 p-tabel**: Ongecorrigeerd (CR2) 0.011 | 0.004; HOOFD 0.004 | 0.020
+**B2 risico HOOFD**: 15: 1.3 (0.8-2.3); 30: 1.9 (1.2-3.2); 60: 4.0 (2.0-7.9); 90: 2.3 (0.5-10.4)
+**B2b HOOFD**: 15: 0.68 (0.35-1.34); 45: 1.79 (0.90-3.57); 60: 2.16 (0.63-7.38); 90: 1.20 (0.16-8.85); 95: 1.03 (0.12-8.85)
+**C** (b1070): <=30 314 / 7 / 2.2%; 31-60 298 / 6 / 2.0%; >60 143 / 5 / 3.5%; p chi2 = 0.616
+- HOOFD: 31-60 vs <=30: 0.56 (0.19-1.67), p=0.274 | >60 vs <=30: 1.21 (0.27-5.52), p=0.789
+
+## 2.7 Beademing >24 uur — n 1155, events 124 (b1070-b1077)
+**A1**: geen rij met HOOFD p<0.10 (laagste: Stilstand matig vs Stilstand diep, 0.60 (0.31-1.13), p 0.106).
+- Altijd: Stilstand diep vs Stilstand mild: 14/218 vs 4/28; HOOFD 1.88 (0.54-6.61), p 0.297 [CV p=0.374]
+- CV<0.05 maar HOOFD niet: geen.
+
+**A2**: geen rij met HOOFD p<0.10.
+- Altijd: Stilstand diep vs Geen stilstand >20 C: 14/218 vs 15/91; HOOFD 1.51 (0.65-3.53), p 0.313 [CV p=0.413]
+- Altijd: Stilstand diep vs Stilstand mild: 14/218 vs 4/28; HOOFD 1.82 (0.53-6.29), p 0.315 [CV p=0.397]
+- CV<0.05 maar HOOFD niet: geen.
+
+**B1 p-tabel**: Ongecorrigeerd (CR2) 0.571 | 0.368; HOOFD 0.056 | 0.648
+**B1 risico HOOFD**: 18: 15.5 (10.3-22.7); 20: 12.2 (7.9-18.4); 24: 10.9 (9.6-12.3); 28: 10.8 (7.4-15.6); 34: 7.9 (4.8-12.9)
+**B1b HOOFD**: 18: 1.39 (0.87-2.21); 24: 0.86 (0.47-1.57); 28: 0.85 (0.30-2.43); 34: 0.58 (0.27-1.21). Bij geen enkele x sluit het BI 1 uit.
+**B1c HOOFD**: 18: 1.62 (0.81-3.22)
+**B2 p-tabel**: Ongecorrigeerd (CR2) 0.005 | 0.002; HOOFD <.001 | <.001
+**B2 risico HOOFD**: 15: 3.3 (2.4-4.6); 30: 7.0 (4.4-10.9); 60: 19.2 (14.2-25.3); 90: 18.8 (11.8-28.6)
+**B2b HOOFD**: 15: 0.42 (0.19-0.93); 45: 2.47 (1.38-4.42); 60: 3.97 (1.51-10.43); 90: 3.85 (1.27-11.66); 95: 3.62 (1.16-11.31)
+**C** (b1077): <=30 315 / 11 / 3.5%; 31-60 299 / 45 / 15.1%; >60 145 / 23 / 15.9%; p chi2 = <.001
+- HOOFD: 31-60 vs <=30: 5.31 (2.20-12.84), p=0.001 | >60 vs <=30: 7.20 (2.46-21.04), p=0.001
+
+## 2.8 Reinterventie bloeding/tamponade — n 1149, events 170 (b1077-b1083)
+**A1**:
+- Geen st. matig vs Geen st. mild: 1/40 vs 8/52; HOOFD 0.12 (0.01-1.15), p 0.064 [CV p=0.058]
+- Stilstand diep vs Geen st. matig: 39/220 vs 1/40; HOOFD 11.95 (2.11-67.71), p 0.008 [CV p=0.020]
+- Stilstand matig vs Geen st. matig: 63/508 vs 1/40; HOOFD 6.55 (0.97-44.32), p 0.053 [CV p=0.071]
+- Altijd: Stilstand diep vs Stilstand mild: 39/220 vs 4/28; HOOFD 1.89 (0.36-9.91), p 0.424 [CV p=0.309]
+- **CV<0.05, HOOFD niet**: Geen st. diep vs Geen st. matig: 2/8 vs 1/40; HOOFD 17.09 (0.43-678.89), p 0.120 [CV 17.09 (1.22-239.28), p=0.035]
+- **CV<0.05, HOOFD niet**: Stilstand matig vs Stilstand diep: 63/508 vs 39/220; HOOFD 0.55 (0.25-1.22), p 0.131 [CV 0.55 (0.31-0.96), p=0.037]
+
+**A2**: geen rij met HOOFD p<0.10.
+- Altijd: Stilstand diep vs Geen stilstand >20 C: 39/220 vs 9/92; HOOFD 2.67 (0.72-9.84), p 0.129 [CV 2.67 (1.06-6.69), p=0.036: **CV<0.05, HOOFD niet**]
+- Altijd: Stilstand diep vs Stilstand mild: 39/220 vs 4/28; HOOFD 2.03 (0.37-10.97), p 0.385 [CV p=0.259]
+- **CV<0.05, HOOFD niet**: Stilstand matig vs Stilstand diep: 63/508 vs 39/220; HOOFD 0.54 (0.24-1.23), p 0.129 [CV 0.54 (0.31-0.95), p=0.032]
+
+**B1 p-tabel**: Ongecorrigeerd (CR2) 0.593 | 0.639; HOOFD 0.191 | 0.239
+**B1 risico HOOFD**: 18: 22.7 (12.6-37.3); 20: 19.2 (14.3-25.1); 24: 11.7 (9.3-14.6); 28: 9.2 (6.3-13.3); 34: 11.9 (6.0-22.2)
+**B1b HOOFD**: 18: 1.26 (0.73-2.17); 24: 0.54 (0.31-0.97)*; 28: 0.41 (0.19-0.92)*; 34: 0.55 (0.21-1.43)
+- BI sluit 1 uit bij x = 24 t/m 30: 24: 0.54 (0.31-0.97); 25: 0.48 (0.24-0.94); 26: 0.44 (0.21-0.92); 27: 0.42 (0.19-0.92); 28: 0.41 (0.19-0.92); 29: 0.42 (0.19-0.93); 30: 0.44 (0.20-0.97)
+**B1c HOOFD**: 18: 2.31 (0.85-6.27) (BI bevat 1; x 20-22 sluiten 1 wel uit: 20: 1.84 (1.03-3.27), 21: 1.61 (1.04-2.51), 22: 1.39 (1.01-1.92))
+**B2 p-tabel**: Ongecorrigeerd (CR2) <.001 | 0.122; HOOFD <.001 | 0.240 (HOOFD-rij in b1083)
+**B2 risico HOOFD**: 15: 6.5 (4.0-10.5); 30: 14.3 (10.4-19.3); 60: 15.5 (11.0-21.4); 90: 20.9 (15.6-27.4)
+**B2b HOOFD** (b1083): 15: 0.41 (0.19-0.90); 45: 1.05 (0.69-1.60); 60: 1.11 (0.56-2.18); 90: 1.63 (0.82-3.23); 95: 1.76 (0.90-3.47)
+**C** (b1083): <=30 311 / 31 / 10.0%; 31-60 299 / 45 / 15.1%; >60 146 / 30 / 20.5%; p chi2 = 0.008
+- HOOFD: 31-60 vs <=30: 1.36 (0.67-2.76), p=0.364 | >60 vs <=30: 2.25 (1.08-4.68), p=0.032
+
+---------------------------------------------------------------------
+
+# Controles
+- Per uitkomst kloppen de n en events in de C-tabel exact met de stilstandgroepen in A1 (diep + matig + mild), in beide populaties. Daarmee is de toewijzing van de foto's zonder header bevestigd.
+- Tegenstrijdige transcripten: geen. Waar een waarde in een linker- en een rechts-gescrolde foto staat (bijv. B1/B2b/C-rijen), zijn de waarden gelijk.
+
+# Ontbrekend
+1. ACUTE ZONDER 2018-2024, Eenjaarssterfte, A1 rij 1-7: HOOFD p niet in foto's (kolom rechts afgesneden in b0990; afbeelding gecontroleerd). Dat geldt ook voor de verplichte rij "Stilstand diep vs Stilstand mild" in A1 (HOOFD OR 1.60 (0.62-4.15) is wel bekend; CV p=0.446). In A2 is die rij wel compleet (p 0.315).
+2. Verder ontbreekt niets van de gevraagde items. Kanttekening: "laagste x" voor B2 is 20 min in ACUTE en 15 min in NON-ACUTE, en de hoogste x voor B1 bij ACUTE Eenjaarssterfte is 30 (niet 31). Zo staat het in de console.
+3. Geen D-tabel voor 2018-2024 (verwacht).
+
+
+### 3.3 ALLE BOOGOPERATIES, 2013-2024
+## POPULATIE 2: NON-ACUTE | MET GELIJKTIJDIGE CHIRURGIE (ALLE BOOGOPERATIES) | 2013-2024: 1851 patienten
+(header b1133/b1134)
+
+### 2.1 Ziekenhuissterfte — n 1851, events 107 (b1133-b1141)
+- A1 HOOFD p<0.10:
+  * GS diep vs GS mild: 3/44 vs 4/72; 3.59 (0.83-15.59), p 0.083 (CV p 0.158)
+- A1 verplicht: S diep vs S mild: 15/290 vs 1/36; 5.49 (0.20-150.67), p 0.289
+- A2 HOOFD p<0.10: geen (laagste: GS <=20 vs GS >20 p 0.127).
+- A2 verplicht: S diep vs GS >20 C: 15/290 vs 8/181; 2.59 (0.57-11.70), p 0.198
+- A2 verplicht: S diep vs S mild: 15/290 vs 1/36; 5.50 (0.20-151.03), p 0.288
+- CV<0.05 maar HOOFD niet: geen.
+- B1 p-tabel: Ong 0.002 / <.001; HOOFD 0.208 / 0.182
+- B1 HOOFD risico %: 18 (laagste): 10.4 (5.1-20.1); 20: 6.9 (4.1-11.3); 24: 4.9 (4.1-5.8); 28: 4.8 (3.2-7.2); 34 (hoogste): 4.1 (1.1-14.7)
+- B1b HOOFD: 18: 1.67 (1.04-2.69); 24: 0.66 (0.35-1.26); 28: 0.65 (0.23-1.88); 34: 0.55 (0.09-3.41).
+  Excl. 1: x=18: 1.67 (1.04-2.69); x=19: 1.28 (1.02-1.60); x=21: 0.82 (0.68-0.99). (grens: x=22 0.71 (0.51-1.00))
+- B1c HOOFD 18: 2.52 (0.95-6.63) (sluit 1 niet uit)
+- B2 p-tabel: Ong <.001 / 0.310; HOOFD 0.053 / 0.219
+- B2 HOOFD risico %: 15 (laagste): 5.2 (3.3-8.1); 30: 3.8 (2.4-6.2); 60: 5.1 (3.6-7.1); 90: 9.5 (6.2-14.4)
+- B2b HOOFD: 15: 1.43 (0.67-3.04); 45: 1.07 (0.64-1.80); 60: 1.39 (0.62-3.11); 90 (= hoogste): 3.00 (1.20-7.50)
+- C: <=30: n 447, ev 16, 3.6%; 31-60: n 453, ev 23, 5.1%; >60: n 197, ev 20, 10.2%; p chi2 = 0.003
+  HOOFD: 31-60: 1.14 (0.42-3.11), p=0.783; >60: 2.54 (1.19-5.39), p=0.019
+
+### 2.2 30-dagensterfte — n 1845, events 112 (b1141-b1150)
+- A1 HOOFD p<0.10: geen (laagste: S diep vs GS matig 3.28 (0.68-15.79), p 0.128).
+- A1 verplicht: S diep vs S mild: 17/289 vs 2/36; 2.36 (0.22-25.69), p 0.453
+- A2 HOOFD p<0.10: geen.
+- A2 verplicht: S diep vs GS >20 C: 17/289 vs 8/179; 2.40 (0.69-8.39), p 0.156
+- A2 verplicht: S diep vs S mild: 17/289 vs 2/36; 2.44 (0.23-25.95), p 0.433
+- CV<0.05 maar HOOFD niet: geen.
+- B1 p-tabel: Ong <.001 / <.001; HOOFD 0.065 / 0.030
+- B1 HOOFD risico %: 18: 8.5 (4.4-15.8); 20: 5.6 (3.9-8.1); 24: 5.4 (4.7-6.3); 28: 6.8 (4.7-9.7); 34: 5.3 (1.4-17.4)
+- B1b HOOFD: 18: 1.62 (1.04-2.53); 24: 0.96 (0.59-1.56); 28: 1.23 (0.55-2.77); 34: 0.93 (0.18-4.89).
+  Excl. 1: x=18: 1.62 (1.04-2.53); x=19: 1.25 (1.01-1.55).
+- B1c HOOFD 18: 1.69 (0.73-3.91) (sluit 1 niet uit)
+- B2 p-tabel: Ong 0.013 / 0.184; HOOFD 0.191 / 0.332
+- B2 HOOFD risico %: 15: 6.1 (3.7-10.0); 30: 4.4 (3.1-6.3); 60: 5.5 (3.9-7.8); 90: 9.3 (5.9-14.4)
+- B2b HOOFD: 15: 1.46 (0.73-2.92); 45: 1.05 (0.66-1.65); 60: 1.29 (0.65-2.55); 90 (= hoogste): 2.40 (1.04-5.53)
+- C: <=30: n 445, ev 20, 4.5%; 31-60: n 452, ev 25, 5.5%; >60: n 197, ev 19, 9.6%; p chi2 = 0.035
+  HOOFD: 31-60: 1.05 (0.40-2.78), p=0.912; >60: 2.02 (0.96-4.25), p=0.061
+
+### 2.3 Eenjaarssterfte — n 1586, events 176 (b1150-b1156)
+- A1 HOOFD p<0.10: geen (laagste: S diep vs GS matig p 0.179).
+- A1 verplicht: S diep vs S mild: 27/261 vs 3/31; 1.94 (0.27-14.18), p 0.485
+- A2 HOOFD p<0.10: geen.
+- A2 verplicht: S diep vs GS >20 C: 27/261 vs 14/165; 1.82 (0.77-4.27), p 0.157
+- A2 verplicht: S diep vs S mild: 27/261 vs 3/31; 1.98 (0.27-14.48), p 0.473
+- CV<0.05 maar HOOFD niet: geen.
+- B1 p-tabel: Ong 0.035 / 0.025; HOOFD 0.234 / 0.333
+- B1 HOOFD risico %: 18: 13.0 (8.9-18.6); 20: 10.6 (7.6-14.5); 24: 9.6 (8.3-11.1); 28: 10.0 (7.0-14.2); 34: 9.4 (3.6-22.3)
+- B1b HOOFD: 18: 1.29 (1.01-1.65); 24: 0.89 (0.56-1.41); 28: 0.94 (0.42-2.11); 34: 0.87 (0.24-3.18).
+  Excl. 1: x=18: 1.29 (1.01-1.65). (grens: x=19 1.13 (1.00-1.27))
+- B1c HOOFD 18: 1.45 (0.81-2.59) (sluit 1 niet uit)
+- B2 p-tabel: Ong <.001 / 0.308; HOOFD <.001 / 0.254
+- B2 HOOFD risico %: 15: 9.0 (5.9-13.3); 30: 7.1 (5.1-9.8); 60: 10.4 (8.0-13.4); 90: 17.3 (14.3-20.7)
+- B2b HOOFD: 15: 1.32 (0.69-2.54); 45: 1.18 (0.83-1.67); 60: 1.58 (0.89-2.81); 90: 3.06 (1.72-5.42); 95 (hoogste): 3.43 (1.95-6.03)
+- C: <=30: n 380, ev 28, 7.4%; 31-60: n 405, ev 36, 8.9%; >60: n 180, ev 32, 17.8%; p chi2 = <.001
+  HOOFD: 31-60: 1.11 (0.48-2.57), p=0.799; >60: 2.49 (1.40-4.42), p=0.004
+
+### 2.4 Nierfalen — n 1842, events 103 (b1156-b1162)
+- A1 HOOFD p<0.10:
+  * GS diep vs GS matig: 3/44 vs 1/109; 12.01 (1.74-82.94), p 0.015 (CV p 0.047)
+  * GS diep vs GS mild: 3/44 vs 2/72; 3.06 (0.87-10.74), p 0.076 (CV p 0.283)
+  * S diep vs GS matig: 20/288 vs 1/109; 12.25 (2.07-72.66), p 0.009 (CV p 0.022)
+  * S diep vs GS mild: 20/288 vs 2/72; 3.13 (1.04-9.42), p 0.044 (CV p 0.179)
+  * S matig vs GS matig: 40/771 vs 1/109; 7.10 (1.14-44.00), p 0.037 (CV p 0.065)
+  * S matig vs S diep: 40/771 vs 20/288; 0.58 (0.32-1.05), p 0.069 (CV p 0.166)
+- A1 verplicht: S diep vs S mild: 20/288 vs 3/35; 1.13 (0.09-14.28), p 0.921
+- A2 HOOFD p<0.10:
+  * GS <=20 C vs GS >20 C: 3/44 vs 3/181; 5.99 (1.82-19.76), p 0.006 (CV p 0.053)
+  * S diep vs GS >20 C: 20/288 vs 3/181; 6.09 (2.47-14.98), p <.001 (CV p 0.010)  [ook verplichte rij]
+  * S matig vs GS <=20 C: 40/771 vs 3/44; 0.58 (0.30-1.10), p 0.089 (CV p 0.448)
+  * S matig vs GS >20 C: 40/771 vs 3/181; 3.45 (1.44-8.31), p 0.009 (CV p 0.051)
+  * S matig vs S diep: 40/771 vs 20/288; 0.57 (0.32-1.01), p 0.055 (CV p 0.148)
+- A2 verplicht: S diep vs S mild: 20/288 vs 3/35; 1.18 (0.09-15.23), p 0.894
+- CV<0.05 maar HOOFD niet: geen.
+- B1 p-tabel: Ong 0.814 / 0.939; HOOFD 0.004 / 0.010
+- B1 HOOFD risico %: 18: 7.8 (4.2-13.9); 20: 8.2 (4.8-13.7); 24: 4.5 (3.9-5.1); 28: 3.2 (1.5-7.0); 34: 7.8 (2.8-19.6)
+- B1b HOOFD: 18: 0.94 (0.57-1.55); 24: 0.48 (0.22-1.04); 28: 0.33 (0.07-1.59); 34: 0.94 (0.15-5.67). Excl. 1: geen.
+- B1c HOOFD 18: 1.97 (0.80-4.88) (sluit 1 niet uit)
+- B2 p-tabel: Ong <.001 / 0.038; HOOFD 0.005 / 0.126
+- B2 HOOFD risico %: 15: 4.8 (3.1-7.2); 30: 3.5 (2.3-5.4); 60: 7.7 (5.4-10.9); 90: 9.5 (6.8-13.1)
+- B2b HOOFD: 15: 1.42 (0.76-2.68); 45: 1.68 (1.01-2.78); 60: 2.52 (1.14-5.58); 90 (= hoogste): 3.27 (1.42-7.58)
+- C: <=30: n 445, ev 15, 3.4%; 31-60: n 453, ev 26, 5.7%; >60: n 196, ev 22, 11.2%; p chi2 = <.001
+  HOOFD: 31-60: 1.44 (0.57-3.60), p=0.410; >60: 2.64 (1.26-5.53), p=0.014
+
+### 2.5 Beroerte met restverschijnselen — n 1842, events 108 (b1162-b1168 in p3out_03; vervolg b1319 + top b1320 in p3out_05)
+- A1 HOOFD p<0.10:
+  * GS diep vs GS matig: 1/44 vs 6/109; 0.38 (0.13-1.09), p 0.068 (CV p 0.380)
+- A1 verplicht: S diep vs S mild: 12/288 vs 2/36; 1.29 (0.17-9.57), p 0.791
+- A2 HOOFD p<0.10:
+  * S matig vs S diep: 57/771 vs 12/288; 1.61 (0.95-2.72), p 0.071 (CV p 0.222)
+- A2 verplicht: S diep vs GS >20 C: 12/288 vs 8/180; 1.11 (0.31-4.00), p 0.862
+- A2 verplicht: S diep vs S mild: 12/288 vs 2/36; 1.19 (0.16-8.53), p 0.856
+- CV<0.05 maar HOOFD niet: geen.
+- B1 p-tabel: Ong 0.039 / 0.319; HOOFD 0.426 / 0.327
+- B1 HOOFD risico %: 18: 4.6 (3.2-6.6); 20: 6.0 (4.3-8.4); 24: 7.2 (5.6-9.3); 28: 5.8 (4.0-8.4); 34: 3.4 (1.0-10.8)
+- B1b HOOFD: 18: 0.75 (0.49-1.14); 24: 1.22 (0.82-1.81); 28: 0.96 (0.45-2.05); 34: 0.54 (0.13-2.29). Excl. 1: geen.
+- B1c HOOFD 18: 0.61 (0.34-1.10) (sluit 1 niet uit)
+- B2 p-tabel (b1319): Ong 0.077 / 0.296; HOOFD 0.001 / 0.219
+- B2 HOOFD risico %: 15: 3.2 (1.8-5.7) (b1168); 30: 7.3 (5.1-10.4); 60: 6.5 (4.1-10.2); 90: 9.3 (6.6-12.9) (b1319)
+- B2b HOOFD (b1319): 15: 0.41 (0.17-0.99) [excl. 1]; 45: 0.91 (0.54-1.52); 60: 0.87 (0.40-1.90); 90 (= hoogste): 1.31 (0.66-2.57)
+- C (top b1320/b1321): <=30: n 446, ev 24, 5.4%; 31-60: n 453, ev 30, 6.6%; >60: n 196, ev 17, 8.7%; p chi2 = 0.293
+  HOOFD: 31-60: 1.13 (0.64-2.01), p=0.654; >60: 1.87 (0.82-4.27), p=0.128
+- TOEWIJZING: b1319 en C-top b1320 hebben geen uitkomst-/populatiekop. Toegewezen aan Beroerte (NON-ACUTE MET) omdat: b1168 (9:46) eindigt met B2 x=15, 20; b1319 (9:46) begint bij x=25; daarna volgt kop "GI: 1835"; C stilstand-n 446+453+196 = 1095 = 288+771+36 en C-events 24+30+17 = 71 = 12+57+2 (Beroerte A1 stilstandgroepen). B2 HOOFD x=20 (4.7 (3.5-6.4) in b1168) staat alleen in b1168.
+
+### 2.6 Gastro-intestinale complicatie — n 1835, events 39 (b1320-b1322, b1314-b1316, top b1317/b1318)
+- A1 HOOFD p<0.10:
+  * S diep vs GS diep: 6/288 vs 3/44; 0.30 (0.10-0.93), p 0.038 (CV p 0.106)
+- A1 verplicht: S diep vs S mild: 6/288 vs 2/35; 0.25 (0.03-2.09), p 0.186
+- A2 HOOFD p<0.10:
+  * GS <=20 C vs GS >20 C: 3/44 vs 3/180; 3.65 (0.96-13.93), p 0.057 (CV p 0.145)
+  * S diep vs GS <=20 C: 6/288 vs 3/44; 0.30 (0.10-0.94), p 0.040 (CV p 0.107)
+- A2 verplicht: S diep vs GS >20 C: 6/288 vs 3/180; 1.10 (0.46-2.65), p 0.812
+- A2 verplicht: S diep vs S mild: 6/288 vs 2/35; 0.25 (0.03-2.12), p 0.185
+- CV<0.05 maar HOOFD niet: geen.
+- B1 p-tabel: Ong 0.127 / 0.186; HOOFD 0.002 / 0.002
+- B1 HOOFD risico %: 18: 2.4 (1.3-4.3); 20: 1.9 (1.1-3.1); 24: 2.8 (1.9-4.2); 28: 3.3 (1.3-8.3); 34: 1.0 (0.1-8.2)
+- B1b HOOFD: 18: 1.27 (0.78-2.08); 24: 1.54 (0.81-2.95); 28: 1.82 (0.40-8.14); 34: 0.51 (0.03-7.81). Excl. 1: geen.
+- B1c HOOFD 18: 0.82 (0.34-2.00) (sluit 1 niet uit)
+- B2 p-tabel: Ong <.001 / <.001; HOOFD <.001 / <.001
+- B2 HOOFD risico %: 15: 1.2 (0.7-2.2); 30: 2.4 (1.6-3.5); 60: 4.3 (2.3-8.1); 90: 2.0 (0.6-6.8)
+- B2b HOOFD (top b1317): 15: 0.51 (0.23-1.13); 45: 1.74 (0.97-3.12); 60: 1.89 (0.70-5.10); 90 (= hoogste): 0.86 (0.21-3.56)
+- C (top b1317): <=30: n 445, ev 10, 2.2%; 31-60: n 449, ev 13, 2.9%; >60: n 194, ev 5, 2.6%; p chi2 = 0.829
+  HOOFD: 31-60: 1.08 (0.47-2.47), p=0.853; >60: 1.08 (0.29-4.08), p=0.905
+- Toewijzing b1314-b1316 en top b1317 aan GI via groepsaantallen (3/44, 6/288, 20/765, 2/35) en C-events 10+13+5 = 28 = 6+20+2 (transcriber).
+
+### 2.7 Beademing >24 uur — n 1841, events 242 (b1317/b1318, b1309-b1313, b1304/b1305, top b1306)
+- A1 HOOFD p<0.10:
+  * GS diep vs GS mild: 7/44 vs 11/71; 6.79 (1.20-38.45), p 0.033 (CV p 0.003)
+  * S matig vs GS diep: 117/771 vs 7/44; 0.15 (0.03-0.76), p 0.025 (CV p <.001)
+- A1 [CV<0.05, HOOFD niet]:
+  * GS diep vs GS matig: 7/44 vs 16/109; CV 3.64 (1.10-12.00) p 0.034; HOOFD 3.64 (0.57-23.09), p 0.156
+  * S diep vs GS diep: 20/287 vs 7/44; CV 0.20 (0.07-0.57) p 0.003; HOOFD 0.20 (0.02-1.61), p 0.119
+  * S mild vs GS diep: 6/36 vs 7/44; CV 0.19 (0.04-0.77) p 0.020; HOOFD 0.19 (0.02-1.52), p 0.107
+- A1 verplicht: S diep vs S mild: 20/287 vs 6/36; 1.05 (0.30-3.68), p 0.936
+- A2 HOOFD p<0.10:
+  * GS <=20 C vs GS >20 C: 7/44 vs 27/180; 4.78 (0.97-23.55), p 0.054 (CV 4.78 (1.54-14.88), p 0.007 — CV<0.05, HOOFD niet <0.05)
+  * S matig vs GS <=20 C: 117/771 vs 7/44; 0.15 (0.03-0.75), p 0.024 (CV p <.001)
+- A2 [CV<0.05, HOOFD niet]:
+  * S diep vs GS <=20 C: 20/287 vs 7/44; CV 0.20 (0.07-0.58) p 0.003; HOOFD 0.20 (0.02-1.59), p 0.118
+  * S mild vs GS <=20 C: 6/36 vs 7/44; CV 0.20 (0.05-0.81) p 0.024; HOOFD 0.20 (0.02-1.54), p 0.112
+  * (GS <=20 C vs GS >20 C, zie boven)
+- A2 verplicht: S diep vs GS >20 C: 20/287 vs 27/180; 0.95 (0.44-2.04), p 0.885
+- A2 verplicht: S diep vs S mild: 20/287 vs 6/36; 1.01 (0.29-3.56), p 0.985
+- B1 p-tabel: Ong 0.407 / 0.262; HOOFD 0.062 / 0.729
+- B1 HOOFD risico %: 18: 19.1 (14.6-24.6); 20: 16.5 (13.3-20.3); 24: 13.5 (12.5-14.6); 28: 11.8 (9.8-14.2); 34: 9.2 (5.5-15.0)
+- B1b HOOFD: 18: 1.24 (0.92-1.66); 24: 0.76 (0.57-1.02); 28: 0.64 (0.38-1.08); 34: 0.47 (0.22-0.98).
+  Excl. 1: x=22: 0.84 (0.73-0.98); x=23: 0.80 (0.66-0.97); x=30: 0.58 (0.34-0.99); x=31: 0.55 (0.31-0.96); x=32: 0.52 (0.29-0.95); x=33: 0.49 (0.26-0.96); x=34: 0.47 (0.22-0.98). (grens: x=21 0.91 (0.83-1.00))
+- B1c HOOFD 18: 1.62 (1.09-2.42) — EXCL. 1 (ook 19: 1.46 (1.06-2.00))
+- B2 p-tabel: Ong 0.037 / 0.117; HOOFD <.001 / 0.058
+- B2 HOOFD risico %: 15: 6.4 (4.8-8.6) (b1313); 30: 9.3 (7.3-11.9); 60: 20.6 (16.2-25.8); 90: 24.1 (18.2-31.3)
+- B2b HOOFD: 15: 0.64 (0.39-1.07); 45: 1.93 (1.29-2.90); 60: 2.95 (1.55-5.61); 90 (= hoogste): 3.81 (1.91-7.60)
+- C (top b1306): <=30: n 446, ev 32, 7.2%; 31-60: n 452, ev 72, 15.9%; >60: n 196, ev 39, 19.9%; p chi2 = <.001
+  HOOFD: 31-60: 2.21 (0.93-5.28), p=0.070; >60: 4.44 (1.93-10.22), p=0.002
+- Toewijzing b1309-b1313/b1304-b1306top aan Beademing 1841 via A1 rij 1 (7/44 vs 16/109) onder de kop in b1317 en C-events 32+72+39 = 143 = 20+117+6.
+
+### 2.8 Reinterventie bloeding/tamponade — n 1620, events 236 (b1306-b1308, b1299-b1303)
+- A1 HOOFD p<0.10:
+  * S diep vs GS matig: 47/276 vs 3/60; 5.31 (1.00-28.35), p 0.051 (CV 5.31 (1.48-19.08), p 0.010 — CV<0.05, HOOFD niet)
+  * S mild vs GS matig: 5/35 vs 3/60; 2.95 (0.81-10.73), p 0.095 (CV p 0.172)
+- A1 [CV<0.05, HOOFD niet]:
+  * S matig vs GS matig: 99/743 vs 3/60; CV 3.40 (1.01-11.43) p 0.048; HOOFD 3.40 (0.66-17.65), p 0.133
+  * (S diep vs GS matig, zie boven)
+- A1 verplicht: S diep vs S mild: 47/276 vs 5/35; 1.80 (0.56-5.76), p 0.294
+- A2 HOOFD p<0.10:
+  * S diep vs GS >20 C: 47/276 vs 13/129; 2.41 (0.84-6.89), p 0.094 (CV 2.41 (1.13-5.16), p 0.023 — CV<0.05, HOOFD niet)  [ook verplichte rij]
+- A2 verplicht: S diep vs S mild: 47/276 vs 5/35; 1.86 (0.57-6.05), p 0.280
+- B1 p-tabel: Ong 0.542 / 0.525; HOOFD 0.346 / 0.440
+- B1 HOOFD risico %: 18: 21.0 (13.3-31.4); 20: 17.0 (13.2-21.5); 24: 12.4 (10.3-14.8); 28: 11.5 (8.3-15.8); 34: 12.8 (5.8-25.8)
+- B1b HOOFD: 18: 1.31 (0.83-2.07); 24: 0.69 (0.45-1.04); 28: 0.63 (0.32-1.23); 34: 0.71 (0.25-2.03). Excl. 1: geen.
+- B1c HOOFD 18: 1.91 (0.90-4.05) (sluit 1 niet uit)
+- B2 p-tabel: Ong 0.001 / 0.168; HOOFD 0.002 / 0.107
+- B2 HOOFD risico %: 15: 9.3 (5.7-14.6); 30: 15.7 (12.5-19.5); 60: 13.9 (10.0-19.1); 90: 18.6 (14.0-24.3)
+- B2b HOOFD: 15: 0.54 (0.27-1.07); 45: 0.90 (0.63-1.27); 60: 0.87 (0.51-1.49); 90: 1.24 (0.72-2.15); 95 (hoogste): 1.35 (0.78-2.35)
+- C: <=30: n 422, ev 53, 12.6%; 31-60: n 438, ev 62, 14.2%; >60: n 194, ev 36, 18.6%; p chi2 = 0.141
+  HOOFD: 31-60: 1.07 (0.60-1.89), p=0.810; >60: 1.52 (0.79-2.94), p=0.193
+
+### 2.D MEDIATIE (eerste rij b1302/b1303; overige 35 rijen b1294/b1295, direct boven de 1867-header)
+Toewijzing: deze D-tabel volgt direct op Reinterventie 1620 (laatste uitkomst NON-ACUTE MET) en staat boven de header "ACUTE | MET ... | 2018-2024: 1867".
+
+| Uitkomst | Mediator | Analyse | Bootstrap | n | Ev | Totaal | Direct | Indirect | Aandeel % | Bootstr |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ziekenhuissterfte | Duur stilstand | Zonder centrum | patienten | 1322 | 70 | -0.0 (-2.4 tot +2.9) | -0.3 (-2.7 tot +2.6) | +0.3 (+0.0 tot +0.7) | - | 200 |
+| Ziekenhuissterfte | Duur stilstand | Zonder centrum | centra | 1322 | 70 | -0.0 (-6.2 tot +5.4) | -0.3 (-7.0 tot +4.5) | +0.3 (-0.1 tot +2.6) | - | 200 |
+| Ziekenhuissterfte | Duur stilstand | Centrum vast | patienten | 1322 | 70 | +4.1 (-0.2 tot +11.4) | +3.3 (-0.6 tot +10.0) | +0.7 (+0.1 tot +1.6) | 18 | 200 |
+| Ziekenhuissterfte | Duur stilstand | Centrum vast | centra | 1322 | 70 | +4.1 (-2.1 tot +10.9) | +3.3 (-3.6 tot +9.1) | +0.7 (+0.0 tot +2.8) | 18 | 200 |
+| Ziekenhuissterfte | Nierfalen | Zonder centrum | patienten | 1319 | 70 | +0.1 (-2.2 tot +2.3) | -0.4 (-2.8 tot +1.9) | +0.5 (-0.2 tot +1.5) | - | 200 |
+| Ziekenhuissterfte | Nierfalen | Zonder centrum | centra | 1319 | 70 | +0.1 (-5.6 tot +5.9) | -0.4 (-5.6 tot +5.9) | +0.5 (-0.3 tot +1.1) | - | 200 |
+| Ziekenhuissterfte | Nierfalen | Centrum vast | patienten | 1319 | 70 | +4.2 (-0.4 tot +10.1) | +3.1 (-1.3 tot +9.2) | +1.1 (-0.0 tot +3.2) | 26 | 200 |
+| Ziekenhuissterfte | Nierfalen | Centrum vast | centra | 1319 | 70 | +4.2 (-2.3 tot +15.7) | +3.1 (-2.8 tot +15.1) | +1.1 (-0.0 tot +2.3) | 26 | 200 |
+| Ziekenhuissterfte | Reinterventie bloeding | Zonder centrum | patienten | 1192 | 65 | -0.4 (-3.3 tot +2.1) | -1.0 (-3.7 tot +1.0) | +0.6 (-0.0 tot +1.6) | -166 | 200 |
+| Ziekenhuissterfte | Reinterventie bloeding | Zonder centrum | centra | 1192 | 65 | -0.4 (-4.8 tot +7.3) | -1.0 (-5.2 tot +5.4) | +0.6 (+0.0 tot +3.6) | -166 | 200 |
+| Ziekenhuissterfte | Reinterventie bloeding | Centrum vast | patienten | 1192 | 65 | +3.2 (-1.6 tot +9.6) | +1.9 (-2.6 tot +7.2) | +1.3 (-0.2 tot +3.3) | 41 | 200 |
+| Ziekenhuissterfte | Reinterventie bloeding | Centrum vast | centra | 1192 | 65 | +3.2 (-2.7 tot +17.6) | +1.9 (-4.1 tot +15.5) | +1.3 (+0.1 tot +5.0) | 41 | 200 |
+| 30-dagensterfte | Duur stilstand | Zonder centrum | patienten | 1316 | 75 | +0.4 (-2.4 tot +3.1) | +0.1 (-2.6 tot +2.9) | +0.3 (-0.0 tot +0.7) | 67 | 200 |
+| 30-dagensterfte | Duur stilstand | Zonder centrum | centra | 1316 | 75 | +0.4 (-3.8 tot +4.7) | +0.1 (-5.2 tot +3.3) | +0.3 (-0.0 tot +2.6) | 67 | 200 |
+| 30-dagensterfte | Duur stilstand | Centrum vast | patienten | 1316 | 75 | +3.9 (-0.8 tot +9.4) | +3.2 (-1.1 tot +8.8) | +0.6 (-0.0 tot +1.8) | 17 | 200 |
+| 30-dagensterfte | Duur stilstand | Centrum vast | centra | 1316 | 75 | +3.9 (-0.5 tot +8.2) | +3.2 (-1.8 tot +7.3) | +0.6 (-0.1 tot +2.7) | 17 | 200 |
+| 30-dagensterfte | Nierfalen | Zonder centrum | patienten | 1313 | 75 | +0.4 (-2.2 tot +3.3) | -0.0 (-2.6 tot +2.9) | +0.4 (-0.2 tot +1.4) | 112 | 200 |
+| 30-dagensterfte | Nierfalen | Zonder centrum | centra | 1313 | 75 | +0.4 (-4.9 tot +5.5) | -0.0 (-4.8 tot +5.1) | +0.4 (-0.4 tot +1.1) | 112 | 200 |
+| 30-dagensterfte | Nierfalen | Centrum vast | patienten | 1313 | 75 | +4.0 (-0.5 tot +9.4) | +3.0 (-1.2 tot +8.1) | +1.0 (-0.2 tot +2.8) | 25 | 200 |
+| 30-dagensterfte | Nierfalen | Centrum vast | centra | 1313 | 75 | +4.0 (-1.1 tot +12.0) | +3.0 (-1.4 tot +10.1) | +1.0 (-0.0 tot +2.4) | 25 | 200 |
+| 30-dagensterfte | Reinterventie bloeding | Zonder centrum | patienten | 1189 | 71 | +0.0 (-2.7 tot +3.1) | -0.6 (-3.0 tot +2.2) | +0.7 (-0.1 tot +1.7) | - | 200 |
+| 30-dagensterfte | Reinterventie bloeding | Zonder centrum | centra | 1189 | 71 | +0.0 (-4.0 tot +5.6) | -0.6 (-5.1 tot +4.2) | +0.7 (-0.2 tot +3.2) | - | 200 |
+| 30-dagensterfte | Reinterventie bloeding | Centrum vast | patienten | 1189 | 71 | +3.1 (-2.2 tot +8.0) | +1.9 (-2.9 tot +6.0) | +1.3 (-0.3 tot +3.4) | 40 | 200 |
+| 30-dagensterfte | Reinterventie bloeding | Centrum vast | centra | 1189 | 71 | +3.1 (-2.3 tot +12.2) | +1.9 (-3.6 tot +9.4) | +1.3 (+0.1 tot +4.8) | 40 | 200 |
+| Eenjaarssterfte | Duur stilstand | Zonder centrum | patienten | 1173 | 115 | +0.8 (-3.4 tot +5.0) | +0.1 (-3.8 tot +4.0) | +0.7 (+0.2 tot +1.5) | 86 | 200 |
+| Eenjaarssterfte | Duur stilstand | Zonder centrum | centra | 1173 | 115 | +0.8 (-7.0 tot +4.1) | +0.1 (-7.3 tot +3.4) | +0.7 (-0.2 tot +1.8) | 86 | 200 |
+| Eenjaarssterfte | Duur stilstand | Centrum vast | patienten | 1173 | 115 | +4.1 (-0.7 tot +9.6) | +2.8 (-1.8 tot +8.5) | +1.3 (+0.4 tot +2.7) | 32 | 200 |
+| Eenjaarssterfte | Duur stilstand | Centrum vast | centra | 1173 | 115 | +4.1 (-5.2 tot +9.1) | +2.8 (-5.5 tot +8.3) | +1.3 (-0.1 tot +2.2) | 32 | 200 |
+| Eenjaarssterfte | Nierfalen | Zonder centrum | patienten | 1170 | 115 | +1.1 (-3.0 tot +4.7) | +0.3 (-3.3 tot +3.5) | +0.8 (-0.4 tot +2.1) | 72 | 200 |
+| Eenjaarssterfte | Nierfalen | Zonder centrum | centra | 1170 | 115 | +1.1 (-7.4 tot +4.7) | +0.3 (-7.0 tot +3.6) | +0.8 (-0.3 tot +1.7) | 72 | 200 |
+| Eenjaarssterfte | Nierfalen | Centrum vast | patienten | 1170 | 115 | +4.3 (-0.2 tot +9.8) | +3.2 (-0.8 tot +7.8) | +1.1 (-0.3 tot +3.1) | 26 | 200 |
+| Eenjaarssterfte | Nierfalen | Centrum vast | centra | 1170 | 115 | +4.3 (-2.5 tot +9.9) | +3.2 (-3.0 tot +8.7) | +1.1 (+0.0 tot +2.6) | 26 | 200 |
+| Eenjaarssterfte | Reinterventie bloeding | Zonder centrum | patienten | 1057 | 108 | +1.3 (-2.6 tot +5.5) | +0.4 (-3.2 tot +4.6) | +0.9 (-0.2 tot +2.5) | 68 | 200 |
+| Eenjaarssterfte | Reinterventie bloeding | Zonder centrum | centra | 1057 | 108 | +1.3 (-7.6 tot +5.9) | +0.4 (-8.3 tot +4.9) | +0.9 (-0.1 tot +3.2) | 68 | 200 |
+| Eenjaarssterfte | Reinterventie bloeding | Centrum vast | patienten | 1057 | 108 | +3.9 (-2.3 tot +9.7) | +2.6 (-3.1 tot +8.3) | +1.3 (-0.4 tot +3.3) | 33 | 200 |
+| Eenjaarssterfte | Reinterventie bloeding | Centrum vast | centra | 1057 | 108 | +3.9 (-6.3 tot +10.2) | +2.6 (-8.1 tot +8.3) | +1.3 (-0.1 tot +4.2) | 33 | 200 |
+("-" bij Aandeel = zo afgedrukt in de console.)
+
+---------------------------------------------------------------------------------------------------
+
+## ONTBREKEND / ONZEKER
+1. ACUTE MET, Beroerte, A2 rij "S mild vs GS >20 C": A-events/n afgesneden in foto (b1109; ook in beeld gecontroleerd) — niet in foto's (vermoedelijk 9/38, af te leiden uit andere rijen, niet zichtbaar).
+2. ACUTE MET, Beroerte, A1 CV p: niet in transcript; afgelezen uit beeld b1109 (0.207, 0.566, 0.648, 0.021, 0.650, 0.392, 0.010, 0.092, 0.984, 0.570, 0.444, 0.014, 0.648, 0.080, 0.328).
+3. ACUTE MET, Eenjaarssterfte: B2b 40-105 en C staan in b1101 zonder uitkomstkop; toewijzing op basis van aansluiting (zie 1.3). Geen tegenstrijdige waarden.
+4. NON-ACUTE MET, Beroerte: B2 x=25-90, B2-p-tabel, B2b en C komen uit b1319/b1320 (p3out_05) zonder kop; toewijzing afgeleid (zie 2.5). B2b x=15/20/25 zichtbaar in b1319; B2 risico x=20 alleen in b1168.
+5. NON-ACUTE MET, GI/Beademing/Reinterventie: uitkomstnamen alleen op de kop-foto's (b1320, b1317, b1306); B1-x-labels voor GI (b1314) en Reinterventie (b1299) afgesneden maar bevestigd via b1322 resp. b1308.
+6. NON-ACUTE MET, Beademing A1 rij 1: HOOFD OR alleen in b1318, HOOFD p (0.156) uit wrapped kolom b1309.
+7. ACUTE MET, GI A1 rij S matig vs S diep: HOOFD p 0.140 vs CV p 0.558 — opmerkelijk maar zo afgedrukt (transcriber-notitie); niet gecorrigeerd.
+8. Geen waarden gevonden die tussen transcripten met elkaar in strijd zijn; dubbele (right-scrolled) foto's gaven identieke waarden.
+9. Niets van de gevraagde items is volledig afwezig ("niet in foto's") behalve het A-events/n in punt 1.
+
+
+### 3.4 ALLE BOOGOPERATIES, 2018-2024
+(populatieheader b1240)
+
+## 2.1 Ziekenhuissterfte — n 1359, events 72 (b1240)
+Bronnen: A1 b1240/b1241; A2/B1/B1 p (4 rijen) b1242/b1243; B1 p HOOFD-rij, B1b, B1c b1234 [toegewezen]; B1c 32-34, B2, B2 p, B2b 15-35 b1235; B2b 40-95 en C b1236 (C stilstand-events 13+16+16 = 45 = 15+29+1; staan direct boven header 30-dagensterfte).
+- A1 (HOOFD p < 0.10): geen.
+  - Rij 7 S diep vs S mild: 15/256 vs 1/33; HOOFD 6.65 (0.21-210.29), p 0.259 [CV p 0.096]
+  - CV p < 0.05: geen.
+- A2 (HOOFD p < 0.10): geen.
+  - Rij 3 S diep vs GS >20 C: 15/256 vs 6/105; HOOFD 2.60 (0.27-25.28), p 0.384 [CV p 0.137]
+  - Rij 4 S diep vs S mild: 15/256 vs 1/33; HOOFD 6.66 (0.21-210.80), p 0.259 [CV p 0.096]
+  - CV p < 0.05: geen.
+- B1 p-tabel: Ongecorrigeerd (CR2) 0.004 / 0.001; HOOFD 0.188 / 0.094 [HOOFD-rij toegewezen, b1234]
+- B1 HOOFD risico %: 18: 8.4 (3.2-20.2); 20: 5.2 (2.7-9.6); 24: 4.4 (3.4-5.5); 28: 5.3 (3.1-9.0); 34: 4.7 (1.0-18.6)
+- B1b HOOFD [toegewezen]: 18: 1.77 (0.96-3.27); 24: 0.82 (0.35-1.92); 28: 1.03 (0.27-3.92); 34: 0.89 (0.11-7.22). CI sluit 1 uit: geen.
+- B1c HOOFD [toegewezen]: 18: 2.15 (0.59-7.86)
+- B2 p-tabel [toegewezen]: Ongecorrigeerd (CR2) 0.006 / 0.051; HOOFD 0.238 / 0.618
+- B2 HOOFD risico % [toegewezen]: 15: 4.1 (2.5-6.6); 30: 3.4 (2.0-5.7); 60: 5.4 (3.6-8.3); 90: 8.8 (4.9-15.2)
+- B2b HOOFD [toegewezen]: 15: 1.23 (0.55-2.75); 45: 1.29 (0.73-2.27); 60: 1.74 (0.72-4.21); 90: 3.12 (0.99-9.82); 95: 3.43 (1.00-11.77)
+- C: <=30 n 386, ev 13, 3.4%; 31-60 n 347, ev 16, 4.6%; >60 n 173, ev 16, 9.2%; p chi2 0.012
+  - HOOFD: 31-60 1.41 (0.31-6.40), p 0.637; >60 2.79 (0.96-8.12), p 0.059
+
+## 2.2 30-dagensterfte — n 1357, events 77 (b1236)
+Bronnen: A1 b1236-b1238 + b1229 (rij 10-15 HOOFD OR); A2 b1238 (CV) + b1229 (HOOFD); B1/B1 p/B1b b1230-b1231; B1c/B2 b1231; B2 vervolg/B2 p/B2b/C-rijen b1232; C rest b1233 (C stilstand-events 16+19+16 = 51 = 17+32+2; staan direct boven header Eenjaarssterfte).
+- A1 (HOOFD p < 0.10): geen.
+  - Rij 7 S diep vs S mild: 17/255 vs 2/33; HOOFD 2.65 (0.22-32.08), p 0.417 [CV p 0.262]
+  - CV p < 0.05: geen.
+- A2 (HOOFD p < 0.10): geen.
+  - Rij 3 S diep vs GS >20 C: 17/255 vs 7/105; HOOFD 1.95 (0.30-12.51), p 0.454 [CV p 0.255]
+  - Rij 4 S diep vs S mild: 17/255 vs 2/33; HOOFD 2.68 (0.22-32.51), p 0.411 [CV p 0.255]
+  - CV p < 0.05: geen.
+- B1 p-tabel: Ongecorrigeerd (CR2) 0.012 / 0.007; HOOFD 0.073 / 0.057
+- B1 HOOFD risico %: 18: 7.7 (3.5-16.1); 20: 4.9 (3.1-7.6); 24: 5.2 (4.2-6.4); 28: 7.2 (4.6-11.2); 34: 5.8 (1.6-19.1)
+- B1b HOOFD: 18: 1.66 (0.94-2.92); 24: 1.06 (0.56-2.01); 28: 1.54 (0.57-4.20); 34: 1.19 (0.21-6.70). CI sluit 1 uit: geen.
+- B1c HOOFD: 18: 1.56 (0.54-4.53)
+- B2 p-tabel: Ongecorrigeerd (CR2) 0.002 / 0.004; HOOFD 0.333 / 0.528
+- B2 HOOFD risico %: 15: 5.1 (2.9-8.9); 30: 4.0 (2.7-5.8); 60: 6.1 (4.0-9.1); 90: 9.0 (5.2-15.4)
+- B2b HOOFD: 15: 1.32 (0.60-2.93); 45: 1.24 (0.76-2.01); 60: 1.60 (0.78-3.30); 90: 2.59 (0.94-7.13); 95: 2.79 (0.91-8.56)
+- C: <=30 n 385, ev 16, 4.2%; 31-60 n 347, ev 19, 5.5%; >60 n 173, ev 16, 9.2%; p chi2 0.054
+  - HOOFD: 31-60 1.35 (0.38-4.85), p 0.619; >60 2.26 (0.83-6.17), p 0.103
+
+## 2.3 Eenjaarssterfte — n 1167, events 124 (b1233)
+Bronnen: A1 b1233 (CV + HOOFD p 1-10) + b1224 (HOOFD OR) + b1225 (HOOFD p 11-15); A2/B1 b1225/b1226; B1 p/B1b/B1c b1227/b1228; B2/B2 p b1228; B2b en C b1219/b1220 (C stilstand-events 24+28+27 = 79 = 27+49+3; n 323+306+157 = 786 = 229+528+29; staan direct boven header Nierfalen).
+- A1 (HOOFD p < 0.10): geen.
+  - Rij 7 S diep vs S mild: 27/229 vs 3/29; HOOFD 1.92 (0.24-15.03), p 0.510 [CV p 0.373]
+  - CV p < 0.05: geen.
+- A2 (HOOFD p < 0.10): geen.
+  - Rij 3 S diep vs GS >20 C: 27/229 vs 9/94; HOOFD 1.85 (0.54-6.38), p 0.302 [CV p 0.223]
+  - Rij 4 S diep vs S mild: 27/229 vs 3/29; HOOFD 1.94 (0.25-15.25), p 0.504 [CV p 0.366]
+  - CV p < 0.05: geen.
+- B1 p-tabel: Ongecorrigeerd (CR2) 0.096 / 0.044; HOOFD 0.059 / 0.028
+- B1 HOOFD risico %: 18: 12.8 (8.3-19.4); 20: 9.3 (6.6-12.8); 24: 9.9 (8.2-11.9); 28: 12.1 (7.9-18.1); 34: 9.3 (3.6-21.9)
+- B1b HOOFD: 18: 1.48 (1.09-2.03) x; 24: 1.09 (0.62-1.90); 28: 1.39 (0.57-3.39); 34: 1.01 (0.29-3.55)
+  - CI sluit 1 uit: 18: 1.48 (1.09-2.03); 19: 1.20 (1.03-1.39)
+- B1c HOOFD: 18: 1.37 (0.67-2.77)
+- B2 p-tabel: Ongecorrigeerd (CR2) <.001 / 0.074; HOOFD <.001 / 0.560
+- B2 HOOFD risico %: 15: 8.1 (5.3-12.2); 30: 6.9 (4.6-10.2); 60: 11.7 (9.0-15.0); 90: 17.1 (13.2-21.7)
+- B2b HOOFD: 15: 1.20 (0.57-2.54); 45: 1.35 (0.95-1.93); 60: 1.88 (1.02-3.44); 90: 3.07 (1.50-6.26); 95: 3.30 (1.61-6.75)
+- C: <=30 n 323, ev 24, 7.4%; 31-60 n 306, ev 28, 9.2%; >60 n 157, ev 27, 17.2%; p chi2 0.003
+  - HOOFD: 31-60 1.31 (0.45-3.77), p 0.594; >60 2.50 (1.28-4.89), p 0.011
+
+## 2.4 Nierfalen — n 1357, events 76 (b1219)
+Bronnen: A1 b1221/b1222; A2 rij 1-4 b1221/b1222, rij 5-10 b1223 (CV) + b1209 (HOOFD); B1/B1 p b1223 (= b1209); B1b 18-19 b1223, 20-34 b1210; B1c b1210; B2/B2 p/B2b 15-75 b1211; B2b 80-95 en C b1212 (C stilstand-events 12+22+20 = 54 = 18+34+2; staan direct boven header Beroerte).
+- A1 (HOOFD p < 0.10) (rijen 1-5, 8, 9, 13, 14 niet schatbaar):
+  - Rij 11 S matig vs S diep: 34/617 vs 18/255; HOOFD 0.62 (0.39-0.97), p 0.037 [CV p 0.263]
+  - Rij 7 S diep vs S mild: 18/255 vs 2/32; HOOFD 2.50 (0.32-19.42), p 0.355 [CV p 0.324]
+  - CV p < 0.05: geen.
+- A2 (HOOFD p < 0.10) (rijen 1, 2, 5, 9 niet schatbaar):
+  - Rij 3 S diep vs GS >20 C: 18/255 vs 2/105; HOOFD 7.31 (1.27-42.00), p 0.029 [CV 7.31 (1.25-42.71), p 0.027]
+  - Rij 6 S matig vs GS >20 C: 34/617 vs 2/105; HOOFD 4.51 (0.82-24.72), p 0.078 [CV p 0.060]
+  - Rij 7 S matig vs S diep: 34/617 vs 18/255; HOOFD 0.62 (0.39-0.98), p 0.042 [CV p 0.262]
+  - Rij 4 S diep vs S mild: 18/255 vs 2/32; HOOFD 2.51 (0.31-20.56), p 0.363 [CV p 0.320]
+  - CV p < 0.05 zonder HOOFD p < 0.05: geen.
+- B1 p-tabel: Ongecorrigeerd (CR2) 0.199 / 0.540; HOOFD 0.001 / 0.002
+- B1 HOOFD risico %: 18: 8.7 (5.0-14.9); 20: 11.7 (7.5-17.7); 24: 5.3 (4.6-6.0); 28: 2.2 (1.5-3.4); 34: 4.9 (2.7-8.6)
+- B1b HOOFD: 18: 0.64 (0.44-0.95) x; 24: 0.32 (0.14-0.73) x; 28: 0.11 (0.03-0.41) x; 34: 0.29 (0.12-0.69) x
+  - CI sluit 1 uit: 18: 0.64 (0.44-0.95); 23: 0.55 (0.32-0.94); 24: 0.32 (0.14-0.73); 25: 0.19 (0.07-0.58); 26: 0.14 (0.04-0.49); 27: 0.12 (0.03-0.44); 28: 0.11 (0.03-0.41); 29: 0.11 (0.03-0.40); 30: 0.13 (0.04-0.41); 31: 0.16 (0.05-0.44); 32: 0.19 (0.07-0.49); 33: 0.23 (0.10-0.57); 34: 0.29 (0.12-0.69). (19: 0.83 (0.70-1.00) = grenswaarde.)
+- B1c HOOFD: 18: 2.01 (0.81-4.99) (sluit 1 niet uit; 19-23 wel, bv. 19: 2.61 (1.10-6.16))
+- B2 p-tabel: Ongecorrigeerd (CR2) <.001 / 0.004; HOOFD <.001 / 0.224
+- B2 HOOFD risico %: 15: 4.6 (3.3-6.3); 30: 3.4 (2.1-5.7); 60: 8.2 (5.8-11.6); 90: 9.9 (7.0-13.7)
+- B2b HOOFD: 15: 1.38 (0.77-2.49); 45: 1.83 (1.01-3.32); 60: 2.82 (1.08-7.39); 90: 3.57 (1.35-9.46); 95: 3.57 (1.39-9.18)
+- C: <=30 n 385, ev 12, 3.1%; 31-60 n 347, ev 22, 6.3%; >60 n 172, ev 20, 11.6%; p chi2 <.001
+  - HOOFD: 31-60 1.69 (0.68-4.23), p 0.240; >60 2.65 (1.23-5.73), p 0.017
+
+## 2.5 Beroerte met restverschijnselen — n 1357, events 78 (b1212)
+Bronnen: A1 b1212/b1213 + HOOFD p b1189; A2/B1 18-24 b1189/b1190; B1 25-34, B1 p, B1b b1191; B1c/B2 b1192; B2 p/B2b/C b1193 (C stilstand-events 22+22+14 = 58 = 11+45+2; A2 geen st. 0/8 en 3/104 consistent). Duplicaten b1194-b1198, b1204-b1208 identiek.
+- A1 (HOOFD p < 0.10): geen (rijen 1, 2, 4, 8, 13 niet schatbaar).
+  - Rij 7 S diep vs S mild: 11/255 vs 2/33; HOOFD 1.30 (0.14-12.15), p 0.805 [CV p 0.759]
+  - CV p < 0.05: geen.
+- A2 (HOOFD p < 0.10): geen (rijen 1, 2, 5, 9 niet schatbaar).
+  - Rij 3 S diep vs GS >20 C: 11/255 vs 3/104; HOOFD 2.10 (0.31-14.16), p 0.420 [CV p 0.323]
+  - Rij 4 S diep vs S mild: 11/255 vs 2/33; HOOFD 1.29 (0.14-12.14), p 0.809 [CV p 0.764]
+  - CV p < 0.05: geen.
+- B1 p-tabel: Ongecorrigeerd (CR2) 0.112 / 0.322; HOOFD 0.633 / 0.603
+- B1 HOOFD risico %: 18: 4.5 (2.7-7.6); 20: 5.4 (3.2-8.9); 24: 7.2 (4.5-11.1); 28: 7.0 (4.6-10.6); 34: 4.5 (1.2-15.5)
+- B1b HOOFD: 18: 0.83 (0.36-1.92); 24: 1.36 (0.84-2.20); 28: 1.33 (0.50-3.57); 34: 0.83 (0.16-4.22). CI sluit 1 uit: geen.
+- B1c HOOFD: 18: 0.61 (0.23-1.64)
+- B2 p-tabel: Ongecorrigeerd (CR2) 0.533 / 0.449; HOOFD 0.085 / 0.304
+- B2 HOOFD risico %: 15: 3.3 (1.9-5.7); 30: 7.4 (4.7-11.6); 60: 7.0 (4.3-11.4); 90: 8.1 (5.3-12.3)
+- B2b HOOFD: 15: 0.41 (0.16-1.07); 45: 0.98 (0.54-1.75); 60: 0.94 (0.38-2.31); 90: 1.10 (0.47-2.60); 95: 1.15 (0.49-2.70)
+- C: <=30 n 386, ev 22, 5.7%; 31-60 n 347, ev 22, 6.3%; >60 n 172, ev 14, 8.1%; p chi2 0.553
+  - HOOFD: 31-60 1.00 (0.51-1.96), p 1.000; >60 1.52 (0.51-4.55), p 0.428
+
+## 2.6 Gastro-intestinale complicatie — n 1350, events 24 (b1184)
+Bronnen: A1 b1184/b1185; A2/B1/B1 p b1186/b1187; B1b/B1c 18-33 b1188; B1c 34, B2, B2 p, B2b 15-45 b1179 (= b1199); B2b 50-95 en C b1180 (= b1200) (C stilstand-events 7+8+5 = 20 = 6+12+2; transcriber had dit in b1180 eerst bij Reinterventie geplaatst en later gecorrigeerd).
+- A1 (HOOFD p < 0.10): geen (alle rijen behalve 6, 7, 10, 11, 12, 15 niet schatbaar).
+  - Rij 7 S diep vs S mild: 6/255 vs 2/32; HOOFD 0.38 (0.03-4.62), p 0.418 [CV p 0.337]
+  - CV p < 0.05: geen.
+- A2 (HOOFD p < 0.10): geen.
+  - Rij 3 S diep vs GS >20 C: 6/255 vs 1/104; HOOFD 2.48 (0.36-17.03), p 0.328 [CV p 0.447]
+  - Rij 4 S diep vs S mild: 6/255 vs 2/32; HOOFD 0.38 (0.03-4.69), p 0.425 [CV p 0.346]
+- B1 p-tabel: Ongecorrigeerd (CR2) 0.005 / 0.012; HOOFD 0.009 / 0.006
+- B1 HOOFD risico %: 18: 2.0 (1.2-3.4); 20: 1.1 (0.7-1.7); 24: 1.9 (1.1-3.3); 28: 4.5 (1.5-12.6); 34: 2.8 (0.2-25.4)
+- B1b HOOFD: 18: 1.91 (0.99-3.70); 24: 1.85 (0.96-3.58); 28: 4.54 (0.93-22.22); 34: 2.68 (0.13-53.55)
+  - CI sluit 1 uit: 25: 2.73 (1.09-6.86); 26: 3.60 (1.12-11.54); 27: 4.24 (1.06-16.90)
+- B1c HOOFD: 18: 1.03 (0.41-2.60)
+- B2 p-tabel: Ongecorrigeerd (CR2) 0.002 / <.001; HOOFD <.001 / 0.001
+- B2 HOOFD risico %: 15: 1.1 (0.6-1.9); 30: 1.7 (1.0-2.7); 60: 4.1 (2.0-8.1); 90: 2.0 (0.5-8.1)
+- B2b HOOFD: 15: 0.66 (0.33-1.32); 45: 2.06 (1.01-4.22); 60: 2.56 (0.78-8.36); 90: 1.20 (0.21-6.95); 95: 0.99 (0.15-6.55)
+- C: <=30 n 385, ev 7, 1.8%; 31-60 n 343, ev 8, 2.3%; >60 n 170, ev 5, 2.9%; p chi2 0.701
+  - HOOFD: 31-60 0.78 (0.28-2.20), p 0.615; >60 1.17 (0.29-4.67), p 0.814
+
+## 2.7 Beademing >24 uur — n 1356, events 158 (b1180)
+Bronnen: A1 b1180/b1181 + HOOFD p b1182; A2 b1182/b1183; B1 18-22 b1182; B1 23-34, B1 p, B1b b1174 [toegewezen: Ongecorrigeerd/Naief/CV-kolommen lopen in de afbeeldingen naadloos door van b1182 x=22 (8.6 / 8.3 / 11.3) naar b1174 x=23 (10.4 / 10.3 / 11.3); afbeeldingen b1174 en b1182 gecontroleerd]; B1c en B2 b1175; B2 p/B2b/C b1176 (C stilstand-events 22+54+30 = 106 = 17+83+6; staat direct boven header Reinterventie 1350).
+- A1 (HOOFD p < 0.10): geen.
+  - Rij 7 S diep vs S mild: 17/254 vs 6/33; HOOFD 1.12 (0.31-4.03), p 0.848 [CV p 0.849]
+  - CV p < 0.05: geen.
+- A2 (HOOFD p < 0.10): geen.
+  - Rij 3 S diep vs GS >20 C: 17/254 vs 17/104; HOOFD 1.42 (0.64-3.19), p 0.363 [CV p 0.441]
+  - Rij 4 S diep vs S mild: 17/254 vs 6/33; HOOFD 1.11 (0.30-4.01), p 0.870 [CV p 0.869]
+  - CV p < 0.05: geen.
+- B1 p-tabel [toegewezen, b1174]: Ongecorrigeerd (CR2) 0.573 / 0.383; HOOFD 0.284 / 0.382
+- B1 HOOFD risico %: 18: 16.4 (11.9-22.4); 20: 13.0 (9.2-18.2); 24: 11.5 (10.3-12.9); 28: 12.3 (8.9-16.9); 34: 11.6 (8.0-16.7) (24/28/34 uit b1174 [toegewezen])
+- B1b HOOFD [toegewezen]: 18: 1.38 (0.88-2.17); 24: 0.85 (0.56-1.28); 28: 0.93 (0.39-2.23); 34: 0.86 (0.38-1.95). CI sluit 1 uit: geen.
+- B1c HOOFD: 18: 1.63 (0.96-2.74) (sluit 1 niet uit)
+- B2 p-tabel: Ongecorrigeerd (CR2) 0.160 / 0.085; HOOFD <.001 / 0.012
+- B2 HOOFD risico %: 15: 4.7 (3.3-6.6); 30: 7.6 (5.8-10.0); 60: 22.0 (17.3-27.6); 90: 23.9 (18.5-30.4)
+- B2b HOOFD: 15: 0.56 (0.31-1.01); 45: 2.64 (1.64-4.25); 60: 4.65 (2.27-9.56); 90: 5.42 (2.58-11.36); 95: 5.24 (2.44-11.24)
+- C: <=30 n 386, ev 22, 5.7%; 31-60 n 346, ev 54, 15.6%; >60 n 172, ev 30, 17.4%; p chi2 <.001
+  - HOOFD: 31-60 3.82 (1.07-13.67), p 0.041; >60 7.03 (2.29-21.61), p 0.002
+
+## 2.8 Reinterventie bloeding/tamponade — n 1350, events 200 (b1177)
+Bronnen: A1 b1177/b1178; A2, B1, B1 p b1169/b1170; B1b/B1c 18-33 b1171; B1c 34, B2, B2 p, B2b 15-45 b1172; B2b volledig, C en afsluitende scriptregels b1173 [b1169-b1173 toegewezen: A2-tellingen 44/256, 81/612, 4/33, GS <=20 C 2/8, GS >20 C 10/105 = A1-tellingen (GS matig 1/48 + mild 9/57 = 10/105); C stilstand-events 43+52+34 = 129 = 44+81+4; laatste uitkomst want b1173 bevat de slotregels; geen D-tabel].
+- A1 (HOOFD p < 0.10):
+  - Rij 1 GS diep vs GS matig: 2/8 vs 1/48; HOOFD 23.22 (0.59-921.50), p 0.088 [CV 23.22 (1.68-321.13), p 0.019] **[CV-only]**
+  - Rij 3 GS matig vs GS mild: 1/48 vs 9/57; HOOFD 0.09 (0.01-0.70), p 0.025 [CV p 0.026]
+  - Rij 5 S diep vs GS matig: 44/256 vs 1/48; HOOFD 14.75 (2.52-86.27), p 0.006 [CV p 0.011]
+  - Rij 9 S matig vs GS matig: 81/612 vs 1/48; HOOFD 9.34 (1.41-61.83), p 0.024 [CV p 0.031]
+  - Rij 7 S diep vs S mild: 44/256 vs 4/33; HOOFD 1.99 (0.41-9.64), p 0.364 [CV p 0.256]
+- A2 (HOOFD p < 0.10): geen.
+  - Rij 3 S diep vs GS >20 C: 44/256 vs 10/105; HOOFD 2.58 (0.72-9.29), p 0.135 [CV 2.58 (1.10-6.03), p 0.029] **[CV-only]**
+  - Rij 4 S diep vs S mild: 44/256 vs 4/33; HOOFD 2.13 (0.43-10.58), p 0.330 [CV p 0.214]
+- B1 p-tabel: Ongecorrigeerd (CR2) 0.508 / 0.628; HOOFD 0.155 / 0.159
+- B1 HOOFD risico %: 18: 22.3 (13.2-35.3); 20: 19.4 (14.7-25.2); 24: 11.9 (9.8-14.3); 28: 9.5 (6.7-13.2); 34: 13.8 (7.5-24.0)
+- B1b HOOFD: 18: 1.20 (0.76-1.91); 24: 0.55 (0.32-0.94) x; 28: 0.42 (0.20-0.89) x; 34: 0.65 (0.29-1.46)
+  - CI sluit 1 uit: 23: 0.65 (0.42-0.99); 24: 0.55 (0.32-0.94); 25: 0.48 (0.25-0.91); 26: 0.44 (0.21-0.89); 27: 0.42 (0.20-0.88); 28: 0.42 (0.20-0.89); 29: 0.44 (0.21-0.90); 30: 0.47 (0.23-0.94). (31: 0.50 (0.25-1.00) = grenswaarde.)
+- B1c HOOFD: 18: 2.20 (0.91-5.32) (sluit 1 niet uit; 19-23 wel, bv. 19: 2.01 (1.01-4.02))
+- B2 p-tabel: Ongecorrigeerd (CR2) <.001 / 0.172; HOOFD <.001 / 0.241
+- B2 HOOFD risico %: 15: 7.5 (4.8-11.5); 30: 15.2 (11.3-20.1); 60: 15.9 (11.6-21.4); 90: 20.3 (15.3-26.4)
+- B2b HOOFD: 15: 0.44 (0.21-0.94); 45: 1.03 (0.71-1.48); 60: 1.06 (0.59-1.90); 90: 1.44 (0.76-2.74); 95: 1.54 (0.80-2.95)
+- C: <=30 n 382, ev 43, 11.3%; 31-60 n 346, ev 52, 15.0%; >60 n 173, ev 34, 19.7%; p chi2 0.029
+  - HOOFD: 31-60 1.32 (0.72-2.41), p 0.346; >60 1.95 (1.07-3.55), p 0.032
+
+---------------------------------------------------------------------
+# 3. Ontbrekend / onzekerheden
+
+Ontbrekend (in geen enkele foto): voor de gevraagde items van deze twee populaties niets. Alle gevraagde waarden zijn gevonden, deels via toewijzing.
+
+Toewijzingen zonder uitkomstnaam in de foto (gebaseerd op eventtellingen en consolevolgorde, niet op een zichtbare header):
+- ACUTE Ziekenhuissterfte: B1b/B1c (b1290), B2/B2b/C (b1291/b1292).
+- ACUTE 30-dagensterfte: CV- en HOOFD-rijen van C (b1279-top). b1288 toont ze niet; de transcriber noemde dit "inferred, not confirmed".
+- ACUTE Eenjaarssterfte: CV- en HOOFD-rijen van C (b1274-top).
+- ACUTE Nierfalen: B2, B2 p, B2b, C (b1269/b1270).
+- ACUTE Beroerte: B1 21-31, B1 p, B1b, B1c, B2, B2 p, B2b, C (b1264-b1267).
+- ACUTE Gastro-intestinaal: A2, B1 t/m C (b1259-b1263).
+- ACUTE Beademing: HOOFD OR van A1 rij 1-13 (b1254: labels afgekapt, rijen gematcht op A/B-tellingen). Verder de CV- en HOOFD-rijen van de B2 p-tabel, B2b en C (b1249/b1244).
+- ACUTE Reinterventie 1840: B2 p-tabel, B2b en C (b1239/b1240). Dit zijn de laatste regels vóór de NON-ACUTE header.
+
+========================================================================
+DEEL 4. GEVOELIGHEIDSANALYSE STRIKT ELECTIEF (urgentie 10) + ANEURYSMA (artikel3a_electief_strikt.R)
+========================================================================
+# ARTIKEL 3a STRIKT (urgentie 10 + aneurysma) - GEISOLEERD 2013-2024 - foto's 6-40 van 221
+HOOFD = Centrum vast + CR2. Events: geen-diep/geen-matig/geen-mild/diep/matig/mild
+
+## Ziekenhuissterfte 865/35 (vervolg)
+B2 p HOOFD <.001 (nl .234); unadj .032, naief .673, CR2 .481, FE .594. OR vs 30min: 60 0.53 (0.15-1.93); 90 0.99 (0.31-3.19)
+C: <=30 274/8 (2.9%), 31-60 222/8 (3.6%), >60 94/5 (5.3%); chi2 .555. HOOFD 0.95 (0.18-5.18) p=.953; 0.98 (0.16-5.80) p=.979
+
+## 30-dagensterfte 862/38. events 0/4,1/23,3/47,6/165,17/402,1/21
+A1 HOOFD: geenmatig-geenmild 0.89 (0.06-13.95) .928; diep-geenmatig 1.50 (0.09-26.34) .764; diep-geenmild 1.34 (0.13-13.32) .791; diep-mild 1.71 (0.06-46.16) .733; matig-geenmatig 1.17 (0.05-27.01) .915; matig-geenmild 1.04 (0.09-12.43) .973; matig-diep 0.78 (0.15-4.10) .752; matig-mild 1.33 (0.05-38.37) .859; mild-geenmatig 0.88 (0.03-24.26) .936; mild-geenmild 0.78 (0.15-4.08) .756
+A2 HOOFD (geen>20 4/70): diep-geen>20 1.38 (0.17-11.25) .745; diep-mild 1.72 (0.07-44.76) .728; matig-geen>20 1.07 (0.10-11.06) .948; matig-diep 0.78 (0.15-4.08) .749; matig-mild 1.33 (0.05-37.72) .856; mild-geen>20 0.81 (0.13-4.94) .802
+B1 p HOOFD .978 (nl .969). vs20: 28 0.89 (0.11-7.28), 34 0.67 (0.03-13.64). vs24: 18 1.22 (0.19-7.66)
+B2 p HOOFD .002 (nl .533). OR vs30: 60 0.66 (0.17-2.63); 90 0.97 (0.28-3.30)
+C: 272/9 (3.3), 222/10 (4.5), 94/5 (5.3); chi2 .643. HOOFD 1.12 (0.26-4.86) .873; 1.04 (0.24-4.54) .955
+
+## Eenjaarssterfte 742/65. events 1/4,1/21,3/42,14/151,29/341,1/19; geen>20 4/63
+A1 HOOFD: geendiep-geenmatig 6.07 (0.11-331.27) .350; geendiep-geenmild 4.77 (0.13-177.95) .371; geenmatig-geenmild 0.79 (0.06-11.07) .848; diep-geendiep 0.45 (0.02-8.59) .568; diep-geenmatig 2.70 (0.12-61.77) .506; diep-geenmild 2.13 (0.18-24.98) .522; diep-mild 3.30 (0.09-115.02) .483; matig-geendiep 0.33 (0.01-7.22) .453; matig-geenmatig 2.00 (0.10-39.31) .627; matig-geenmild 1.57 (0.16-15.69) .682; matig-diep 0.74 (0.16-3.41) .676; matig-mild 2.43 (0.08-71.00) .580; mild-geendiep 0.14 (0.00-11.79) .353; mild-geenmatig 0.82 (0.03-21.18) .897; mild-geenmild 0.64 (0.11-3.86) .606
+A2 HOOFD: geen<=20-geen>20 5.12 (0.15-170.02) .334; diep-geen<=20 0.45 .567; diep-geen>20 2.28 (0.22-23.49) .462; diep-mild 3.33 (0.10-113.51) .477; matig-geen<=20 0.33 .452; matig-geen>20 1.68 (0.19-14.45) .614; matig-diep 0.74 .675; matig-mild 2.45 .576; mild-geen<=20 0.13 .349; mild-geen>20 0.69 (0.10-4.81) .684
+B1 risico HOOFD: 18 12.4 (4.8-28.6), 20 11.4, 24 9.0, 28 6.3, 30 5.2, 34 3.5; p .781 (nl .974)
+B1b vs20 HOOFD: 24 0.74 (0.26-2.07), 28 0.49 (0.08-3.06), 30 0.39 (0.05-3.10), 34 0.25 (0.01-4.27). B1c vs24: 18 1.51 (0.36-6.24), 30 0.53, 34 0.34
+B2 HOOFD 15 6.8, 30 7.8, 60 10.0, 90 11.3; p .006 (nl .899); unadj .016. OR vs30: 60 1.36 (0.39-4.79), 90 1.59 (0.50-5.07)
+C: 230/15 (6.5), 193/16 (8.3), 88/13 (14.8); chi2 .062. naief >60 2.10 (0.90-4.91) .087; HOOFD 1.03 (0.32-3.25) .961; 1.65 (0.57-4.76) .330
+
+## Nierfalen 864/41. events 0/5,0/23,1/47,8/165,16/403,3/21; geen>20 1/70
+A1 HOOFD: diep-geenmild 5.42 (0.07-409.02) .416; diep-mild 0.72 (0.03-16.46) .826; matig-geenmild 2.95 (0.04-220.17) .599; matig-diep 0.54 (0.15-1.92) .319; matig-mild 0.39 (0.02-6.83) .494; mild-geenmild niet schatbaar (FE 7.53 (0.63-90.23) .111); naief matig-mild 0.23 (0.06-0.91) .036
+A2 HOOFD: diep-geen>20 6.68 (0.09-477.33) .356; diep-mild 0.72 (0.03-15.51) .824; matig-geen>20 3.64 (0.05-253.99) .525; matig-diep 0.55 (0.15-1.92) .319; matig-mild 0.39 (0.02-6.39) .485; mild-geen>20 niet schatbaar (FE 9.24 (0.77-110.35) .079; naief 11.18 (1.05-119.00) .045)
+B1 risico HOOFD: 18 6.6, 20 6.6, 22 5.5, 24 3.6 (2.8-4.7), 25 3.1, 26 2.8, 27 2.9, 28 3.3, 30 4.9, 32 7.9, 34 12.6 (1.7-54.6); p .144 (nl .122) -> U-curve dal ~26
+B1b vs20 HOOFD: 24 0.49 (0.13-1.88), 26 0.37 (0.04-3.28), 30 0.69, 34 2.41 (0.08-73.56). B1c vs24: 18 2.05 (0.40-10.51), 20 2.02 (0.53-7.68), 26 0.76, 30 1.40, 34 4.87 (0.35-68.28)
+B2 HOOFD 15 3.3, 30 2.1, 45 4.8, 60 7.8, 75 9.1, 90 9.0; p <.001 (nl .003); FE .072
+B2b HOOFD vs30: 35 1.31 (1.18-1.44), 40 1.84 (1.51-2.24), 45 2.50 (1.89-3.31), 50 3.20 (2.28-4.47), 60 4.45 (2.94-6.73), 75 5.38 (2.80-10.34), 90 5.31 (1.76-16.02); FE 60 4.45 (1.27-15.54)
+C: 274/6 (2.2), 222/12 (5.4), 93/9 (9.7); chi2 .009. HOOFD 2.62 (0.57-12.07) .198; >60 3.81 (1.46-9.93) p=.010 (FE 3.81 (1.15-12.57) .028; naief 4.10 .015; CR2 4.10 <.001)
+
+## Beroerte 863/43. events 0/5,1/23,1/46,8/165,26/403,2/21; geen>20 2/69
+A1 HOOFD: geenmatig-geenmild 4.55 (0.15-133.85) .353; diep-geenmatig 0.92 (0.04-21.76) .957; diep-geenmild 4.20 (0.09-187.90) .432; diep-mild 0.88 (0.04-20.90) .931; matig-geenmatig 1.24 (0.06-24.71) .878; matig-geenmild 5.66 (0.17-183.26) .303; matig-diep 1.35 (0.35-5.22) .644; matig-mild p .910; mild-geenmatig 1.05 (0.03-38.64) .977; mild-geenmild 4.78 (0.12-184.59) .374
+A2 HOOFD: diep-geen>20 2.51 (0.10-61.32) .546; diep-mild 0.86 (0.04-20.00) .918; matig-geen>20 3.40 (0.18-64.49) .388; matig-diep 1.35 (0.35-5.18) .637; matig-mild 1.16 (0.05-25.89) .920; mild-geen>20 2.93 (0.12-70.93) .481
+B1 HOOFD 18 4.9, 20 6.3, 23 7.2, 24 6.9, 28 5.3, 30 4.5, 34 3.2; p .896 (nl .748). vs20: 24 1.12 (0.57-2.21), 30 0.69, 34 0.47 (0.03-7.74). vs24: 18 0.67 (0.13-3.51), 30 0.61
+B2 HOOFD 15 2.5, 30 5.2, 45 9.1, 60 11.4, 70 11.8, 90 10.6; p .002 (nl .004)
+B2b HOOFD: 25 0.77 (0.62-0.95), 35 1.28 (1.08-1.51), 40 1.58 (1.06-2.37), 45 1.88 (1.00-3.53), 60 2.49 (0.89-6.94), 90 2.26 (0.67-7.67)
+C: 274/10 (3.6), 222/16 (7.2), 93/10 (10.8); chi2 .033. HOOFD 31-60 2.44 (1.05-5.65) p=.039; >60 3.95 (1.14-13.73) p=.033 (naief 2.18 .066 / 4.28 (1.62-11.33) .003; CR2 2.18 .043 / 4.28 .016; FE 2.44 .058 / 3.95 (1.41-11.10) .009)
+
+## GI-complicatie 862/18. events 0/5,0/23,1/46,4/165,10/402,1/21; geen>20 1/69
+A1 HOOFD: diep-geenmild 0.97 (0.07-13.68) .981; diep-mild 0.43 (0.01-17.26) .629; matig-geenmild 1.22 (0.21-7.01) .812; matig-diep 1.26 (0.20-7.86) .793; matig-mild 0.54 (0.03-10.39) .659; mild-geenmild 2.28 (0.05-109.15) .656
+A2 HOOFD: diep-geen>20 1.35 (0.10-17.69) .806; diep-mild 0.43 .634; matig-geen>20 1.69 (0.30-9.46) .527; matig-diep 1.25 .798; matig-mild 0.54 .661; mild-geen>20 3.13 (0.06-152.64) .539
+B1 HOOFD 20 1.2, 24 2.6, 27 5.2 (1.5-16.5), 30 4.0, 34 1.5; p .092 (nl .064). vs20: 27 4.85 (0.73-31.96). vs24: 22 0.46 (0.23-0.92), 23 0.64 (0.45-0.92), 25 1.51 (1.08-2.11), 26 1.96 (1.08-3.55)
+B2 HOOFD 15 1.2, 30 1.7, 60 5.7, 90 2.3; p <.001 (nl <.001). vs30: 20 0.69 (0.56-0.87), 25 0.76 (0.61-0.96), 60 3.85 (0.49-30.46)
+C: 274/5 (1.8), 221/6 (2.7), 93/4 (4.3); chi2 .417. HOOFD 1.13 (0.18-7.14) .887; 1.89 (0.18-19.53) .569
+
+## Beademing >24u 862/83. events 1/5,4/23,8/46,8/164,39/403,3/21; geen>20 12/69
+A1 HOOFD (p): geendiep-geenmatig 1.06 .977; geendiep-geenmild 1.88 .660; geenmatig-geenmild 1.78 .647; diep-geendiep 0.67 .813; diep-geenmatig 0.71 (0.09-5.79) .730; diep-geenmild 1.26 (0.28-5.66) .748; diep-mild 1.07 .948; matig-geendiep 0.41 .532; matig-geenmatig 0.44 (0.05-3.94) .432; matig-geenmild 0.77 (0.29-2.06) .584; matig-diep 0.61 (0.25-1.54) .274; matig-mild 0.66 .662; mild-geendiep 0.62 .792; mild-geenmatig 0.66 .663; mild-geenmild 1.17 .901
+  naief: diep-geenmild 0.22 (0.07-0.63) .005; diep-geenmatig 0.23 .028 -> verdwijnt binnen centrum
+A2 HOOFD: geen<=20-geen>20 1.56 .764; diep-geen>20 1.05 (0.29-3.73) .942; diep-mild 1.04 .972; matig-geen>20 0.65 (0.26-1.66) .343; matig-diep 0.62 (0.25-1.52) .276; matig-mild 0.65 .653; mild-geen>20 1.01 (0.13-8.03) .996. naief diep-geen>20 0.22 (0.08-0.58) .002
+B1 HOOFD 18 14.3, 20 11.2, 24 9.2, 28 9.5, 34 9.0; p .614 (nl .467). vs20 HOOFD: 18 1.40 (0.80-2.43), 24 0.78 (0.39-1.57), 34 0.75; naief vs20 24 1.70 (1.07-2.69). vs24: 18 1.79 (0.72-4.47)
+B2 HOOFD 15 3.4, 30 5.1, 45 10.7, 60 16.0, 75 19.1, 90 20.6; p <.001 (nl .187)
+B2b HOOFD: 35 1.35 (1.08-1.69), 40 1.84 (1.08-3.14), 45 2.42 (1.08-5.42), 50 3.04 (1.11-8.31), 60 4.25 (1.25-14.53), 75 5.60 (1.54-20.45), 90 6.33 (1.67-24.04)
+C: 274/7 (2.6), 221/29 (13.1), 93/14 (15.1); chi2 <.001. HOOFD 5.61 (2.99-10.53) <.001; 9.79 (3.21-29.89) <.001
+
+## Reinterventie bloeding 860/120. events 2/5,1/23,6/47,24/166,50/400,3/21; geen>20 7/70
+A1 HOOFD: geendiep-geenmatig 26.97 (0.48-1513.74) .101; geendiep-geenmild 9.70 (0.60-156.47) .102; geenmatig-geenmild 0.36 .402; diep-geendiep 0.21 (0.02-2.25) .181; diep-geenmatig 5.73 (0.68-48.42) .101; diep-geenmild 2.06 (0.49-8.74) .301; diep-mild 2.01 .476; matig-geendiep 0.12 (0.01-1.44) .089; matig-geenmatig 3.25 .289; matig-geenmild 1.17 .744; matig-diep 0.57 (0.24-1.34) .177; matig-mild 1.14 .878; mild-geendiep 0.11 .161; mild-geenmatig 2.85 .439; mild-geenmild 1.02 .977
+  FE: geendiep-geenmatig 26.97 (1.55-469.86) .024; geendiep-geenmild 9.70 (1.05-89.66) .045; matig-geendiep 0.12 (0.02-0.90) .039
+A2 FE: geen<=20-geen>20 12.55 (1.43-110.30) .023; diep-geen>20 2.65 (0.85-8.28) .094; matig-geen<=20 0.12 (0.02-0.88) .037 (HOOFD nog niet gezien)
+B1 HOOFD 18 26.6 (13.5-45.8), 20 20.2, 22 15.0, 24 11.2, 26 9.0, 28 8.0, 30 7.7, 34 7.6 (p nog niet gezien)
+
+# vervolg foto's ~41-85
+## GEISOLEERD 2013-2024 Reinterventie bloeding (vervolg)
+A2 HOOFD: geen<=20-geen>20 12.55 (0.82-192.81) .067; diep-geen<=20 0.21 .179; diep-geen>20 2.65 (0.82-8.50) .095; diep-mild 2.08 .453; matig-geen<=20 0.12 (0.01-1.40) .085; matig-geen>20 1.49 .280; matig-diep 0.56 (0.24-1.33) .172; matig-mild 1.17 .856; mild-geen<=20 0.10 .153; mild-geen>20 1.27 .776
+B1 p HOOFD .040 (nl .171); FE .034; naief .591; CR2 .872
+B1b vs20 HOOFD: 22 0.67 (0.45-1.00), 23 0.56 (0.34-0.91), 24 0.47 (0.27-0.82), 25 0.41 (0.22-0.76), 26 0.36 (0.18-0.74), 27 0.33 (0.15-0.74), 28 0.32 (0.13-0.75), 29 0.31 (0.12-0.80), 30 0.30 (0.11-0.87), 31 0.30 (0.09-0.97), 32 0.30 (0.08-1.10), 34 0.30 (0.06-1.47). Ongecorrigeerd/naief: niets sign.
+B1c vs24 HOOFD: 18 3.18 (1.07-9.42), 19 2.60 (1.17-5.75), 20 2.13 (1.23-3.69), 21 1.74 (1.19-2.55), 22 1.44 (1.10-1.88), 23 1.19 (1.03-1.38), 25 0.86 (0.75-1.00), 26 0.77 (0.60-1.00), 30 0.64 (0.32-1.27)
+B2 HOOFD 15 8.5, 30 13.4, 60 15.5, 90 17.2; p .465 (nl .741). vs30 90 1.37 (0.62-3.06)
+C: 271/30 (11.1), 222/33 (14.9), 94/14 (14.9); chi2 .396. HOOFD 1.13 (0.50-2.55) .747; 1.35 (0.46-3.96) .559
+
+## D MEDIATIE strikt geisoleerd 2013-2024 (risicoverschil %-punt; diep vs niet-diep)
+Zh-sterfte n665/24: Duur: zonder centrum totaal -0.7 (-3.0 tot +2.1 pt; -5.0 tot +2.6 centra), indirect +0.0, -7%; FE totaal +1.1 (-2.7 tot +6.8 / -5.2 tot +9.7), direct +1.0, indirect +0.1, 13%
+  Nierfalen n664: zonder -0.6, -9%; FE +2.0 (-2.2 tot +9.1 / -5.5 tot +11.6), direct +1.4, indirect +0.6 (-0.9 tot +3.7 / -0.6 tot +1.3), 28%
+  Bloeding n662: zonder -0.9, -16%; FE +1.5 (-2.6 tot +7.7 / -3.8 tot +7.3), direct +0.7, indirect +0.8 (-0.6 tot +3.5 / -0.3 tot +4.0), 51%
+30d n662/28: Duur FE +0.7, ind +0.1, 8%; Nier (661) FE +2.2, ind +0.9, 43%; Bloeding (659) FE +1.3, ind +1.0 (-0.2 tot +3.2 / -0.4 tot +3.3), 75%; zonder centrum totaal ~-0.5 overal
+1j n578/49: Duur zonder +2.1, 16%; FE +2.8 (-2.7 tot +11.2 / -7.1 tot +9.8), ind +0.5, 18%; Nier zonder +2.2 13%, FE +3.9 (-2.5 tot +13.8 / -8.0 tot +11.4), ind +0.8, 22%; Bloeding zonder +1.8 30%, FE +3.8 (-2.7 tot +11.4 / -5.8 tot +11.2), ind +1.5 (-0.4 tot +4.5 / -0.0 tot +5.7), 39%. Alle totale effecten: BI door 0.
+
+## GEISOLEERD 2018-2024: 833 patienten
+### Zh-sterfte 833/30. events 0/5,1/21,2/44,5/165,11/378,0/20; geen>20 3/65
+A1 HOOFD: geenmatig-geenmild 2.22 (0.09-55.55) .605; diep-geenmatig 0.95 (0.04-24.11) .974; diep-geenmild 2.11 (0.18-25.12) .529; matig-geenmatig 0.57 (0.01-22.88) .746; matig-geenmild 1.25 (0.17-9.32) .813; matig-diep 0.59 (0.08-4.35) .584; rest niet schatbaar
+A2 HOOFD: diep-geen>20 1.67 (0.15-18.67); matig-geen>20 1.01 (0.11-8.88); matig-diep 0.60 (0.08-4.52) (p's afgesneden; FE .607/.989/.500)
+B1 HOOFD 18 4.8, 20 3.6, 24 3.3, 28 3.2, 30 2.8, 34 1.9; p .937 (nl .831). vs20 30 0.74, 34 0.49 (0.01-19.30). vs24 18 1.55, 30 0.82
+B2 HOOFD 15 2.7, 30 3.9, 60 2.3, 90 3.0; p .377 (nl .608); unadj .048
+C: 263/6 (2.3), 208/6 (2.9), 92/4 (4.3); chi2 .590. HOOFD 1.43 (0.11-19.05) .770; 0.93 (0.07-13.05) .955
+### 30d 831/34. events 0/4,1/21,3/44,6/164,13/378,1/20; geen>20 4/65
+A1 HOOFD: geenmatig-geenmild 1.05 .973; diep-geenmatig 1.07 .956; diep-geenmild 1.13 (0.11-11.87) .914; diep-mild 1.52 .789; matig-geenmatig 0.77 .857; matig-geenmild 0.81 .849; matig-diep 0.72 (0.13-4.02) .684; matig-mild 1.09 .956; mild-geenmatig 0.71 .840; mild-geenmild 0.74 .692
+A2 HOOFD: diep-geen>20 1.11 (0.15-8.32) .912; diep-mild 1.52 .785; matig-geen>20 0.80 (0.10-6.65) .822; matig-diep 0.72 (0.13-3.99) .683; matig-mild 1.09 .956; mild-geen>20 0.73 (0.12-4.48) .719
+B1 HOOFD 18 4.3, 20 2.9, 22 2.8, 24 4.1, 26 5.7, 27 6.0, 28 6.0, 30 5.3, 34 3.2; p .023 (nl .040); CR2 .018; FE .718; naief .252
+B1b vs20 HOOFD: 24 1.45 (0.44-4.79), 27 2.25 (0.49-10.40), 28 2.25 (0.50-10.13), 34 1.11 — niets sign. B1c vs24 HOOFD: 25 1.26 (1.00-1.58), 26 1.45 (1.02-2.08), 27 1.55 (1.00-2.41), 28 1.55 (0.89-2.70); FE: niets sign.
+B2 HOOFD 15 3.5, 30 4.3, 60 3.2, 90 3.4; p .626
+C: 262/7 (2.7), 208/9 (4.3), 92/4 (4.3); chi2 .570. HOOFD 1.65 (0.18-15.42) .638; 0.93 (0.12-7.19) .942
+### 1j 713/60. events 1/4,1/19,3/39,14/151,24/318,1/18; geen>20 4/58
+A1 HOOFD: geendiep-geenmatig 4.02 .458; geendiep-geenmild 4.32 .412; geenmatig-geenmild 1.07 .960; diep-geendiep 0.46 .585; diep-geenmatig 1.86 .677; diep-geenmild 2.00 (0.15-26.92) .578; diep-mild 3.28 .509; matig-geendiep 0.34 .474; matig-geenmatig 1.37 .824; matig-geenmild 1.48 .747; matig-diep 0.74 (0.16-3.41) .679; matig-mild 2.43 .613; mild-geendiep 0.14 .380; mild-geenmatig 0.57 .757; mild-geenmild 0.61 .583
+A2 HOOFD: geen<=20-geen>20 4.23 .388; diep-geen<=20 0.46 .585; diep-geen>20 1.96 (0.19-20.09) .547; diep-mild 3.27 .505; matig-geen<=20 0.34 .474; matig-geen>20 1.45 (0.16-13.43) .727; matig-diep 0.74 .680; matig-mild 2.42 .609; mild-geen<=20 0.14 .376; mild-geen>20 0.60 (0.07-5.33) .622
+B1 HOOFD 18 10.9, 20 8.5, 22 7.9, 25 9.3, 26 9.3, 30 6.4, 34 3.3; p .733 (nl .690). vs20 24 1.06 (0.40-2.86), 30 0.71, 34 0.34 (0.02-4.98). vs24 18 1.28 (0.36-4.51), 30 0.67, 34 0.32
+B2 HOOFD 15 5.9, 30 7.5, 60 9.7, 90 10.3, 95 10.3; p .366 (nl .738); unadj .029. vs30 60 1.38 (0.29-6.50), 90 1.49 (0.32-6.97)
+C: 220/13 (5.9), 181/14 (7.7), 86/12 (14.0); chi2 .065. naief >60 2.25 (0.92-5.50) .075; HOOFD 1.13 (0.27-4.72) .852; 1.70 (0.50-5.74) .366
+### Nierfalen 832/40. events 0/5,0/21,1/44,8/164,16/378,2/20; geen>20 1/65
+A1 HOOFD: diep-geenmild 11.22 (0.04-3164.91) .374 (FE (0.85-148.68) .067); diep-mild 2.02 (0.16-25.08) .560; matig-geenmild 5.56 (0.02-1273.26) .509; matig-diep 0.50 (0.11-2.19) .329; matig-mild 1.00 1.000; mild-geenmild niet schatbaar (FE 5.56 .205)
+A2 HOOFD: diep-geen>20 12.94 (0.05-3161.30) .335 (FE (0.98-170.27) .052); diep-mild 2.02 .556; matig-geen>20 6.42 (0.03-1262.88) .463 (FE .096); matig-diep 0.50 (0.11-2.17) .326; matig-mild 1.00 .998; mild-geen>20 niet schatbaar (FE 6.40 .169)
+B1 HOOFD 18 9.5, 20 11.2, 22 9.1, 23 6.6, 24 4.3, 25 2.9, 26 2.2, 27 2.0, 28 1.9, 29 2.1, 30 2.4, 32 3.6, 34 5.4; p .444 (nl .282); FE .194 -> U-curve dal ~28
+B1b vs20 HOOFD 24 0.24 (0.04-1.43), 27 0.08 (0.00-1.66), 28 0.08 (0.00-1.66) ns; FE 24 0.24 (0.06-0.95), 25 0.14 (0.02-0.86), 26 0.10 (0.01-0.81), 27 0.08 (0.01-0.79), 28 0.08 (0.01-0.81), 29 0.09 (0.01-0.88)
+B1c vs24 HOOFD 20 4.24 (0.70-25.77) ns; FE 20 4.24 (1.06-17.03), 21 4.01 (1.13-14.29), 22 3.02 (1.10-8.30), 23 1.81 (1.05-3.15), 25 0.59 (0.36-0.97), 26 0.42 (0.18-0.96), 27 0.35 (0.13-0.98)
+B2 HOOFD 15 2.9, 30 3.3, 45 5.3, 60 6.7, 75 7.2, 90 7.0; p .469 (nl .398); CR2 <.001; unadj <.001. vs30 HOOFD 60 2.38 (0.76-7.45), 90 2.51 (0.36-17.39); CR2 60 4.46 (2.63-7.56)
+C: 263/5 (1.9), 208/12 (5.8), 91/9 (9.9); chi2 .005. HOOFD 3.20 (0.75-13.61) .107; 2.93 (0.58-14.74) .175; CR2 2.38 .024 / 4.54 (2.40-8.56) <.001; naief 4.54 (1.38-14.96) .013
+### Beroerte 831/40. events 0/5,1/21,1/43,8/164,23/378,2/20; geen>20 2/64
+A1 HOOFD: geenmatig-geenmild 5.74 .325; diep-geenmatig 0.68 .790; diep-geenmild 3.91 .453; diep-mild 0.81 .888; matig-geenmatig 0.92 .948; matig-geenmild 5.27 .316; matig-diep 1.35 (0.33-5.46) .653; matig-mild 1.09 .953; mild-geenmatig 0.84 .921; mild-geenmild 4.83 .376
+A2 HOOFD: diep-geen>20 2.19 (0.10-48.14) .596; diep-mild 0.78 .864; matig-geen>20 2.97 (0.18-48.87) .418; matig-diep 1.36 (0.34-5.45) .643; matig-mild 1.05 .971; mild-geen>20 2.82 (0.12-68.80) .498
+B1 HOOFD 18 4.5, 20 5.7, 24 6.9, 26 6.5, 30 4.8, 34 3.2; p .894 (nl .742). vs20 24 1.24 (0.56-2.74), 30 0.82, 34 0.53. vs24 18 0.61 (0.11-3.42), 30 0.66, 34 0.43
+B2 HOOFD 15 2.2, 30 5.6, 45 9.0, 60 10.5, 70 10.4, 90 8.6; p .007 (nl .014). vs30 HOOFD 25 0.75 (0.58-0.98), 35 1.25 (1.05-1.50), 40 1.50 (0.95-2.36), 60 2.06 (0.63-6.71), 90 1.62 (0.35-7.49)
+C: 263/9 (3.4), 208/15 (7.2), 91/9 (9.9); chi2 .045. HOOFD 2.53 (1.01-6.37) p=.049; 3.37 (0.74-15.40) .109; FE 2.53 .060 / 3.37 (1.13-10.03) .029; naief 2.21 .074 / 3.91 (1.41-10.84) .009
+### GI 830/17. events 0/5,0/21,1/43,4/164,9/377,1/20; geen>20 1/64
+A1 HOOFD: diep-geenmild 1.16 (0.08-15.95) .904; diep-mild 0.47 .688; matig-geenmild 1.41 (0.28-7.10) .658; matig-diep 1.21 (0.18-7.97) .832; matig-mild 0.57 .704; mild-geenmild 2.46 .617
+A2 HOOFD: diep-geen>20 1.52 (0.12-19.87) .734; diep-mild 0.48 .697; matig-geen>20 1.82 (0.35-9.53) .451; matig-diep 1.20 .837; matig-mild 0.58 .711; mild-geen>20 3.15 (0.07-150.70) .535
+B1 HOOFD 18 2.1, 19 1.6, 20 1.3, 21 1.2, 22 1.3 (vervolg volgt)
+
+# vervolg foto's ~86-115
+## GEISOLEERD 2018-2024 (vervolg)
+### GI (vervolg) B1 HOOFD 20 1.3, 24 2.6, 27 4.7 (1.2-16.9), 30 3.4, 34 1.3; p .168 (nl .091). vs20 HOOFD 27 4.03 (0.50-32.55) ns. vs24 HOOFD 22 0.49 (0.23-1.05), 23 0.67 (0.45-1.00), 25 1.42 (0.98-2.05) ns
+B2 HOOFD 15 1.2, 30 1.7, 60 5.5, 90 2.3; p <.001 (nl <.001). vs30 HOOFD 20 0.69 (0.57-0.84), 25 0.77 (0.61-0.97), 60 3.57 (0.37-34.20)
+C: 263/5 (1.9), 207/5 (2.4), 91/4 (4.4); chi2 .419. HOOFD 0.99 .991; 1.82 (0.14-22.93) .619
+### Beademing >24u 830/79. events 1/5,4/21,8/43,7/163,36/378,3/20; geen>20 12/64
+A1 HOOFD: alle p .24-.97; diep-geenmild 1.41 (0.27-7.45) .635; matig-diep 0.72 (0.23-2.23) .545; naief diep-geenmild 0.18 (0.06-0.54) .002, diep-geenmatig 0.18 .012, matig-geenmild 0.42 .046 -> verdwijnt binnen centrum
+A2 HOOFD: diep-geen>20 0.98 (0.24-4.06) .976; matig-geen>20 0.73 (0.23-2.36) .575; matig-diep 0.75 .578; mild-geen>20 0.91 .935; naief diep-geen>20 0.18 (0.07-0.49) <.001, matig-geen>20 0.41 .018
+B1 HOOFD 18 13.5, 20 11.2, 24 9.6, 28 9.1, 34 7.3; p .686 (nl .889); naief .063. vs20 HOOFD: 24 0.81 (0.36-1.83), 34 0.57 ns; naief 24 1.87 (1.16-3.02), 25-29 sign >1. vs24 HOOFD 18 1.60 (0.59-4.31) ns
+B2 HOOFD 15 3.0, 30 4.7, 45 10.6, 60 16.4, 75 19.8, 90 21.2; p <.001 (nl .205)
+B2b HOOFD: 25 0.76 (0.66-0.87), 35 1.41 (1.12-1.78), 40 2.02 (1.16-3.51), 55 4.41 (1.36-14.30), 60 5.21 (1.49-18.27), 75 7.05 (1.97-25.22), 90 7.94 (2.17-28.99)
+C: 263/6 (2.3), 207/26 (12.6), 91/14 (15.4); chi2 <.001. HOOFD 6.84 (3.18-14.69) <.001; 11.91 (3.77-37.62) <.001
+### Reinterventie bloeding 828/114. events 2/5,1/21,6/44,24/165,44/375,3/20; geen>20 7/65
+A1 HOOFD: geendiep-geenmatig 23.26 (0.43-1256.99) .113 (FE (1.31-411.42) .032); geendiep-geenmild 7.42 .149 (FE .079); matig-geendiep 0.12 (0.01-1.37) .082 (FE (0.02-0.87) .037); matig-diep 0.55 (0.23-1.32) .167; mild-geendiep 0.13 .172 (FE .088); rest ns
+A2 HOOFD: geen<=20-geen>20 10.06 (0.68-149.32) .088 (FE (1.13-89.11) .038); diep-geen>20 2.11 (0.64-7.01) .201; matig-geen<=20 0.11 (0.01-1.32) .078 (FE (0.02-0.86) .035); matig-geen>20 1.15 .695; matig-diep 0.55 .161; mild-geen>20 1.19 .839
+B1 HOOFD 18 26.5 (13.6-45.2), 20 20.3, 22 14.9, 24 10.6, 26 8.3, 28 7.3, 30 7.1, 34 7.5; p .076 (nl .235); FE .029
+B1b vs20 HOOFD: 21 0.82 (0.65-1.03), 22 0.66 (0.45-0.97), 23 0.54 (0.33-0.88), 24 0.44 (0.24-0.81), 25 0.37 (0.17-0.78), 26 0.33 (0.14-0.77), 27 0.30 (0.12-0.77), 28 0.28 (0.10-0.78), 29 0.28 (0.09-0.81), 30 0.27 (0.09-0.87), 31 0.28 (0.08-0.96), 32 0.28 (0.07-1.10), 34 0.29 (0.05-1.53)
+B1c vs24 HOOFD: 18 3.36 (1.14-9.88), 19 2.78 (1.23-6.27), 20 2.28 (1.23-4.24), 21 1.87 (1.14-3.05), 22 1.51 (1.04-2.20), 23 1.22 (1.00-1.49), 25 0.84 (0.70-1.01), 30 0.63 (0.30-1.31)
+B2 HOOFD 15 6.5, 30 12.7, 45 15.5, 60 17.0, 90 17.7; p .211 (nl .352); naief .030. vs30 HOOFD 25 0.84 (0.65-1.07), 60 1.43 (0.51-4.00), 90 1.51 (0.60-3.85)
+C: 260/25 (9.6), 208/32 (15.4), 92/14 (15.2); chi2 .128. HOOFD 1.43 (0.60-3.39) .396; 1.67 (0.63-4.45) .278
+
+## ALLE BOOGOPERATIES (met gelijktijdige chirurgie) 2013-2024: 996 patienten
+### Zh-sterfte 996/45. events 0/5,1/30,2/50,6/194,21/468,0/24; geen>20 3/80
+A1 HOOFD: geenmatig-geenmild 1.88 .669; diep-geenmatig 1.34 .863; diep-geenmild 2.53 (0.34-18.81) .337; matig-geenmatig 1.22 .916; matig-geenmild 2.30 (0.34-15.31) .363; matig-diep 0.91 (0.23-3.59) .880; mild-* niet schatbaar (0/24)
+A2 HOOFD: diep-geen>20 2.11 (0.21-21.49) .501; matig-geen>20 1.93 (0.18-21.03) .564; matig-diep 0.91 .890
+B1 HOOFD 18 7.4, 20 7.3, 22 6.3, 24 4.5, 26 3.2, 28 2.5, 30 2.2, 34 1.7; p .582 (nl .813)
+B1b vs20 HOOFD 24 0.56 (0.16-1.94), 28 0.29 (0.04-1.92), 30 0.24 (0.03-2.25), 34 0.19 (0.00-7.46) ns. vs24 HOOFD 18 1.82 (0.24-13.66), 20 1.78 (0.52-6.15), 30 0.43 ns
+B2 HOOFD 15 3.7, 30 4.3, 60 3.6, 90 4.6; p .474 (nl .570)
+C: 323/10 (3.1), 249/11 (4.4), 114/6 (5.3); chi2 .526. HOOFD 1.29 (0.28-5.98) .723; 1.21 (0.33-4.42) .751
+### 30d 993/49. events 0/4,1/30,3/50,8/193,22/467,1/24; geen>20 4/80
+A1 HOOFD: geenmatig-geenmild 1.06 .964; diep-geenmatig 1.54 .751; diep-geenmild 1.63 (0.16-16.23) .653; diep-mild 2.21 .584; matig-geenmatig 1.31 .857; matig-geenmild 1.39 .780; matig-diep 0.85 (0.23-3.18) .798; matig-mild 1.88 .662; mild-geenmatig 0.70 .813; mild-geenmild 0.74 .686
+A2 (FE): diep-geen>20 1.61 .546; matig-geen>20 1.37 .597; matig-diep 0.85 .778; mild-geen>20 0.73 .793 (HOOFD p's volgen)
+
+# vervolg foto's ~116-120 (laatste 5 dubbel verstuurd)
+## ALLE BOOGOPERATIES 2013-2024 (vervolg)
+### 30d A2 HOOFD: diep-geen>20 1.61 (0.19-13.40) .638; diep-mild 2.20 .581; matig-geen>20 1.37 (0.13-14.88) .780; matig-diep 0.85 (0.23-3.16) .799; matig-mild 1.88 .661; mild-geen>20 0.73 (0.13-4.01) .699
+B1 HOOFD 18 5.8, 20 5.4, 24 5.0, 28 4.3, 30 3.8, 34 2.8; p .970 (nl .977). vs20 24 0.91 (0.32-2.62), 30 0.67, 34 0.49 ns. vs24 18 1.17 (0.24-5.71) ns
+B2 HOOFD 15 4.4, 30 5.0, 60 4.1, 90 4.8; p .866 (nl .723). vs30 alles ~0.8-1.0 ns
+C: 321/12 (3.7), 249/13 (5.2), 114/6 (5.3); chi2 .644. HOOFD 1.37 (0.39-4.84) .597; 1.14 (0.40-3.29) .793
+### 1j 853/81. events 1/4,1/27,3/45,17/174,35/396,2/21
+A1 HOOFD (p): geendiep-geenmatig 8.65 .264; geendiep-geenmild 6.73 .288; geenmatig-geenmild 0.78 .846; diep-geendiep 0.37 .487; diep-geenmatig 3.23 .391; diep-geenmild 2.52 (0.53-11.87 FE) .417; diep-mild 1.62 .735; matig-geendiep 0.28 .390; matig-geenmatig 2.41 .510; matig-geenmild 1.88 .565; matig-diep 0.75 .620; matig-mild 1.21 .889 (rest volgt)
+
+# vervolg foto's ~121-125 (opnieuw dubbel verstuurd)
+## ALLE BOOGOPERATIES 2013-2024, 1j 853/81 (vervolg)
+A1 HOOFD rest: mild-geendiep 0.23 .461; mild-geenmatig 2.00 .619; mild-geenmild 1.55 (0.26-9.41) .608
+A2 HOOFD (geen>20 4/72): geen<=20-geen>20 7.28 .248; diep-geen<=20 0.37 .486; diep-geen>20 2.71 (0.33-22.28) .328 (FE (0.67-11.02) .164); diep-mild 1.63 .730; matig-geen<=20 0.28 .388; matig-geen>20 2.01 (0.26-15.32) .471; matig-diep 0.74 (0.22-2.57) .617; matig-mild 1.21 .886; mild-geen<=20 0.23 .456; mild-geen>20 1.66 .561
+B1 HOOFD 18 13.3, 20 10.8, 22 9.4, 24 8.9, 26 8.3, 28 7.2, 30 6.0, 34 3.8; p .663 (nl .890)
+B1b vs20 HOOFD 24 0.79 (0.33-1.91), 28 0.61 (0.12-3.17), 30 0.50 (0.07-3.51), 34 0.31 (0.02-5.57) ns. vs24 HOOFD 18 1.64 (0.47-5.72), 20 1.27, 30 0.63, 34 0.39 ns
+B2 HOOFD 15 6.6, 30 7.5, 45 9.3, 60 11.2, 75 12.9, 90 14.5, 95 15.1; p <.001 (nl .958); FE .129; CR2 <.001
+
+# vervolg foto's ~126-130
+## ALLE BOOGOPERATIES 2013-2024 (vervolg)
+### 1j B2b HOOFD vs30: 60 1.61 (0.67-3.87), 90 2.26 (0.98-5.18), 95 2.37 (1.08-5.22); ongecorr 50-95 sign
+C: 270/18 (6.7), 215/19 (8.8), 106/17 (16.0); chi2 .018. HOOFD 31-60 1.45 (0.49-4.24) .473; >60 2.44 (1.03-5.74) p=.043 (FE 2.44 (1.08-5.50) .032; naief 2.62 .013; CR2 2.62 .008)
+### Nierfalen 995/49. events 0/5,0/30,1/50,10/193,21/468,3/24; geen>20 1/80
+A1 HOOFD: diep-geenmild 4.48 (0.05-441.27) .495 (FE .219); diep-mild 0.65 (0.04-11.45) .751; matig-geenmild 3.63 .554; matig-diep 0.81 (0.27-2.46) .691; matig-mild 0.53 .609; mild-geenmild niet schatbaar (FE 6.91 .128)
+A2 HOOFD: diep-geen>20 5.23 (0.06-456.80) .441 (FE .173); diep-mild 0.65 .749; matig-geen>20 4.24 .496 (FE .182); matig-diep 0.81 .691; matig-mild 0.53 .606; mild-geen>20 niet schatbaar (FE 8.05 .099; naief 10.54 (1.00-110.98) .050)
+B1 HOOFD 18 5.4, 20 6.1, 22 5.7, 24 4.2, 26 3.4, 27 3.5, 28 3.9, 30 5.4, 32 8.2, 34 12.2; p .231 (nl .208) -> U-curve dal ~26-27
+B1b vs20 HOOFD 24 0.63 (0.22-1.84), 26 0.50 (0.09-2.85) ns (vervolg volgt)
+
+# vervolg foto's ~131-135
+## ALLE BOOGOPERATIES 2013-2024, Nierfalen (vervolg)
+B1b vs20 HOOFD 27 0.52, 28 0.58, 30 0.86, 34 2.47 (0.14-43.31) ns. B1c vs24 HOOFD 18 1.36, 20 1.58 (0.54-4.60), 26 0.80, 30 1.36, 34 3.91 (0.36-42.01) ns
+B2 HOOFD 15 3.3, 30 2.6, 45 5.3, 60 8.2, 75 9.6, 90 9.7; p <.001 (nl .130); FE .039
+B2b HOOFD vs30: 25 0.90 (0.80-1.01), 35 1.28 (1.12-1.46), 40 1.73 (1.28-2.33), 45 2.26 (1.45-3.52), 50 2.81 (1.65-4.79), 60 3.79 (2.09-6.88), 75 4.59 (2.77-7.61), 90 4.66 (2.83-7.68); FE 60 3.79 (1.28-11.22)
+C: 323/7 (2.2), 249/15 (6.0), 113/12 (10.6); chi2 .001. HOOFD 31-60 3.04 (1.09-8.51) p=.036; >60 4.57 (2.53-8.24) p<.001 (FE 3.04 .038 / 4.57 (1.54-13.52) .006)
+### Beroerte 994/59. events 0/5,1/30,1/49,10/193,36/468,2/24; geen>20 2/79
+A1 HOOFD: geenmatig-geenmild 3.36 .485; diep-geenmatig 1.69 .698; diep-geenmild 5.68 (0.17-194.42) .310 (FE .129); diep-mild 1.29 .851; matig-geenmatig 2.11 .559; matig-geenmild 7.09 (0.29-174.08) .210 (FE (0.90-55.68) .062); matig-diep 1.25 (0.31-5.10) .739; matig-mild 1.61 .702; mild-geenmatig 1.31 .864; mild-geenmild 4.41 .369
+A2 FE: diep-geen>20 3.59 (0.64-20.14) .146; matig-geen>20 4.54 (1.02-20.28) p=.047; matig-diep 1.26 .616; mild-geen>20 2.86 .322 (HOOFD p's volgen)
+B1 HOOFD 18 6.0, 20 6.4, 22 6.9, 24 7.4, 25 7.6, 26 7.6, 28 7.0, 29 6.6 (vervolg volgt)
+
+# vervolg foto's ~136-140
+## ALLE BOOGOPERATIES 2013-2024, Beroerte (vervolg)
+A2 HOOFD: diep-geen>20 3.59 (0.22-57.46) .339; diep-mild 1.26 .864; matig-geen>20 4.54 (0.38-54.03) .211 (FE (1.02-20.28) .047); matig-diep 1.26 (0.31-5.12) .726; matig-mild 1.59 .708; mild-geen>20 2.86 .445
+B1 HOOFD 18 6.0, 20 6.4, 24 7.4, 26 7.6, 28 7.0, 30 6.2, 34 4.4; p .907 (nl .772). vs20 alle ~0.9-1.2 ns. vs24 alle ns
+B2 HOOFD 15 3.0, 30 6.7, 45 9.4, 60 10.9, 75 11.5, 90 11.5; p .015 (nl .099); FE .055
+B2b HOOFD vs30: 25 0.80 (0.66-0.96), 35 1.18 (1.02-1.36), 40 1.33 (0.94-1.88), 60 1.75 (0.74-4.14), 90 1.86 (0.69-5.01)
+C: 323/16 (5.0), 249/18 (7.2), 113/14 (12.4); chi2 .028. HOOFD 31-60 1.46 (0.70-3.04) .291; >60 3.09 (1.21-7.86) p=.021 (FE 3.09 (1.30-7.31) .010; naief 3.66 .002; CR2 .006)
+### GI 992/19. events 0/5,0/30,1/49,4/193,11/467,1/23
+A1 HOOFD: diep-geenmild 0.85 .887; diep-mild 0.39 .575; matig-geenmild 1.15 .856; matig-diep 1.36 (0.31-5.91) .705; matig-mild 0.54 .646; mild-geenmild 2.14 .664; rest niet schatbaar
+
+# vervolg foto's ~141-150
+## ALLE BOOGOPERATIES 2013-2024, GI 992/19 (vervolg)
+A1 HOOFD: diep-geenmild 0.85 (0.07-10.13) .887; diep-mild 0.39 (0.01-12.74) .575; matig-geenmild 1.15 (0.22-6.09) .856; matig-diep 1.36 (0.24-7.66) .705; matig-mild 0.54 .646; mild-geenmild 2.14 .664
+A2 HOOFD (geen>20 1/79): diep-geen>20 1.24 (0.10-14.85) .855; diep-mild 0.40 .583; matig-geen>20 1.68 (0.30-9.46) .530; matig-diep 1.35 .711; matig-mild 0.54 .651; mild-geen>20 3.09 .529
+B1 HOOFD 18 1.6, 20 1.0, 22 1.1, 24 2.6, 26 5.4, 27 6.0, 28 5.9, 30 4.2, 34 1.3; p .011 (nl .005); FE .249; CR2 .064; ongecorr .061
+B1b vs20 HOOFD: 24 2.92 (0.79-10.80), 25 4.75 (1.00-22.46), 26 6.47 (1.14-36.69), 27 7.34 (1.15-47.07), 28 7.17 (1.03-50.01), 29 6.21 (0.83-46.69), 30 4.91 ns
+B1c vs24 HOOFD: 20 0.34 (0.09-1.27), 21 0.32 (0.12-0.86), 22 0.38 (0.19-0.76), 23 0.58 (0.41-0.84), 25 1.63 (1.18-2.25), 26 2.22 (1.25-3.92), 27 2.52 (1.18-5.38), 28 2.46 (0.97-6.26)
+B2 HOOFD 15 1.0, 30 1.4, 45 4.3, 60 5.8, 75 4.1, 90 2.0; p <.001 (nl <.001); FE .137
+B2b HOOFD vs30: 15 0.72 (0.54-0.97), 20 0.67 (0.54-0.84), 25 0.74 (0.59-0.93), 35 1.53 (1.02-2.30), 40 2.36 (1.00-5.61), 45 3.31 (0.94-11.66), 60 4.69 (0.68-32.54)
+C: 323/5 (1.5), 247/7 (2.8), 113/4 (3.5); chi2 .395. HOOFD 1.36 (0.24-7.52) .708; 1.76 (0.20-15.65) .587
+### Beademing >24u 993/99. events 1/5,4/30,8/49,11/192,49/468,5/24; geen>20 12/79
+A1 HOOFD (p): geendiep-geenmatig 1.28 .892; geendiep-geenmild 2.10 .610; geenmatig-geenmild 1.64 .657; diep-geendiep 0.97 .986; diep-geenmatig 1.25 .794; diep-geenmild 2.04 (0.59-7.08) .237; diep-mild 0.92 .934; matig-geendiep 0.42 .545; matig-geenmatig 0.54 .494; matig-geenmild 0.88 (0.40-1.95) .736; matig-diep 0.43 (0.18-1.02) .055; matig-mild 0.40 .351; mild-geendiep 1.06 .975; mild-geenmatig 1.35 .697; mild-geenmild 2.22 .527
+  naief: diep-geenmild 0.28 (0.10-0.74) .011; diep-mild 0.24 (0.07-0.78) .018 -> verdwijnt binnen centrum
+A2 HOOFD: geen<=20-geen>20 1.77 .699; diep-geen<=20 0.98 .987; diep-geen>20 1.73 (0.65-4.59) .247; diep-mild 0.90 .915; matig-geen<=20 0.43 .548; matig-geen>20 0.76 (0.38-1.52) .407; matig-diep 0.44 (0.19-1.01) .052 (FE .067); matig-mild 0.39 .351; mild-geen<=20 1.09 .963; mild-geen>20 1.93 (0.27-13.91) .489
+  naief diep-geen>20 0.30 (0.13-0.73) .008
+B1 HOOFD 18 18.1, 20 12.5, 22 9.5, 24 8.9, 26 9.3, 28 9.9, 30 10.7, 34 12.7; p .115 (nl .054); naief .033
+B1b vs20 HOOFD: 18 1.69 (0.86-3.32), 21 0.81 (0.65-1.01), 22 0.70 (0.51-0.98), 23 0.66 (0.44-0.99), 24 0.65 (0.36-1.16), 30 0.82 ns. Naief: 24-30 sign >1 (bv 27 2.59 (1.33-5.04)) -> richting keert om binnen centrum
+
+# vervolg foto's ~151-160
+## ALLE BOOGOPERATIES 2013-2024, Beademing (vervolg)
+B1c vs24 HOOFD: 18 2.61 (1.07-6.37), 19 1.99 (1.02-3.88), 20 1.54 (0.86-2.76), 30 1.26, 34 1.58 ns
+B2 HOOFD 15 3.8, 30 6.1, 45 12.6, 60 18.7, 75 22.2, 90 24.1; p <.001 (nl .287)
+B2b HOOFD vs30: 20 0.64 (0.45-0.91), 25 0.77 (0.68-0.87), 35 1.37 (1.10-1.71), 40 1.89 (1.15-3.10), 45 2.51 (1.22-5.19), 60 4.54 (1.56-13.23), 75 6.14 (1.98-18.99), 90 7.09 (2.02-24.92)
+C: 323/13 (4.0), 248/34 (13.7), 113/18 (15.9); chi2 <.001. HOOFD 31-60 4.47 (1.30-15.42) p=.021; >60 10.24 (2.72-38.47) p=.002 (FE 4.47 (2.00-10.00) <.001 / 10.24 (3.80-27.56) <.001)
+### Reinterventie bloeding 991/140. events 2/5,1/30,6/50,28/194,62/465,3/24; geen>20 7/80
+A1 HOOFD (p): geendiep-geenmatig 30.05 (0.68-1326.84) .075 (FE (1.84-491.32) .017); geendiep-geenmild 8.22 .121 (FE .056); geenmatig-geenmild 0.27 .236; diep-geendiep 0.21 .187; diep-geenmatig 6.24 (0.87-44.77) .066 (FE .092); diep-geenmild 1.71 (0.44-6.64) .413; diep-mild 1.70 .550; matig-geendiep 0.15 (0.01-1.87) .130 (FE .058); matig-geenmatig 4.56 .130; matig-geenmild 1.25 .617; matig-diep 0.73 (0.31-1.73) .447; matig-mild 1.25 .777; mild-geendiep 0.12 .173 (FE .075); mild-geenmatig 3.66 .302; mild-geenmild 1.00 .999
+A2 HOOFD: geen<=20-geen>20 11.77 (0.81-170.50) .068 (FE (1.44-96.30) .021); diep-geen<=20 0.20 .187; diep-geen>20 2.41 (0.76-7.61) .122 (FE .102); diep-mild 1.78 .517; matig-geen<=20 0.15 .125 (FE .054); matig-geen>20 1.73 (0.85-3.55) .121; matig-diep 0.72 (0.30-1.72) .431; matig-mild 1.28 .750; mild-geen<=20 0.12 .163; mild-geen>20 1.36 .708
+B1 HOOFD 18 24.6 (13.0-41.6), 20 21.0, 22 16.4, 24 11.5, 26 8.6, 28 7.6, 30 7.6, 34 8.6; p .029 (nl .086); FE .033; naief .563; CR2 .782
+B1b vs20 HOOFD: 22 0.72 (0.51-1.03), 23 0.58 (0.37-0.92), 24 0.47 (0.27-0.81), 25 0.38 (0.20-0.74), 26 0.33 (0.16-0.70), 27 0.30 (0.14-0.68), 28 0.29 (0.12-0.68), 29 0.29 (0.12-0.71), 30 0.29 (0.11-0.76), 31 0.30 (0.11-0.84), 32 0.31 (0.10-0.94), 33 0.32 (0.10-1.08), 34 0.33 (0.09-1.25). Ongecorr/naief: niets sign (0.64-0.95)
+B1c vs24 HOOFD: 19 2.41 (1.14-5.10), 20 2.14 (1.23-3.73), 21 1.86 (1.23-2.80), 22 1.55 (1.16-2.07), 23 1.25 (1.07-1.45), 25 0.82 (0.72-0.95), 26 0.71 (0.56-0.91), 27 0.65 (0.47-0.91), 28 0.62 (0.42-0.93), 29 0.61 (0.38-0.99), 30 0.62 (0.35-1.09); 18 2.67 (0.99-7.19)
+B2 HOOFD 15 9.4, 30 13.7, 45 16.3, 60 17.3, 90 16.5; p .590 (nl .414). vs30 alles ns (60 1.33 (0.64-2.78), 90 1.26)
+C: 320/39 (12.2), 249/38 (15.3), 114/16 (14.0); chi2 .564. HOOFD 1.24 (0.58-2.66) .547; 1.22 (0.46-3.22) .674
+## D MEDIATIE alle boogoperaties 2013-2024 (diep vs niet-diep; %-punt)
+Zh-sterfte n771/30: Duur: zonder centrum totaal -1.0 (-3.9 tot +1.6 / -6.1 tot +2.6), indirect -0.0, 2%; FE totaal +0.3 (-3.9 tot +6.6 / -5.1 tot +9.4), direct +0.3, indirect -0.0, -1%
+  Nierfalen (770): zonder -1.0, ind +0.1, -10%; FE +0.9 (-3.4 tot +6.7 / -4.8 tot +5.8), direct +0.6, ind +0.2 (-0.8 tot +2.5 / -1.3 tot +0.8), 28%
+  Bloeding (768): zonder -1.2 (-4.0 tot +1.6 / -5.4 tot +2.5), direct -1.4, ind +0.2, -15% (FE volgt)
+
+# vervolg foto's ~161-170
+## MEDIATIE alle boogoperaties 2013-2024 (vervolg)
+Zh Bloeding FE totaal +0.5 (-2.9 tot +6.6 / -5.4 tot +5.4), direct -0.1, ind +0.6 (-0.3 tot +2.4 / -0.3 tot +2.5), 111% (totaal ~0)
+30d n768/35: Duur zonder -0.3, 50%; FE +0.5 (-2.8 tot +7.8 / -7.2 tot +5.4), ind -0.2, -37%; Nier (767) zonder -0.4, -42%; FE +1.1 (-3.2 tot +6.4 / -6.5 tot +5.2), ind +0.3, 27%; Bloeding (765) zonder -0.6, -34%; FE +0.8 (-2.5 tot +5.6 / -6.3 tot +3.8), ind +0.6 (-0.4 tot +2.2 / -0.3 tot +2.3), 80%
+1j n667/59: Duur zonder +1.9 (-3.1 tot +7.4 / -7.0 tot +7.3), ind +0.7, 35%; FE +2.9 (-3.9 tot +11.7 / -7.7 tot +8.4), ind +1.0 (-0.4 tot +3.1 / -3.3 tot +2.2), 36%
+  Nier (666) zonder +2.1, 8%; FE +3.2 (-2.5 tot +9.6 / -9.4 tot +8.6), ind +0.2, 5%
+  Bloeding (665) zonder +1.8, ind +0.4, 24%; FE +3.3 (-1.7 tot +12.5 / -7.8 tot +11.4), ind +0.9 (-0.9 tot +3.4 / -0.4 tot +6.3), 28%
+  Alle totale effecten BI door 0.
+
+## ALLE BOOGOPERATIES 2018-2024: 964 patienten
+### Zh-sterfte 964/40. events 0/5,1/28,2/47,6/193,16/443,0/23; geen>20 3/75
+A1 HOOFD: geenmatig-geenmild 2.81 (0.12-67.63) .498; diep-geenmatig 0.92 (0.03-27.30) .960; diep-geenmild 2.59 (0.27-25.23) .385; matig-geenmatig 0.75 .870; matig-geenmild 2.10 (0.29-15.13) .434; matig-diep 0.81 (0.19-3.44) .760; mild-* niet schatbaar (0/23)
+A2 HOOFD: diep-geen>20 1.95 (0.16-23.35) .573; matig-geen>20 1.62 (0.16-16.69) .665; matig-diep 0.83 (0.20-3.50) .785
+B1 HOOFD 18 5.8, 20 4.7, 22 4.1, 24 3.9, 26 3.6, 28 3.0, 30 2.3, 34 1.3; p .903 (nl .957). vs20 24 0.80 (0.17-3.75), 28 0.59, 34 0.24 ns. vs24 alle ns
+B2 HOOFD 15 2.9, 30 4.1, 45 3.5, 60 3.2, 90 3.3; p .647. vs30 alles ns
+C: 312/8 (2.6), 235/9 (3.8), 112/5 (4.5); chi2 .550. HOOFD 1.78 (0.20-15.85) .582; 1.11 (0.18-6.90) .908
+### 30d 962/45. events 0/4,1/28,3/47,8/192,18/443,1/23
+A1 HOOFD: geenmatig-geenmild 1.36 .833; diep-geenmatig 1.18 .902; diep-geenmild 1.60 (0.13-19.48); diep-mild 2.23 (0.09-54.60); matig-geenmatig 0.93; matig-geenmild 1.27; matig-diep 0.79 (0.21-3.04); matig-mild 1.77; mild-geenmatig 0.53; mild-geenmild 0.72 (0.15-3.41) - alle ns (FE p .517-.951)
+
+# vervolg foto's ~171-175
+## ALLE BOOGOPERATIES 2018-2024, 30d 962/45 (vervolg)
+A1 HOOFD p: geenmatig-geenmild .833; diep-geenmatig .902; diep-geenmild .694; diep-mild .600; matig-geenmatig .962; matig-geenmild .845; matig-diep .717; matig-mild .699; mild-geenmatig .700; mild-geenmild .654
+A2 HOOFD (geen>20 4/75): diep-geen>20 1.47 (0.16-13.13) .712; diep-mild 2.19 .601; matig-geen>20 1.17 (0.12-11.82) .884; matig-diep 0.80 (0.21-3.04) .724; matig-mild 1.75 .701; mild-geen>20 0.67 (0.12-3.79) .629
+B1 HOOFD 18 4.8, 20 3.8, 22 3.7, 24 4.7, 26 5.4, 28 5.2, 30 4.4, 34 2.6; p .551 (nl .365). vs20 alle ns (27 1.47 (0.33-6.51)). vs24 alle ns
+B2 HOOFD 15 3.7, 30 4.8, 60 4.1, 90 3.8; p .928. vs30 alle ns
+C: 311/10 (3.2), 235/12 (5.1), 112/5 (4.5); chi2 .532. HOOFD 1.87 (0.31-11.31) .467; 1.00 (0.24-4.04) .994
+### 1j 824/76 (start; geendiep-geenmatig FE 6.19 ...)
+
+# vervolg foto's ~176-180
+## ALLE BOOGOPERATIES 2018-2024, 1j 824/76. events 1/4,1/25,3/42,17/174,30/373,2/20; geen>20 4/67
+A1 HOOFD: geendiep-geenmatig 6.19 (0.12-313.04) .336; geendiep-geenmild 6.29 .316; geenmatig-geenmild 1.02 .991; diep-geendiep 0.39 .501; diep-geenmatig 2.39 .516; diep-geenmild 2.42 (0.20-29.27) .459; diep-mild 1.59 .753; matig-geendiep 0.29 .406; matig-geenmatig 1.78 .662; matig-geenmild 1.80 .614; matig-diep 0.74 (0.22-2.54) .615; matig-mild 1.18 .905; mild-geendiep 0.24 .483; mild-geenmatig 1.50 .802; mild-geenmild 1.53 .630
+A2 HOOFD: geen<=20-geen>20 6.26 .282; diep-geen<=20 0.39 .501; diep-geen>20 2.41 (0.30-19.51) .381 (FE (0.57-10.13) .229); diep-mild 1.59 .750; matig-geen<=20 0.29 .406; matig-geen>20 1.80 (0.23-13.75) .547; matig-diep 0.74 (0.22-2.55) .615; matig-mild 1.18 .905; mild-geen<=20 0.24 .479; mild-geen>20 1.52 .654
+B1 HOOFD 18 11.8, 20 8.3, 22 7.5, 24 8.9, 26 9.7, 28 8.8, 30 7.0, 34 3.7; p .358 (nl .251)
+B1b vs20 HOOFD 18 1.53 (0.91-2.57), 21 0.89 ... (vervolg volgt)
+
+# vervolg foto's ~181-185
+## ALLE BOOGOPERATIES 2018-2024, 1j 824/76 (vervolg)
+B1b vs20 HOOFD: 24 1.08 (0.47-2.46), 27 1.16, 30 0.81, 34 0.40 (0.02-6.65) ns. B1c vs24 HOOFD 18 1.42 (0.47-4.30), 30 0.75, 34 0.37 ns
+B2 HOOFD 15 5.9, 30 7.3, 45 9.2, 60 11.0, 75 12.4, 90 13.7, 95 14.1; p .013 (nl .874); FE .146; CR2 <.001
+B2b HOOFD vs30: 60 1.65 (0.60-4.49), 90 2.20 (0.80-6.00), 95 2.29 (0.86-6.05) ns; ongecorr 55-95 sign
+C: 260/16 (6.2), 203/17 (8.4), 104/16 (15.4); chi2 .018. HOOFD 31-60 1.63 (0.44-6.01) .434; >60 2.55 (1.01-6.46) p=.048 (FE 2.55 (1.08-6.04) .033; naief 2.83 .010; CR2 .006)
+### Nierfalen 963/48. events 0/5,0/28,1/47,10/192,21/443,2/23; geen>20 1/75
+A1 HOOFD: diep-geenmild 8.76 (0.02-3085.01) .440 (FE (0.74-103.28) .085); diep-mild 1.76 (0.16-19.64) .625; matig-geenmild 6.72 .487 (FE .089); matig-diep 0.77 (0.22-2.66) .655; matig-mild 1.35 .772; mild-geenmild niet schatbaar (FE 4.99 .235)
+A2 FE: diep-geen>20 9.87 (0.85-115.23) .068; diep-mild 1.76 .590; matig-geen>20 7.58 (0.85-67.22) .069; matig-diep 0.77 .649; matig-mild 1.35 .736; mild-geen>20 5.62 .201 (HOOFD p volgt)
+B1 HOOFD 18 7.5, 20 9.6, 21 9.7, 22 8.5, 23 6.5, 24 4.7, 25 3.4, 26 2.7, 27 2.4, 28 2.3 (vervolg) -> U-curve dal ~28
+
+# vervolg foto's ~186-190
+## ALLE BOOGOPERATIES 2018-2024, Nierfalen 963/48 (vervolg)
+A2 HOOFD: diep-geen>20 9.87 (0.03-3023.99) .405; diep-mild 1.76 .626; matig-geen>20 7.58 .449; matig-diep 0.77 (0.22-2.64) .653; matig-mild 1.35 .773; mild-geen>20 niet schatbaar
+B1 HOOFD 18 7.5, 20 9.6, 22 8.5, 24 4.7, 26 2.7, 28 2.3, 29 2.3, 30 2.5, 32 3.2, 34 4.2; p .410 (nl .362) -> U-curve dal ~28-29
+B1b vs20 HOOFD: 24 0.36 (0.07-1.80), 26 0.18, 28 0.15 (0.01-2.00), 30 0.17 - alle ns. B1c vs24 HOOFD 20 2.76 (0.56-13.68), 28 0.40 (0.13-1.23) ns
+B2 HOOFD 15 2.8, 30 3.7, 45 5.8, 60 7.4, 75 8.1, 90 8.2; p .119 (nl .327); FE .167; CR2 <.001
+B2b HOOFD vs30: 25 0.85 (0.75-0.98), 35 1.21 (1.01-1.44), 40 1.46 (1.00-2.13), 55 2.17 (1.02-4.64), 60 2.35 (1.04-5.31), 70 2.59 (1.08-6.19), 80 2.68 (1.07-6.71), 90 2.68 (0.98-7.39)
+C: 312/6 (1.9), 235/15 (6.4), 111/12 (10.8); chi2 <.001. HOOFD 31-60 3.56 (1.43-8.86) p=.010; >60 3.94 (1.58-9.83) p=.006 (FE 3.56 .025 / 3.94 (1.23-12.56) .021)
+### Beroerte 962/56. events 0/5,1/28,1/46,10/192,33/443,2/23
+A1 HOOFD p: geenmatig-geenmild .446 (FE 4.17); diep-geenmatig 1.38 .817; diep-geenmild 5.75 (0.59-55.71) .311; diep-mild 1.26 .866; matig-geenmatig 1.72 .671; matig-geenmild 7.18 (0.89-58.27) .211; matig-diep 1.25 (0.50-3.12) .745; matig-mild 1.57 .716; mild-geenmatig 1.10 .956; mild-geenmild 4.57 .364
+
+# vervolg foto's ~191-195
+## ALLE BOOGOPERATIES 2018-2024, Beroerte 962/56 (vervolg)
+A1 HOOFD ORs: matig-geenmild 7.18 (0.29-180.95) .211 (FE (0.89-58.27) .065); diep-geenmild 5.75 (0.16-204.76) .311
+A2 HOOFD (geen>20 2/74): diep-geen>20 3.41 (0.21-55.02) .360; diep-mild 1.22 .885; matig-geen>20 4.32 (0.37-50.61) .223 (FE (0.94-19.85) .060); matig-diep 1.27 (0.30-5.31) .728; matig-mild 1.54 .726; mild-geen>20 2.80 .457
+B1 HOOFD 18 5.6, 20 5.9, 22 6.6, 24 7.5, 26 7.9, 28 7.4, 30 6.4, 34 4.4; p .873 (nl .745). vs20/vs24 alle ns
+B2 HOOFD 15 2.7, 30 7.3, 45 9.3, 60 10.0, 75 10.1, 90 9.8; p .088 (nl .121); CR2 .011
+B2b HOOFD vs30: 25 0.79 (0.64-0.97); 35 1.15 (0.97-1.37), 40 1.24 (0.82-1.88) (vervolg volgt)
+
+# vervolg foto's ~196-200 (LET OP: beroerte C-duurgroepen + GI 2018-2024 alle boog niet gezien - mogelijk overgeslagen)
+## ALLE BOOGOPERATIES 2018-2024, Beademing >24u (events 1/5, 10/191, 46/443, 5/23; geen>20 12/74)
+A2 HOOFD: geen<=20-geen>20 1.65 .735; diep-geen<=20 0.99 .995; diep-geen>20 1.64 (0.56-4.76) .338; diep-mild 0.84 .871; matig-geen<=20 0.49 .617; matig-geen>20 0.81 (0.35-1.91) .612; matig-diep 0.50 (0.18-1.34) .154; matig-mild 0.42 .450; mild-geen<=20 1.17 .929; mild-geen>20 1.94 .518. naief diep-geen>20 0.26 (0.10-0.64) .003, diep-mild 0.21 .011 -> verdwijnt binnen centrum
+B1 HOOFD 18 17.2, 20 12.5, 22 9.9, 24 9.1, 26 9.2, 28 9.5, 30 9.9, 34 11.2; p .318 (nl .290); naief .016. vs20 HOOFD alle ns (24 0.66 (0.34-1.28)); naief 24-34 sign >1 (28 3.14 (1.54-6.40)). vs24 HOOFD 18 2.42 (0.94-6.20) ns
+B2 HOOFD 15 3.5, 30 5.6, 45 12.6, 60 19.3, 75 23.3, 90 25.1; p <.001 (nl .272)
+B2b HOOFD vs30: 20 0.62 (0.41-0.95), 25 0.74 (0.64-0.86), 35 1.44 (1.16-1.77), 40 2.09 (1.32-3.31), 45 2.90 (1.49-5.66), 60 5.77 (2.29-14.54), 75 8.14 (3.32-19.97), 90 9.50 (3.37-26.81)
+C: 312/12 (3.8), 234/31 (13.2), 111/18 (16.2); chi2 <.001. HOOFD 31-60 5.00 (1.11-22.59) p=.038; >60 12.48 (2.90-53.64) p=.002 (FE 5.00 <.001 / 12.48 (4.32-36.02) <.001)
+### Reinterventie bloeding 959/134. events 2/5,1/28,6/47,28/193,?,3/23
+A1 HOOFD: geendiep-geenmatig 27.59 (0.65-1165.02) (FE (1.67-454.65) .020); geendiep-geenmild 6.70 (FE .085); geenmatig-geenmild 0.24 (FE .221); diep-geendiep 0.21 (FE .121); diep-geenmatig 5.67 (0.81-39.85) (FE .112); diep-geenmild 1.38 (0.33-5.73) (FE .593); diep-mild 1.49 (FE .585) (HOOFD p volgt)
+
+# laatste foto's ~201-205 (einde output)
+## ALLE BOOGOPERATIES 2018-2024, Reinterventie bloeding 959/134 (vervolg). matig-groep 56/440
+A1 HOOFD: matig-geendiep 0.15 (0.01-1.78) (FE .055); matig-geenmatig 4.06 (0.55-29.82) .185; matig-geenmild 0.99 .978; matig-diep 0.72 (0.30-1.73) .320; matig-mild 1.07 .921; mild-geendiep 0.14 (FE .094); mild-geenmatig 3.80; mild-geenmild 0.92 .919
+A2 HOOFD: geen<=20-geen>20 10.10 (0.72-141.99) .082 (FE (1.23-82.82) .031); diep-geen<=20 0.20 .181; diep-geen>20 2.05 (0.61-6.92) .225; diep-mild 1.58 .572; matig-geen<=20 0.14 .116 (FE .051); matig-geen>20 1.44 (0.65-3.18) .337; matig-diep 0.70 (0.29-1.73) .414; matig-mild 1.11 .873; mild-geen<=20 0.13 .168; mild-geen>20 1.30 .749
+B1 HOOFD 18 24.7, 20 21.6, 22 16.6, 24 10.9, 26 7.8, 28 6.9, 30 7.0, 34 8.4; p .073 (nl .157); FE .024; naief .407
+B1b vs20 HOOFD: 22 0.71 (0.50-0.99), 23 0.55 (0.34-0.89), 24 0.42 (0.22-0.81), 25 0.34 (0.15-0.76), 26 0.29 (0.11-0.73), 27 0.26 (0.10-0.71), 28 0.25 (0.09-0.71), 29 0.25 (0.09-0.72), 30 0.25 (0.09-0.76), 31 0.27 (0.09-0.82), 32 0.28 (0.09-0.92), 33 0.30 (0.08-1.06), 34 0.31 (0.08-1.24)
+B1c vs24 HOOFD: 18 2.85 (1.06-7.63), 19 2.62 (1.19-5.79), 20 2.36 (1.23-4.52), 21 2.04 (1.19-3.50), 22 1.67 (1.11-2.49), 23 1.30 (1.05-1.60), 25 0.80 (0.66-0.96), 26 0.68 (0.49-0.94), 27 0.62 (0.41-0.93), 28 0.59 (0.37-0.94), 29 0.59 (0.34-1.00)
+B2 HOOFD 15 7.9, 30 13.2, 45 17.2, 60 18.8, 90 17.0; p .266 (nl .172). vs30 alle ns
+C: 309/34 (11.0), 235/37 (15.7), 112/16 (14.3); chi2 .255. HOOFD 1.51 (0.66-3.47) .305; 1.42 (0.57-3.53) .421
+Slotregel: Bootstraps mediatie 200. Eenjaarssterfte t/m operatiejaar 2023. Complete case. Map results\paper3a_electief_aneurysma_strikt
+NIET ONTVANGEN: STAP 1 samenstellingstabel; alle boog 2018-2024 beroerte C-duurgroepen + B2b-rest; alle boog 2018-2024 GI (volledig); alle boog 2018-2024 beademing A1.
+
+# aanvulling (nagezonden foto's)
+## ALLE BOOG 2018-2024 GI: B1c vs24 HOOFD 21 0.33 (0.11-0.95), 22 0.40 (0.19-0.85), 23 0.61 (0.41-0.89), 25 1.54 (1.09-2.19), 26 2.01 (1.08-3.73). B2 HOOFD p <.001 (nl <.001); 15 1.0, 30 1.4, 40 3.1, 60 5.7, 90 2.0. B2b vs30: 20 0.68 (0.56-0.83), 25 0.75 (0.59-0.93), 35 1.51 (1.00-2.29). C: 312/5, 233/6, 111/4; chi2 .449; HOOFD 1.22 (0.21-7.17) .811; 1.72 (0.18-16.83) .619
+## ALLE BOOG 2018-2024 Beademing 961/95: A1 HOOFD p .964/.578/.346/.993/.897/.210/.913/.607/.326/.840/.148/.466/.955/.982/.493 - alle ns (diep-geenmild 2.22 (0.60-8.15); matig-diep 0.48 (0.17-1.34) .148). naief diep-geenmild 0.24 .006, diep-mild 0.21 .011
+  A2 HOOFD: zie eerder (diep-geen>20 1.64 .338). B1 HOOFD 18 17.2, 20 12.5, 24 9.1, 28 9.5, 34 11.2; naief stijgend 6.7->17.5 (omkering binnen centrum)
+## ALLE BOOG 2018-2024 Reinterventie A1 HOOFD p: geendiep-geenmatig .078; geendiep-geenmild .160; geenmatig-geenmild .211; diep-geendiep .181; diep-geenmatig .077; diep-geenmild .637; diep-mild .622; matig-geendiep .121; matig-geenmatig .154; matig-geenmild .975; matig-diep .431; matig-mild .921; mild-geendiep .182; mild-geenmatig .286; mild-geenmild .919
+
+# aanvulling 2 (nagezonden)
+## ALLE BOOG 2018-2024 Beroerte C: 312/15 (4.8), 235/17 (7.2), 111/13 (11.7); chi2 .045. HOOFD 31-60 1.45 (0.66-3.18) .331; >60 2.65 (0.83-8.46) .092 (FE 2.65 (1.08-6.50) .033; naief 3.38 .004; CR2 .015). B2b HOOFD vs30 60 1.43, 90 1.40 ns
+## ALLE BOOG 2018-2024 GI 960/18. events 0/5,0/28,1/46,4/192,10/442,1/22; geen>20 1/74
+A1/A2 HOOFD: alle ns of niet schatbaar (diep-geenmild 0.97 .979; matig-diep 1.34 .729; diep-geen>20 1.34 .805; matig-geen>20 1.78 .474)
+B1 HOOFD 18 1.6, 20 1.0, 22 1.1, 24 2.7, 25 4.0, 26 5.0, 27 5.5, 28 5.3, 30 3.8, 34 1.2; p .027 (nl .010); FE .337. vs20 HOOFD 27 6.37 (0.86-47.11) - alle ns
+
