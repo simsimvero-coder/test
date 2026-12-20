@@ -254,3 +254,14 @@ MODEL B/C/D (2018 zh): C 906/45 (zie samenvatting: HTZ .092, nl .029; 20 vs 18 0
  6. Interactie HOOFD zonder jaar: diep geisoleerd 2.79(1.30-6.01) .022 | gelijktijdig 0.94 .914; met jaar: interactie 0.36 .160 | geisoleerd 2.68(1.35-5.32) .018 | gelijktijdig 0.96 .933
    6b alle pt (1052/60) zonder jaar: interactie 0.36 .174 | geisoleerd 2.81(1.23-6.40) .027 | gelijktijdig 1.02 .966
  >> Nier 2018: diep schadelijk bij geisoleerd (2.7-2.8, p .02), niet bij gelijktijdige chirurgie; GAM temp x duur bevestigd (p .024).
+### BEADEMING 2018 (model C 904/106)
+ 2. <18 groep vs 18-20: HOOFD 3.09 .296
+ 4. Duur spline: HOOFD HTZ .006 (6.6), nl .061; LR <.001/.002. OR vs20 HOOFD: 10 0.47 .020 | 15 0.68 .020 | 25 1.45 .019 | 30 2.04 .018 | 40 3.54 .015 | 50 5.07 .011 | 60 6.27(2.08-18.87) .007
+   Risico HOOFD: 10 2.6 | 15 3.7 | 20 5.2 | 25 7.0 | 30 9.2 | 35 11.5 | 40 13.7 ...; RV alle p<.002
+   Per interval: 25-30 87/4 (4.6) | 30-40 166/19 (11.4) | 40-50 111/21 (18.9) | 50-60 69/14 (20.3) | >60 172/30 (17.4)
+   Gesegm 25 HOOFD: <=25 1.94 .062 | >25 1.24(1.09-1.41) .006 | knik 0.64 .187. Omslag profiel 48 min (95% BI 39-60), deviance-winst 11.27 -> hier WEL afgrensbaar: afvlakking na ~45-50 min (plateau)
+ 5. Raster HOOFD (p int .152): 15 min 8.4/7.3/6.2 | 30 9.9/9.5/9.1 | 45 11.6/12.2/12.8 | 60 13.4/15.4/17.6 (18/22/26 C)
+ 3c zelfde pt (diep 254/17 6.7 | laag 312/28 9.0 | hoog 305/55 18.0): HOOFD zonder duur laag 0.57 .172 | hoog 0.83 .700 | hoog vs laag 1.45 .286; met duur 0.56 .190 | 1.01 .993 | 1.81 .206
+ 6. Interactie (903/104): ja matig 106/23 (21.7), ja diep 37/3 (8.1), nee matig 531/62 (11.7), nee diep 229/16 (7.0)
+   6a HOOFD: interactie 0.47 .361 | diep geisoleerd 1.90 .101 | gelijktijdig 0.90 .887
+### REINTERVENTIE 2018 (model A?): vs24 HOOFD 18 2.01 .144 | 19 1.83 .065 | 20 1.65 .057 | 26 0.86 .180 | 28 0.81 .304; RV vs24 HOOFD: 20 +6.2 (0.0;12.3) .049; risico 18 21.3 -> 24 12.1 -> 28 10.1 (dalend)
