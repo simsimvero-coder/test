@@ -8,9 +8,18 @@
 #   results/complete_case/paper3a_stilstand_check/overzicht_stilstand_check.txt (+ CSV)
 # Run: source(file.choose()) and choose this file.
 # =============================================================================
+# Find the project folder automatically (folder that contains R/00_config.R), also when this script was opened from the inbox
 if (!file.exists(file.path("R", "00_config.R"))) {
   .of <- NULL; for (.i in rev(seq_len(sys.nframe()))) { .o <- sys.frame(.i)$ofile; if (!is.null(.o)) { .of <- .o; break } }
-  if (!is.null(.of) && file.exists(file.path(dirname(.of), "R", "00_config.R"))) setwd(dirname(.of)) else setwd(dirname(file.choose()))
+  .cand <- c(if (!is.null(.of)) dirname(normalizePath(.of)), getwd())
+  .cand <- unique(unlist(lapply(.cand, function(p) { r <- p; while (dirname(p) != p) { p <- dirname(p); r <- c(r, p) }; r })))
+  .hit <- .cand[file.exists(file.path(.cand, "R", "00_config.R"))]
+  if (!length(.hit)) { cat("Projectmap zoeken op Z: (kan even duren)...\n")
+    .f <- tryCatch(list.files("Z:/", pattern = "^00_config\\.R$", recursive = TRUE, full.names = TRUE), error = function(e) character(0))
+    .f <- .f[basename(dirname(.f)) == "R"]; .hit <- dirname(dirname(.f)) }
+  if (!length(.hit)) { cat("Projectmap niet gevonden: kies in het venster run_v36.R in de projectmap.\n"); .hit <- dirname(file.choose()) }
+  if (length(.hit) > 1) cat("Meerdere projectmappen gevonden; gebruikt:", .hit[1], "\n")
+  setwd(.hit[1]); cat("Projectmap:", getwd(), "\n")
 }
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages(library(data.table)); options(width = 110)
