@@ -135,3 +135,15 @@ MODEL A (1165/74): HOOFD HTZ .365 (4.8), nl .177; LR .109/.101; Wald .129/.059 |
    6a HOOFD: interactie 0.46 .353 | diep geisoleerd 1.90(1.01-3.56) .048 | gelijktijdig 0.87 .854
    6b alle pt (1241/128) HOOFD: interactie 0.64 .526 | geisoleerd 1.85(0.98-3.51) .056 | gelijktijdig 1.18 .810
  >> 1j: DUUR na 25 min duidelijk schadelijk (OR 1.24/10 min, p .002) met significante knik bij 25 min (p .044). Diep schadelijk bij geisoleerd (1.90, p .048).
+
+### BEROERTE (alle boog 2013-24; model C 1095/71)
+ Globaal HOOFD HTZ .823 (5.8), nl .654; ZC .274 | vorige graad HOOFD nergens sign | helling nergens | vs24 HOOFD 18 0.73 .465 | 20 0.71 .333 | 22 0.79 | 28 0.81 (alle ns)
+ Groepen (model B, 1095): diep 288/12 (4.2) | laag 394/23 (5.8) | hoog 377/34 (9.0): HOOFD laag 1.22 .601 | hoog 1.49(0.71-3.13) .251; ZC hoog vs diep 2.19(1.10-4.38) .035
+ 2. Selectie (met duur): alle p .832; 5.6/5.5/6.0/7.4/7.4/6.1 | >=18 .758 | 18-28 .823 | overlap .795; <18 37/1 (2.7%) vs 18-20: 0.62 .633
+ 4. Duur spline (1095/71): HOOFD HTZ .043 (5.7), nl .724; LR .064/.681. OR vs20: 30 1.20 | 40 1.41 | 50 1.62 | 60 1.81(0.87-3.77) .099 (geleidelijk lineair stijgend)
+   Risico HOOFD: 10 4.0 | 20 4.8 | 30 5.7 | 40 6.6 | 50 7.4 | 60 8.2 (RV 60 vs 20 +3.4 (-0.5;7.3) .084)
+   Gesegm. 25 min HOOFD: <=25 1.95 .265 | >25 1.09 .131 | knik 0.56 .350 -> GEEN knik; omslag 29 (16-60), deviance-winst 2.28
+ 5. Raster HOOFD (p int .527): 15 min 5.1/4.9/4.6 | 30 5.9/5.7/5.6 | 45 6.7/6.7/6.7 | 60 7.6/7.8/8.0
+ 3c zelfde pt: zonder duur HOOFD laag 1.22 .601 | hoog 1.49 .251
+ 6. Interactie HOOFD (zonder jaar): interactie 1.16 .722 | diep geisoleerd 0.62 .178 | gelijktijdig 0.72 .364; met jaar 1.06 .920 | 0.78 .565 | 0.82 .703; 6b alle pt 1.19 .677 | 0.62 .169 | 0.74 .389
+ >> Beroerte: geen temperatuurverband; duur lineair (HTZ .043), geen omslagpunt; diep niet schadelijk, geen interactie.
