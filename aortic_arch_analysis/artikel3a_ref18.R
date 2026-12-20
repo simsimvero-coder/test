@@ -124,13 +124,21 @@ contrasts <- function(m, x, V, W, cr2) {
     lc <- tryCatch(clubSandwich::linear_contrast(m, vcov = "CR2", cluster = x$centrum, contrasts = Cf, test = "Satterthwaite"), error = function(e) NULL)
     if (is.null(lc)) lc <- tryCatch(clubSandwich::linear_contrast(m, vcov = "CR2", cluster = x$centrum, contrasts = C, test = "Satterthwaite"), error = function(e) { diag_add("linear_contrast mislukt", conditionMessage(e)); NULL })
     if (!is.null(lc) && "df" %in% names(lc)) { df <- as.numeric(lc$df); how <- "Satterthwaite" } else {
-      df <- rep(uniqueN(x$centrum) - 1, nrow(C)); how <- "LET OP: Satterthwaite mislukt, centra - 1"; diag_add("Satterthwaite mislukt; centra - 1 gebruikt", paste(rownames(C), collapse = ", ")) }
-    diag_add("vrijheidsgraden", sprintf("%s: %s, df %.1f-%.1f", paste(rownames(C)[c(1, nrow(C))], collapse = " .. "), how, min(df), max(df)))
-    df[!is.finite(df) | df < 1] <- 1 }
-  q <- qt(.975, df); s <- simq(S, df)
-  flag <- if (startsWith(how, "LET OP")) " *" else ""
-  data.table(Contrast = rownames(C), est = e, se = se, df = df, `OR (95% BI)` = paste0(fci(e, e - q * se, e + q * se), flag),
-             `Simultaan 95% BI` = fci(e, e - s$q * se, e + s$q * se), p = fp(2 * pt(-abs(e / se), df)), dfmethode = how, simmethode = s$how) }
+      df <- rep(NA_real_, nrow(C)); how <- "Satterthwaite mislukt"; diag_add("Satterthwaite mislukt: niet betrouwbaar schatbaar (alleen gevoeligheid met centra - 1)", paste(rownames(C), collapse = ", ")) }
+    bad <- !is.finite(df) | df < 1
+    if (any(bad) && how == "Satterthwaite") diag_add("ongeldige Satterthwaite-df: niet betrouwbaar schatbaar", paste(sprintf("%s (df %s)", rownames(C)[bad], format(df[bad], digits = 3)), collapse = ", "))
+    diag_add("vrijheidsgraden", sprintf("%s: %s; %d geldig, %d ongeldig%s", paste(unique(rownames(C)[c(1, nrow(C))]), collapse = " .. "), how, sum(!bad), sum(bad),
+                                        if (any(!bad)) sprintf("; df %.1f-%.1f", min(df[!bad]), max(df[!bad])) else ""))
+  } else bad <- rep(FALSE, nrow(C))
+  # invalid or missing Satterthwaite df: no CI or p in the primary inference ("niet betrouwbaar schatbaar"); simultaneous CI over the valid contrasts only
+  q <- ifelse(bad, NA_real_, qt(.975, pmax(df, 1))); s <- if (any(!bad)) simq(S[!bad, !bad, drop = FALSE], df[!bad]) else list(q = NA_real_, how = "-")
+  out <- data.table(Contrast = rownames(C), est = e, se = se, df = ifelse(bad, NA_real_, df),
+                    `OR (95% BI)` = ifelse(bad, "niet betrouwbaar schatbaar", fci(e, e - q * se, e + q * se)),
+                    `Simultaan 95% BI` = ifelse(bad, "-", fci(e, e - s$q * se, e + s$q * se)), p = ifelse(bad, "-", fp(2 * pt(-abs(e / se), pmax(df, 1)))),
+                    dfmethode = ifelse(bad, if (how == "Satterthwaite") "ongeldige Satterthwaite-df" else how, how), simmethode = if (any(bad) && any(!bad)) paste(s$how, "(alleen geldige contrasten)") else s$how)
+  dfa <- uniqueN(x$centrum) - 1; qa <- qt(.975, dfa)   # sensitivity only, never primary (CR2 models only)
+  out[, `:=`(`OR (95% BI), centra - 1 (alleen gevoeligheid)` = if (cr2) fci(e, e - qa * se, e + qa * se) else "-", `p, centra - 1 (alleen gevoeligheid)` = if (cr2) fp(2 * pt(-abs(e / se), dfa)) else "-")]
+  out }
 # standardised risks (g-computation) at a series of settings and risk differences versus the reference setting
 riskset <- function(m, V, xx, setter, vals, ref, df, lab) {
   b <- coef(m); ok <- names(b)[!is.na(b)]; b <- b[ok]; tt <- delete.response(terms(m))
@@ -148,7 +156,7 @@ riskset <- function(m, V, xx, setter, vals, ref, df, lab) {
 # compact view: the cluster-robust models side by side
 side <- function(R) { if (is.null(R) || !nrow(R)) return(NULL); out <- unique(R[, .(Contrast)])
   for (l in SHOW) { y <- R[Model == l]; if (!nrow(y)) next
-    z <- data.table(Contrast = y$Contrast, a = y$`OR (95% BI)`, s = y$`Simultaan 95% BI`, d = sprintf("%.1f", y$df), p = y$p)
+    z <- data.table(Contrast = y$Contrast, a = y$`OR (95% BI)`, s = y$`Simultaan 95% BI`, d = ifelse(is.finite(y$df), sprintf("%.1f", y$df), "-"), p = y$p)
     nm <- c(l, "simultaan", "df", "p"); if ("Richting" %in% names(y)) { z[, r := y$Richting]; nm <- c(nm, "richting") }
     setnames(z, c("a", "s", "d", "p", if ("r" %in% names(z)) "r"), nm); out <- merge(out, z, by = "Contrast", all.x = TRUE, sort = FALSE) }
   out }
@@ -174,7 +182,7 @@ spline_block <- function(v, x, yr, dur, risk = TRUE, kn = NULL) {
     for (nm in c("A", "B", "E", "D")) { r <- contrasts(m, xx, V, get(paste0("W", nm)), k$cr2); if (!is.null(r)) assign(paste0("R", nm), c(get(paste0("R", nm)), list(cbind(Model = k$lab, r)))) }
     if (risk && k$cr2) { r <- safe(riskset(m, V, xx, setT(kn, sp), GRID, 18, dfof(xx, k), "Temperatuur (C)"), "riskset"); if (!is.null(r)) RK[[k$lab]] <- cbind(Model = k$lab, r)
       r <- safe(riskset(m, V, xx, setT(kn, sp), GRID, 24, dfof(xx, k), "Temperatuur (C)"), "riskset"); if (!is.null(r)) RK24[[k$lab]] <- cbind(Model = k$lab, r) } }
-  RD <- rbindlist(RD); if (nrow(RD)) { q <- qt(.975, RD$df); RD[, Richting := fifelse(est + q * se < 0, "warmer: lager risico", fifelse(est - q * se > 0, "warmer: hoger risico", "geen aantoonbare helling"))] }
+  RD <- rbindlist(RD); if (nrow(RD)) { q <- qt(.975, RD$df); RD[, Richting := fifelse(is.na(q), "niet betrouwbaar schatbaar", fifelse(est + q * se < 0, "warmer: lager risico", fifelse(est - q * se > 0, "warmer: hoger risico", "geen aantoonbare helling")))] }
   list(p = rbindlist(P), A = rbindlist(RA), B = rbindlist(RB), E = rbindlist(RE), D = RD, RK = rbindlist(RK), RK24 = rbindlist(RK24),
        n = sprintf("%s; knopen %s C", nev(xx, v), paste(sprintf("%.1f", kn), collapse = "/"))) }
 
@@ -301,7 +309,7 @@ kern_lines <- function(lab, SB, CB, RB, DB, GM, I1, SBV) {
     O <- data.table(`T (C)` = GRID[-1]); for (id in names(SBV)) { a <- SBV[[id]]$A[Model == h]; if (nrow(a)) O[, (id) := sprintf("%s p %s", a$`OR (95% BI)`, a$p)] }
     dm <- unique(unlist(lapply(SBV, function(z) z$A[Model == h, dfmethode])))
     k <- c(k, sprintf("%s: GLOBALE TOETSEN TEMPERATUURCURVE PER MODEL (HOOFD; HTZ = hoofdtoets, LR = gevoeligheid, Wald alleen ter vergelijking)", lab), pr(G),
-           "OR versus 18 C per model (HOOFD; * = Satterthwaite mislukt)", pr(O), sprintf("Vrijheidsgraden contrasten: %s", paste(dm, collapse = "; "))) }
+           "OR versus 18 C per model (HOOFD; 'niet betrouwbaar schatbaar' = Satterthwaite-df ongeldig of mislukt, zie diagnostiek)", pr(O), sprintf("Vrijheidsgraden contrasten: %s", paste(dm, collapse = "; "))) }
   if (!is.null(SB) && nrow(SB$A)) { A <- SB$A[Model == h]; B <- SB$B[Model == h]; D <- SB$D[Model == h]; R <- SB$RK[Model == h]; E <- SB$E[Model == h]
     T <- data.table(`T (C)` = GRID, `OR vs 18 (95% BI)` = c("referentie", A$`OR (95% BI)`), simultaan = c("-", A$`Simultaan 95% BI`), p = c("-", A$p),
                     `Risico %` = sub(" .*", "", R$`Risico % (95% BI)`), `Verschil vs 18, %-punt (95% BI)` = R$`Risicoverschil, %-punt (95% BI)`, `p verschil` = R$p,
@@ -348,7 +356,7 @@ if (HAS_STRICT) POPS <- c(POPS, list(list(lab = "STRIKT ELECTIEF ANEURYSMA, GEIS
 kern <- c(sprintf("ARTIKEL 3a KERNTABELLEN (exploratief) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
   "Primair model: spline nadirtemperatuur (4 knopen) + duur stilstand per 10 min + leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie + centrum vast; CR2 (HOOFD); stilstand met geregistreerde duur.",
   "Modellen: A = alle stilstand zonder duur; B = bekende duur zonder correctie; C = bekende duur met correctie (PRIMAIR); D = C + operatiejaar; zelfde splineknopen. Globale toets: HTZ (hoofd), LR (gevoeligheid), Wald alleen ter vergelijking.",
-  "OR: Satterthwaite-df per contrast (* = mislukt, centra - 1 gebruikt; zie diagnostiek); simultaan = 95% BI over de reeks. Risicoverschil: gestandaardiseerd, deltamethode. Volledige uitvoer (alle modelvarianten): overzicht_artikel3a_ref18.txt.", "")
+  "OR: Satterthwaite-df per contrast; ongeldige of mislukte df = 'niet betrouwbaar schatbaar' (centra - 1 alleen als gevoeligheid in CSV; zie diagnostiek); simultaan = 95% BI over de reeks. Risicoverschil: gestandaardiseerd, deltamethode. Volledige uitvoer (alle modelvarianten): overzicht_artikel3a_ref18.txt.", "")
 if (isTRUE(getOption("ref18.quick"))) { POPS <- POPS[1]; P0S <- P0S[1] }   # test option only
 for (pp in POPS) for (P0 in P0S) {
   lab <- sprintf("%s | %d-%d", pp$lab, P0, P1); tag <- paste0(pp$tag, "_", P0); log_msg(lab)
@@ -433,7 +441,8 @@ out <- c(out, sprintf("Tabellen (CSV) en heatmaps (PNG) in: %s", normalizePath(o
 f_out <- file.path(out_dir(SUB), "overzicht_artikel3a_ref18.txt")
 DG <- rbindlist(DIAG); if (nrow(DG)) write_out(DG, SUB, "diagnostiek_modellen")
 DS <- if (nrow(DG)) DG[Type != "vrijheidsgraden", .N, by = Type][order(-N)] else data.table(Type = "geen meldingen", N = 0L)
-DF <- if (nrow(DG)) DG[Type == "vrijheidsgraden", .N, by = .(Methode = fifelse(grepl("LET OP", Melding), "Satterthwaite mislukt, centra - 1", "Satterthwaite"))] else NULL
+DF <- if (nrow(DG)) DG[Type == "vrijheidsgraden", .N, by = .(Methode = fcase(grepl("Satterthwaite mislukt", Melding), "Satterthwaite mislukt (niet betrouwbaar schatbaar)",
+                                                                             !grepl(" 0 ongeldig", Melding, fixed = TRUE), "Satterthwaite, deels ongeldige df (niet betrouwbaar schatbaar)", default = "Satterthwaite, alle df geldig"))] else NULL
 kern <- c(kern, "DIAGNOSTIEK (volledig: diagnostiek_modellen.csv): aantal meldingen per type", pr(DS), "Gebruikte vrijheidsgraden voor contrastreeksen", pr(DF), "")
 out <- c(out, "DIAGNOSTIEK", pr(DS), pr(DF))
 f_kern <- file.path(out_dir(SUB), "kern_artikel3a_ref18.txt")
