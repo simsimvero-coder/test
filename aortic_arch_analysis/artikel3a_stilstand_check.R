@@ -18,10 +18,15 @@ if (!file.exists(file.path("R", "00_config.R"))) {
     .f <- tryCatch(list.files("Z:/", pattern = "^00_config\\.R$", recursive = TRUE, full.names = TRUE), error = function(e) character(0))
     .f <- .f[basename(dirname(.f)) == "R"]; .hit <- dirname(dirname(.f)) }
   if (!length(.hit)) { cat("Projectmap niet gevonden: kies in het venster run_v36.R in de projectmap.\n"); .hit <- dirname(file.choose()) }
-  if (length(.hit) > 1) cat("Meerdere projectmappen gevonden; gebruikt:", .hit[1], "\n")
+  # keep only project copies with the current functions (group_of), newest first; skip old copies
+  .ok <- vapply(.hit, function(p) any(grepl("^group_of <- function", readLines(file.path(p, "R", "functions.R"), warn = FALSE))), logical(1))
+  if (any(.ok)) .hit <- .hit[.ok]
+  .hit <- .hit[order(file.mtime(file.path(.hit, "R", "functions.R")), decreasing = TRUE)]
+  if (length(.hit) > 1) cat("Meerdere projectmappen gevonden; gebruikt de nieuwste:", .hit[1], "\n")
   setwd(.hit[1]); cat("Projectmap:", getwd(), "\n")
 }
 source("R/00_config.R"); source("R/functions.R")
+if (!exists("group_of")) stop("Deze projectmap is een oude kopie (geen group_of). Typ setwd(dirname(file.choose())), kies run_v36.R in de juiste projectmap en draai het script opnieuw.")
 suppressMessages(library(data.table)); options(width = 110)
 SUB <- "paper3a_stilstand_check"
 d0 <- copy(analysis_datasets()[[1]])
