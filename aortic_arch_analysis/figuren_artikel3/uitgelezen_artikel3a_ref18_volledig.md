@@ -72,3 +72,23 @@ MODEL D (C + jaar): HOOFD HTZ .399 (5.6), nl .224; LR .089/.060 | ZC .018/.033
   18-28 C 1024/54: p .775 (4.1); 8.9/5.0/3.8/4.5/5.7; 0.49 .262 | 0.35 .253 | 0.43 .264 | 0.57 .369 | 0.71 .616
   overlap 9 centra 749/29: p .098 (3.1); 7.0/3.1/2.4/2.7/3.4
  >> LET OP: waargenomen sterfte bij afgerond 18 C slechts 4/105 (3.8%), gemodelleerd 9.2%; ook zonder <18 C blijft model 8.9% -> curve bij 18 wordt bepaald door spline-vorm (19 C 6.8%), niet door 16-17 C. Puntschattingen blijven, significantie verdwijnt bij uitsluiting <18.
+ Met duur: <18 groep 37/4 (10.8%) vs 18-20 253/11 (4.3%): HOOFD 2.41(0.63-9.29) .151; ZC 3.26(0.94-11.29) .057
+#### 4. Duur als spline (3 knopen 16/35/78 min; + temp spline; 1097/59)
+ Zonder jaar: HOOFD HTZ .108 (6.1), nl .120 (7.5); LR <.001/.039; Wald .022/.079 | ZC HTZ .102, nl .321
+ OR vs 20 min HOOFD: 10 1.22 .311 | 15 1.11 | 25 0.91 | 30 0.85 | 35 0.81 | 40 0.81 | 45 0.83 | 50 0.89 | 60 1.08 (0.54-2.15) .794 -> geen enkel contrast sign
+ Risico HOOFD: 10 5.5 | 15 5.1 | 20 4.6 | 25 4.3 | 30 4.0 | 35 3.9 | 40 3.9 | 45 4.0 | 50 4.2 | 60 5.0; alle RV ns
+ Aantallen per duur (n/ev %): <=10 24/2 (8.3) | 10-15 69/2 (2.9) | 15-20 130/7 (5.4) | 20-25 120/4 (3.3) | 25-30 104/1 (1.0) | 30-40 209/9 (4.3) | 40-50 153/11 (7.2) | 50-60 91/3 (3.3) | >60 197/20 (10.2)
+ Gesegmenteerd 25 min HOOFD: <=25 per 10 min 0.57(0.27-1.20) .110 | >25 per 10 min 1.26(1.04-1.53) .025 | knik 2.22(0.92-5.33) .065; ZC: >25 1.26 .024, knik 2.29 .080
+ Omslagpunt profiel: 27 min (95% BI 16-60 = hele bereik); deviance-winst 4.94
+ Met jaar: HTZ .107/.119; OR's idem; gesegm. >25 1.26(1.04-1.53) .024, knik 2.28 .065 (ZC knik 2.55(1.05-6.22) .042); omslag 27 (16-60)
+ >> Duur: boven ~25 min stijgend risico (OR 1.26/10 min, p .025); daaronder vlak/dalend. Omslagpunt NIET betrouwbaar te lokaliseren (BI 16-60).
+#### 5. Raster temp x duur (lineaire interactie; HOOFD p int .801; ZC .832)
+ HOOFD risico % 18C/22C/26C: 15 min 4.2/3.7/3.3 | 30 min 5.3/4.5/3.9 | 45 min 6.6/5.6/4.6 | 60 min 8.2/6.7/5.5 (18C BI zeer breed 0.7-21.9)
+ ZC: 15 2.2/3.1/4.3 | 30 2.8/3.8/5.2 | 45 3.6/4.8/6.2 | 60 4.6/5.9/7.4 (richting temp omgekeerd zonder centrum)
+#### 3c. Drie groepen zelfde pt (1097): zonder duur HOOFD laag 0.46 .286 | hoog 0.41 .268; met duur laag 0.50 .357 | hoog 0.50 .388 (duur verandert weinig)
+#### 6. Interactie diep x gelijktijdige chirurgie (stilstand, diep vs matig; 1129/67)
+ n/ev: gelijktijdig ja: matig 138/19 (13.8%), diep 41/1 (2.4%) | nee: matig 687/30 (4.4%), diep 263/17 (6.5%)
+ 6a zonder jaar HOOFD: interactie 0.13(0.01-3.14) .128 (df 2.7) | OR diep geisoleerd 3.56(1.04-12.16) .044 | OR diep met gelijktijdig 0.46(0.03-6.75) .411; CV interactie .065, geisoleerd 3.56 .002
+ 6a met jaar: HOOFD interactie 0.13 .127 | geisoleerd 3.55(1.05-12.07) .043 | gelijktijdig 0.46 .412
+ 6b alle pt (1393/79) zonder jaar HOOFD: interactie 0.42 .369 | geisoleerd 3.00(0.88-10.26) .073 | gelijktijdig 1.27 .747; met jaar vergelijkbaar
+ >> Diep schadelijk bij geisoleerde boog (OR 3.6, p .04), niet bij gelijktijdige chirurgie (OR 0.46; slechts 41 diep/1 event). Interactie niet sign (df 2.7, weinig power) -> verklaart afzwakking bij 'alle boog'.
