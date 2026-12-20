@@ -247,3 +247,10 @@ MODEL B/C/D (2018 zh): C 906/45 (zie samenvatting: HTZ .092, nl .029; 20 vs 18 0
  Vorige graad HOOFD: 25v24 0.68(0.52-0.90) .015 (rest ns, df 1.5-6); vs24: 25 0.68 .015 | 26 0.47 .043 | 23 1.45 .123; RV vs24: 23 +1.9 .040 | 25 -1.6 .001 | 26 -2.8 .008 | 27 -3.7 .022 | 28 -4.4 .029
  ZC (zonder centrum): vlak (6.7 -> 4.8%), alles ns
  >> Nier 2018: met centrum dalend risico boven 24 C (warmer = minder nierfalen), maar df 1.5-2 -> zeer instabiel; zonder centrum geen verband.
+ Nier 2018 duur (904/54): gesegm 25 HOOFD: <=25 0.69 .173 | >25 1.18(1.01-1.38) .043 | knik 1.72 .105; ZC >25 1.19 .012; omslag 23 (16-60)
+ 5. Raster HOOFD (p int .566): 15 min 7.5/4.5/2.6 | 30 8.2/5.4/3.4 | 45 9.0/6.4/4.5 | 60 9.8/7.6/5.8 (18/22/26 C) -> warmer lager nierfalen, vooral bij korte stilstand
+ 5b. GAM (904/54): s(temp) edf 2.05 p .134 | s(duur) 1.00 p .008 | ti(temp,duur) edf 2.63 p .024 (repliceert 2013)
+   Heatmap: 18C 6.1/6.3/6.5/6.8/7.0 | 20C 5.9/6.4/6.9/7.4/8.0 | 22C 4.3/5.1/6.0/7.2/8.4 | 24C 2.3/3.1/4.2/5.7/7.5 | 26C 1.4/2.0/2.7/3.7/5.0 (10-50 min); BI's onbetrouwbaar
+ 6. Interactie HOOFD zonder jaar: diep geisoleerd 2.79(1.30-6.01) .022 | gelijktijdig 0.94 .914; met jaar: interactie 0.36 .160 | geisoleerd 2.68(1.35-5.32) .018 | gelijktijdig 0.96 .933
+   6b alle pt (1052/60) zonder jaar: interactie 0.36 .174 | geisoleerd 2.81(1.23-6.40) .027 | gelijktijdig 1.02 .966
+ >> Nier 2018: diep schadelijk bij geisoleerd (2.7-2.8, p .02), niet bij gelijktijdige chirurgie; GAM temp x duur bevestigd (p .024).
