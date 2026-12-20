@@ -19,7 +19,8 @@ d0 <- copy(analysis_datasets()[[1]])
 need <- c("year", "centrum", "conc_cabg", "mklepchir", "tklepchir", "pklepchir", "temp_min", "circ_arrest_b", "ca_min")
 miss <- setdiff(need, names(d0)); if (length(miss)) stop("Variabele(n) niet in de data: ", paste(miss, collapse = ", "))
 is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
-d0[, `:=`(grp = group_of(d0, "D1"), conc = as.integer(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir)))]
+if (!"acute" %in% names(d0)) stop("Variabele acute niet in de data (draai eerst run_all.R / run_v36.R).")
+d0[, `:=`(grp = fcase(acute %in% 1L, "Acute", acute %in% 0L, "Non-acute", default = NA_character_), conc = as.integer(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir)))]
 d0 <- d0[grp %in% "Non-acute"]
 d0[, cat := fcase(circ_arrest_b %in% 1 & ca_min > 0, "A. stilstand ja, duur > 0",
                   circ_arrest_b %in% 1, "B. stilstand ja, duur 0/ontbrekend",
