@@ -20,7 +20,7 @@
 #  6  Interaction deep hypothermia x concomitant surgery (all arch operations).
 # Model variants: without / with centre (naive, CR2 | centre fixed, centre fixed + CR2 = HOOFD) x models A (all arrest, no duration),
 # A + year, B (known duration, no duration adjustment), C (B + duration; PRIMARY), D (C + year); same spline knots. Global tests: HTZ (main), LR, Wald (comparison).
-# sex, EuroSCORE II (logit), previous cardiac surgery. Complete case per analysis, no imputation.
+# All adjusted for age, sex, EuroSCORE II (logit), previous cardiac surgery. Complete case per analysis, no imputation.
 # Text overview: the two cluster-robust models (CR2 without centre; centre fixed + CR2); CSV files: all four.
 # Output: results/complete_case/paper3a_ref18/   Run: source(file.choose()) and choose this file.
 # =============================================================================
