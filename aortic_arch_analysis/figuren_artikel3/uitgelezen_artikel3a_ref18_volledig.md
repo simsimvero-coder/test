@@ -56,3 +56,19 @@ MODEL D (C + jaar): HOOFD HTZ .399 (5.6), nl .224; LR .089/.060 | ZC .018/.033
  OR vs18 HOOFD: 20 0.41 .072 | 22 0.29 .089 | 24 0.43 .189 | 28 0.52 .500 (vrijwel = C); RV 20 -4.7 .149
  >> JAAR verandert niets (A vs A+jaar; C vs D). DUUR (B->C) verzwakt nauwelijks (20v18 .065 -> .071). SELECTIE (A->B) kost de significantie (.033 -> .065).
  >> ZONDER CENTRUM: duidelijke U (koud slechter EN warm >24 slechter, vorige graad 23-25 sign); MET CENTRUM: warme stijging verdwijnt -> warme kant is tussen-centrum confounding.
+ D drie groepen HOOFD: laag 0.51 .369 | hoog 0.50 .391 | hoog vs laag 0.98 .983; ZC hoog vs laag 2.22(1.01-4.86) .047. D groepen vs<=18 HOOFD 0.65 .257 | 0.31 .255 | 0.49 .386 | 0.39 .279 | 0.66 .619 | 0.16 .396
+#### 2. Invloed <18 C - ZONDER duur (alle stilstand 1168/68)
+ Waargenomen per afgeronde graad n/ev (%): 15 1/0 | 16 9/3 (33) | 17 18/2 (11) | 18 111/5 (4.5) | 19 77/5 (6.5) | 20 108/3 (2.8) | 21 63/4 (6.3) | 22 130/2 (1.5) | 23 98/5 (5.1) | 24 148/13 (8.8) | 25 185/8 (4.3) | 26 77/6 (7.8) | 27 53/7 (13.2) | 28 57/4 (7.0) | 29-38 33/1
+ Selectie (HOOFD HTZ; risico 18/20/22/24/26/28; OR vs18 bij 20/22/24/26/28):
+  alle temp 1168/68: p .284 (4.8); 11.4/6.1/4.4/5.2/5.5/4.7; 0.44 .033 | 0.30 .037 | 0.37 .065 | 0.39 .139 | 0.33 .190
+  >=18 C 1129/63: p .567 (4.9); 11.3/6.4/4.6/5.2/5.5/4.7; 0.47? .164 | 0.33 .160 | 0.37 .164 | 0.40 .179 | 0.34 .185
+  18-28 C 1090/62: p .619 (4.3); 11.2/6.6/4.7/4.9/5.4/5.8; p .185 | 0.34 .169 | 0.35 .146 | 0.40 .156 | 0.44 .296
+  centra met overlap (9 centra) 789/34: p .175 (2.5); 7.6/3.7/3.0/3.2/3.4/3.6; p .028 | 0.35 .031 | 0.37 .112 | 0.39 .225 | 0.42 .368
+ <18 als groep (ref 18-20): <18 39/5 (12.8%) | 18-20 265/13 (4.9) | 20.1-24 421/21 (5.0) | 24.1-28 404/28 (6.9) | >28 39/1; <18 vs 18-20 HOOFD 2.14(0.56-8.14) .203; ZC 2.71(0.78-9.45) .091
+#### 2. Invloed <18 C - MET duur (1097/59)
+ Waargenomen: 15 1/0 | 16 8/2 | 17 18/2 | 18 105/4 (3.8%) | 19 73/5 (6.8) | 20 105/2 (1.9) | 21 61/4 (6.6) | 22 123/2 (1.6) | 23 96/4 (4.2) | 24 131/10 (7.6) | 25 168/7 (4.2) | 26 70/5 (7.1) | 27 51/7 (13.7) | 28 57/4 (7.0) | >28 29/1
+  alle temp: p .395 (5.3); 9.2/4.5/3.4/4.8/5.8; OR 20 0.41 .068 | 22 0.29 .085 | 24 0.44 .189 | 26 0.55 .405 | 28 0.52 .494
+  >=18 C 1060/55: p .683 (5.2); 8.9/4.8/3.7/4.8/5.7; 0.47 .230 | 0.34 .237 | 0.46 .290 | 0.57 .403 | 0.55 .445
+  18-28 C 1024/54: p .775 (4.1); 8.9/5.0/3.8/4.5/5.7; 0.49 .262 | 0.35 .253 | 0.43 .264 | 0.57 .369 | 0.71 .616
+  overlap 9 centra 749/29: p .098 (3.1); 7.0/3.1/2.4/2.7/3.4
+ >> LET OP: waargenomen sterfte bij afgerond 18 C slechts 4/105 (3.8%), gemodelleerd 9.2%; ook zonder <18 C blijft model 8.9% -> curve bij 18 wordt bepaald door spline-vorm (19 C 6.8%), niet door 16-17 C. Puntschattingen blijven, significantie verdwijnt bij uitsluiting <18.
