@@ -210,3 +210,15 @@ MODEL A (941/50; knopen 18.0/21.2/24.3/28.0): HOOFD HTZ .127 (4.5), nl .052 (5.2
  Drie groepen (diep 268/17 6.3 | laag 324/10 3.1 | hoog 313/22 7.0): HOOFD laag 0.36(0.10-1.30) .101 | hoog 0.45 .402 | hoog vs laag 1.27 .741; ZC hoog vs laag 2.92(1.04-8.17) .043
  Groepen vs<=18 (<=18 100/8 8.0 | 18.1-20 168/9 | 20.1-22 151/4 2.6 | 22.1-24 173/6 3.5 | 24.1-26 209/13 | 26.1-28 104/9 8.7 | >28 36/1): HOOFD 18.1-20 0.70 .351 | 20.1-22 0.20 .167
  >> 2018 model A: duidelijk sterker dan 2013 (20 vs 18 p .027; helling sign tot 20 C)
+MODEL B/C/D (2018 zh): C 906/45 (zie samenvatting: HTZ .092, nl .029; 20 vs 18 0.32 p .034); vs24 C HOOFD: 18 1.94 .395 | 20 0.62 .437 | 21 0.48 .183 | 22 0.52 .104 | 23 0.70 .073 | 25 1.26 .081 | 26 1.35 .238; RV vs24 HOOFD alle ns (22 -2.0 .106; 23 -1.2 .105; 25 +1.0 .142)
+ Helling C HOOFD: 18 0.52 .028 | 19 0.56 .030 | 20 0.67 .048 (warmer lager) | 21-28 geen (24 1.37 .058)
+ Drie groepen C (diep 256/15 5.9 | laag 312/7 2.2 | hoog 305/22 7.2): HOOFD laag 0.32(0.05-2.21) .206 | hoog 0.73 .728 | hoog vs laag 2.28 .290; ZC hoog vs laag 4.56(1.23-16.92) .028
+ 2. Selectie zonder duur (941/50): alle p .127; 9.7/4.2/3.4/4.9/5.4; OR 20 0.36 .027 | 22 0.28 .043 | 24 0.43 .222 ; >=18 916/46 p .551; 0.33 .133 | 0.23 .150 ; 18-28 880/45 p .634; 0.36 .200 ; overlap (8 centra) 636/30 p .298; 0.43 .056
+   Waargenomen 2018 (zonder duur): 16 7/2 | 17 11/2 | 18 99/5 (5.1) | 19 70/5 | 20 98/3 | 21 52/3 | 22 106/1 (0.9) | 23 73/1 | 24 105/7 | 25 128/6 | 26 65/5 | 27 49/7 (14.3) | 28 48/2
+   <18 groep 25/4 (16%) vs 18-20 243/13 (5.3): HOOFD 1.99 .415; ZC 3.62 .059
+   Met duur (906/45): alle p .082; 7.8/3.0/2.5/4.5/5.9; OR 20 0.32 .029 | 22 0.26 .065 | 24 0.51 | 26 0.71 | 28 0.61 ; >=18 882/41 p .490; 0.30 .125 | 0.21 .159 ; 18-28 849/40 p .601; overlap 605/26 p .094; 0.39 .049
+   <18 groep met duur 24/4 (16.7%) vs 18-20 232/11 (4.7): HOOFD 2.27 .357; ZC 4.31(1.11-16.79) .040
+ 4. Duur spline (906/45): HOOFD HTZ .254 (5.2), nl .416; LR .018/.278; OR vs20 alle ns (10 1.06; 60 1.25). Gesegm 25: >25 1.23(0.97-1.56) .081 | knik 1.81 .183; omslag 26 (16-60)
+   Met jaar: HTZ .316; idem
+ 6. Interactie (n/ev: ja matig ?/?; nee matig 531/20 3.8; nee diep 231/16 6.9): HOOFD interactie 0.14 .105 | diep geisoleerd 3.82(0.89-16.40) .066 | gelijktijdig 0.53 .490; CV geisoleerd 3.82 .004
+   6b alle pt (1054/56): HOOFD interactie 0.16 .134 | geisoleerd 2.96 .159 | gelijktijdig 0.48 .397
