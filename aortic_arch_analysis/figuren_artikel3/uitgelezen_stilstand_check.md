@@ -15,3 +15,8 @@ C centra 6: 72/11/8/2/1/1; % binnen centrum 1-7-22. Jaren 2014 10, 2015 28, 2016
 A 36[23-55] 23[20-25] | C 40[33-53] 24[23-25] ECC 233 klem 130 | D 30[24-34] >28 59.8%
 Uitkomst A/C/D: zh 4.4/0/5.9 | 30d 4.7/0/6.8 | 1j 10.5/6.7/13.0 | beroerte 5.1/0/2.5 | nier 5.1/0/2.5 | beademing 9.9/33.3/14.4
 C duur 10-20 1 | 20-30 1 | 30-45 7 | 45-60 3 | >60 3; nadir <=20 2 | 20-24 4 | 24-28 7 | >32 1 | NA 1; centra 2: 11,4
+## ALLE BOOG 2018-24 (A 1122/15c | B 113/9c | C 17/2c | D 135/15c | E 1)
+A 36[23-54] 23[20-25] | C 41[33-50] 24[23-25] <=20 12.5% >28 6.2% ECC 239 klem 149 | D 30[25-34] >28 58.2% ECC 172
+Gelijktijdig A 15.8 C 11.8 D 11.9. Uitkomst A/C/D: zh 5.4/0/6.7 | 30d 5.6/0/7.5 | 1j 12.1/5.9/13.0 | beroerte 6.2/0/2.2 | nier 6.1/0/2.2 | beademing 11.2/29.4/14.9
+C duur 10-20 1 | 20-30 1 | 30-45 9 | 45-60 3 | >60 3; nadir <=20 2 | 20-24 5 | 24-28 8 | >32 1 | NA 1; centra 2: 11, 6; jaren 2018 2, 2019 1, 2020 2, 2021 1, 2022 10, 2023 1
+LET OP: run vanuit Z:\inbox\Oud\...complete_case_v20 (oude projectkopie), maar aantallen (1882 / 2254) kloppen.
