@@ -147,3 +147,20 @@ MODEL A (1165/74): HOOFD HTZ .365 (4.8), nl .177; LR .109/.101; Wald .129/.059 |
  3c zelfde pt: zonder duur HOOFD laag 1.22 .601 | hoog 1.49 .251
  6. Interactie HOOFD (zonder jaar): interactie 1.16 .722 | diep geisoleerd 0.62 .178 | gelijktijdig 0.72 .364; met jaar 1.06 .920 | 0.78 .565 | 0.82 .703; 6b alle pt 1.19 .677 | 0.62 .169 | 0.74 .389
  >> Beroerte: geen temperatuurverband; duur lineair (HTZ .043), geen omslagpunt; diep niet schadelijk, geen interactie.
+
+### NIERFALEN (alle boog 2013-24; model C 1094/63)
+ Temperatuurcurve: zie samenvatting (HTZ .921; vlak 5.0-6.7%). <18 groep: n.s.
+ 4. Duur spline (1094/63): HOOFD HTZ .139 (3.2), nl .914; LR .072/.892; Wald .006 (!). OR vs20: 10 0.91 | 30 1.10 | 40 1.21 | 50 1.35 | 60 1.52(0.57-4.07) .323
+   Risico HOOFD: 10 4.1 | 20 4.4 | 30 4.8 | 40 5.2 | 50 5.8 | 60 6.4 (RV 60 vs 20 +1.9 .291)
+   Per duurinterval: <=10 24/2 | 10-15 68/4 | 15-20 130/4 (3.1) | 20-25 120/3 (2.5) | 25-30 103/2 (1.9) | 30-40 209/8 (3.8) | 40-50 153/12 (7.8) | 50-60 91/6 | >60 196/22 (11.2%)
+   Gesegm. 25 min HOOFD: <=25 0.70 .356 | >25 1.17(0.99-1.38) .062 | knik 1.66 .261; ZC >25 1.18(1.04-1.33) .016. Omslag 23 (16-60)
+   Met jaar: HTZ .137; >25 1.16 .061; omslag 23
+ 5. Raster HOOFD (p int .828): 15 min 4.6/4.1/3.7 | 30 5.3/4.9/4.5 | 45 6.0/5.7/5.4 | 60 6.8/6.6/6.5 (18/22/26 C)
+ 5b. GAM (1094/63) - GELUKT voor nierfalen: s(temp) edf 1.00 p .423 | s(duur) edf 1.00 p .003 | ti(temp,duur) edf 2.58 p .011 (!)
+   Heatmap risico % (18-28 C x 10-50 min): 18C 6.1/6.2/6.3/6.4/6.5 | 20C 4.5/4.9/5.3/5.8/6.3 | 22C 3.1/3.7/4.4/5.2/6.2 | 24C 2.1/2.8/3.6/4.7/6.0 | 26C 2.0/2.5/3.3/4.3/5.5 | 28C 2.8/3.1/3.5/3.9/4.4
+   -> bij korte stilstand: warmer duidelijk lager nierfalen (10 min: 6.1% bij 18 C vs 2.0% bij 26 C); bij 50 min geen verschil (6.5 vs 5.5)
+   LET OP: GAM-BI's onbetrouwbaar (puntschatting soms buiten BI, bv 24C/10min 2.1 (2.3-16.9)); modelgebaseerd zonder clustering -> alleen beschrijvend
+ 3c zelfde pt (diep 288/20 6.9 | laag 394/20 5.1 | hoog 377/20 5.3): HOOFD zonder duur laag 0.70 .265 | hoog 0.46 .211; met duur 0.77 .522 | 0.58 .409
+ 6. Interactie (1124/66): ja matig 137/14 (10.2), ja diep 41/6 (14.6), nee matig 686/28 (4.1), nee diep 260/18 (6.9)
+   6a HOOFD (met jaar): interactie 1.08 .911 | diep geisoleerd 2.32(1.14-4.74) .030 | diep gelijktijdig 2.51(0.40-15.74) .214
+ >> Nier: diep schadelijk bij geisoleerd (2.32, p .030), GEEN interactie met gelijktijdige chirurgie (zelfde richting). Duur na ~25 min stijgend (grensw.). GAM wijst op temp x duur interactie (p .011), exploratief.
