@@ -115,3 +115,23 @@ MODEL A (1165/74): HOOFD HTZ .365 (4.8), nl .177; LR .109/.101; Wald .129/.059 |
  6. Interactie (1126/72): ja matig 138/21 (15.2), ja diep 41/2 (4.9), nee matig 685/31 (4.5), nee diep 262/18 (6.9)
    6a HOOFD: interactie 0.24 .182 | diep geisoleerd 2.85(1.01-8.09) .049 | diep gelijktijdig 0.68 .589
    6b alle pt (1387/85): naief interactie 0.33 .121, geisoleerd 1.49 .170 (rest volgt niet; zelfde patroon)
+
+### 1-JAARSSTERFTE (alle boog 2013-24; model C 965/96)
+ Helling HOOFD: nergens aantoonbaar (18 0.75 .093; 23 1.26 .129); ZC 18-20 lager, 23-25 hoger
+ Vs24 HOOFD: 18 1.18 .671 | 20 0.71 .321 | 21 0.63 .182 | 22 0.66 .139 | 23 0.80 .135 | 25 1.13 | 26 1.13 | 28 0.91 (alle ns); ZC 22 0.53 .030 | 23 0.71 .021 | 25 1.25 .010 | 26 1.36 .024
+ Groepen vs<=18 HOOFD (model D): 18.1-20 0.78 .352 | 20.1-22 0.45 .117 | 22.1-24 0.82 | 24.1-26 0.84 | 26.1-28 0.73 | >28 0.64
+ 2. Waargenomen (zonder duur): 16 8/3 | 17 17/1 | 18 101/11 (10.9%) | 19 73/9 | 20 94/8 | 21 53/6 | 22 124/4 (3.2) | 23 91/8 | 24 130/22 (16.9) | 25 160/16 | 26 63/8 | 27 41/6 | 28 48/5
+   Zonder duur: alle 1033/109 p .305; 13.6/9.1/8.4/11.2/11.3/8.7; >=18 996/104 p .390; 14.7/9.6/8.3/11.0/11.3/8.7
+   Met duur: alle 965/96 p .457; 11.9/7.9/7.5/10.5/11.5; OR 20 0.60 .114 | 22 0.57 .165 | 24 0.86 | 26 0.96 | 28 0.80
+     >=18 930/92 p .572; 0.60 .207 | 0.53 .258 ; 18-28 899/89 p .638; overlap 670/56 p .276; 0.60 .230 | 0.60 .077
+   <18 groep 35/4 (11.4%) vs 18-20 226/23 (10.2%): HOOFD 1.35 .490
+ 4. Duur spline (965/96): HOOFD HTZ .014 (4.7), nl .148; LR <.001/.052. OR vs20 alle ns (10 1.13 | 30 0.91 | 40 0.90 | 60 1.19 .570); risico 10 9.3 | 20 8.4 | 30 7.7 | 40 7.6 | 50 8.3 | 60 9.7
+   Per duurinterval: <=10 22/2 | 10-15 59/6 | 15-20 108/9 | 20-25 107/7 (6.5) | 25-30 84/4 (4.8) | 30-40 186/12 (6.5) | 40-50 134/18 (13.4) | 50-60 85/6 | >60 180/32 (17.8%)
+   Gesegm. 25 min HOOFD: <=25 0.61(0.32-1.13) .097 | >25 1.24(1.12-1.37) .002 | knik 2.04(1.03-4.05) .044 ; ZC >25 1.26 .001, knik 2.18 .023. Omslag 28 (BI 16-60)
+   Met jaar: HTZ .015; >25 1.24(1.12-1.37) .003; knik 2.03(1.04-3.93) .040; omslag 28
+ 5. Raster HOOFD (p int .478): 15 min 6.3/6.7/7.0 | 30 8.1/8.1/8.0 | 45 10.4/9.7/9.0 | 60 13.1/11.6/10.2 (18/22/26 C)
+ 3c zelfde pt (diep 261/27 10.3 | laag 360/29 8.1 | hoog 313/37 11.8): HOOFD zonder duur laag 0.61 .181 | hoog 0.67 .444; met duur 0.71 .350 | 0.85 .743; ZC hoog vs laag 1.64 .022 / 1.86 .013
+ 6. Interactie (999/106): ja matig 121/23 (19.0), ja diep 35/4 (11.4), nee matig 604/52 (8.6), nee diep 239/27 (11.3)
+   6a HOOFD: interactie 0.46 .353 | diep geisoleerd 1.90(1.01-3.56) .048 | gelijktijdig 0.87 .854
+   6b alle pt (1241/128) HOOFD: interactie 0.64 .526 | geisoleerd 1.85(0.98-3.51) .056 | gelijktijdig 1.18 .810
+ >> 1j: DUUR na 25 min duidelijk schadelijk (OR 1.24/10 min, p .002) met significante knik bij 25 min (p .044). Diep schadelijk bij geisoleerd (1.90, p .048).
