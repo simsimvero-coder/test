@@ -240,3 +240,10 @@ MODEL B/C/D (2018 zh): C 906/45 (zie samenvatting: HTZ .092, nl .029; 20 vs 18 0
    6b alle pt (919/97) met jaar: geisoleerd 1.83 .081 (HOOFD); interactie 0.64-0.67 ns
 ### BEROERTE 2018 (model C)
  1B/1C: vorige graad en helling nergens sign; risico 18 5.6 -> 24 8.1 -> 28 5.8 (ns)
+### BEROERTE 2018: interactie HOOFD (met jaar) 0.58 .439 | diep geisoleerd 0.78 .609 | gelijktijdig 0.45 .443; 6b alle pt (1052/66) 0.59 .464 | 0.70 .367 | 0.42 .395 -> geen effect
+### NIERFALEN 2018 model A (939/58): HOOFD HTZ .404 (df 1.5!), nl .302 (df 2.3); LR .021/.120; Wald .003/.049; ZC .962
+ OR vs18 HOOFD: 24 0.60 .411 | 25 0.41 .198 | 26 0.28 .092 | 27 0.19 .056 | 28 0.13 .069; veel simultane BI's 'niet betrouwbaar schatbaar' (df 1.5-2)
+ Risico HOOFD 18 9.1 | 20 11.1 | 21 11.1 | 22 10.0 | 23 8.2 | 24 6.3 | 25 4.8 | 26 3.6 | 27 2.6 | 28 1.9; RV 28 vs 18 -7.2(-14.6;0.2) .056
+ Vorige graad HOOFD: 25v24 0.68(0.52-0.90) .015 (rest ns, df 1.5-6); vs24: 25 0.68 .015 | 26 0.47 .043 | 23 1.45 .123; RV vs24: 23 +1.9 .040 | 25 -1.6 .001 | 26 -2.8 .008 | 27 -3.7 .022 | 28 -4.4 .029
+ ZC (zonder centrum): vlak (6.7 -> 4.8%), alles ns
+ >> Nier 2018: met centrum dalend risico boven 24 C (warmer = minder nierfalen), maar df 1.5-2 -> zeer instabiel; zonder centrum geen verband.
