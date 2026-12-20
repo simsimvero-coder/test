@@ -265,3 +265,16 @@ MODEL B/C/D (2018 zh): C 906/45 (zie samenvatting: HTZ .092, nl .029; 20 vs 18 0
  6. Interactie (903/104): ja matig 106/23 (21.7), ja diep 37/3 (8.1), nee matig 531/62 (11.7), nee diep 229/16 (7.0)
    6a HOOFD: interactie 0.47 .361 | diep geisoleerd 1.90 .101 | gelijktijdig 0.90 .887
 ### REINTERVENTIE 2018 (model A?): vs24 HOOFD 18 2.01 .144 | 19 1.83 .065 | 20 1.65 .057 | 26 0.86 .180 | 28 0.81 .304; RV vs24 HOOFD: 20 +6.2 (0.0;12.3) .049; risico 18 21.3 -> 24 12.1 -> 28 10.1 (dalend)
+ Reint 2018 waargenomen (zonder duur): 16 7/2 | 17 11/4 | 18 99/14 (14.1) | 19 70/15 (21.4) | 20 98/15 | 22 106/15 | 24 105/17 | 26 65/2 (3.1) | 27 49/11 (22.4) | 28 48/5
+ Selectie (met duur, 901/129): alle p .640; 19.1/17.0/14.7/12.6/11.6; >=18 .724; 18-28 .700; overlap .840; <18 groep 24/7 (29.2%) vs 18-20 232/37 (15.9): HOOFD 1.77 .326
+ 4. Duur spline (901/129): HOOFD HTZ .068 (3.9), nl .343; LR .003. OR vs20 HOOFD 60 2.04(1.06-3.91) .037; 50 1.83 .059; RV 60 vs 20 +8.3 (1.6;14.9) .018 (simultaan incl 0)
+   Gesegm 25 HOOFD: <=25 2.23 .117 | >25 1.08 .174 | knik 0.48 .169
+ (interactie reint 2018 niet gefotografeerd/gelezen)
+
+## TUSSENCONCLUSIE ALLE BOOG 2018-2024
+1. ZH model A (alle stilstand, 941/50): 19-22 vs 18 C significant lager (OR 0.28-0.57, p .026-.043); helling sign tot 20 C; vanaf 21 C vlak. Model C (906/45): 20 vs 18 0.32 p .034, helling tot 20 C. Robuust bij uitsluiting <18 C qua puntschatting (0.30), niet qua p.
+2. Vs 24 C (Seese): nergens significant bij HOOFD voor sterfte.
+3. Duur: beademing sterk (60 vs 20 min OR 6.3, p .007; profiel-omslagpunt 48 min (39-60) = plateau, geen drempel); 1j gesegm >25 min 1.20 p .010; reint 60 vs 20 2.04 p .037; nier >25 min 1.18 p .043; zh/30d n.s.
+4. Interactie diep x gelijktijdig: nergens sign. Diep bij geisoleerd: nier 2.68-2.81 (p .018-.027), 1j 2.04 (p .041), zh 3.82 (p .066).
+5. Nier: met centrum dalend risico boven 24 C (25 vs 24 0.68 p .015; RV 28 vs 24 -4.4 p .029) maar df 1.5-2 (instabiel); GAM ti(temp,duur) p .024 - warmer gunstig vooral bij korte stilstand.
+6. Beroerte: geen verband met temp, diep of interactie.
