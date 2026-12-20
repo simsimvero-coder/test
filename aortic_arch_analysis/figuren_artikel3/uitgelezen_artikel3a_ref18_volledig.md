@@ -164,3 +164,17 @@ MODEL A (1165/74): HOOFD HTZ .365 (4.8), nl .177; LR .109/.101; Wald .129/.059 |
  6. Interactie (1124/66): ja matig 137/14 (10.2), ja diep 41/6 (14.6), nee matig 686/28 (4.1), nee diep 260/18 (6.9)
    6a HOOFD (met jaar): interactie 1.08 .911 | diep geisoleerd 2.32(1.14-4.74) .030 | diep gelijktijdig 2.51(0.40-15.74) .214
  >> Nier: diep schadelijk bij geisoleerd (2.32, p .030), GEEN interactie met gelijktijdige chirurgie (zelfde richting). Duur na ~25 min stijgend (grensw.). GAM wijst op temp x duur interactie (p .011), exploratief.
+
+### BEADEMING >24 u (alle boog 2013-24; model C 1094/143)
+ Model A (1162/155): HOOFD HTZ .521, nl .352; OR vs18 HOOFD 20 0.77 .149 | 22 0.63 .113 | 24 0.58 .108 | 26 0.62 .138 | 28 0.73 .257 (ZC omgekeerd: 24 2.52, 28 3.31)
+ 2. <18 groep 37/5 (13.5%) vs 18-20 250/15 (6.0%): HOOFD 1.94 .565. Groepen (dezelfde pt): diep 287/20 (7.0) | laag 394/45 (11.4) | hoog 377/72 (19.1)
+ 4. Duur spline (1094/143): HOOFD HTZ .007 (7.0), nl .089; LR <.001/.029; Wald <.001/.049
+   OR vs20 HOOFD: 10 0.59(0.40-0.88) .019 | 15 0.77 .019 | 25 1.29(1.06-1.56) .018 | 30 1.63 .016 | 35 2.02 .015 | 40 2.42 .013 | 45 2.81 .011 | 50 3.18 .009 | 60 3.82(1.78-8.20) .005 (alle sign; simultaan BI net incl 1 behalve 60)
+   Risico HOOFD: 10 4.4 | 15 5.5 | 20 6.9 | 25 8.6 | 30 10.4 | 35 12.2 | 40 14.0 | 45 15.6 | 50 17.0 | 60 19.2; RV 60 vs 20 +12.3 (6.5;18.1) <.001 (simultaan 3.4;21.2)
+   Per duurinterval: <=10 24/1 (4.2) | 10-15 68/3 | 15-20 130/8 (6.2) | 20-25 120/13 (10.8) | 25-30 104/7 | 30-40 208/26 (12.5) | 40-50 153/26 (17.0) | 50-60 91/20 (22.0) | >60 196/39 (19.9)
+   Gesegm. 25 min HOOFD: <=25 1.84(1.01-3.33) .047 | >25 1.21(1.08-1.35) .004 | knik 0.66 .149 -> steilste stijging al VOOR 25 min, geen drempel
+ 3c zelfde pt HOOFD: zonder duur laag 0.64 .136 | hoog 0.86 .680 | hoog vs laag 1.34 .096; MET duur laag 0.64 .199 | hoog 1.08 .855 | hoog vs laag 1.67(1.15-2.42) .015 (!)
+ 6. Interactie (1123/148): ja matig 137/34 (24.8), ja diep 41/4 (9.8), nee matig 686/92 (13.4), nee diep 259/18 (6.9)
+   6a HOOFD zonder jaar: interactie 0.68 .589 | diep geisoleerd 1.63 .112 | gelijktijdig 1.11 .877; met jaar 0.68 .591 | 1.60 .110 | 1.08 .904
+   6b alle pt (1386/189) HOOFD: interactie 0.81 .623 | diep geisoleerd 1.71(1.11-2.64) .020 | gelijktijdig 1.38 .460
+ >> Beademing: duur sterk en vrijwel lineair (3.8x bij 60 vs 20 min); hoog-matig slechter dan laag-matig na duurcorrectie (OR 1.67, p .015).
