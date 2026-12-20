@@ -30,7 +30,11 @@ if (!file.exists(file.path("R", "00_config.R"))) {
 }
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages(library(data.table))
-SUB <- "paper3a_ref18"; options(width = 250); MIN_EV <- 10; MIN_CELL <- 20; set.seed(CONFIG$seed)
+# Recoding of inconsistent arrest registration (decided after artikel3a_stilstand_check.R): arrest = no but a recorded
+# arrest duration > 5 min -> arrest = yes with that duration. Raw data are not changed. Set HERCODEER <- FALSE for the
+# sensitivity analysis without recoding (results then go to paper3a_ref18; with recoding to paper3a_ref18_hercod).
+HERCODEER <- TRUE; HERC_MIN <- 5
+SUB <- if (HERCODEER) "paper3a_ref18_hercod" else "paper3a_ref18"; options(width = 250); MIN_EV <- 10; MIN_CELL <- 20; set.seed(CONFIG$seed)
 HAS_MVT <- requireNamespace("mvtnorm", quietly = TRUE)
 log_msg("Start artikel3a_ref18")
 d0 <- copy(analysis_datasets()[[1]])
@@ -39,10 +43,14 @@ need <- c("year", "centrum", "conc_cabg", "mklepchir", "tklepchir", "pklepchir",
 miss <- setdiff(need, names(d0))
 if (length(miss)) stop("artikel3a_ref18: variable(s) not in the data: ", paste(miss, collapse = ", "), ". Nothing was written.")
 is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
-d0[, `:=`(grp = group_of(d0, "D1"), conc = as.integer(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir)))]
+if (!"acute" %in% names(d0)) stop("Variabele acute niet in de data.")
+d0[, `:=`(grp = fcase(acute %in% 1L, "Acute", acute %in% 0L, "Non-acute", default = NA_character_), conc = as.integer(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir)))]
 d0 <- d0[grp %in% "Non-acute"]
 d0[, `:=`(arrest = as.integer(circ_arrest_b), age10 = age / 10, female = as.integer(female), redo = as.integer(prior_cs), centrum = factor(as.character(centrum)),
           deep = fifelse(is.na(temp_min), NA_integer_, as.integer(temp_min <= 20)))]
+d0[, herc := as.integer(HERCODEER & arrest %in% 0L & !is.na(ca_min) & ca_min > HERC_MIN)]
+N_HERC <- d0[, .(n = sum(herc), centra = uniqueN(centrum[herc == 1]))]
+d0[herc == 1L, arrest := 1L]
 d0[, cadur := fifelse(arrest %in% 1 & ca_min > 0, as.numeric(ca_min), NA_real_)]
 d0[, ca10 := cadur / 10]; d0[, id_tmp := .I]
 HAS_STRICT <- all(c("urgentie", "path3") %in% names(d0))
@@ -354,6 +362,7 @@ POPS <- list(list(lab = "GEISOLEERDE BOOGCHIRURGIE (ZONDER GELIJKTIJDIGE CABG/KL
 if (HAS_STRICT) POPS <- c(POPS, list(list(lab = "STRIKT ELECTIEF ANEURYSMA, GEISOLEERD", tag = "strikt_geisoleerd", iso = TRUE, strict = TRUE),
                                      list(lab = "STRIKT ELECTIEF ANEURYSMA, ALLE BOOGOPERATIES", tag = "strikt_alleboog", iso = FALSE, strict = TRUE)))
 kern <- c(sprintf("ARTIKEL 3a KERNTABELLEN (exploratief) - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
+  if (HERCODEER) sprintf("HERCODERING: %d non-acute patienten met stilstand 'nee' maar duur > %d min als stilstand 'ja' meegeteld (%d centra).", N_HERC$n, HERC_MIN, N_HERC$centra) else "ZONDER hercodering van stilstand (gevoeligheidsanalyse).",
   "Primair model: spline nadirtemperatuur (4 knopen) + duur stilstand per 10 min + leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie + centrum vast; CR2 (HOOFD); stilstand met geregistreerde duur.",
   "Modellen: A = alle stilstand zonder duur; B = bekende duur zonder correctie; C = bekende duur met correctie (PRIMAIR); D = C + operatiejaar; zelfde splineknopen. Globale toets: HTZ (hoofd), LR (gevoeligheid), Wald alleen ter vergelijking.",
   "OR: Satterthwaite-df per contrast; ongeldige of mislukte df = 'niet betrouwbaar schatbaar' (centra - 1 alleen als gevoeligheid in CSV; zie diagnostiek); simultaan = 95% BI over de reeks. Risicoverschil: gestandaardiseerd, deltamethode. Volledige uitvoer (alle modelvarianten): overzicht_artikel3a_ref18.txt.", "")

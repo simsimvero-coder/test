@@ -11,7 +11,9 @@ if (!file.exists(file.path("R", "00_config.R"))) {
 }
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages(library(data.table)); options(width = 110)
-D <- out_dir("paper3a_ref18"); fk <- file.path(D, "kern_artikel3a_ref18.txt")
+# with recoding (newest) if available, otherwise without
+D <- out_dir("paper3a_ref18_hercod"); if (!file.exists(file.path(D, "kern_artikel3a_ref18.txt"))) D <- out_dir("paper3a_ref18")
+fk <- file.path(D, "kern_artikel3a_ref18.txt"); cat("Resultaten uit:", D, "\n")
 if (!file.exists(fk)) stop("kern_artikel3a_ref18.txt niet gevonden in ", D, ". Draai eerst artikel3a_ref18.R.")
 K <- readLines(fk, warn = FALSE)
 H <- "Centrum vast + CR2 (HOOFD)"
@@ -27,7 +29,7 @@ out <- c(sprintf("ARTIKEL 3a - SAMENVATTING TEMPERATUUR (18 C = referentie) EN D
          "Model C (primair): spline temperatuur + duur stilstand + leeftijd, geslacht, EuroSCORE II, eerdere",
          "hartchirurgie + centrum vast; CR2.",
          "Stilstand met geregistreerde duur. p = HTZ (globaal) of Satterthwaite (contrast).", "OR(95% BI) p. RV = risicoverschil in %-punt.",
-         "'n.b.s.' = niet betrouwbaar schatbaar. Volledige tabellen: kern_artikel3a_ref18.txt en de CSV-bestanden.", "")
+         "'n.b.s.' = niet betrouwbaar schatbaar. Volledige tabellen: kern_artikel3a_ref18.txt en de CSV-bestanden.", grep("^HERCODERING|^ZONDER hercodering", K, value = TRUE), "")
 hdr <- grep("^######## ", K)
 for (i in seq_along(hdr)) {
   h <- K[hdr[i]]; tg <- NULL; for (t in TAGS) if (grepl(t[1], h, fixed = TRUE)) tg <- t[2]
