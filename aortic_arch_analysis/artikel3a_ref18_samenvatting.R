@@ -1,0 +1,69 @@
+# =============================================================================
+# artikel3a_ref18_samenvatting.R  (standalone, ONE file; run AFTER artikel3a_ref18.R)
+# Reads the saved result files of artikel3a_ref18.R (aggregated results only, no patient-level data, no new models) and
+# prints a compact summary, max. 110 characters wide, for the primary model C (spline nadir temperature + duration of arrest,
+# centre fixed + CR2). Output also saved as samenvatting_artikel3a_ref18.txt.
+# Run: source(file.choose()) and choose this file.
+# =============================================================================
+if (!file.exists(file.path("R", "00_config.R"))) {
+  .of <- NULL; for (.i in rev(seq_len(sys.nframe()))) { .o <- sys.frame(.i)$ofile; if (!is.null(.o)) { .of <- .o; break } }
+  if (!is.null(.of) && file.exists(file.path(dirname(.of), "R", "00_config.R"))) setwd(dirname(.of)) else setwd(dirname(file.choose()))
+}
+source("R/00_config.R"); source("R/functions.R")
+suppressMessages(library(data.table)); options(width = 110)
+D <- out_dir("paper3a_ref18"); fk <- file.path(D, "kern_artikel3a_ref18.txt")
+if (!file.exists(fk)) stop("kern_artikel3a_ref18.txt niet gevonden in ", D, ". Draai eerst artikel3a_ref18.R.")
+K <- readLines(fk, warn = FALSE)
+H <- "Centrum vast + CR2 (HOOFD)"
+OUTS <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", stroke_def = "Beroerte met restverschijnselen",
+          renal = "Nierfalen", vent24 = "Beademing >24 uur", rethor = "Reinterventie bloeding/tamponade")
+TAGS <- list(c("GEISOLEERDE BOOGCHIRURGIE", "geisoleerd"), c("ALLE BOOGOPERATIES (MET EN", "alleboog"),
+             c("STRIKT ELECTIEF ANEURYSMA, GEISOLEERD", "strikt_geisoleerd"), c("STRIKT ELECTIEF ANEURYSMA, ALLE", "strikt_alleboog"))
+rd <- function(f) { p <- file.path(D, f); if (file.exists(p)) fread(p, colClasses = "character", encoding = "UTF-8") else NULL }
+sp <- function(p) sub("^0\\.", ".", p)
+cmp <- function(o) sub(" \\(", "(", o)                       # "1.23 (0.80-1.90)" -> "1.23(0.80-1.90)"
+pick <- function(x, key, col, val) { if (is.null(x)) return("-"); r <- x[Model == H & get(key) == val]; if (!nrow(r)) "-" else r[[col]][1] }
+out <- c(sprintf("ARTIKEL 3a - SAMENVATTING TEMPERATUUR (18 C = referentie) EN DUUR - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
+         "Model C (primair): spline temperatuur + duur stilstand + leeftijd, geslacht, EuroSCORE II, eerdere",
+         "hartchirurgie + centrum vast; CR2.",
+         "Stilstand met geregistreerde duur. p = HTZ (globaal) of Satterthwaite (contrast).", "OR(95% BI) p. RV = risicoverschil in %-punt.",
+         "'n.b.s.' = niet betrouwbaar schatbaar. Volledige tabellen: kern_artikel3a_ref18.txt en de CSV-bestanden.", "")
+hdr <- grep("^######## ", K)
+for (i in seq_along(hdr)) {
+  h <- K[hdr[i]]; tg <- NULL; for (t in TAGS) if (grepl(t[1], h, fixed = TRUE)) tg <- t[2]
+  yr <- if (grepl("| 2018-", h, fixed = TRUE)) "2018" else "2013"; if (is.null(tg)) next
+  tag <- paste0(tg, "_", yr); blk <- K[hdr[i]:(if (i < length(hdr)) hdr[i + 1] - 1 else length(K))]
+  out <- c(out, strrep("=", 110), sub(" ########$", "", sub("^######## ", "", h)), strrep("=", 110))
+  mis <- grep("^Ontbrekende gegevens", blk, value = TRUE); if (length(mis)) out <- c(out, strwrap(mis, 110), "")
+  for (v in names(OUTS)) {
+    o <- OUTS[[v]]; L <- grep(paste0("^", o, ", MODEL C \\(PRIMAIR\\)"), blk, value = TRUE)
+    if (!length(L)) { out <- c(out, sprintf("%s: niet geanalyseerd (te weinig events of geen resultaat)", o), ""); next }
+    n <- sub(";.*", "", sub("^[^|]*\\| ", "", L)); pt <- sub(".*\\| p verband HTZ ", "", L)
+    j <- which(blk == L); nx <- blk[(j + 1):length(blk)]; dl <- grep("^Duur \\(spline", nx, value = TRUE)[1]
+    pd <- if (is.na(dl)) "-" else sub(" \\(LR.*", "", sub("^Duur \\(spline, 3 knopen\\): p verband HTZ ", "", dl))
+    A <- rd(sprintf("1A_%s_modelC_%s.csv", v, tag)); R <- rd(sprintf("1A_risicoverschil_%s_modelC_%s.csv", v, tag))
+    E <- rd(sprintf("1E_%s_modelC_%s.csv", v, tag)); C <- rd(sprintf("3_drie_groepen_%s_modelC_%s.csv", v, tag))
+    S <- rd(sprintf("2_selectie_%s_metduur_%s.csv", v, tag)); Bq <- rd(sprintf("1B_%s_modelC_%s.csv", v, tag))
+    orA <- function(t) { a <- pick(A, "Contrast", "OR (95% BI)", paste0(t, " vs 18")); if (a == "niet betrouwbaar schatbaar") "n.b.s." else sprintf("%s %s", cmp(a), sp(pick(A, "Contrast", "p", paste0(t, " vs 18")))) }
+    rv <- function(t) { r <- pick(R, "Temperatuur (C)", "Risicoverschil, %-punt (95% BI)", as.character(t)); sub(" tot ", " to ", r) }
+    rk <- function(t) sub(" .*", "", pick(R, "Temperatuur (C)", "Risico % (95% BI)", as.character(t)))
+    out <- c(out, sprintf("%s (%s)", toupper(o), n),
+             sprintf("  Temperatuur: p verband HTZ %s", pt), sprintf("  Duur:        p verband HTZ %s", pd),
+             sprintf("  Risico %% bij 18/20/22/24/26/28 C: %s", paste(sapply(c(18, 20, 22, 24, 26, 28), rk), collapse = " / ")),
+             sprintf("  OR vs 18: 20 %s | 22 %s", orA(20), orA(22)), sprintf("            24 %s | 26 %s | 28 %s", orA(24), orA(26), orA(28)),
+             sprintf("  RV vs 18: 20 %s | 22 %s | 24 %s", rv(20), rv(22), rv(24)), sprintf("            26 %s | 28 %s", rv(26), rv(28)))
+    if (!is.null(Bq)) { b <- Bq[Model == H]; sg <- b[p != "-" & suppressWarnings(as.numeric(sub("<", "", p))) < .05]
+      out <- c(out, sprintf("  Graad vs vorige graad, p<.05: %s", if (nrow(sg)) paste(sprintf("%s %s", sg$Contrast, sub(" .*", "", sg$`OR (95% BI)`)), collapse = "; ") else "geen")) }
+    if (!is.null(E)) { e <- E[Model == H & Contrast %in% c("18 vs 24", "20 vs 24", "28 vs 24")]
+      out <- c(out, sprintf("  Vs 24 C: %s", paste(sprintf("%s %s %s", sub(" vs 24", "", e$Contrast), cmp(e$`OR (95% BI)`), sp(e$p)), collapse = " | "))) }
+    if (!is.null(C)) { c1 <- C[Model == H]
+      out <- c(out, sprintf("  Groepen vs diep: laag-matig %s %s | hoog-matig %s %s", cmp(c1$`OR (95% BI)`[1]), sp(c1$p[1]), cmp(c1$`OR (95% BI)`[2]), sp(c1$p[2]))) }
+    if (!is.null(S)) for (sel in c("alleen >=18 C", "centra met overlap (>=5 pt <=20 C en >=5 pt >20-28 C)")) { s <- S[Selectie == sel]; if (!nrow(s)) next
+      out <- c(out, sprintf("  %s: p %s; OR vs 18 bij 20/24/28: %s", if (startsWith(sel, "centra")) "Centra met overlap" else "Alleen >=18 C", s$`p verband HTZ (HOOFD)`,
+                            paste(strsplit(s$`OR vs 18 C bij 20/22/24/26/28 (HOOFD)`, " \\| ")[[1]][c(1, 3, 5)], collapse = " | "))) }
+    out <- c(out, "")
+  }
+}
+dg <- grep("^DIAGNOSTIEK", K); if (length(dg)) out <- c(out, strrep("=", 110), K[dg:length(K)])
+f <- file.path(D, "samenvatting_artikel3a_ref18.txt"); writeLines(out, f); cat(out, sep = "\n")
+cat("\nKLAAR. Samenvatting:", normalizePath(f), "\n")
