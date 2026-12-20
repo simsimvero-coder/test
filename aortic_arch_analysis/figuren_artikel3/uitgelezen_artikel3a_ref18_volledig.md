@@ -92,3 +92,12 @@ MODEL D (C + jaar): HOOFD HTZ .399 (5.6), nl .224; LR .089/.060 | ZC .018/.033
  6a met jaar: HOOFD interactie 0.13 .127 | geisoleerd 3.55(1.05-12.07) .043 | gelijktijdig 0.46 .412
  6b alle pt (1393/79) zonder jaar HOOFD: interactie 0.42 .369 | geisoleerd 3.00(0.88-10.26) .073 | gelijktijdig 1.27 .747; met jaar vergelijkbaar
  >> Diep schadelijk bij geisoleerde boog (OR 3.6, p .04), niet bij gelijktijdige chirurgie (OR 0.46; slechts 41 diep/1 event). Interactie niet sign (df 2.7, weinig power) -> verklaart afzwakking bij 'alle boog'.
+ 6b met jaar HOOFD: interactie 0.43 .384 | geisoleerd 2.98(0.88-10.13) .074 | gelijktijdig 1.28 .741
+
+### 30-DAGENSTERFTE (alle boog 2013-24)
+MODEL A (1165/74): HOOFD HTZ .365 (4.8), nl .177; LR .109/.101; Wald .129/.059 | ZC HTZ .020, nl .035
+ OR vs18 HOOFD: 19 0.69 .068 | 20 0.50(0.23-1.09) .071 | 21 0.41 .079 | 22 0.40 .096 | 23 0.46 .138 | 24 0.57 .247 | 26 0.66 .443 | 28 0.54 .399; ZC 19 0.65 .036 | 20 0.45 .041 | 21 0.38 .052
+ Risico HOOFD: 18 9.7 | 19 7.1 | 20 5.4 | 21 4.5 | 22 4.4 | 23 5.1 | 24 6.1 | 25 6.8 | 26 6.9 | 27 6.4 | 28 5.8; RV 20 -4.3(-9.9;1.4) .126 | 22 -5.2 .134 | 24 -3.6 .300
+ Vorige graad HOOFD: 19v18 0.69 .068 | 20v19 0.73 .076 | 21v20 0.82 .107 | 23v22 1.17 .143 | 24v23 1.23 .088 | rest ns; ZC 19v18 .036 | 20v19 .047 | 23v22-25v24 sign
+ Helling HOOFD: nergens aantoonbaar (18 0.68 .067; 23 1.23 .097; 24 1.21 .093); ZC 18-19 lager, 22-25 hoger
+ Vs24 HOOFD: 18 1.74 .247 | 20 0.87 | 21 0.71 | 22 0.69 .108 | 23 0.81 .088 | 25 1.14 .161 | 26 1.15 | 28 0.95; RV vs24 HOOFD 22 -1.7(-3.5;0.2) .077 | 23 -1.0 .073 | 25 +0.7 .176
