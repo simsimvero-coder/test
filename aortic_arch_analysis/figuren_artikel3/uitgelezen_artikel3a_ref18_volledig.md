@@ -178,3 +178,21 @@ MODEL A (1165/74): HOOFD HTZ .365 (4.8), nl .177; LR .109/.101; Wald .129/.059 |
    6a HOOFD zonder jaar: interactie 0.68 .589 | diep geisoleerd 1.63 .112 | gelijktijdig 1.11 .877; met jaar 0.68 .591 | 1.60 .110 | 1.08 .904
    6b alle pt (1386/189) HOOFD: interactie 0.81 .623 | diep geisoleerd 1.71(1.11-2.64) .020 | gelijktijdig 1.38 .460
  >> Beademing: duur sterk en vrijwel lineair (3.8x bij 60 vs 20 min); hoog-matig slechter dan laag-matig na duurcorrectie (OR 1.67, p .015).
+
+### REINTERVENTIE bloeding/tamponade (alle boog 2013-24; model C 1054/151)
+ 2. <18 groep 32/10 (31.2%!) vs 18-20 244/37 (15.2%): HOOFD 2.48(0.64-9.64) .131; ZC 2.57 .129
+ 4. Duur spline (1054/151): HOOFD HTZ .147 (5.1), nl .778; LR .025/.755. OR vs20: 10 0.88 | 30 1.14 | 40 1.28 | 50 1.41 | 60 1.54(0.81-2.95) .156 (geleidelijk, ns)
+   Risico HOOFD 10 10.3 | 15 10.9 | 20 11.6 ...; per interval: <=10 23/2 | 10-15 67/3 | 15-20 117/10 | 20-25 115/19 (16.5) | 25-30 100/19 (19.0) | 30-40 206/24 | 40-50 145/25 | 50-60 87/13 | >60 194/36 (18.6)
+   Gesegm. 25 HOOFD: <=25 1.79 .140 | >25 1.06 .217 | knik 0.59 .193; omslag 23 (16-60)
+ 5. Raster HOOFD (p int .497): 15 min 13.0/11.9/10.9 | 30 15.2/13.3/11.6 | 45 17.6/14.8/12.4 | 60 20.2/16.5/13.2
+ 3c zelfde pt: diep 276/47 (17.0) ...
+ 6. Interactie HOOFD (zonder jaar): interactie 0.62 .538 | diep geisoleerd 1.71(0.69-4.26) .196 | gelijktijdig 1.06 .894; met jaar 0.58 .473 | 1.65 .216 | 0.95 .915; CV geisoleerd 1.71 .026
+ >> Reint: geen temp- of duur-verband na CR2; <18 C ruwe 31% maar n=32.
+
+## TUSSENCONCLUSIE ALLE BOOG 2013-2024 (uit volledige uitvoer, aanvullend op samenvatting)
+1. Selectie vs correctie (model A->B->C->D, zh): A 20 vs 18 p .033; B .065; C .071; D .072. Verschil komt door SELECTIE (patienten zonder duur), niet door correctie voor duur of jaar. Jaar verandert niets.
+2. Met vs zonder centrum: zonder centrum duidelijke U (warm >24 C ook slechter, vorige-graad-contrasten 23-25 C sign). Met centrum verdwijnt de warme stijging -> tussen-centrum confounding.
+3. <18 C: puntschatting bij 18 C blijft bij uitsluiting <18 (9.2 -> 8.9%); waargenomen 18 C (afgerond) slechts 3.8%: curve bij 18 wordt gedragen door 19 C (6.8%) en spline-vorm.
+4. Duur: sterk lineair voor beademing (60 vs 20 min OR 3.8, p .005) en 1j (gesegm. >25 min 1.24/10 min p .002, knik p .044); zh >25 min 1.26 p .025; beroerte lineair (HTZ .043). Omslagpunt niet te lokaliseren (BI 16-60 overal).
+5. Interactie diep x gelijktijdige chirurgie: overal n.s. (df 2-6). Diep bij geisoleerd: zh 3.56 (.044), 30d 2.85 (.049), 1j 1.90 (.048), nier 2.32 (.030); bij gelijktijdig OR ~0.5-1.3 (weinig diep: 41 pt).
+6. GAM: alleen nier geslaagd: ti(temp,duur) p .011 (exploratief; BI's onbetrouwbaar).
