@@ -229,3 +229,14 @@ MODEL B/C/D (2018 zh): C 906/45 (zie samenvatting: HTZ .092, nl .029; 20 vs 18 0
  6. Interactie HOOFD: interactie 0.37 .283 | diep geisoleerd 2.33(0.69-7.89) .144 | gelijktijdig 0.85 .834; CV geisoleerd 2.33 .036
 ### 1J 2018 (model A 818/87): HOOFD HTZ .284 (3.3), nl .298; ZC .122. OR vs18 HOOFD 20 0.49 .076 | 21 0.43 .067 | 22 0.47 .054 | 24 0.72 | 28 0.50 (df ~3); ZC 20 0.41 .030 | 22 0.40 .020
 ### BEROERTE 2018 (model A 1052?): OR vs18 HOOFD 20 1.16 .803 | 24 1.57 .453 | 28 1.09 (alle ns); drie groepen B: laag 1.41 .562 | hoog 1.57 .365
+### 1J 2018 (model C 786/79)
+ 4. Duur spline: HOOFD HTZ .040 (4.0), nl .334; LR .004/.288. OR vs20 alle ns (60 1.31 .406); risico 10 8.4 | 20 8.2 | 30 8.1 | 40 8.3 | 50 9.0 | 60 10.2
+   Per interval: 25-30 69/3 (4.3) | 30-40 146/8 (5.5) | 40-50 95/15 (15.8) | >60 157/27 (17.2)
+   Gesegm 25 HOOFD: <=25 0.65 .123 | >25 1.20(1.08-1.35) .010 | knik 1.87(0.98-3.56) .056; ZC >25 1.23 .004, knik 2.18 .017; omslag 26 (16-60)
+ 5. Raster HOOFD (p int .302): 15 min 7.0/7.2/7.4 | 30 8.9/8.4/8.0 | 45 11.2/9.8/8.6 | 60 14.0/11.5/9.3
+ 3c zelfde pt (diep 229/27 11.8 | laag 281/17 6.0 | hoog 247/32 13.0): zonder duur HOOFD laag 0.45(0.22-0.92) .035 | hoog 0.97 .961 | hoog vs laag 2.15 .144; met duur laag 0.52 .090 | hoog 1.20 .754 | hoog vs laag 2.32 .125; ZC hoog vs laag 2.89(1.05-7.92) .041
+ 6. Interactie (786/84): ja matig 92/15 (16.3), ja diep 31/4 (12.9), nee matig 454/39 (8.6), nee diep 209/26 (12.4)
+   6a HOOFD zonder jaar: interactie 0.60 .541 | diep geisoleerd 2.04(1.04-4.01) .041 | gelijktijdig 1.23 .812; met jaar 0.63 .573 | 1.98(1.03-3.81) .043 | 1.24 .803
+   6b alle pt (919/97) met jaar: geisoleerd 1.83 .081 (HOOFD); interactie 0.64-0.67 ns
+### BEROERTE 2018 (model C)
+ 1B/1C: vorige graad en helling nergens sign; risico 18 5.6 -> 24 8.1 -> 28 5.8 (ns)
