@@ -196,3 +196,17 @@ MODEL A (1165/74): HOOFD HTZ .365 (4.8), nl .177; LR .109/.101; Wald .129/.059 |
 4. Duur: sterk lineair voor beademing (60 vs 20 min OR 3.8, p .005) en 1j (gesegm. >25 min 1.24/10 min p .002, knik p .044); zh >25 min 1.26 p .025; beroerte lineair (HTZ .043). Omslagpunt niet te lokaliseren (BI 16-60 overal).
 5. Interactie diep x gelijktijdige chirurgie: overal n.s. (df 2-6). Diep bij geisoleerd: zh 3.56 (.044), 30d 2.85 (.049), 1j 1.90 (.048), nier 2.32 (.030); bij gelijktijdig OR ~0.5-1.3 (weinig diep: 41 pt).
 6. GAM: alleen nier geslaagd: ti(temp,duur) p .011 (exploratief; BI's onbetrouwbaar).
+
+## ALLE BOOG 2018-2024 (start foto 590): 1388 pt; 1054 cov+temp+stilstand (75.9%); 941 stilstand
+Ontbrekend: ES2 29 (2.1%); nadir 307 (22.1%); stilstand 1; duur 113 (9.1%). In vs uit: leeftijd 67 vs 69 <.001; ES2 <.001; uitkomsten alle ns (zh 5.3 vs 6.9 .344)
+### ZIEKENHUISSTERFTE
+MODEL A (941/50; knopen 18.0/21.2/24.3/28.0): HOOFD HTZ .127 (4.5), nl .052 (5.2); LR .029/.076; Wald .002/.001 | ZC HTZ .078, nl .022
+ OR vs18 HOOFD: 19 0.57(0.36-0.90) .026 | 20 0.36(0.16-0.84) .027 | 21 0.28(0.09-0.83) .030 | 22 0.28(0.08-0.94) .043 | 23 0.34 .091 | 24 0.43 .222 | 26 0.48 .382 | 28 0.37 .352 (sim-BI alle incl 1)
+ Risico HOOFD 18 9.7 | 19 6.2 | 20 4.2 | 21 3.4 | 22 3.4 | 23 4.0 | 24 4.9 | 25 5.5 | 26 5.4 | 27 4.9 | 28 4.3; RV 20 -5.5(-11.6;0.6) .075 | 22 -6.3 .099 | 24 -4.8 .273
+ RV ZC (18 8.5): 19 -4.0 .032 | 20 -5.9(-10.7;-1.0) .022 | 21 -6.5 .019 | 22 -6.3 .026
+ Vorige graad HOOFD: 19v18 0.57 .026 | 20v19 0.63 .028 | 21v20 0.77 .059 | 22v21 1.01 | 23v22 1.22 | 24v23 1.26 | rest ns; ZC 19v18-21v20 sign, 23v22-25v24 sign (>1)
+ Helling HOOFD: 18 0.56 .026 | 19 0.59 .026 | 20 0.69 .034 (warmer: lager risico) | 21-28 geen aantoonbare helling
+ Vs24 HOOFD: 18 2.31(0.53-10.12) .222 | 20 0.84 | 21 0.64 | 22 0.65 .245 | 23 0.79 .197 | 25 1.13 | 26 1.11 (ns); RV vs24 HOOFD alle ns (18 +4.6 .254; 22 -1.5 .207)
+ Drie groepen (diep 268/17 6.3 | laag 324/10 3.1 | hoog 313/22 7.0): HOOFD laag 0.36(0.10-1.30) .101 | hoog 0.45 .402 | hoog vs laag 1.27 .741; ZC hoog vs laag 2.92(1.04-8.17) .043
+ Groepen vs<=18 (<=18 100/8 8.0 | 18.1-20 168/9 | 20.1-22 151/4 2.6 | 22.1-24 173/6 3.5 | 24.1-26 209/13 | 26.1-28 104/9 8.7 | >28 36/1): HOOFD 18.1-20 0.70 .351 | 20.1-22 0.20 .167
+ >> 2018 model A: duidelijk sterker dan 2013 (20 vs 18 p .027; helling sign tot 20 C)
