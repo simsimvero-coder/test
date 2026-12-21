@@ -1,6 +1,6 @@
 # =============================================================================
-# artikel3a_ref18_samenvatting.R  (standalone, ONE file; run AFTER artikel3a_ref18.R)
-# Reads the saved result files of artikel3a_ref18.R (aggregated results only, no patient-level data, no new models) and
+# artikel3a_ref18_samenvatting.R  (standalone, ONE file; run AFTER artikel3a_revisie20dec.R)
+# Reads the saved result files of deel 1 of artikel3a_revisie20dec.R (aggregated results only, no patient-level data, no new models) and
 # prints a compact summary, max. 110 characters wide, for the primary model C (spline nadir temperature + duration of arrest,
 # centre fixed + CR2). Output also saved as samenvatting_artikel3a_ref18.txt.
 # Run: source(file.choose()) and choose this file.
@@ -14,15 +14,17 @@ suppressMessages(library(data.table)); options(width = 110)
 # with recoding (newest) if available, otherwise without
 D <- out_dir("paper3a_ref18_hercod"); if (!file.exists(file.path(D, "kern_artikel3a_ref18.txt"))) D <- out_dir("paper3a_ref18")
 fk <- file.path(D, "kern_artikel3a_ref18.txt"); cat("Resultaten uit:", D, "\n")
-if (!file.exists(fk)) stop("kern_artikel3a_ref18.txt niet gevonden in ", D, ". Draai eerst artikel3a_ref18.R.")
+if (!file.exists(fk)) stop("kern_artikel3a_ref18.txt niet gevonden in ", D, ". Draai eerst artikel3a_revisie20dec.R.")
 K <- readLines(fk, warn = FALSE)
 H <- "Centrum vast + CR2 (HOOFD)"
 OUTS <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", stroke_def = "Beroerte met restverschijnselen",
-          renal = "Nierfalen", vent24 = "Beademing >24 uur", rethor = "Reinterventie bloeding/tamponade")
+          renal = "Nierfalen", vent24 = "Beademing >24 uur", rethor = "Reinterventie bloeding/tamponade",
+          comp_mort_organ = "Ziekenhuissterfte of major organ injury", comp_mmm = "Major morbidity or mortality")
 TAGS <- list(c("GEISOLEERDE BOOGCHIRURGIE", "geisoleerd"), c("ALLE BOOGOPERATIES (MET EN", "alleboog"),
              c("STRIKT ELECTIEF ANEURYSMA, GEISOLEERD", "strikt_geisoleerd"), c("STRIKT ELECTIEF ANEURYSMA, ALLE", "strikt_alleboog"))
 rd <- function(f) { p <- file.path(D, f); if (file.exists(p)) fread(p, colClasses = "character", encoding = "UTF-8") else NULL }
 sp <- function(p) sub("^0\\.", ".", p)
+cc <- function(x) sub(" \\(", "(", gsub(" tot ", " to ", x))   # compact "est (lo-hi)": keeps the 95% CI
 cmp <- function(o) sub(" \\(", "(", o)                       # "1.23 (0.80-1.90)" -> "1.23(0.80-1.90)"
 pick <- function(x, key, col, val) { if (is.null(x)) return("-"); r <- x[Model == H & get(key) == val]; if (!nrow(r)) "-" else r[[col]][1] }
 out <- c(sprintf("ARTIKEL 3a - SAMENVATTING TEMPERATUUR (18 C = referentie) EN DUUR - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
@@ -46,18 +48,23 @@ for (i in seq_along(hdr)) {
     A <- rd(sprintf("1A_%s_modelC_%s.csv", v, tag)); R <- rd(sprintf("1A_risicoverschil_%s_modelC_%s.csv", v, tag))
     E <- rd(sprintf("1E_%s_modelC_%s.csv", v, tag)); C <- rd(sprintf("3_drie_groepen_%s_modelC_%s.csv", v, tag))
     S <- rd(sprintf("2_selectie_%s_metduur_%s.csv", v, tag)); Bq <- rd(sprintf("1B_%s_modelC_%s.csv", v, tag))
+    F2 <- rd(sprintf("1F_%s_modelC_%s.csv", v, tag)); MN <- rd(sprintf("1M_laagste_risico_%s_modelC_%s.csv", v, tag))
     orA <- function(t) { a <- pick(A, "Contrast", "OR (95% BI)", paste0(t, " vs 18")); if (a == "niet betrouwbaar schatbaar") "n.b.s." else sprintf("%s %s", cmp(a), sp(pick(A, "Contrast", "p", paste0(t, " vs 18")))) }
     rv <- function(t) { r <- pick(R, "Temperatuur (C)", "Risicoverschil, %-punt (95% BI)", as.character(t)); sub(" tot ", " to ", r) }
-    rk <- function(t) sub(" .*", "", pick(R, "Temperatuur (C)", "Risico % (95% BI)", as.character(t)))
+    rk <- function(t) cc(pick(R, "Temperatuur (C)", "Risico % (95% BI)", as.character(t)))
     out <- c(out, sprintf("%s (%s)", toupper(o), n),
              sprintf("  Temperatuur: p verband HTZ %s", pt), sprintf("  Duur:        p verband HTZ %s", pd),
-             sprintf("  Risico %% bij 18/20/22/24/26/28 C: %s", paste(sapply(c(18, 20, 22, 24, 26, 28), rk), collapse = " / ")),
+             sprintf("  Risico %% (95%% CI) bij 18/20/22 C: %s", paste(sapply(c(18, 20, 22), rk), collapse = " / ")),
+             sprintf("                       24/26/28 C: %s", paste(sapply(c(24, 26, 28), rk), collapse = " / ")),
              sprintf("  OR vs 18: 20 %s | 22 %s", orA(20), orA(22)), sprintf("            24 %s | 26 %s | 28 %s", orA(24), orA(26), orA(28)),
              sprintf("  RV vs 18: 20 %s | 22 %s | 24 %s", rv(20), rv(22), rv(24)), sprintf("            26 %s | 28 %s", rv(26), rv(28)))
     if (!is.null(Bq)) { b <- Bq[Model == H]; sg <- b[p != "-" & suppressWarnings(as.numeric(sub("<", "", p))) < .05]
-      out <- c(out, sprintf("  Graad vs vorige graad, p<.05: %s", if (nrow(sg)) paste(sprintf("%s %s", sg$Contrast, sub(" .*", "", sg$`OR (95% BI)`)), collapse = "; ") else "geen")) }
+      out <- c(out, sprintf("  Graad vs vorige graad, p<.05: %s", if (nrow(sg)) paste(sprintf("%s %s", sg$Contrast, cc(sg$`OR (95% BI)`)), collapse = "; ") else "geen")) }
     if (!is.null(E)) { e <- E[Model == H & Contrast %in% c("18 vs 24", "20 vs 24", "28 vs 24")]
       out <- c(out, sprintf("  Vs 24 C: %s", paste(sprintf("%s %s %s", sub(" vs 24", "", e$Contrast), cmp(e$`OR (95% BI)`), sp(e$p)), collapse = " | "))) }
+    if (!is.null(F2)) { f2 <- F2[Model == H & Contrast %in% c("18 vs 22", "20 vs 22", "26 vs 22", "28 vs 22")]
+      out <- c(out, sprintf("  Vs 22 C: %s", paste(sprintf("%s %s %s", sub(" vs 22", "", f2$Contrast), cmp(f2$`OR (95% BI)`), sp(f2$p)), collapse = " | "))) }
+    if (!is.null(MN)) out <- c(out, sprintf("  Laagste risico bij %s C (95%% interval %s C; %s%% simulaties aan de rand)", MN[[1]][1], MN[[2]][1], MN[[3]][1]))
     if (!is.null(C)) { c1 <- C[Model == H]
       out <- c(out, sprintf("  Groepen vs diep: laag-matig %s %s | hoog-matig %s %s", cmp(c1$`OR (95% BI)`[1]), sp(c1$p[1]), cmp(c1$`OR (95% BI)`[2]), sp(c1$p[2]))) }
     if (!is.null(S)) for (sel in c("alleen >=18 C", "centra met overlap (>=5 pt <=20 C en >=5 pt >20-28 C)")) { s <- S[Selectie == sel]; if (!nrow(s)) next
