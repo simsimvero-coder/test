@@ -277,7 +277,7 @@ kaw_block <- function(type, d, xm, rhs, adj) {
   eld <- vapply(seq_len(NDRAW), function(b) { i <- sample(nrow(est), nrow(est), TRUE); vb <- est$vol[i]; if (uniqueN(vb) < 4) return(NA_real_)
     kb <- as.numeric(quantile(vb, c(.10, .50, .90))); if (uniqueN(kb) < 3) return(NA_real_); gb <- seq(min(vb), max(vb), length.out = 200)
     Mb <- tryCatch(remr(est$logr[i], est$se[i]^2, cbind(1, rcs3(vb, kb))), error = function(e) NULL); if (is.null(Mb)) NA_real_ else elbow_of(gb, drop(cbind(1, rcs3(gb, kb)) %*% Mb$b)) }, 0)
-  list(est = est[, .(centrum, n, events = ev, `volume per jaar` = round(vol, 1), `HR/OR vs overige centra (95% CI)` = fe(logr, logr - 1.96 * se, logr + 1.96 * se))],
+  list(est = est[order(vol), .(n, events = ev, `volume per jaar` = round(vol, 1), `HR/OR vs overige centra (95% CI)` = fe(logr, logr - 1.96 * se, logr + 1.96 * se))],   # no centre names; sorted by volume
        sum = data.table(Centra = nrow(est), knopen = paste(round(kn, 1), collapse = "/"), tau2 = sprintf("%.3f", M$tau2), `I2 %` = sprintf("%.0f", M$I2), `p Q` = fp(M$pQ),
                         `p verband` = fp(pall), `p niet-lineair` = fp(zt(3)), `Elbow (95% interval)` = sprintf("%.1f (%.1f-%.1f)", el, quantile(eld, .025, na.rm = TRUE), quantile(eld, .975, na.rm = TRUE)), `Elbow alleen uit knopen` = sprintf("%.1f", el_knots),
                         `Laatste volume met sign. dalende helling` = ifelse(is.na(elast), "-", sprintf("%.1f", elast))),
