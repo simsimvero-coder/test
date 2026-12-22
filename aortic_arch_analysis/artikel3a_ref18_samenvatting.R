@@ -5,30 +5,31 @@
 # centre fixed + CR2). Output also saved as samenvatting_artikel3a_ref18.txt.
 # Run: source(file.choose()) and choose this file.
 # =============================================================================
-# ---- find the project folder (the folder with sub-folder R and file R/00_config.R) -------------------
+# ---- find the project folder: the folder with R/00_config.R AND data/derived/cohort.rds (where run_v36.R has run) ----
 # Looks in the working directory and the folder of this script, their parent folders (3 levels up) and their
 # sub-folders (up to 5 levels down; newest copy if several). If not found: a window opens; choose ANY file in the project folder (e.g. run_v36.R).
 .zoek <- function(d) {
   if (is.null(d) || is.na(d) || !nzchar(d) || !dir.exists(d)) return(NULL)
   d <- normalizePath(d, winslash = "/", mustWork = FALSE); up <- d
   for (.k in 1:3) up <- c(up, dirname(up[length(up)]))
-  for (u in unique(up)) if (file.exists(file.path(u, "R", "00_config.R"))) return(u)
+  ok <- function(z) file.exists(file.path(z, "R", "00_config.R")) & file.exists(file.path(z, "data", "derived", "cohort.rds"))
+  for (u in unique(up)) if (ok(u)) return(u)
   hit <- character(0)
   for (u in unique(up)[1:min(3, length(unique(up)))]) {   # breadth-first, max. 5 levels down, max. 4000 folders
     lv <- u; seen <- 0
     for (.k in 1:5) { lv <- unlist(lapply(lv, function(z) tryCatch(list.dirs(z, recursive = FALSE), error = function(e) character(0))))
       lv <- lv[!grepl("/(\\.git|results|data|alle_data|figuren_artikel[0-9])$", lv)]; seen <- seen + length(lv)
-      hit <- c(hit, lv[file.exists(file.path(lv, "R", "00_config.R"))]); if (!length(lv) || seen > 4000) break }
+      hit <- c(hit, lv[ok(lv)]); if (!length(lv) || seen > 20000) break }
     if (length(hit)) break }
-  if (length(hit)) hit[which.max(file.mtime(file.path(hit, "R", "00_config.R")))] else NULL }
+  if (length(hit)) hit[which.max(file.mtime(file.path(hit, "data", "derived", "cohort.rds")))] else NULL }
 .of <- NULL; for (.i in rev(seq_len(sys.nframe()))) { .o <- sys.frame(.i)$ofile; if (!is.null(.o)) { .of <- .o; break } }
 .proj <- NULL; for (.d in c(getwd(), if (!is.null(.of)) dirname(.of))) { .proj <- .zoek(.d); if (!is.null(.proj)) break }
 .n <- 0
 while (is.null(.proj) && .n < 3) { .n <- .n + 1
-  message("Projectmap (met submap R) niet gevonden. Kies in het venster een bestand IN DE PROJECTMAP, bijvoorbeeld run_v36.R.")
+  message("Projectmap met data/derived/cohort.rds niet gevonden. Kies in het venster run_v36.R in de projectmap waarin de pipeline al gedraaid heeft.")
   .f <- tryCatch(file.choose(), error = function(e) NA_character_); if (is.na(.f)) break
   .proj <- .zoek(dirname(.f)) }
-if (is.null(.proj)) stop("Projectmap met R/00_config.R niet gevonden. Start opnieuw en kies run_v36.R in de projectmap.")
+if (is.null(.proj)) stop("Geen projectmap met R/00_config.R en data/derived/cohort.rds gevonden. Start opnieuw en kies run_v36.R in de map waarin de pipeline al gedraaid heeft.")
 setwd(.proj); message("Projectmap: ", .proj)
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages(library(data.table)); options(width = 110)
