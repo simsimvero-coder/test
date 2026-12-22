@@ -136,3 +136,73 @@ Diagnostiek deel 3: 6 glm-waarschuwingen.
 2. **Nierfalen** is de enige uitkomst met een consistente interactie (LR p <.001 / .004; GAM p ti .008 / .024): bij korte stilstand is warmer (24–26 °C) gunstig, bij lange stilstand verdwijnt dat voordeel. De HTZ-toets is hier onbetrouwbaar (df < 3).
 3. **Major morbidity or mortality**: geen interactie; optimum 22–23 °C bij elke duur; 26 vs 18 °C significant lager risico bij 10–25 min in 2013–2024 (OR 0.54–0.58).
 4. **Duur** verhoogt het risico bij vrijwel elke temperatuur; boven 28 °C is er onvoldoende ondersteuning.
+
+## Deel 2 – nadir 18–34 °C, alle patiënten (met en zonder stilstand), alle boog
+Model I (primair): spline 4 knopen + stilstand ja/nee + leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie; centrum vast + CR2. Model II zonder stilstand; III + jaar; IV alleen 18–34 °C; V alleen centra met ≥5 pt ≤24 en ≥5 pt >28 °C (6 centra).
+
+### 2013–2024
+Ontbrekend: 1393/2254 geïncludeerd (61.8%); EuroSCORE II 403 (17.9%); nadir 793 (35.2%).
+Aantal per graad (met stilstand): <18 34 (32) | 18 132 (128) | 19 84 (82) | 20 127 (124) | 21 72 (70) | 22 155 (149) | 23 107 (101) | 24 166 (158) | 25 209 (192) | 26 81 (79) | 27 56 (53) | 28 66 (57) | 29 8 (3) | 30 20 (11) | 31 3 (1) | 32 26 (8) | 33 4 (2) | 34 20 (3) | >34 23 (6).
+→ boven 28 °C vooral patiënten zónder stilstand en weinig aantallen.
+
+**Ziekenhuissterfte** (1393 pt, 79 events) — HTZ verband .378 (df 5.0), nl .244 (6.3); LR .101/.239 | laagste 34 °C (95% int. 22–34; 49% aan rand)
+- Risico % 18: 10.5 (4.9–21.1); 20: 6.9; 22: 5.2 (3.5–7.6); 24: 4.8 (4.1–5.7); 26: 4.9; 28: 4.8; 30: 4.7; 34: 4.5 (1.0–17.2)
+- OR vs 18: 20 0.59 (0.33–1.06) .069; 22 0.42 (0.16–1.10) .068; 24 0.39 (0.13–1.16) .081; 26 0.39 .135; 28 0.39 .184; 30 0.38 .235; 34 0.35 (0.02–5.28) .373
+- Vs 24: 18 2.57 (0.86–7.70) .081; Vs 22: 18 2.39 (0.91–6.25) .068; 20 1.42 (0.96–2.10) .074
+- Model II–IV: laagste 34 resp. 34 / 22 °C; OR vs 18 n.s. | Model V (6 centra): OR 24 0.28 (0.08–0.94) .045; 26 0.29 (0.10–0.84) .033; 28 0.28 (0.09–0.86) .035; 30 0.26 (0.07–0.99) .049
+- Groepen vs ≤18: alle n.s. (20.1–22 0.31 .114)
+
+**30-dagensterfte** (1387 pt, 85 events) — HTZ .252 (5.0), nl .104 (6.4); LR .238/.164 | laagste 22 °C (95% int. 20–34; 42% aan rand)
+- Risico % 18: 8.6 (4.2–16.8); 20: 5.6; 22: 4.6 (3.6–5.9); 24: 5.4; 26: 6.5; 28: 6.7; 30: 6.4; 34: 5.3
+- OR vs 18: 20 0.61 (0.35–1.06) .072; 22 0.49 (0.19–1.23) .104; 24 0.58 .238; 26 0.72 .501; 28 0.75 .617
+- Vs 22: 18 2.04 (0.81–5.16) .104; 26 1.46 (0.83–2.58) .164; 28 1.54 .221
+- Model III/IV laagste 22 °C; model V OR 22 vs 18 0.30 (0.07–1.23) .068
+
+**Eenjaarssterfte** (1241 pt, 128 events) — HTZ .458 (3.9), nl .421 (5.2) | risico 18: 13.1%; 22: 9.5; 24: 9.7; 28: 9.9; 34: 8.7; OR 22 vs 18 0.68 (0.39–1.17) .116; alle n.s. Model II–IV laagste 34 °C.
+
+**Beroerte met restverschijnselen** (1387 pt, 86 events) — HTZ .638 (5.5), nl .537 (6.3) | risico 18: 4.7%; 22: 7.1; 23: 7.2; 26: 6.5; 28: 5.8; 34: 3.6 | OR 22 vs 18 1.56 (0.64–3.81) .228; alle n.s. (model II–V laagste 34 °C, >78% aan rand).
+
+**Nierfalen** (1387 pt, 75 events) — HTZ .226 (3.4), nl .094 (4.4); LR .122/.135 | risico 18: 8.1 (4.4–14.6); 20: 8.3; 22: 6.9; 24: 4.4 (3.8–5.1); 26: 3.2 (1.8–5.6); 27: 3.1 (1.4–6.5); 28: 3.2; 30: 4.0; 34: 7.7 | OR 26 vs 18 0.33 (0.08–1.43) .115, 27 0.32 .141; alle n.s.; laagste ≈27 °C (model II 28, III 27, IV 26).
+
+**Beademing >24 uur** (1386 pt, 189 events) — HTZ .222 (6.9), nl .463 (8.3); LR .403/.597
+- Risico 18: 18.8 (14.4–24.3); 20: 16.2; 22: 14.2; 24: 13.0 (11.8–14.4); 26: 12.5; 28: 12.2 (9.7–15.3); 30–34: 12.2
+- OR vs 18: **24 0.60 (0.38–0.94) .030; 25 0.58 (0.37–0.92) .026; 26 0.57 (0.34–0.94) .031; 27 0.56 .037; 28 0.55 (0.31–0.98) .043**; ≥29 n.s.; RV −5.3 tot −6.7 %-punt (sign. 23–29 °C)
+- Vs 24: 18 1.66 (1.06–2.60) .030; vs 22: 20 1.20 (1.01–1.42) .041
+- Model II: OR 24 0.60 .026, 26 0.56 .029, 28 0.56 .040, 30 0.56 .044; model III: 24 0.61 .029, 26 0.60 .042; model IV en V n.s.
+- Groepen vs ≤18: 20.1–22 0.48 (0.23–0.98) .045; 22.1–24 0.40 (0.17–0.94) .039
+
+**Reïnterventie bloeding/tamponade** (1235 pt, 176 events) — HTZ .502 (6.1), nl .629 (7.2) | laagste 30 °C (22–34); RV vs 18 −2 tot −10 %-punt, alle n.s.; model II–V n.s.
+
+**Zh-sterfte of major organ injury** (1358 pt, 237 events) — HTZ .595 (6.0), nl .612 (6.9); LR .462/.632 | laagste 28 °C (20–34) | risico 18: 21.7 (15.7–29.2); 22: 17.3; 24: 16.2; 26: 15.7; 28: 15.6; 34: 16.1 | OR 24 vs 18 0.67 (0.36–1.24) .162; alle n.s.
+
+**Major morbidity or mortality** (1260 pt, 448 events) — HTZ .194 (6.4), nl .198 (7.4); **LR .029** / .114; Wald .039 | laagste 27 °C (22–34; 23% aan rand)
+- Risico 18: 45.9 (38.1–53.9); 20: 39.5; 22: 34.7 (30.3–39.5); 24: 32.5 (29.9–35.3); 26: 31.8; 28: 31.7 (25.9–38.1); 30: 32.0; 34: 33.2
+- OR vs 18: 22 0.60 (0.33–1.07) .071; **23 0.56 (0.31–1.01) .052; 24 0.54 (0.31–0.94) .034; 25–31 0.51–0.53 (p .024–.031); 32 0.54 .036; 33 0.54 .044**
+- RV vs 18: **21 −9.1 (−18.2 tot −0.0) .050; 22 −11.2 (−21.4 tot −0.9) .035; 24 −13.4 (−23.9 tot −2.9) .016; 26 −14.1 (−25.3 tot −3.0) .017; 28 −14.2 (−25.8 tot −2.6) .020; 34 −12.7 (−24.5 tot −0.9) .037**
+- Graad vs vorige: 22 vs 21 0.91 (0.83–0.98) p .025
+- Major morbidity or mortality, aanvullend: Vs 24: 18 **1.87 (1.07–3.26) .034**; 20 **1.39 (1.03–1.89) .035** | Vs 22: 20 1.25 (1.01–1.55) .043 | Model II: OR 24 0.55 .046 … 34 0.40 (0.20–0.79) .014 (allemaal p<.05 vanaf 24 °C) | Model III/IV/V n.s. | Groepen vs ≤18: 22.1–24 0.52 (0.27–1.01) .052; 24.1–26 0.53 .056.
+
+### 2018–2024
+Ontbrekend: 1054/1388 geïncludeerd (75.9%); EuroSCORE II 29 (2.1%); nadir 307 (22.1%).
+Aantal per graad (met stilstand): <18 21 (19) | 18 101 (99) | 19 72 (70) | 20 101 (99) | 21 54 (52) | 22 111 (108) | 23 77 (73) | 24 117 (111) | 25 145 (132) | 26 67 (66) | …
+
+| Uitkomst | n / events | HTZ verband (df) / nl | Risico % bij 18 / 22 / 24 / 28 / 34 °C | Laagste | Opvallend |
+|---|---|---|---|---|---|
+| Ziekenhuissterfte | 1054 / 56 | .449 (4.4) / .221 | 8.4 / 4.0 / 4.4 / 5.3 / 4.4 | ≈22 °C | OR 22 vs 18 0.43 (0.11–1.70) .171; model V 24 vs 18 0.27 (0.12–0.58) .017 |
+| 30-dagensterfte | 1052 / 63 | .336 (4.2) / .177 | 7.7 / 4.2 / 5.3 / 7.1 / 5.2 | 22 °C (model II–V ook 22) | OR 22 vs 18 0.51 (0.15–1.76) .210 |
+| Eenjaarssterfte | 919 / 97 | .392 (2.9) / .166 | 12.8 / 8.3 / 10.0 / 12.0 / 8.9 | ≈22 °C | OR 20 vs 18 0.68 (0.43–1.06) .073; groepen 20.1–22 vs ≤18 **0.33 (0.11–0.97) .047** |
+| Beroerte met restverschijnselen | 1052 / 66 | .747 (5.1) / .611 | 4.6 / 6.4 / 7.3 / 6.9 / 4.0 | 18/34 °C (rand) | alle n.s. |
+| Nierfalen | 1052 / 60 | .233 (2.5) / .101; **LR .023 / .043** | 8.7 / 10.5 / 5.3 / 2.2 / 4.8 | ≈28 °C | **OR vs 18: 27 0.18 (0.03–0.92) .042; 28 0.17 (0.03–0.85) .036; 29 0.18 .034; 30 0.20 .036; 31 0.24 .044**; RV −6.0 tot −6.5 %-punt (sign. 26–31 °C); graad vs vorige sign. 23–27 °C; vs 24: 28 **0.34 (0.17–0.70) .012**, 30 0.41 .027; vs 22: 26 **0.16 .015**, 28 0.13 .012, 30 0.15 .013; model II: 28 0.14 .038, 30 0.12 .049; model III laagste 28 (27–31): 28 0.18 .039, 30 0.22 .040; model IV 28 0.14 .031 |
+| Beademing >24 uur | 1051 / 129 | .443 (4.7) / .309 | 16.6 / 11.1 / 11.1 / 12.5 / 14.6 | ≈23 °C | OR 23 vs 18 0.56 (0.28–1.13) .090; groepen 20.1–22 **0.33 (0.13–0.86) .029**, 22.1–24 **0.28 (0.08–0.90) .036** |
+| Reïnterventie bloeding | 1049 / 150 | .323 (5.6) / .352; LR .039 | 22.4 / 16.0 / 12.1 / 9.3 / 12.2 | ≈28 °C | OR 28 vs 18 0.34 (0.11–1.05) .059; vs 22: 28 0.53 (0.28–1.00) .051 |
+| Zh-sterfte of major organ injury | 1046 / 179 | .887 (5.6) / .950 | 20.3 / 17.0 / 16.3 / 15.5 / 14.6 | rand | alle n.s. |
+| Major morbidity or mortality | 1043 / 342 | .228 (5.4) / .092; LR .050 / .087 | 42.8 / 31.7 / 29.4 / 29.1 / 33.3 | ≈25–26 °C | **OR vs 18: 24 0.52 (0.28–0.96) .041; 25 0.51 (0.27–0.96) .040**; 26 0.51 .052; RV **23 −12.5 (−23.8 tot −1.3); 24 −13.4; 25 −13.9; 26 −14.1** (p .023–.039); vs 24: 18 **1.91 (1.04–3.52) .041**; vs 22: 20 1.26 (1.00–1.58) .048; model II: 32 0.46 .045, 34 0.44 .044; model III: 24 0.54 .045 |
+
+Diagnostiek deel 2: geen meldingen.
+
+### Kernboodschap deel 2 (18–34 °C, alle patiënten)
+1. Boven 28 °C zitten vooral patiënten zónder stilstand; aantallen per graad 20–30 (dun). Uitspraken boven 28 °C rusten op weinig patiënten.
+2. **Sterfte**: laagste risico rond 22 °C; daarboven vlak. Geen enkele temperatuur significant beter dan 18 °C in model I (alleen in de 6/5 centra met overlap, model V).
+3. **Major morbidity or mortality**: 24–33 °C significant lager dan 18 °C (OR ≈0.51–0.54; RV −13 tot −14 %-punt) in beide periodes; 18 °C significant slechter dan 24 °C. Globale HTZ-toets n.s. (.19/.23), LR p .029/.050.
+4. **Nierfalen** (2018–24): duidelijk voordeel van warmer (27–31 °C vs 18 °C OR ≈0.2), robuust over model II–IV; in 2013–24 hetzelfde patroon maar n.s.
+5. **Beademing >24 uur** (2013–24): 24–28 °C significant lager dan 18 °C (OR ≈0.55–0.60).
