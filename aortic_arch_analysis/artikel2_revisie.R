@@ -25,7 +25,8 @@
 #     non-linear association; HR versus 10 per year at 5-40), segmented Cox model with profile and centre-bootstrap CI, and
 #     the elbow of the HR curve with centre-bootstrap CI. Segmented change-point and elbow are always reported side by side.
 #  D  Method of Kawczynski et al. (Eur J Cardiothorac Surg 2025;67:ezaf022): per centre the HR (survival) or OR (early
-#     mortality) versus all other centres together, unadjusted and adjusted, with 95% CI, against the centre's mean annual
+#     mortality) versus all other centres together, (a) unadjusted, (b) adjusted for age, sex and EuroSCORE II, (c) fully
+#     adjusted (+ previous cardiac surgery, year), with 95% CI, against the centre's mean annual
 #     volume; restricted cubic spline (3 knots) in a random-effects meta-regression (REML) with tau2, I2 and Q;
 #     'elbow of the curve' = point of maximum distance between the fitted curve and the straight line connecting its
 #     extremes, with a 95% interval from a bootstrap of centres (2000); also the elbow implied by the knots alone (with 3
@@ -258,7 +259,7 @@ elbow_of <- function(grid, fit) { xs <- (grid - min(grid)) / diff(range(grid)); 
 kaw_block <- function(type, d, xm, rhs, adj) {
   d <- copy(d); cs <- d[, .(n = .N, ev = if (type == "surv") sum(status) else sum(early)), by = centrum]
   est <- rbindlist(lapply(cs$centrum, function(cn) { d[, this := as.integer(centrum == cn)]
-    f <- if (type == "surv") paste("Surv(time_d, status) ~ this", if (adj) paste("+", paste(rhs, collapse = " + "))) else paste("early ~ this", if (adj) paste("+", paste(rhs, collapse = " + ")))
+    f <- paste(if (type == "surv") "Surv(time_d, status) ~ this" else "early ~ this", if (length(adj)) paste("+", paste(adj, collapse = " + ")))
     m <- tryCatch(if (type == "surv") coxph(as.formula(f), d) else glm(as.formula(f), binomial, d), error = function(e) NULL)
     if (is.null(m) || is.na(coef(m)["this"])) return(NULL); s <- sqrt(vcov(m)["this", "this"])
     data.table(centrum = cn, logr = coef(m)[["this"]], se = s) }))
@@ -367,16 +368,18 @@ for (g in GROUPS) {
                                                            Schatting = as.character(C$seg$`Change-point`), `95% CI` = sprintf("profiel %s; bootstrap %s", C$seg$`Profiel-95% CI`, C$seg$`Centrum-bootstrap 95% CI`)) }
     # Kawczynski method (V1 and V3)
     if (dn %in% c("V1", "V3")) { xm <- if (dn == "V1") "n_mean" else "n_mean_iso"
-      for (tp in c("surv", "early")) for (adj in c(FALSE, TRUE)) { CTX <- paste(g, dn, "Kawczynski", tp, adj)
+      ADJK <- list(unadj = list(t = NULL, lab = "ongecorrigeerd"), es = list(t = c(covar_terms(c("age", "female", "logit_es2"), specs), if (df_$conc) "conc"), lab = "gecorrigeerd voor leeftijd, geslacht, EuroSCORE II"),
+                   adj = list(t = rhs, lab = "volledig gecorrigeerd (+ eerdere hartchirurgie, jaar)"))
+      for (tp in c("surv", "early")) for (ak in names(ADJK)) { adj <- ADJK[[ak]]$t; CTX <- paste(g, dn, "Kawczynski", tp, ak)
         dk <- if (tp == "surv") ds else { z <- base[!is.na(early)]; z[complete.cases(z[, c(COVARS_M1, "year_c", "centrum"), with = FALSE])] }
         K <- safe(kaw_block(tp, dk, xm, rhs, adj), "kaw_block"); if (is.null(K)) next
-        lab <- sprintf("%s, %s", if (tp == "surv") "overleving (HR)" else "vroege sterfte (OR)", if (adj) "gecorrigeerd" else "ongecorrigeerd")
-        sfx <- paste(gsub("-", "", g), dn, tp, if (adj) "adj" else "unadj", sep = "_"); wo(K$est, paste0("D_kawczynski_centra_", sfx)); wo(K$sum, paste0("D_kawczynski_", sfx))
+        lab <- sprintf("%s, %s", if (tp == "surv") "overleving (HR)" else "vroege sterfte (OR)", ADJK[[ak]]$lab)
+        sfx <- paste(gsub("-", "", g), dn, tp, ak, sep = "_"); wo(K$est, paste0("D_kawczynski_centra_", sfx)); wo(K$sum, paste0("D_kawczynski_", sfx))
         kern <- c(kern, sprintf("Kawczynski-methode, %s: %d centra; tau2 %s, I2 %s%%, p Q %s | p verband %s, p niet-lineair %s | elbow %s (alleen uit knopen: %s) | laatste sign. dalende helling %s",
                                 lab, K$sum$Centra, K$sum$tau2, K$sum$`I2 %`, K$sum$`p Q`, K$sum$`p verband`, K$sum$`p niet-lineair`, K$sum$`Elbow (95% interval)`, K$sum$`Elbow alleen uit knopen`, K$sum$`Laatste volume met sign. dalende helling`))
         OV[[length(OV) + 1]] <- data.table(Groep = g, Definitie = dn, Uitkomst = lab, Methode = "elbow (Kawczynski, meta-regressie RCS)", Schatting = sub(" .*", "", K$sum$`Elbow (95% interval)`),
                                            `95% CI` = sub("^[^ ]* ", "", K$sum$`Elbow (95% interval)`))
-        if (adj) safe(fig_kaw(K, file.path(out_dir(SUB), paste0("figuur_kawczynski_", sfx, ".png")), paste(g, "-", lab, "-", dn), if (tp == "surv") "HR vs overige centra" else "OR vs overige centra"), "figuur") } }
+        if (ak != "unadj") safe(fig_kaw(K, file.path(out_dir(SUB), paste0("figuur_kawczynski_", sfx, ".png")), paste(g, "-", lab, "-", dn), if (tp == "surv") "HR vs overige centra" else "OR vs overige centra"), "figuur") } }
     kern <- c(kern, "")
   }
 }
