@@ -19,9 +19,11 @@
 #       3 segmented model (one change-point): change-point by profile likelihood, profile 95% CI and centre-bootstrap
 #         95% CI (change-point estimated again in every replicate); OR per operation below and above (CR2);
 #         test against the linear model (likelihood ratio, parametric bootstrap; V1 only)
+#       3b elbow of the case-mix-standardised risk curve (point of maximum distance to the chord), centre-bootstrap 95% CI
 #       4 fixed limits 5/10/15/20/25 per year: OR below versus at or above the limit (CR2)
 #     Long-term survival: Cox model, linear HR per 10 (robust by centre, t with centres - 1 df), spline (test of any and
-#     non-linear association; HR versus 10 per year at 5-40), segmented Cox model with profile and centre-bootstrap CI.
+#     non-linear association; HR versus 10 per year at 5-40), segmented Cox model with profile and centre-bootstrap CI, and
+#     the elbow of the HR curve with centre-bootstrap CI. Segmented change-point and elbow are always reported side by side.
 #  D  Method of Kawczynski et al. (Eur J Cardiothorac Surg 2025;67:ezaf022): per centre the HR (survival) or OR (early
 #     mortality) versus all other centres together, unadjusted and adjusted, with 95% CI, against the centre's mean annual
 #     volume; restricted cubic spline (3 knots) in a random-effects meta-regression (REML) with tau2, I2 and Q;
@@ -178,6 +180,18 @@ logit_block <- function(v, d, xv, rhs, boot, pb) {
                           `OR onder (95% CI)` = fe(sl$est[1], sl$lo[1], sl$hi[1]), `p onder` = fp(sl$p[1]), `OR boven (95% CI)` = fe(sl$est[2], sl$lo[2], sl$hi[2]), `p boven` = fp(sl$p[2]),
                           `LR vs lineair` = sprintf("%.2f", LR), `p (parametrische bootstrap)` = if (is.na(ppb)) "-" else fp(ppb), Bereik = sprintf("%d-%d", min(bps), max(bps)))
     out$bp <- bh; out$bpci <- pci; out$bb <- bb }
+  # 3b elbow of the case-mix-standardised risk curve (spline), 5th-95th percentile of volume; 95% CI: centre bootstrap
+  #    (knots and curve estimated again in every replicate)
+  eg <- seq(quantile(d$x, .05), quantile(d$x, .95), length.out = 60)
+  mmb <- model.matrix(as.formula(paste("~", paste(rhs, collapse = " + "))), d)
+  ecurve <- function(r, knb) { f <- suppressWarnings(glm.fit(cbind(mmb[r, , drop = FALSE], rcs3(d$x[r], knb)), y[r], family = binomial())); b <- f$coefficients; if (anyNA(b)) return(NULL)
+    vapply(eg, function(g) mean(plogis(cbind(mmb[r, , drop = FALSE], rcs3(rep(g, length(r)), knb)) %*% b)), 0) }
+  ec <- ecurve(seq_len(nrow(d)), kn); out$elbow <- if (is.null(ec)) NA else elbow_of(eg, ec); out$elbow_knots <- elbow_of(eg, rcs3(eg, kn)[, 2])
+  eb <- numeric(0)
+  if (boot > 0) { ids <- unique(d$centrum); idx <- split(seq_len(nrow(d)), d$centrum)
+    eb <- vapply(seq_len(boot), function(b) { r <- unlist(idx[sample(ids, length(ids), TRUE)], use.names = FALSE); kb <- as.numeric(quantile(d$x[r], c(.10, .50, .90)))
+      if (uniqueN(kb) < 3) return(NA_real_); z <- tryCatch(ecurve(r, kb), error = function(e) NULL); if (is.null(z)) NA_real_ else elbow_of(eg, z) }, 0) }
+  out$elbow_ci <- if (sum(!is.na(eb)) > 10) sprintf("%.1f-%.1f", quantile(eb, .025, na.rm = TRUE), quantile(eb, .975, na.rm = TRUE)) else "-"
   # 4 fixed limits
   out$lim <- rbindlist(lapply(LIMS, function(k) { d[, lo_k := as.integer(x < k)]; if (uniqueN(d$lo_k) < 2 || sum(d[lo_k == 1][[v]]) < 1) return(NULL)
     m <- fitg(paste(v, "~ lo_k +", paste(rhs, collapse = " + ")), d); l <- lcon(m, d, matrix(1, 1, 1, dimnames = list("lo", "lo_k")))
@@ -204,6 +218,15 @@ cox_block <- function(d, xv, rhs, boot) {
   out$hr <- H
   bps <- seq(max(2, ceiling(quantile(d$x, .05))), floor(quantile(d$x, .95)), 1)
   mm <- model.matrix(as.formula(paste("~", paste(rhs, collapse = " + "))), d)[, -1, drop = FALSE]
+  # elbow of the log-HR spline curve (5th-95th percentile of volume); 95% CI: centre bootstrap (knots and curve estimated again)
+  eg <- seq(quantile(d$x, .05), quantile(d$x, .95), length.out = 60)
+  hcurve <- function(r, knb) { f <- tryCatch(coxph(Surv(d$time_d[r], d$status[r]) ~ cbind(mm[r, , drop = FALSE], rcs3(d$x[r], knb))), error = function(e) NULL); if (is.null(f)) return(NULL)
+    b <- tail(coef(f), 2); if (anyNA(b)) NULL else drop(rcs3(eg, knb) %*% b) }
+  hc <- hcurve(seq_len(nrow(d)), kn); out$elbow <- if (is.null(hc)) NA else elbow_of(eg, hc); out$elbow_knots <- elbow_of(eg, rcs3(eg, kn)[, 2]); eb <- numeric(0)
+  if (boot > 0) { ids <- unique(d$centrum); idx <- split(seq_len(nrow(d)), d$centrum)
+    eb <- vapply(seq_len(boot), function(b) { r <- unlist(idx[sample(ids, length(ids), TRUE)], use.names = FALSE); kb <- as.numeric(quantile(d$x[r], c(.10, .50, .90)))
+      if (uniqueN(kb) < 3) return(NA_real_); z <- hcurve(r, kb); if (is.null(z)) NA_real_ else elbow_of(eg, z) }, 0) }
+  out$elbow_ci <- if (sum(!is.na(eb)) > 10) sprintf("%.1f-%.1f", quantile(eb, .025, na.rm = TRUE), quantile(eb, .975, na.rm = TRUE)) else "-"
   prof <- function(r) vapply(bps, function(bp) { X <- cbind(mm[r, , drop = FALSE], d$x[r], pmax(d$x[r] - bp, 0))
     f <- tryCatch(coxph(Surv(d$time_d[r], d$status[r]) ~ X), error = function(e) NULL); if (is.null(f)) NA else f$loglik[2] }, 0)
   if (length(bps) >= 3) {
@@ -270,6 +293,7 @@ fig_curve <- function(L, file, title) { if (is.null(L$SR)) return(invisible(NULL
   polygon(c(g, rev(g)), 100 * c(S$lo, rev(S$hi)), col = LG, border = NA); lines(g, 100 * S$r, lwd = 2.5, col = GR)
   if (!is.null(L$bp)) { abline(v = L$bp, lty = 2, col = MG); if (length(L$bb) && sum(!is.na(L$bb)) > 10) rect(quantile(L$bb, .025, na.rm = TRUE), par("usr")[3], quantile(L$bb, .975, na.rm = TRUE), par("usr")[3] + .03 * diff(par("usr")[3:4]), col = MG, border = NA)
     mtext(sprintf("change-point %d (bootstrap 95%% CI %s)", L$bp, L$seg$`Centrum-bootstrap 95% CI`), 3, .2, cex = .8, col = MG) }
+  if (!is.na(L$elbow)) { abline(v = L$elbow, lty = 3, col = GR); mtext(sprintf("elbow %.1f (bootstrap 95%% CI %s)", L$elbow, L$elbow_ci), 3, -1, cex = .8, col = GR) }
   rug(jitter(L$d$x), col = MG) }
 fig_kaw <- function(K, file, title, ylab) { if (is.null(K)) return(invisible(NULL))
   png(file, width = 1100, height = 800, res = 140); on.exit(dev.off()); par(mar = c(4.5, 4.8, 3, 1))
@@ -318,9 +342,12 @@ for (g in GROUPS) {
         if (!is.null(L$seg)) sprintf("  Change-point %d (profiel %s; bootstrap %s; %s%% aan rand) | OR onder %s p %s | boven %s p %s | LR %s p %s",
                                      L$seg$`Change-point`, L$seg$`Profiel-95% CI`, L$seg$`Centrum-bootstrap 95% CI`, L$seg$`% bootstrap aan rand`, L$seg$`OR onder (95% CI)`, L$seg$`p onder`,
                                      L$seg$`OR boven (95% CI)`, L$seg$`p boven`, L$seg$`LR vs lineair`, L$seg$`p (parametrische bootstrap)`),
+        sprintf("  Elbow van de gestandaardiseerde risicocurve: %s (centrum-bootstrap 95%% CI %s; uit knopen alleen %.1f)", ifelse(is.na(L$elbow), "-", sprintf("%.1f", L$elbow)), L$elbow_ci, L$elbow_knots),
         if (!is.null(L$lim) && nrow(L$lim)) paste0("  Grenzen (OR <grens vs >=grens): ", paste(sprintf("%d %s p %s", L$lim$Grens, L$lim$`OR <grens vs >=grens (95% CI)`, L$lim$p), collapse = " | ")))
       if (!is.null(L$seg)) OV[[length(OV) + 1]] <- data.table(Groep = g, Definitie = dn, Uitkomst = OUTS[[v]], Methode = "gesegmenteerd (profile likelihood)",
                                                            Schatting = as.character(L$seg$`Change-point`), `95% CI` = sprintf("profiel %s; bootstrap %s", L$seg$`Profiel-95% CI`, L$seg$`Centrum-bootstrap 95% CI`))
+      OV[[length(OV) + 1]] <- data.table(Groep = g, Definitie = dn, Uitkomst = OUTS[[v]], Methode = "elbow van risicocurve (spline)",
+                                         Schatting = ifelse(is.na(L$elbow), "-", sprintf("%.1f", L$elbow)), `95% CI` = sprintf("bootstrap %s; uit knopen %.1f", L$elbow_ci, L$elbow_knots))
       if (dn == "V1" && v == "early") safe(fig_curve(L, file.path(out_dir(SUB), paste0("figuur_vroege_sterfte_", gsub("-", "", g), ".png")), paste(g, "- vroege sterfte, volume alle bogen")), "figuur")
     }
     # long-term survival
@@ -332,7 +359,10 @@ for (g in GROUPS) {
         sprintf("  Lineair: HR per 10 %s p %s | spline: p verband %s, p niet-lineair %s", fe(C$lin$est, C$lin$lo, C$lin$hi), fp(C$lin$p), C$spl$`p verband (robuust, F)`, C$spl$`p niet-lineair`),
         paste0("  HR vs 10 per jaar: ", paste(sprintf("%g: %s", C$hr$`Volume per jaar`, C$hr$`HR vs 10 (95% CI)`), collapse = " | ")),
         if (!is.null(C$seg)) sprintf("  Change-point %d (profiel %s; bootstrap %s) | HR onder per operatie %s p %s | boven %s p %s",
-                                     C$seg$`Change-point`, C$seg$`Profiel-95% CI`, C$seg$`Centrum-bootstrap 95% CI`, C$seg$`HR onder per operatie (95% CI)`, C$seg$`p onder`, C$seg$`HR boven per operatie (95% CI)`, C$seg$`p boven`))
+                                     C$seg$`Change-point`, C$seg$`Profiel-95% CI`, C$seg$`Centrum-bootstrap 95% CI`, C$seg$`HR onder per operatie (95% CI)`, C$seg$`p onder`, C$seg$`HR boven per operatie (95% CI)`, C$seg$`p boven`),
+        sprintf("  Elbow van de HR-curve: %s (centrum-bootstrap 95%% CI %s; uit knopen alleen %.1f)", ifelse(is.na(C$elbow), "-", sprintf("%.1f", C$elbow)), C$elbow_ci, C$elbow_knots))
+      OV[[length(OV) + 1]] <- data.table(Groep = g, Definitie = dn, Uitkomst = "Langetermijnoverleving", Methode = "elbow van HR-curve (spline Cox)",
+                                         Schatting = ifelse(is.na(C$elbow), "-", sprintf("%.1f", C$elbow)), `95% CI` = sprintf("bootstrap %s; uit knopen %.1f", C$elbow_ci, C$elbow_knots))
       if (!is.null(C$seg)) OV[[length(OV) + 1]] <- data.table(Groep = g, Definitie = dn, Uitkomst = "Langetermijnoverleving", Methode = "gesegmenteerd Cox (profile likelihood)",
                                                            Schatting = as.character(C$seg$`Change-point`), `95% CI` = sprintf("profiel %s; bootstrap %s", C$seg$`Profiel-95% CI`, C$seg$`Centrum-bootstrap 95% CI`)) }
     # Kawczynski method (V1 and V3)
