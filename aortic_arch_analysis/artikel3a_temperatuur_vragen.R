@@ -127,7 +127,7 @@ fitg <- function(f, x) { m <- withCallingHandlers(glm(as.formula(f), binomial, x
 HAS_LME4 <- requireNamespace("lme4", quietly = TRUE)
 fitv <- function(f, x, inf) { m <- fitg(f, x)
   if (inf == "ri") { if (!HAS_LME4) return(NULL)
-    g <- tryCatch(withCallingHandlers(lme4::glmer(as.formula(paste(f, "+ (1 | centrum)")), family = binomial, data = x, control = lme4::glmerControl(optimizer = "bobyqa")),
+    g <- tryCatch(withCallingHandlers(suppressMessages(lme4::glmer(as.formula(paste(f, "+ (1 | centrum)")), family = binomial, data = x, control = lme4::glmerControl(optimizer = "bobyqa"))),
                   warning = function(w) { diag_add("waarschuwing glmer", paste(conditionMessage(w), "|", f)); invokeRestart("muffleWarning") }),
                   error = function(e) { diag_add("glmer mislukt", conditionMessage(e)); NULL })
     if (is.null(g)) return(NULL); b <- lme4::fixef(g); V <- as.matrix(vcov(g)); dimnames(V) <- list(names(b), names(b))
