@@ -10,8 +10,7 @@
 # Temperature classes follow the consensus of Yan et al. (Ann Cardiothorac Surg 2013;2:163-8): profound <=14, deep 14.1-20,
 # moderate 20.1-28, mild 28.1-34 C. Here: deep <=20 (incl. profound), moderate 20.1-28, mild 28.1-34; >34 C not analysed
 # (counts shown). Moderate also split into low-moderate 20.1-24 and high-moderate 24.1-28 C.
-# Populations as in the literature on elective arch surgery: (1) all non-acute arch operations, (2) isolated arch (no
-# concomitant CABG/valve surgery), (3) strictly elective aneurysm (urgentie 10 + aneurysm), all arch and isolated.
+# Populations: (1) all non-acute arch operations, (2) arch operations without concomitant CABG/valve surgery.
 # Hemiarch versus total arch is not recorded in the registry. Periods 2013-2024 and 2018-2024.
 # Patients with AND without circulatory arrest (main); sensitivity: patients with arrest only.
 # ADJUSTMENT (as requested): age, sex, EuroSCORE II (logit), previous cardiac surgery ONLY. No centre, no year, no duration.
@@ -101,10 +100,7 @@ COVS <- c("age10", "female", "logit_es2", "redo")
 D1Y_LAST <- CONFIG$d1y_last_year; P1 <- max(CONFIG$study_years); P0S <- c(min(CONFIG$study_years), 2018L)
 TG <- 18:34
 POPS <- list(list(lab = "NON-ACUUT, ALLE BOOGOPERATIES", tag = "na_alle", iso = FALSE, strict = FALSE, med = TRUE),
-             list(lab = "NON-ACUUT, GEISOLEERDE BOOG (zonder CABG/klep)", tag = "na_iso", iso = TRUE, strict = FALSE, med = TRUE),
-             list(lab = "STRIKT ELECTIEF ANEURYSMA, ALLE BOOGOPERATIES", tag = "se_alle", iso = FALSE, strict = TRUE, med = FALSE),
-             list(lab = "STRIKT ELECTIEF ANEURYSMA, GEISOLEERD", tag = "se_iso", iso = TRUE, strict = TRUE, med = FALSE))
-if (!any(d0$strict)) POPS <- POPS[1:2]
+             list(lab = "NON-ACUUT, BOOG ZONDER GELIJKTIJDIGE CABG/KLEPCHIRURGIE", tag = "na_iso", iso = TRUE, strict = FALSE, med = TRUE))
 if (isTRUE(getOption("a3v.quick"))) { POPS <- POPS[1]; P0S <- P0S[1] }   # test option only
 
 # ---- helpers -----------------------------------------------------------------------------------------
