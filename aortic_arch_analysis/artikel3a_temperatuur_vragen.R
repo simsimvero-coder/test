@@ -15,7 +15,11 @@
 # Patients with AND without circulatory arrest (main); sensitivity: patients with arrest only.
 # ADJUSTMENT (as requested): age, sex, EuroSCORE II (logit), previous cardiac surgery ONLY. No centre, no year, no duration.
 #   Inference: cluster-robust CR2 by centre (Satterthwaite df per contrast; HTZ global tests).
-#   Sensitivity: same model + centre as fixed effect (within-centre comparison).
+#   Sensitivity: (a) model-based SE without cluster correction; (b) random intercept per centre (lme4::glmer, as is usual in
+#   multicentre registries; Seese et al. used GEE with surgeon clustering); (c) + centre as fixed effect (within-centre, CR2);
+#   (d) patients with arrest only (CR2).
+#   U-curve 'cut-off': lowest-risk temperature (with 95% interval) and the flat bottom of the U = degrees whose risk does not
+#   differ significantly from the risk at the lowest-risk temperature.
 # Analyses per outcome:
 #   K3  deep / moderate / mild: n, events, crude %, standardised risk (95% CI), all pairwise OR and risk differences
 #   K4  deep / low-moderate / high-moderate / mild: idem
@@ -98,7 +102,7 @@ CNAME <- c(renal = "nierfalen", rethor = "reinterventie bloeding", stroke_comp =
            arrest = "circulatiestilstand (ja/nee)", cad10 = "duur circulatiestilstand")
 COVS <- c("age10", "female", "logit_es2", "redo")
 D1Y_LAST <- CONFIG$d1y_last_year; P1 <- max(CONFIG$study_years); P0S <- c(min(CONFIG$study_years), 2018L)
-TG <- 18:34
+TG <- 18:34; FREF <- 24   # reference temperature of the OR curves in the figures (as Seese et al.)
 POPS <- list(list(lab = "NON-ACUUT, ALLE BOOGOPERATIES", tag = "na_alle", iso = FALSE, strict = FALSE, med = TRUE),
              list(lab = "NON-ACUUT, BOOG ZONDER GELIJKTIJDIGE CABG/KLEPCHIRURGIE", tag = "na_iso", iso = TRUE, strict = FALSE, med = TRUE))
 if (isTRUE(getOption("a3v.quick"))) { POPS <- POPS[1]; P0S <- P0S[1] }   # test option only
@@ -118,69 +122,92 @@ rcs_basis <- function(x, knots, pre = "sp") { k <- length(knots); nrm <- (knots[
 fitg <- function(f, x) { m <- withCallingHandlers(glm(as.formula(f), binomial, x),
     warning = function(w) { diag_add("waarschuwing glm", paste(conditionMessage(w), "|", f)); invokeRestart("muffleWarning") })
   if (!isTRUE(m$converged)) diag_add("niet geconvergeerd", f); m }
-vcr2 <- function(m, x) { b <- coef(m); ok <- names(b)[!is.na(b)]
-  V <- tryCatch(as.matrix(clubSandwich::vcovCR(m, cluster = x$centrum, type = "CR2")), error = function(e) { diag_add("CR2 mislukt", conditionMessage(e)); NULL })
-  if (is.null(V)) NULL else V[ok, ok, drop = FALSE] }
-htz <- function(m, x, idx) { b <- coef(m); idx <- idx[idx %in% names(b)[!is.na(b)]]; if (!length(idx)) return("-")
-  w <- tryCatch(clubSandwich::Wald_test(m, constraints = clubSandwich::constrain_zero(idx), vcov = "CR2", cluster = x$centrum, test = "HTZ"),
+# Model fit for one inference variant: "cr2" (cluster-robust CR2 by centre; Satterthwaite / HTZ; main), "naief" (model-based SE,
+# no cluster correction; normal), "ri" (random intercept per centre, lme4::glmer; Wald, normal). Returns coefficients b and covariance V.
+HAS_LME4 <- requireNamespace("lme4", quietly = TRUE)
+fitv <- function(f, x, inf) { m <- fitg(f, x)
+  if (inf == "ri") { if (!HAS_LME4) return(NULL)
+    g <- tryCatch(withCallingHandlers(lme4::glmer(as.formula(paste(f, "+ (1 | centrum)")), family = binomial, data = x, control = lme4::glmerControl(optimizer = "bobyqa")),
+                  warning = function(w) { diag_add("waarschuwing glmer", paste(conditionMessage(w), "|", f)); invokeRestart("muffleWarning") }),
+                  error = function(e) { diag_add("glmer mislukt", conditionMessage(e)); NULL })
+    if (is.null(g)) return(NULL); b <- lme4::fixef(g); V <- as.matrix(vcov(g)); dimnames(V) <- list(names(b), names(b))
+    return(list(m = m, b = b, V = V, inf = inf)) }
+  b <- coef(m); ok <- names(b)[!is.na(b)]
+  V <- if (inf == "cr2") tryCatch(as.matrix(clubSandwich::vcovCR(m, cluster = x$centrum, type = "CR2")), error = function(e) { diag_add("CR2 mislukt", conditionMessage(e)); NULL }) else vcov(m)
+  if (is.null(V)) return(NULL); list(m = m, b = b[ok], V = V[ok, ok, drop = FALSE], inf = inf) }
+waldp <- function(b, V, idx) { idx <- idx[idx %in% names(b)]; if (!length(idx)) return(NA_real_)
+  tryCatch(as.numeric(pchisq(t(b[idx]) %*% solve(V[idx, idx, drop = FALSE]) %*% b[idx], length(idx), lower.tail = FALSE)), error = function(e) NA_real_) }
+htz <- function(F, x, idx) { idx <- idx[idx %in% names(F$b)]; if (!length(idx)) return("-")
+  if (F$inf != "cr2") return(sprintf("%s (Wald)", fp(waldp(F$b, F$V, idx))))
+  w <- tryCatch(clubSandwich::Wald_test(F$m, constraints = clubSandwich::constrain_zero(idx), vcov = "CR2", cluster = x$centrum, test = "HTZ"),
                 error = function(e) { diag_add("HTZ mislukt", conditionMessage(e)); NULL })
   if (is.null(w)) "-" else sprintf("%s (df %.1f)", fp(as.numeric(w$p_val[1])), as.numeric(w$df_denom[1])) }
-# contrasts W (rows; columns = coefficient names): log-OR, CR2 SE, Satterthwaite df (fallback centres - 1), p
-lcon <- function(m, x, V, W) { b <- coef(m); ok <- names(b)[!is.na(b)]
+# contrasts W (rows; columns = coefficient names): log-OR, CI and p (CR2: Satterthwaite df, fallback centres - 1; otherwise normal)
+lcon <- function(F, x, W) { b <- F$b; ok <- names(b); m <- F$m
   C <- matrix(0, nrow(W), length(ok), dimnames = list(rownames(W), ok)); cm <- intersect(colnames(W), ok); C[, cm] <- W[, cm, drop = FALSE]
-  e <- as.numeric(C %*% b[ok]); se <- sqrt(pmax(diag(C %*% V %*% t(C)), 0)); G <- nlevels(droplevels(x$centrum)); df <- rep(G - 1, nrow(C))
-  Cf <- matrix(0, nrow(C), length(b), dimnames = list(rownames(C), names(b))); Cf[, ok] <- C
-  lc <- tryCatch(clubSandwich::linear_contrast(m, vcov = "CR2", cluster = x$centrum, contrasts = Cf, test = "Satterthwaite"), error = function(e) NULL)
-  if (!is.null(lc) && "df" %in% names(lc)) { d2 <- as.numeric(lc$df); bad <- !is.finite(d2) | d2 < 1; df[!bad] <- d2[!bad]
-    if (any(bad)) diag_add("Satterthwaite-df ongeldig; centra - 1 gebruikt", paste(rownames(C)[bad], collapse = ", ")) } else diag_add("Satterthwaite mislukt; centra - 1 gebruikt", paste(rownames(C), collapse = ", "))
+  e <- as.numeric(C %*% b); se <- sqrt(pmax(diag(C %*% F$V %*% t(C)), 0)); G <- nlevels(droplevels(x$centrum)); df <- rep(if (F$inf == "cr2") G - 1 else Inf, nrow(C))
+  if (F$inf == "cr2") { bf <- coef(m); Cf <- matrix(0, nrow(C), length(bf), dimnames = list(rownames(C), names(bf))); Cf[, ok] <- C
+    lc <- tryCatch(clubSandwich::linear_contrast(m, vcov = "CR2", cluster = x$centrum, contrasts = Cf, test = "Satterthwaite"), error = function(e) NULL)
+    if (!is.null(lc) && "df" %in% names(lc)) { d2 <- as.numeric(lc$df); bad <- !is.finite(d2) | d2 < 1; df[!bad] <- d2[!bad]
+      if (any(bad)) diag_add("Satterthwaite-df ongeldig; centra - 1 gebruikt", paste(rownames(C)[bad], collapse = ", ")) } else diag_add("Satterthwaite mislukt; centra - 1 gebruikt", paste(rownames(C), collapse = ", ")) }
   q <- qt(.975, df); data.table(con = rownames(C), e = e, lo = e - q * se, hi = e + q * se, p = 2 * pt(-abs(e / se), df), df = df) }
-# standardised risk with exposure fixed (newdata list of data.tables), delta method with CR2, t(centres - 1); also differences
-stdrisk <- function(m, V, nd, x) { G <- nlevels(droplevels(x$centrum)); ok <- colnames(V)
-  P <- lapply(nd, function(z) { X <- model.matrix(delete.response(terms(m)), z, xlev = m$xlevels)[, ok, drop = FALSE]; p <- plogis(as.numeric(X %*% coef(m)[ok]))
-    list(r = mean(p), g = colMeans(X * (p * (1 - p)))) })
-  q <- qt(.975, G - 1)
-  list(R = rbindlist(lapply(seq_along(P), function(i) { r <- P[[i]]$r; s <- sqrt(as.numeric(t(P[[i]]$g) %*% V %*% P[[i]]$g)); sl <- s / (r * (1 - r))
+# standardised risk with exposure fixed (list of newdata), delta method; CR2: t(centres - 1), otherwise normal.
+# Random intercept: risk for an average centre (random effect 0).
+mmx <- function(F, z) model.matrix(delete.response(terms(F$m)), z, xlev = F$m$xlevels)[, names(F$b), drop = FALSE]
+stdrisk <- function(F, nd, x) { G <- nlevels(droplevels(x$centrum))
+  P <- lapply(nd, function(z) { X <- mmx(F, z); p <- plogis(as.numeric(X %*% F$b)); list(r = mean(p), g = colMeans(X * (p * (1 - p)))) })
+  df <- if (F$inf == "cr2") G - 1 else Inf; q <- qt(.975, df)
+  list(R = rbindlist(lapply(seq_along(P), function(i) { r <- P[[i]]$r; s <- sqrt(as.numeric(t(P[[i]]$g) %*% F$V %*% P[[i]]$g)); sl <- s / (r * (1 - r))
          data.table(i = i, r = r, lo = plogis(qlogis(r) - q * sl), hi = plogis(qlogis(r) + q * sl)) })),
-       D = function(i, j) { d <- P[[i]]$r - P[[j]]$r; g <- P[[i]]$g - P[[j]]$g; s <- sqrt(as.numeric(t(g) %*% V %*% g))
-         data.table(d = d, lo = d - q * s, hi = d + q * s, p = 2 * pt(-abs(d / s), G - 1)) }) }
+       D = function(i, j) { d <- P[[i]]$r - P[[j]]$r; g <- P[[i]]$g - P[[j]]$g; s <- sqrt(as.numeric(t(g) %*% F$V %*% g))
+         data.table(d = d, lo = d - q * s, hi = d + q * s, p = 2 * pt(-abs(d / s), df)) }) }
 odat <- function(x, v) { x <- x[!is.na(get(v))]; if (v == "d1y") x <- x[year <= D1Y_LAST]; x[, centrum := droplevels(centrum)]; x }
 nev <- function(x, v) sprintf("%d pt, %d events, %d centra", nrow(x), sum(x[[v]] == 1), uniqueN(x$centrum))
 
 # ---- K: temperature classes ---------------------------------------------------------------------------
-klas <- function(v, x, cv, fe, fac) {
+klas <- function(v, x, cv, fe, fac, inf = "cr2") {
   x <- x[!is.na(get(fac))]; x[, (fac) := droplevels(get(fac))]; L <- levels(x[[fac]]); if (length(L) < 2) return(NULL)
-  f <- paste(v, "~", paste(c(fac, cv, if (fe) "centrum"), collapse = " + ")); m <- fitg(f, x); V <- vcr2(m, x); if (is.null(V)) return(NULL)
-  nd <- lapply(L, function(l) { z <- copy(x); z[, (fac) := factor(l, levels = L)]; z }); S <- stdrisk(m, V, nd, x)
+  f <- paste(v, "~", paste(c(fac, cv, if (fe) "centrum"), collapse = " + ")); F <- fitv(f, x, inf); if (is.null(F)) return(NULL)
+  nd <- lapply(L, function(l) { z <- copy(x); z[, (fac) := factor(l, levels = L)]; z }); S <- stdrisk(F, nd, x)
   ct <- x[, .(n = .N, ev = sum(get(v) == 1)), by = c(fac)]; setnames(ct, fac, "k")
   R <- ct[data.table(k = L), on = "k"][, Klasse := k][, ev := fifelse(is.na(ev), 0L, ev)][, n := fifelse(is.na(n), 0L, n)][, `:=`(ruw = sprintf("%d/%d (%.1f%%)", ev, n, 100 * ev / n), st = pct(S$R$r, S$R$lo, S$R$hi))]
-  pairs <- t(combn(seq_along(L), 2)); W <- matrix(0, nrow(pairs), length(coef(m)), dimnames = list(apply(pairs, 1, function(p) paste(L[p[1]], "vs", L[p[2]])), names(coef(m))))
+  pairs <- t(combn(seq_along(L), 2)); W <- matrix(0, nrow(pairs), length(F$b), dimnames = list(apply(pairs, 1, function(p) paste(L[p[1]], "vs", L[p[2]])), names(F$b)))
   for (r in seq_len(nrow(pairs))) { a <- paste0(fac, L[pairs[r, 2]]); b <- paste0(fac, L[pairs[r, 1]]); if (b %in% colnames(W)) W[r, b] <- 1; if (a %in% colnames(W)) W[r, a] <- -1 }
-  O <- lcon(m, x, V, W)
+  O <- lcon(F, x, W)
   P <- rbindlist(lapply(seq_len(nrow(pairs)), function(r) { d <- S$D(pairs[r, 1], pairs[r, 2]); data.table(Vergelijking = O$con[r], OR = f2(O$e[r], O$lo[r], O$hi[r]), p = fp(O$p[r]),
          `Risicoverschil %-punt` = sprintf("%.1f (%.1f tot %.1f)", 100 * d$d, 100 * d$lo, 100 * d$hi), `p RV` = fp(d$p)) }))
-  list(R = R[, .(Klasse, `n (events, ruw %)` = ruw, `Gestandaardiseerd risico %` = st)], P = P, glob = htz(m, x, grep(paste0("^", fac), names(coef(m)), value = TRUE)), n = nev(x, v)) }
+  list(R = R[, .(Klasse, `n (events, ruw %)` = ruw, `Gestandaardiseerd risico %` = st)], P = P, glob = htz(F, x, grep(paste0("^", fac), names(F$b), value = TRUE)), n = nev(x, v)) }
 
 # ---- U: restricted cubic spline over 18-34 C -------------------------------------------------------------
-ucurve <- function(v, x, cv, fe) {
+# Lowest-risk temperature (nadir of the U-curve) with 95% interval from 1000 draws; 'bereik niet slechter' = degrees whose risk does
+# not differ significantly from the risk at the nadir (contrast versus the nadir temperature, p >= .05) = the flat bottom of the U.
+ucurve <- function(v, x, cv, fe, inf = "cr2") {
   x <- x[temp_min >= 18 & temp_min <= 34]; if (sum(x[[v]] == 1) < 10) return(NULL)
   kn <- as.numeric(quantile(x$temp_min, c(.05, .35, .65, .95))); B <- rcs_basis(x$temp_min, kn); x <- cbind(x, B)
-  f <- paste(v, "~", paste(c(colnames(B), cv, if (fe) "centrum"), collapse = " + ")); m <- fitg(f, x); V <- vcr2(m, x); if (is.null(V)) return(NULL)
+  f <- paste(v, "~", paste(c(colnames(B), cv, if (fe) "centrum"), collapse = " + ")); F <- fitv(f, x, inf); if (is.null(F)) return(NULL)
   BG <- rcs_basis(TG, kn); sup <- sapply(TG, function(t) sum(abs(x$temp_min - t) <= 1)) >= MIN_SUP
-  nd <- lapply(seq_along(TG), function(i) { z <- copy(x); for (j in colnames(B)) z[, (j) := BG[i, j]]; z }); S <- stdrisk(m, V, nd, x)
-  mk <- function(ref) { W <- matrix(0, length(TG), length(coef(m)), dimnames = list(paste(TG, "vs", ref), names(coef(m))))
-    W[, colnames(B)] <- sweep(BG, 2, BG[TG == ref, ], "-"); W <- W[TG != ref, , drop = FALSE]; lcon(m, x, V, W) }
+  nd <- lapply(seq_along(TG), function(i) { z <- copy(x); for (j in colnames(B)) z[, (j) := BG[i, j]]; z }); S <- stdrisk(F, nd, x)
+  mk <- function(ref) { W <- matrix(0, length(TG), length(F$b), dimnames = list(paste(TG, "vs", ref), names(F$b)))
+    W[, colnames(B)] <- sweep(BG, 2, BG[TG == ref, ], "-"); W <- W[TG != ref, , drop = FALSE]; lcon(F, x, W) }
   O18 <- mk(18); O24 <- mk(24)
-  ok <- colnames(V); b <- coef(m)[ok]; L <- tryCatch(chol(V), error = function(e) { ev <- eigen(V, symmetric = TRUE); t(ev$vectors %*% diag(sqrt(pmax(ev$values, 0)))) }); low <- NA; lowi <- "-"; edge <- NA
-  if (!is.null(L)) { Z <- matrix(rnorm(length(b) * NDRAW), NDRAW) %*% L; Bd <- sweep(Z, 2, b, "+")   # draws x coef
-    Rd <- sapply(which(sup), function(i) { X <- model.matrix(delete.response(terms(m)), nd[[i]], xlev = m$xlevels)[, ok, drop = FALSE]; colMeans(plogis(X %*% t(Bd))) })
-    ts <- TG[sup]; mn <- ts[apply(Rd, 1, which.min)]; low <- ts[which.min(S$R$r[sup])]
-    lowi <- sprintf("%d C (95%% interval %d-%d C; %.0f%% aan rand)", low, as.integer(quantile(mn, .025)), as.integer(quantile(mn, .975)), 100 * mean(mn %in% range(ts))) }
+  b <- F$b; L <- tryCatch(chol(F$V), error = function(e) { ev <- eigen(F$V, symmetric = TRUE); t(ev$vectors %*% diag(sqrt(pmax(ev$values, 0)))) }); lowi <- "-"; flat <- "-"
+  if (any(sup)) { low <- TG[sup][which.min(S$R$r[sup])]
+    Z <- matrix(rnorm(length(b) * NDRAW), NDRAW) %*% L; Bd <- sweep(Z, 2, b, "+")   # draws x coef
+    Rd <- sapply(which(sup), function(i) colMeans(plogis(mmx(F, nd[[i]]) %*% t(Bd)))); ts <- TG[sup]; mn <- ts[apply(Rd, 1, which.min)]
+    lowi <- sprintf("%d C (95%% interval %d-%d C; %.0f%% aan rand)", low, as.integer(quantile(mn, .025)), as.integer(quantile(mn, .975)), 100 * mean(mn %in% range(ts)))
+    Ol <- mk(low); ns <- c(low, as.integer(sub(" vs.*", "", Ol$con[Ol$p >= .05]))); ns <- sort(intersect(ns, ts))
+    flat <- sprintf("%d-%d C", min(ns), max(ns)) }
   R <- data.table(`T (C)` = TG, n_pm1 = sapply(TG, function(t) sum(abs(x$temp_min - t) <= 1)), ondersteund = ifelse(sup, "ja", "nee"), `Risico %` = pct(S$R$r, S$R$lo, S$R$hi),
                   `OR vs 18` = c("ref", f2(O18$e, O18$lo, O18$hi)), `p vs 18` = c("-", fp(O18$p)))
   R24 <- data.table(`T (C)` = TG[TG != 24], `OR vs 24` = f2(O24$e, O24$lo, O24$hi), `p vs 24` = fp(O24$p))
   R <- merge(R, R24, by = "T (C)", all.x = TRUE); R[is.na(`OR vs 24`), `:=`(`OR vs 24` = "ref", `p vs 24` = "-")]
   first_lower <- { s <- TG[-1][O18$hi < 0 & sup[-1]]; if (length(s)) sprintf("%d C", min(s)) else "geen" }
-  list(R = R, glob = htz(m, x, colnames(B)), nl = htz(m, x, colnames(B)[-1]), knots = paste(sprintf("%.1f", kn), collapse = "/"), low = lowi,
+  FG <- seq(18, 34, by = 0.2); BF <- rcs_basis(FG, kn); D <- sweep(BF, 2, rcs_basis(FREF, kn)[1, ], "-"); bb <- F$b[colnames(B)]
+  se <- sqrt(pmax(rowSums((D %*% F$V[colnames(B), colnames(B)]) * D), 0)); qf <- if (F$inf == "cr2") qt(.975, nlevels(droplevels(x$centrum)) - 1) else qnorm(.975)
+  e <- as.numeric(D %*% bb); supf <- sapply(FG, function(t) sum(abs(x$temp_min - t) <= 1)) >= MIN_SUP
+  CV <- data.table(t = FG, or = exp(e), lo = exp(e - qf * se), hi = exp(e + qf * se), sup = supf)
+  lownum <- if (any(sup)) TG[sup][which.min(S$R$r[sup])] else NA
+  list(R = R, curve = CV, lownum = lownum, glob = htz(F, x, colnames(B)), nl = htz(F, x, colnames(B)[-1]), knots = paste(sprintf("%.1f", kn), collapse = "/"), low = lowi, flat = flat,
        first_lower = first_lower, n = nev(x, v), r = S$R$r, sup = sup) }
 
 # ---- A: attributable fraction of mortality per complication (g-computation) --------------------------------
@@ -221,6 +248,21 @@ mediation <- function(y, med, x, a1, a0 = "matig") {
   data.table(Uitkomst = OUTS[[y]], Contrast = paste(a1, "vs", a0), Mediator = CNAME[[med]], n = sprintf("%d/%d", nrow(x), sum(x[[y]] == 1)),
              `Totaal %-punt` = ci(1), `Direct %-punt` = ci(2), `Indirect %-punt` = ci(3), `Aandeel gemedieerd %` = if (sig) ci(4) else "n.v.t. (totaal effect n.s.)") }
 
+# ---- figure: OR (95% CI) versus 24 C over the nadir temperature, one panel per outcome (supported range only) -------
+fig_u <- function(UL, lab, tag) { if (!length(UL)) return(NULL)
+  pine <- "#01796F"; light <- "#A8D5BA"; n <- length(UL); nc <- if (n <= 4) 2 else 3; nr <- ceiling(n / nc)
+  f <- file.path(out_dir(SUB), paste0("figuur_U_curves_", tag, ".png")); png(f, width = 520 * nc, height = 430 * nr, res = 110)
+  op <- par(mfrow = c(nr, nc), mar = c(4.2, 4.4, 2.6, 1), las = 1); on.exit({ par(op); dev.off() })
+  for (i in seq_along(UL)) { v <- names(UL)[i]; U <- UL[[v]]; cv <- U$curve[sup == TRUE]; if (!nrow(cv)) { plot.new(); next }
+    yl <- c(0, min(5, max(2, max(cv$hi, na.rm = TRUE) * 1.05)))
+    plot(cv$t, cv$or, type = "n", ylim = yl, xlab = "Nadirtemperatuur (C)", ylab = "OR (95% BI) vs 24 C", main = paste0(LETTERS[i], ". ", OUTS[[v]]), cex.main = 1, font.main = 1)
+    polygon(c(cv$t, rev(cv$t)), c(pmin(cv$lo, yl[2]), rev(pmin(cv$hi, yl[2]))), col = light, border = NA)
+    lines(cv$t, cv$or, col = pine, lwd = 2.2); abline(h = 1, lty = 2, col = "grey30")
+    if (is.finite(U$lownum)) { abline(v = U$lownum, lty = 3, col = pine, lwd = 1.6); mtext(U$lownum, side = 1, at = U$lownum, line = 0.3, cex = 0.7, col = pine) }
+    pv <- function(z) sub(" .*", "", z)
+    legend("topleft", bty = "n", cex = 0.8, legend = c(sprintf("Verband p = %s", pv(U$glob)), sprintf("Niet-lineair p = %s", pv(U$nl))), text.font = 3) }
+  invisible(f) }
+
 # ---- run ------------------------------------------------------------------------------------------------
 out <- c(sprintf("ARTIKEL 3a - TEMPERATUUR: WELKE TEMPERATUUR, WELKE SCHADE, HOEVEEL VIA STILSTAND/COMPLICATIES - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
          "Non-acuut (D1). Correctie ALLEEN leeftijd, geslacht, EuroSCORE II (logit), eerdere hartchirurgie; CR2 per centrum (Satterthwaite; HTZ). Gevoeligheid: + centrum vast; alleen patienten met stilstand.",
@@ -236,20 +278,25 @@ for (pp in POPS) for (P0 in P0S) {
                    sum(is.na(xa$temp_min)), sum(is.na(xa$logit_es2)), sum(x$temp_min > 34)))
   ct <- x[!is.na(tcat4), .(n = .N, `met stilstand` = sum(arrest %in% 1), `mediane duur (min)` = as.numeric(median(cadur0[arrest %in% 1], na.rm = TRUE))), by = tcat4][order(tcat4)]
   out <- c(out, hdr, pr(ct), ""); K(hdr, paste("Per klasse (n / met stilstand):", paste(sprintf("%s %d/%d", ct$tcat4, ct$n, ct$`met stilstand`), collapse = " | ")))
+  UFIG <- list()
   for (v in names(OUTS)) { CTX <- paste(lab, v); xv <- odat(x, v); if (sum(xv[[v]] == 1) < 10) { K(sprintf("%s: < 10 events, niet geanalyseerd", OUTS[[v]])); next }
     out <- c(out, sprintf("==== %s (%s) ====", OUTS[[v]], nev(xv, v)))
     K3 <- safe(klas(v, xv, COVS, FALSE, "tcat3"), "K3"); K4 <- safe(klas(v, xv, COVS, FALSE, "tcat4"), "K4"); U <- safe(ucurve(v, xv, COVS, FALSE), "U")
     K3f <- safe(klas(v, xv, COVS, TRUE, "tcat3"), "K3 centrum"); Uf <- safe(ucurve(v, xv, COVS, TRUE), "U centrum")
     xs <- xv[arrest %in% 1]; K3s <- safe(klas(v, xs, COVS, FALSE, "tcat3"), "K3 stilstand"); Us <- safe(ucurve(v, xs, COVS, FALSE), "U stilstand")
+    K3n <- safe(klas(v, xv, COVS, FALSE, "tcat3", "naief"), "K3 zonder CR2"); Un <- safe(ucurve(v, xv, COVS, FALSE, "naief"), "U zonder CR2")
+    K3r <- safe(klas(v, xv, COVS, FALSE, "tcat3", "ri"), "K3 random intercept"); Ur <- safe(ucurve(v, xv, COVS, FALSE, "ri"), "U random intercept")
     if (!is.null(K3)) { out <- c(out, sprintf("K3 diep/matig/mild (globaal HTZ %s)", K3$glob), pr(K3$R), pr(K3$P), "")
       write_out(cbind(Uitkomst = OUTS[[v]], K3$R), SUB, paste0("K3_risico_", v, "_", tag)); write_out(cbind(Uitkomst = OUTS[[v]], K3$P), SUB, paste0("K3_contrast_", v, "_", tag)) }
     if (!is.null(K4)) { out <- c(out, sprintf("K4 diep/laag-matig/hoog-matig/mild (globaal HTZ %s)", K4$glob), pr(K4$R), pr(K4$P), "")
       write_out(cbind(Uitkomst = OUTS[[v]], K4$R), SUB, paste0("K4_risico_", v, "_", tag)); write_out(cbind(Uitkomst = OUTS[[v]], K4$P), SUB, paste0("K4_contrast_", v, "_", tag)) }
+    if (!is.null(U)) UFIG[[v]] <- U
     if (!is.null(U)) { out <- c(out, sprintf("U-curve 18-34 C (%s; knopen %s): verband HTZ %s, niet-lineair HTZ %s | laagste risico %s | eerste graad sign. lager dan 18 C: %s",
-                                             U$n, U$knots, U$glob, U$nl, U$low, U$first_lower), pr(U$R), "")
+                                             U$n, U$knots, U$glob, U$nl, U$low, U$first_lower), sprintf("Bodem van de U (niet sign. slechter dan laagste punt): %s", U$flat), pr(U$R), "")
       write_out(cbind(Uitkomst = OUTS[[v]], U$R), SUB, paste0("U_curve_", v, "_", tag)) }
-    for (s in list(list(k = K3f, u = Uf, l = "Gevoeligheid + centrum vast"), list(k = K3s, u = Us, l = "Gevoeligheid alleen stilstand")))
-      if (!is.null(s$k) || !is.null(s$u)) out <- c(out, s$l, if (!is.null(s$k)) c(s$k$n, pr(s$k$P)), if (!is.null(s$u)) sprintf("U-curve: verband %s, nl %s, laagste %s", s$u$glob, s$u$nl, s$u$low), "")
+    for (s in list(list(k = K3n, u = Un, l = "Gevoeligheid zonder CR2 (modelgebaseerde SE)"), list(k = K3r, u = Ur, l = "Gevoeligheid random intercept per centrum"),
+                  list(k = K3f, u = Uf, l = "Gevoeligheid + centrum vast (CR2)"), list(k = K3s, u = Us, l = "Gevoeligheid alleen stilstand (CR2)")))
+      if (!is.null(s$k) || !is.null(s$u)) out <- c(out, s$l, if (!is.null(s$k)) c(s$k$n, pr(s$k$P)), if (!is.null(s$u)) sprintf("U-curve: verband %s, nl %s, laagste %s, bodem %s", s$u$glob, s$u$nl, s$u$low, s$u$flat), "")
     # core lines
     kl <- function(k) if (is.null(k)) "-" else paste(sprintf("%s %s", k$P$Vergelijking, sub(" \\(", " (", k$P$OR)), sprintf("p %s", k$P$p), collapse = " | ")
     K(sprintf("%s (%s)", toupper(OUTS[[v]]), nev(xv, v)))
@@ -258,12 +305,15 @@ for (pp in POPS) for (P0 in P0S) {
     if (!is.null(K4)) K(paste("  4 klassen risico %:", paste(sprintf("%s %s", K4$R$Klasse, K4$R$`Gestandaardiseerd risico %`), collapse = " | ")),
                         paste("  4 klassen OR (sign.):", { s <- K4$P[p != "-" & suppressWarnings(as.numeric(sub("<", "", p))) < .05]; if (nrow(s)) paste(sprintf("%s %s p %s", s$Vergelijking, s$OR, s$p), collapse = " | ") else "geen" }))
     if (!is.null(U)) { sel <- U$R[`T (C)` %in% c(18, 20, 22, 24, 26, 28, 30, 32, 34)]
-      K(sprintf("  U-curve: verband %s, nl %s | laagste %s | eerste graad sign. lager dan 18 C: %s", U$glob, U$nl, U$low, U$first_lower),
+      K(sprintf("  U-curve: verband %s, nl %s | laagste %s | bodem (niet sign. slechter dan laagste) %s | eerste graad sign. lager dan 18 C: %s", U$glob, U$nl, U$low, U$flat, U$first_lower),
         paste("  Risico % per graad:", paste(sprintf("%d %s%s", sel$`T (C)`, sel$`Risico %`, ifelse(sel$ondersteund == "ja", "", "*")), collapse = " | ")),
         paste("  OR vs 24 (sign.):", { s <- U$R[`p vs 24` != "-" & suppressWarnings(as.numeric(sub("<", "", `p vs 24`))) < .05]; if (nrow(s)) paste(sprintf("%d %s p %s", s$`T (C)`, s$`OR vs 24`, s$`p vs 24`), collapse = " | ") else "geen" })) }
+    vl <- function(k, u, lab) if (!is.null(k)) K(paste0("  ", lab, ": ", paste(sprintf("%s %s p %s", k$P$Vergelijking, k$P$OR, k$P$p), collapse = " | "), if (!is.null(u)) sprintf(" | curve %s, laagste %s, bodem %s", u$glob, u$low, u$flat) else ""))
+    vl(K3n, Un, "zonder CR2"); vl(K3r, Ur, "random intercept")
     if (!is.null(K3f)) K(paste("  + centrum vast:", paste(sprintf("%s %s p %s", K3f$P$Vergelijking, K3f$P$OR, K3f$P$p), collapse = " | "), if (!is.null(Uf)) sprintf("| curve %s, laagste %s", Uf$glob, Uf$low) else ""))
     if (!is.null(K3s)) K(paste("  alleen stilstand:", paste(sprintf("%s %s p %s", K3s$P$Vergelijking, K3s$P$OR, K3s$P$p), collapse = " | "), if (!is.null(Us)) sprintf("| curve %s, laagste %s", Us$glob, Us$low) else ""))
   }
+  safe(fig_u(UFIG, lab, tag), "figuur")
   # A: attributable fractions
   CTX <- paste(lab, "toerekenbare fractie"); K("TOEREKENBARE FRACTIE STERFTE PER COMPLICATIE (g-computatie; correctie lft/geslacht/ES II/redo + overige complicaties; centrum-bootstrap)")
   for (y in intersect(c("dzh", "d30"), names(OUTS))) { A <- safe(paf(y, x), "paf"); if (is.null(A)) next
