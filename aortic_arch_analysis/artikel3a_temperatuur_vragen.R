@@ -156,11 +156,11 @@ klas <- function(v, x, cv, fe, fac) {
   f <- paste(v, "~", paste(c(fac, cv, if (fe) "centrum"), collapse = " + ")); m <- fitg(f, x); V <- vcr2(m, x); if (is.null(V)) return(NULL)
   nd <- lapply(L, function(l) { z <- copy(x); z[, (fac) := factor(l, levels = L)]; z }); S <- stdrisk(m, V, nd, x)
   ct <- x[, .(n = .N, ev = sum(get(v) == 1)), by = c(fac)]; setnames(ct, fac, "k")
-  R <- data.table(Klasse = L)[ct, on = .(Klasse = k)][, `:=`(ruw = sprintf("%d/%d (%.1f%%)", ev, n, 100 * ev / n), st = pct(S$R$r, S$R$lo, S$R$hi))]
-  pairs <- t(combn(seq_along(L), 2)); W <- matrix(0, nrow(pairs), length(coef(m)), dimnames = list(apply(pairs, 1, function(p) paste(L[p[2]], "vs", L[p[1]])), names(coef(m))))
-  for (r in seq_len(nrow(pairs))) { a <- paste0(fac, L[pairs[r, 1]]); b <- paste0(fac, L[pairs[r, 2]]); if (b %in% colnames(W)) W[r, b] <- 1; if (a %in% colnames(W)) W[r, a] <- -1 }
+  R <- ct[data.table(k = L), on = "k"][, Klasse := k][, ev := fifelse(is.na(ev), 0L, ev)][, n := fifelse(is.na(n), 0L, n)][, `:=`(ruw = sprintf("%d/%d (%.1f%%)", ev, n, 100 * ev / n), st = pct(S$R$r, S$R$lo, S$R$hi))]
+  pairs <- t(combn(seq_along(L), 2)); W <- matrix(0, nrow(pairs), length(coef(m)), dimnames = list(apply(pairs, 1, function(p) paste(L[p[1]], "vs", L[p[2]])), names(coef(m))))
+  for (r in seq_len(nrow(pairs))) { a <- paste0(fac, L[pairs[r, 2]]); b <- paste0(fac, L[pairs[r, 1]]); if (b %in% colnames(W)) W[r, b] <- 1; if (a %in% colnames(W)) W[r, a] <- -1 }
   O <- lcon(m, x, V, W)
-  P <- rbindlist(lapply(seq_len(nrow(pairs)), function(r) { d <- S$D(pairs[r, 2], pairs[r, 1]); data.table(Vergelijking = O$con[r], OR = f2(O$e[r], O$lo[r], O$hi[r]), p = fp(O$p[r]),
+  P <- rbindlist(lapply(seq_len(nrow(pairs)), function(r) { d <- S$D(pairs[r, 1], pairs[r, 2]); data.table(Vergelijking = O$con[r], OR = f2(O$e[r], O$lo[r], O$hi[r]), p = fp(O$p[r]),
          `Risicoverschil %-punt` = sprintf("%.1f (%.1f tot %.1f)", 100 * d$d, 100 * d$lo, 100 * d$hi), `p RV` = fp(d$p)) }))
   list(R = R[, .(Klasse, `n (events, ruw %)` = ruw, `Gestandaardiseerd risico %` = st)], P = P, glob = htz(m, x, grep(paste0("^", fac), names(coef(m)), value = TRUE)), n = nev(x, v)) }
 
@@ -174,7 +174,7 @@ ucurve <- function(v, x, cv, fe) {
   mk <- function(ref) { W <- matrix(0, length(TG), length(coef(m)), dimnames = list(paste(TG, "vs", ref), names(coef(m))))
     W[, colnames(B)] <- sweep(BG, 2, BG[TG == ref, ], "-"); W <- W[TG != ref, , drop = FALSE]; lcon(m, x, V, W) }
   O18 <- mk(18); O24 <- mk(24)
-  ok <- colnames(V); b <- coef(m)[ok]; L <- tryCatch(chol(V), error = function(e) NULL); low <- NA; lowi <- "-"; edge <- NA
+  ok <- colnames(V); b <- coef(m)[ok]; L <- tryCatch(chol(V), error = function(e) { ev <- eigen(V, symmetric = TRUE); t(ev$vectors %*% diag(sqrt(pmax(ev$values, 0)))) }); low <- NA; lowi <- "-"; edge <- NA
   if (!is.null(L)) { Z <- matrix(rnorm(length(b) * NDRAW), NDRAW) %*% L; Bd <- sweep(Z, 2, b, "+")   # draws x coef
     Rd <- sapply(which(sup), function(i) { X <- model.matrix(delete.response(terms(m)), nd[[i]], xlev = m$xlevels)[, ok, drop = FALSE]; colMeans(plogis(X %*% t(Bd))) })
     ts <- TG[sup]; mn <- ts[apply(Rd, 1, which.min)]; low <- ts[which.min(S$R$r[sup])]
@@ -220,9 +220,10 @@ mediation <- function(y, med, x, a1, a0 = "matig") {
   if (sum(x[[y]] == 1) < 10 || sum(x$tcat3 == a1) < 20) return(NULL); if (med != "cad10" && sum(x[[med]] == 1) < 5) return(NULL)
   est <- med_est(x, y, med, a1, a0); cen <- levels(droplevels(x$centrum)); sp <- split(x, droplevels(x$centrum))
   bt <- t(replicate(NBOOT, { s <- sample(cen, replace = TRUE); tryCatch(med_est(rbindlist(sp[s]), y, med, a1, a0), error = function(e) rep(NA, 4)) }))
+  sig <- { q <- quantile(bt[, 1], c(.025, .975), na.rm = TRUE); q[1] > 0 | q[2] < 0 }
   ci <- function(j, s = 100) sprintf("%.1f (%.1f tot %.1f)", s * est[j], s * quantile(bt[, j], .025, na.rm = TRUE), s * quantile(bt[, j], .975, na.rm = TRUE))
   data.table(Uitkomst = OUTS[[y]], Contrast = paste(a1, "vs", a0), Mediator = CNAME[[med]], n = sprintf("%d/%d", nrow(x), sum(x[[y]] == 1)),
-             `Totaal %-punt` = ci(1), `Direct %-punt` = ci(2), `Indirect %-punt` = ci(3), `Aandeel gemedieerd %` = ci(4)) }
+             `Totaal %-punt` = ci(1), `Direct %-punt` = ci(2), `Indirect %-punt` = ci(3), `Aandeel gemedieerd %` = if (sig) ci(4) else "n.v.t. (totaal effect n.s.)") }
 
 # ---- run ------------------------------------------------------------------------------------------------
 out <- c(sprintf("ARTIKEL 3a - TEMPERATUUR: WELKE TEMPERATUUR, WELKE SCHADE, HOEVEEL VIA STILSTAND/COMPLICATIES - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
@@ -278,7 +279,7 @@ for (pp in POPS) for (P0 in P0S) {
     for (a1 in c("diep", "mild")) {
       for (y in MO) for (md in c("arrest", "cad10", COMPS)) M[[length(M) + 1]] <- safe(mediation(y, md, x, a1), "mediatie")
       for (y in MM) for (md in c("arrest", "cad10")) M[[length(M) + 1]] <- safe(mediation(y, md, x, a1), "mediatie") }
-    M <- rbindlist(M); if (nrow(M)) { out <- c(out, "MEDIATIE (g-computatie; risicoverschil in %-punt; aandeel = indirect / totaal)", pr(M), ""); write_out(M, SUB, paste0("M_mediatie_", tag))
+    M <- rbindlist(M); if (nrow(M)) { out <- c(out, "MEDIATIE (g-computatie; risicoverschil in %-punt; aandeel = indirect / totaal, alleen als het totale effect significant is)", pr(M), ""); write_out(M, SUB, paste0("M_mediatie_", tag))
       K("MEDIATIE (diep of mild vs matig -> mediator -> uitkomst; %-punt; aandeel gemedieerd %)", pr(M[, .(Uitkomst, Contrast, Mediator, n, `Totaal %-punt`, `Indirect %-punt`, `Aandeel gemedieerd %`)])) } }
   K("")
 }
