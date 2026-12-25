@@ -1,7 +1,7 @@
 # =============================================================================
 # artikel3a_temperatuur_vragen.R  (standalone, ONE file; run after run_v36.R)   Paper 3a, non-acute (D1). ALL ANALYSES EXPLORATORY.
 # Questions:
-#   Q1  At which nadir temperature is the risk of mortality (in-hospital, 30 days, 1 year), major morbidity or mortality,
+#   Q1  At which nadir temperature is the risk of mortality (operative = in-hospital or 30 days; in-hospital; 30 days; 1 year), major morbidity or mortality,
 #       renal failure, GI complication, stroke and ventilation >24 h lowest?
 #   Q2  At which temperature is there more reintervention for bleeding/tamponade and more delirium (delirium from 2022)?
 #   Q3  How much of mortality is attributable to bleeding, renal failure and other complications?
@@ -90,10 +90,11 @@ STK <- if ("stroke_comp" %in% names(d0)) "stroke_comp" else "stroke_def"
 compo <- function(cols) { m <- as.matrix(d0[, cols, with = FALSE]); apply(m, 1, function(r) if (any(r == 1, na.rm = TRUE)) 1L else if (anyNA(r)) NA_integer_ else 0L) }
 C2 <- c("dzh", STK, "renal", "gi", "vent24", "rethor")
 if (all(C2 %in% names(d0))) d0[, comp_mmm := compo(C2)]
+d0[, operm := compo(c("dzh", "d30"))]   # operative mortality = in-hospital OR 30-day death
 d0[, tcat3 := fcase(temp_min <= 20, "diep", temp_min <= 28, "matig", temp_min <= 34, "mild", default = NA_character_)]
 d0[, tcat4 := fcase(temp_min <= 20, "diep", temp_min <= 24, "laag-matig", temp_min <= 28, "hoog-matig", temp_min <= 34, "mild", default = NA_character_)]
 d0[, `:=`(tcat3 = factor(tcat3, c("diep", "matig", "mild")), tcat4 = factor(tcat4, c("diep", "laag-matig", "hoog-matig", "mild")))]
-OUTS <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", comp_mmm = "Major morbidity or mortality",
+OUTS <- c(operm = "Operatieve sterfte (ziekenhuis of 30 dagen)", dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", comp_mmm = "Major morbidity or mortality",
           renal = "Nierfalen", gi = "Gastro-intestinale complicatie", stroke_def = "Beroerte met restverschijnselen", vent24 = "Beademing >24 uur",
           rethor = "Reinterventie bloeding/tamponade", delier = "Delier (operaties vanaf 2022)")
 OUTS <- OUTS[names(OUTS) %in% names(d0)]
@@ -347,12 +348,12 @@ for (pp in POPS) for (P0 in P0S) {
   safe(fig_u(UFIG, lab, tag), "figuur")
   # A: attributable fractions
   CTX <- paste(lab, "toerekenbare fractie"); K("TOEREKENBARE FRACTIE STERFTE PER COMPLICATIE (g-computatie; correctie lft/geslacht/ES II/redo + overige complicaties; centrum-bootstrap)")
-  for (y in intersect(c("dzh", "d30"), names(OUTS))) { A <- safe(paf(y, x), "paf"); if (is.null(A)) next
+  for (y in intersect(c("operm", "dzh", "d30"), names(OUTS))) { A <- safe(paf(y, x), "paf"); if (is.null(A)) next
     out <- c(out, sprintf("Toerekenbare fractie: %s", OUTS[[y]]), pr(A), ""); write_out(cbind(Uitkomst = OUTS[[y]], A), SUB, paste0("A_toerekenbaar_", y, "_", tag))
     K(sprintf("  %s (%s): %s", OUTS[[y]], A$n[1], paste(sprintf("%s %s%%", A$Complicatie, A$`Toerekenbare fractie sterfte % (95% BI)`), collapse = " | "))) }
   # M: mediation
   if (pp$med) { CTX <- paste(lab, "mediatie"); M <- list()
-    MO <- intersect(c("dzh", "d30", "d1y"), names(OUTS)); MM <- intersect(c("comp_mmm", "renal", "gi", STK, "vent24", "rethor", "delier"), names(OUTS))
+    MO <- intersect(c("operm", "dzh", "d30", "d1y"), names(OUTS)); MM <- intersect(c("comp_mmm", "renal", "gi", STK, "vent24", "rethor", "delier"), names(OUTS))
     for (a1 in c("diep", "mild")) {
       for (y in MO) for (md in c("arrest", "cad10", COMPS)) M[[length(M) + 1]] <- safe(mediation(y, md, x, a1), "mediatie")
       for (y in MM) for (md in c("arrest", "cad10")) M[[length(M) + 1]] <- safe(mediation(y, md, x, a1), "mediatie") }
