@@ -164,7 +164,8 @@ htz <- function(F, x, idx) { idx <- idx[idx %in% names(F$b)]; if (!length(idx)) 
   if (F$inf != "cr2") return(sprintf("%s (Wald)", fp(waldp(F$b, F$V, idx))))
   w <- tryCatch(clubSandwich::Wald_test(F$m, constraints = clubSandwich::constrain_zero(idx), vcov = F$vc, test = "HTZ"),
                 error = function(e) { diag_add("HTZ mislukt", conditionMessage(e)); NULL })
-  if (is.null(w)) "-" else sprintf("%s (df %.1f)", fp(as.numeric(w$p_val[1])), as.numeric(w$df_denom[1])) }
+  if (is.null(w) || !is.finite(as.numeric(w$p_val[1]))) { p <- waldp(F$b, F$V, idx); return(if (is.na(p)) "-" else sprintf("%s (Wald-CR2)", fp(p))) }
+  sprintf("%s (df %.1f)", fp(as.numeric(w$p_val[1])), as.numeric(w$df_denom[1])) }
 # contrasts W (rows; columns = coefficient names): log-OR, CI and p (CR2: Satterthwaite df, fallback centres - 1; otherwise normal)
 lcon <- function(F, x, W) { b <- F$b; ok <- names(b); m <- F$m
   C <- matrix(0, nrow(W), length(ok), dimnames = list(rownames(W), ok)); cm <- intersect(colnames(W), ok); C[, cm] <- W[, cm, drop = FALSE]
