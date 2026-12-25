@@ -23,8 +23,8 @@
 # Analyses per outcome:
 #   K3  deep / moderate / mild: n, events, crude %, standardised risk (95% CI), all pairwise OR and risk differences
 #   K4  deep / low-moderate / high-moderate / mild: idem
-#   U   restricted cubic spline (4 knots, 5/35/65/95th percentile) over 18-34 C: standardised risk per degree, OR versus 18 C and
-#       versus 24 C per degree, global and non-linear HTZ test, lowest-risk temperature with 95% interval (1000 draws) within the
+#   U   restricted cubic spline (4 knots, 5/35/65/95th percentile) over 18-34 C: standardised risk per degree, OR per degree versus
+#       18/20/22/24/26/28/30 C and versus the previous degree, highest vs lowest temperature and highest- vs lowest-risk temperature, global and non-linear HTZ test, lowest-risk temperature with 95% interval (1000 draws) within the
 #       supported range (>= 20 patients within +-1 C)
 #   A   attributable fraction of in-hospital and 30-day mortality per complication (g-computation; centre bootstrap)
 #   M   mediation (g-computation, natural effects): deep vs moderate and mild vs moderate -> mediator -> outcome; mediators:
@@ -102,7 +102,7 @@ CNAME <- c(renal = "nierfalen", rethor = "reinterventie bloeding", stroke_comp =
            arrest = "circulatiestilstand (ja/nee)", cad10 = "duur circulatiestilstand")
 COVS <- c("age10", "female", "logit_es2", "redo")
 D1Y_LAST <- CONFIG$d1y_last_year; P1 <- max(CONFIG$study_years); P0S <- c(min(CONFIG$study_years), 2018L)
-TG <- 18:34; FREFS <- c("18", "20", "24", "laagste")   # references of the OR curves in the figures (24 C as Seese et al.)
+TG <- 18:34; FREFS <- c("18", "20", "22", "24", "26", "28", "30", "laagste")   # references of the OR curves in the figures (24 C as Seese et al.)
 POPS <- list(list(lab = "NON-ACUUT, ALLE BOOGOPERATIES", tag = "na_alle", iso = FALSE, strict = FALSE, med = TRUE),
              list(lab = "NON-ACUUT, BOOG ZONDER GELIJKTIJDIGE CABG/KLEPCHIRURGIE", tag = "na_iso", iso = TRUE, strict = FALSE, med = TRUE))
 if (isTRUE(getOption("a3v.quick"))) { POPS <- POPS[1]; P0S <- P0S[1] }   # test option only
@@ -196,6 +196,18 @@ ucurve <- function(v, x, cv, fe, inf = "cr2") {
   O18 <- mk(18); O24 <- mk(24)
   Wp <- matrix(0, length(TG) - 1, length(F$b), dimnames = list(paste(TG[-1], "vs", TG[-length(TG)]), names(F$b)))
   Wp[, colnames(B)] <- BG[-1, , drop = FALSE] - BG[-length(TG), , drop = FALSE]; Op <- lcon(F, x, Wp)
+  RA <- rbindlist(lapply(setdiff(as.integer(FREFS[FREFS != "laagste"]), NA), function(r) { o <- mk(r)
+    data.table(Referentie = paste(r, "C"), `T (C)` = as.integer(sub(" vs.*", "", o$con)), OR = f2(o$e, o$lo, o$hi), p = fp(o$p), sign = o$p < .05) }))
+  # extremes: highest vs lowest supported temperature, and highest-risk vs lowest-risk temperature (supported range)
+  EX <- NULL
+  if (sum(sup) >= 2) { ts <- TG[sup]; rs <- S$R$r[sup]; tmax_r <- ts[which.max(rs)]; tmin_r <- ts[which.min(rs)]
+    We <- matrix(0, 2, length(F$b), dimnames = list(c(sprintf("hoogste vs laagste temperatuur (%d vs %d C)", max(ts), min(ts)),
+                                                          sprintf("temperatuur met hoogste vs laagste risico (%d vs %d C)", tmax_r, tmin_r)), names(F$b)))
+    We[1, colnames(B)] <- BG[TG == max(ts), ] - BG[TG == min(ts), ]; We[2, colnames(B)] <- BG[TG == tmax_r, ] - BG[TG == tmin_r, ]
+    oe <- lcon(F, x, We); i1 <- which(TG == max(ts)); i2 <- which(TG == min(ts)); i3 <- which(TG == tmax_r); i4 <- which(TG == tmin_r)
+    d1 <- S$D(i1, i2); d2 <- S$D(i3, i4)
+    EX <- data.table(Vergelijking = oe$con, OR = f2(oe$e, oe$lo, oe$hi), p = fp(oe$p),
+                     `Risicoverschil %-punt` = sprintf("%.1f (%.1f tot %.1f)", 100 * c(d1$d, d2$d), 100 * c(d1$lo, d2$lo), 100 * c(d1$hi, d2$hi)), `p RV` = fp(c(d1$p, d2$p))) }
   b <- F$b; L <- tryCatch(chol(F$V), error = function(e) { ev <- eigen(F$V, symmetric = TRUE); t(ev$vectors %*% diag(sqrt(pmax(ev$values, 0)))) }); lowi <- "-"; flat <- "-"
   if (any(sup)) { low <- TG[sup][which.min(S$R$r[sup])]
     Z <- matrix(rnorm(length(b) * NDRAW), NDRAW) %*% L; Bd <- sweep(Z, 2, b, "+")   # draws x coef
@@ -217,7 +229,7 @@ ucurve <- function(v, x, cv, fe, inf = "cr2") {
   CVL <- lapply(FREFS, function(r) { rr <- if (r == "laagste") lownum else as.numeric(r); if (!is.finite(rr)) return(NULL); crv(sweep(BF, 2, rcs_basis(rr, kn)[1, ], "-")) }); names(CVL) <- FREFS
   CVL$helling <- crv(rcs_deriv(FG, kn))   # OR per 1 C warmer at each temperature (local slope)
   CV <- CVL[["24"]]
-  list(R = R, curve = CV, curves = CVL, lownum = lownum, glob = htz(F, x, colnames(B)), nl = htz(F, x, colnames(B)[-1]), knots = paste(sprintf("%.1f", kn), collapse = "/"), low = lowi, flat = flat,
+  list(R = R, RA = RA, EX = EX, curve = CV, curves = CVL, lownum = lownum, glob = htz(F, x, colnames(B)), nl = htz(F, x, colnames(B)[-1]), knots = paste(sprintf("%.1f", kn), collapse = "/"), low = lowi, flat = flat,
        first_lower = first_lower, n = nev(x, v), r = S$R$r, sup = sup) }
 
 # ---- A: attributable fraction of mortality per complication (g-computation) --------------------------------
@@ -307,7 +319,9 @@ for (pp in POPS) for (P0 in P0S) {
     if (!is.null(U)) UFIG[[v]] <- U
     if (!is.null(U)) { out <- c(out, sprintf("U-curve 18-34 C (%s; knopen %s): verband HTZ %s, niet-lineair HTZ %s | laagste risico %s | eerste graad sign. lager dan 18 C: %s",
                                              U$n, U$knots, U$glob, U$nl, U$low, U$first_lower), sprintf("Bodem van de U (niet sign. slechter dan laagste punt): %s", U$flat), pr(U$R), "")
-      write_out(cbind(Uitkomst = OUTS[[v]], U$R), SUB, paste0("U_curve_", v, "_", tag)) }
+      write_out(cbind(Uitkomst = OUTS[[v]], U$R), SUB, paste0("U_curve_", v, "_", tag)); write_out(cbind(Uitkomst = OUTS[[v]], U$RA[, !"sign"]), SUB, paste0("U_or_vs_referenties_", v, "_", tag))
+      out <- c(out, "OR per graad versus elke referentie (18/20/22/24/26/28/30 C)", pr(dcast(U$RA, `T (C)` ~ Referentie, value.var = "OR")), "", "p-waarden", pr(dcast(U$RA, `T (C)` ~ Referentie, value.var = "p")), "")
+      if (!is.null(U$EX)) { out <- c(out, "Uitersten", pr(U$EX), ""); write_out(cbind(Uitkomst = OUTS[[v]], U$EX), SUB, paste0("U_uitersten_", v, "_", tag)) } }
     for (s in list(list(k = K3n, u = Un, l = "Gevoeligheid zonder CR2 (modelgebaseerde SE)"), list(k = K3r, u = Ur, l = "Gevoeligheid random intercept per centrum"),
                   list(k = K3f, u = Uf, l = "Gevoeligheid + centrum vast (CR2)"), list(k = K3s, u = Us, l = "Gevoeligheid alleen stilstand (CR2)")))
       if (!is.null(s$k) || !is.null(s$u)) out <- c(out, s$l, if (!is.null(s$k)) c(s$k$n, pr(s$k$P)), if (!is.null(s$u)) sprintf("U-curve: verband %s, nl %s, laagste %s, bodem %s", s$u$glob, s$u$nl, s$u$low, s$u$flat), "")
@@ -322,6 +336,8 @@ for (pp in POPS) for (P0 in P0S) {
       K(sprintf("  U-curve: verband %s, nl %s | laagste %s | bodem (niet sign. slechter dan laagste) %s | eerste graad sign. lager dan 18 C: %s", U$glob, U$nl, U$low, U$flat, U$first_lower),
         paste("  Risico % per graad:", paste(sprintf("%d %s%s", sel$`T (C)`, sel$`Risico %`, ifelse(sel$ondersteund == "ja", "", "*")), collapse = " | ")),
         paste("  OR graad vs vorige graad (sign.):", { s <- U$R[`p vs vorige` != "-" & suppressWarnings(as.numeric(sub("<", "", `p vs vorige`))) < .05]; if (nrow(s)) paste(sprintf("%d vs %d %s p %s", s$`T (C)`, s$`T (C)` - 1L, s$`OR vs vorige graad`, s$`p vs vorige`), collapse = " | ") else "geen" }),
+        if (!is.null(U$EX)) paste("  Uitersten:", paste(sprintf("%s: OR %s p %s; RV %s", U$EX$Vergelijking, U$EX$OR, U$EX$p, U$EX$`Risicoverschil %-punt`), collapse = " | ")) else NULL,
+        paste("  Sign. per referentie:", { z <- U$RA[sign == TRUE]; if (nrow(z)) paste(z[, .(t = paste(sprintf("%d %s", `T (C)`, OR), collapse = "; ")), by = Referentie][, sprintf("vs %s: %s", Referentie, t)], collapse = " || ") else "geen" }),
         paste("  OR vs 24 (sign.):", { s <- U$R[`p vs 24` != "-" & suppressWarnings(as.numeric(sub("<", "", `p vs 24`))) < .05]; if (nrow(s)) paste(sprintf("%d %s p %s", s$`T (C)`, s$`OR vs 24`, s$`p vs 24`), collapse = " | ") else "geen" })) }
     vl <- function(k, u, lab) if (!is.null(k)) K(paste0("  ", lab, ": ", paste(sprintf("%s %s p %s", k$P$Vergelijking, k$P$OR, k$P$p), collapse = " | "), if (!is.null(u)) sprintf(" | curve %s, laagste %s, bodem %s", u$glob, u$low, u$flat) else ""))
     vl(K3n, Un, "zonder CR2"); vl(K3r, Ur, "random intercept")
