@@ -32,4 +32,11 @@ Risico % bij 20/24/28 C (voorbeeld). Operatieve sterfte: 15 min 4.1/5.7/n.o.; 30
 | Eenjaarssterfte (1075, 110) | 0.595 | 21.4 / 21.4 | 0.0 (-7.8 tot 3.4) | diep vs matig 1.34 / 0.79 (p 0.483) |
 | MMM zh (1091, 388) | 0.938 | 22.4 / 21.2 | -1.2 (-4.8 tot 4.6) | mild vs matig zonder 2.71 (1.02-7.19) p 0.046 |
 | Nierfalen (1202, 70) | 0.963 | 23.4 / 23.4 | 0.0 (-6.4 tot 4.2) | diep vs matig 1.64 / 2.04 (p 0.759) |
-| GI (1196, 32) | 0.624 | 22.0 / 26.0 | - | (rest niet gefotografeerd) |
+| GI (1196, 32) | 0.624 | 22.0 (1.8%) / 26.0 (3.5%) | 4.0 (-0.6 tot 8.0) | diep vs matig 0.90 / 1.27 (p 0.678) |
+| Beroerte elk (1182, 109) | 0.780 | 18.0 (7.1%) / 21.4 (12.4%) | 3.4 (-5.6 tot 5.6) | diep vs matig 0.69 / 0.76 (p 0.776) |
+| Beroerte restverschijnselen (1203, 80) | 0.716 | 18.0 (3.8%) / 21.8 (9.3%) | 3.8 (-7.6 tot 6.4) | diep vs matig 0.56 / 0.64 (p 0.809) |
+| Beademing >24 u (1202, 159) | 0.851 | 18.0 (6.9%) / 19.0 (8.3%) | 1.0 (-8.0 tot 4.0) | diep vs matig 0.50 / 0.47 (p 0.879) |
+| Bloeding/tamponade (1072, 150) | 0.743 | 25.0 (12.6%) / 22.0 (9.7%) | -3.0 (-7.4 tot 9.0) | diep vs matig 1.51 / 0.85 (p 0.472) |
+| Delier (202, 23; 12 centra) | 0.787 | 25.0 (7.8%) / geen ondersteund bereik | niet schatbaar | diep vs matig zonder 4.00 (1.52-10.54) p 0.013 (kleine aantallen) |
+
+Risico % bij 20/24/28 C, beroerte elk: zonder 7.4/7.8/10.0; met 13.2/15.0/n.o. Beademing: zonder 7.8/14.9/15.9; met 9.9/20.4/n.o.
