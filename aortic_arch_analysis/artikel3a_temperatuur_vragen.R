@@ -7,7 +7,8 @@
 # Populations (each for 2013-2024 and 2018-2024):
 #   PRIMARY      non-acute arch operations WITH circulatory arrest (nadir temperature during arrest)
 #   SENSITIVITY  idem, without concomitant CABG/valve surgery
-#   SECONDARY    all non-acute arch operations with and without arrest: temperature x arrest (yes/no) interaction
+#   SECONDARY    all non-acute arch operations with and without arrest: pooled models + arrest (yes/no) as main effect;
+#                temperature x arrest interaction
 # Primary outcomes: operative mortality (in-hospital or 30 days) and major morbidity or mortality (operative mortality, stroke,
 # renal failure, GI complication, ventilation >24 h, intervention for bleeding/tamponade). Secondary: in-hospital, 30-day and
 # 1-year mortality, MMM with in-hospital mortality (sensitivity), renal failure, GI, any stroke, stroke with residual deficit,
@@ -27,9 +28,11 @@
 #   standardised risk curves and lowest-risk temperature at 15/30/45/60 min; <=30 vs >30 min. Interpretation: differences in
 #   the temperature-risk association at different observed durations, not causal.
 # Attributable fraction of mortality per complication (g-computation). Mediation (g-computation, natural effects) of deep vs
-#   moderate and mild vs moderate ONLY via postoperative complications: each separately, all jointly (sequential), and with
+#   moderate and mild vs moderate ONLY via postoperative complications: each separately, all jointly (joint multiple-mediator;
+#   the order is a model factorisation, not a clinical time order), and with
 #   exposure-mediator interaction as sensitivity. Arrest and duration are not mediators. The timing of complications relative
-#   to death is not recorded: mediation is exploratory.
+#   to death is not recorded and centre/year are not adjusted for: attributable fractions and mediation are exploratory
+#   model-based estimates, not proven causal effects.
 # Centre bootstrap: 1000 replicates for the primary outcomes, 200 otherwise (marked exploratory); every drawn copy of a centre
 #   gets its own bootstrap centre ID. Cerebral perfusion strategy is not recorded for non-acute surgery (not analysed).
 # Complete case, no imputation; included vs excluded patients compared. Output: results/complete_case/paper3a_temperatuur_vragen/
@@ -107,14 +110,14 @@ OUTS <- c(operm = "Operatieve sterfte (ziekenhuis of 30 dagen)", comp_mmm = "Maj
           vent24 = "Beademing >24 uur", rethor = "Interventie voor bloeding/tamponade binnen 30 dagen (incl. percutaan)", delier = "Delier (operaties vanaf 2022)")
 OUTS <- OUTS[names(OUTS) %in% names(d0)]
 PRIM <- intersect(c("operm", "comp_mmm"), names(OUTS)); SEC1 <- intersect(c("dzh", "d30", "d1y", "comp_mmm_zh"), names(OUTS))
-MEDS <- intersect(c("rethor", STK, "renal", "gi", "vent24"), names(d0))   # sequential order for the joint mediation (clinical course)
+MEDS <- intersect(c("rethor", STK, "renal", "gi", "vent24"), names(d0))   # order = model factorisation in the joint mediation, not a clinical time order
 CNAME <- c(renal = "nierfalen", rethor = "bloeding/tamponade", stroke_comp = "beroerte", stroke_def = "beroerte", gi = "GI-complicatie", vent24 = "beademing >24 u")
 COVS <- c("age10", "female", "logit_es2", "redo")
 D1Y_LAST <- CONFIG$d1y_last_year; P1 <- max(CONFIG$study_years); P0S <- c(min(CONFIG$study_years), 2018L)
 TG <- 18:34; FG <- seq(18, 34, by = 0.2); FREFS <- c("18", "20", "22", "24", "26", "28", "30", "laagste")
 POPS <- list(list(lab = "PRIMAIR: NON-ACUUT, ALLE BOOGOPERATIES MET CIRCULATIESTILSTAND", tag = "prim_stilstand", sel = quote(arrest %in% 1L), int = c("dur", "conc"), med = TRUE),
              list(lab = "SENSITIVITEIT: NON-ACUUT, BOOG ZONDER GELIJKTIJDIGE CABG/KLEP, MET CIRCULATIESTILSTAND", tag = "sens_iso_stilstand", sel = quote(arrest %in% 1L & conc == 0L), int = "dur", med = TRUE),
-             list(lab = "SECUNDAIR: NON-ACUUT, ALLE BOOGOPERATIES MET EN ZONDER CIRCULATIESTILSTAND", tag = "sec_alle", sel = quote(!is.na(arrest)), int = "arrest", med = FALSE))
+             list(lab = "SECUNDAIR: NON-ACUUT, ALLE BOOGOPERATIES MET EN ZONDER CIRCULATIESTILSTAND", tag = "sec_alle", sel = quote(!is.na(arrest)), int = "arrest", med = FALSE, adj_arrest = TRUE))
 if (isTRUE(getOption("a3v.quick"))) { POPS <- POPS[if (is.numeric(getOption("a3v.pops"))) getOption("a3v.pops") else 1]; P0S <- P0S[1] }   # test options only
 
 # ---- helpers -----------------------------------------------------------------------------------------
@@ -137,7 +140,8 @@ rcs_deriv <- function(x, knots) { k <- length(knots); nrm <- (knots[k] - knots[1
   cbind(rep(1, length(x)), matrix(b, ncol = k - 2)) }
 TKN <- function(t) as.numeric(quantile(t, c(.05, .35, .65, .95)))
 # centre bootstrap sample: every drawn copy of a centre gets its own bootstrap centre ID
-cboot <- function(sp, cen) { s <- sample(cen, replace = TRUE); z <- rbindlist(sp[s], idcol = "bk"); z[, centrum := factor(paste0(centrum, "_b", bk))]; z }
+cboot <- function(sp, cen) { s <- sample(cen, replace = TRUE); zz <- unname(sp[s]); names(zz) <- seq_along(zz)
+  z <- rbindlist(zz, idcol = "bk"); z[, centrum := factor(paste0("boot_", bk, "_", centrum))]; z }
 # support: >= MIN_SUP patients and >= MIN_EV events and non-events within +-1 C of each grid temperature
 support <- function(t, y, grid) vapply(grid, function(g) { w <- abs(t - g) <= 1; n <- sum(w); e <- sum(y[w] == 1); n >= MIN_SUP && e >= MIN_EV && (n - e) >= MIN_EV }, logical(1))
 fitg <- function(f, x) { m <- withCallingHandlers(glm(as.formula(f), binomial, x),
@@ -353,7 +357,8 @@ paf <- function(y, x, nb) { comps <- MEDS[MEDS != y]; x <- x[complete.cases(x[, 
              n = sprintf("%d pt / %d overleden; %d repl.%s", nrow(x), nrow(dd), nb, if (nb < 1000) " (exploratief)" else "")) }
 
 # ---- M: mediation via postoperative complications (g-computation, natural effects) ----------------------------
-# Joint distribution of the mediators under exposure a': sequential logistic models M_j ~ A + M_1..M_(j-1) + covariates, exact
+# Joint multiple-mediator analysis. The order of MEDS is a model factorisation of the joint mediator distribution, NOT an
+# established clinical time order (timing of complications is not recorded). Joint distribution under exposure a': sequential logistic models M_j ~ A + M_1..M_(j-1) + covariates, exact
 # summation over all mediator combinations. inter = TRUE adds exposure x mediator terms to the outcome model (sensitivity).
 med_core <- function(x, y, meds, inter) { n <- nrow(x); C <- cbind(1, as.matrix(x[, COVS, with = FALSE])); A <- x$A
   M <- as.matrix(x[, meds, with = FALSE]); Xy <- cbind(C[, 1, drop = FALSE], A = A, M, if (inter) M * A, C[, -1, drop = FALSE])
@@ -379,7 +384,7 @@ mediation <- function(y, meds, x, a1, nb, a0 = "matig") {
   bt <- t(replicate(nb, { z <- cboot(sp, cen); tryCatch(c(med_core(z, y, meds, FALSE), med_core(z, y, meds, TRUE)), error = function(e) rep(NA, 8)) }))
   ci <- function(j) sprintf("%.1f (%.1f tot %.1f)", 100 * est[j], 100 * quantile(bt[, j], .025, na.rm = TRUE), 100 * quantile(bt[, j], .975, na.rm = TRUE))
   sig <- function(j) { q <- quantile(bt[, j], c(.025, .975), na.rm = TRUE); q[1] > 0 | q[2] < 0 }
-  data.table(Uitkomst = OUTS[[y]], Contrast = paste(a1, "vs", a0), Mediator = if (length(meds) > 1) paste0("SAMEN (", paste(CNAME[meds], collapse = " > "), ")") else CNAME[[meds]],
+  data.table(Uitkomst = OUTS[[y]], Contrast = paste(a1, "vs", a0), Mediator = if (length(meds) > 1) paste0("SAMEN, joint multiple-mediator (factorisatie: ", paste(CNAME[meds], collapse = ", "), ")") else CNAME[[meds]],
              n = sprintf("%d/%d", nrow(x), sum(x[[y]] == 1)), `Totaal %-punt` = ci(1), `Direct %-punt` = ci(2), `Indirect %-punt` = ci(3),
              `Aandeel gemedieerd %` = if (sig(1)) ci(4) else "n.v.t. (totaal n.s.)", `Indirect met AxM %-punt` = ci(7), `Aandeel met AxM %` = if (sig(5)) ci(8) else "n.v.t. (totaal n.s.)",
              `Mislukte repl.` = sum(is.na(bt[, 1]))) }
@@ -424,7 +429,8 @@ out <- c(sprintf("ARTIKEL 3a - NADIRTEMPERATUUR BIJ NON-ACUTE BOOGCHIRURGIE - %s
          "Klassen (Yan 2013): diep <=20 (profound <=14 apart), matig 20.1-28 (laag 20.1-24, hoog 24.1-28), mild 28.1-34 C. Spline 18-34 C, 4 knopen; laagste risico per 0.2 C;",
          sprintf("  ondersteund = >= %d pt en >= %d events en >= %d non-events binnen +-1 C. Bodem: n.s. slechter (p >= .05) en gelijkwaardig binnen %.0f%% van het laagste risico (TOST, 90%% BI).", MIN_SUP, MIN_EV, MIN_EV, 100 * EQ_REL),
          "Duur stilstand = effectmodificator (geen mediator, geen confounder); interpretatie: verschil in temperatuur-risicorelatie bij verschillende waargenomen duren, niet causaal.",
-         "Mediatie alleen via postoperatieve complicaties; tijdstip complicatie t.o.v. overlijden niet geregistreerd -> exploratief. Cerebrale perfusiestrategie niet geregistreerd voor non-acuut.",
+         "Toerekenbare fractie en mediatie (alleen via postoperatieve complicaties): exploratieve modelmatige schattingen, geen bewezen causale effecten (tijdsvolgorde onbekend; geen correctie centrum/jaar).",
+         "Gezamenlijke mediatie = joint multiple-mediator analyse; de volgorde is een modelfactorisatie. Secundaire populatie: gepoolde modellen + stilstand als hoofdeffect. Cerebrale perfusiestrategie niet geregistreerd voor non-acuut.",
          sprintf("Hercodering stilstand: %d patienten (stilstand 'nee', duur > %d min) als stilstand 'ja' (%d centra). Complete case. Centrum-bootstrap: %d repl. primaire uitkomsten, %d overig (exploratief).",
                  N_HERC$n, HERC_MIN, N_HERC$c, NBOOT_P, NBOOT_S), "")
 kern <- out; K <- function(...) kern <<- c(kern, ...)
@@ -437,18 +443,20 @@ for (pp in POPS) for (P0 in P0S) {
            sprintf("INCLUSIE: geincludeerd %d van %d (%.1f%%); ontbrekend: nadir %d, EuroSCORE II %d, leeftijd %d, geslacht %d, redo %d. >34 C: %d pt (niet in analyses).", nrow(x), nrow(xa),
                    100 * nrow(x) / nrow(xa), sum(is.na(xa$temp_min)), sum(is.na(xa$logit_es2)), sum(is.na(xa$age10)), sum(is.na(xa$female)), sum(is.na(xa$redo)), sum(x$temp_min > 34)))
   ct <- x[!is.na(tcat5), .(n = .N, `met stilstand` = sum(arrest %in% 1), `mediane duur (min)` = as.numeric(median(cadur, na.rm = TRUE))), by = tcat5][order(tcat5)]
+  if (isTRUE(pp$adj_arrest)) hdr <- c(hdr, "Gepoolde klassen en U-curve in deze populatie: correctie + circulatiestilstand (ja/nee) als hoofdeffect; interactie temperatuur x stilstand onder INTERACTIE.")
   out <- c(out, hdr, pr(IE), "", pr(ct), ""); K(hdr, pr(IE), paste("Per klasse (n / met stilstand / mediane duur):", paste(sprintf("%s %d/%d/%s", ct$tcat5, ct$n, ct$`met stilstand`, ifelse(is.na(ct$`mediane duur (min)`), "-", sprintf("%.0f", ct$`mediane duur (min)`))), collapse = " | ")), "")
   UFIG <- list(); ILIST <- list()
   for (v in names(OUTS)) { CTX <- paste(lab, v); xv <- odat(x, v)
     if (v == names(OUTS)[!names(OUTS) %in% c(PRIM, SEC1)][1]) K("---- SECUNDAIRE UITKOMSTEN (morbiditeit) ----")
     if (sum(xv[[v]] == 1) < 10) { K(sprintf("%s: < 10 events, niet geanalyseerd", OUTS[[v]])); next }
+    CV <- if (isTRUE(pp$adj_arrest)) c(COVS, "arrest") else COVS   # secondary population: arrest as main effect in the pooled models
     log_msg("  ", v); out <- c(out, sprintf("==== %s (%s) ====", OUTS[[v]], nev(xv, v))); nbv <- if (v %in% PRIM) NBOOT_P else 0
-    K3 <- safe(klas(v, xv, COVS, FALSE, "tcat3"), "K3"); K4 <- safe(klas(v, xv, COVS, FALSE, "tcat4"), "K4"); U <- safe(ucurve(v, xv, COVS, FALSE, nb = nbv), "U")
-    K5 <- if (sum(xv$temp_min <= 14, na.rm = TRUE) >= 20) safe(klas(v, xv, COVS, FALSE, "tcat5"), "K5 profound") else NULL
-    K3n <- safe(klas(v, xv, COVS, FALSE, "tcat3", "naief"), "K3 zonder CR2"); Un <- safe(ucurve(v, xv, COVS, FALSE, "naief"), "U zonder CR2")
-    K3r <- safe(klas(v, xv, COVS, FALSE, "tcat3", "ri"), "K3 random intercept"); Ur <- safe(ucurve(v, xv, COVS, FALSE, "ri"), "U random intercept")
-    K3f <- safe(klas(v, xv, COVS, TRUE, "tcat3"), "K3 centrum"); Uf <- safe(ucurve(v, xv, COVS, TRUE), "U centrum")
-    K3j <- safe(klas(v, xv, c(COVS, "jaar_c"), FALSE, "tcat3"), "K3 jaar"); Uj <- safe(ucurve(v, xv, c(COVS, "jaar_c"), FALSE), "U jaar")
+    K3 <- safe(klas(v, xv, CV, FALSE, "tcat3"), "K3"); K4 <- safe(klas(v, xv, CV, FALSE, "tcat4"), "K4"); U <- safe(ucurve(v, xv, CV, FALSE, nb = nbv), "U")
+    K5 <- if (sum(xv$temp_min <= 14, na.rm = TRUE) >= 20) safe(klas(v, xv, CV, FALSE, "tcat5"), "K5 profound") else NULL
+    K3n <- safe(klas(v, xv, CV, FALSE, "tcat3", "naief"), "K3 zonder CR2"); Un <- safe(ucurve(v, xv, CV, FALSE, "naief"), "U zonder CR2")
+    K3r <- safe(klas(v, xv, CV, FALSE, "tcat3", "ri"), "K3 random intercept"); Ur <- safe(ucurve(v, xv, CV, FALSE, "ri"), "U random intercept")
+    K3f <- safe(klas(v, xv, CV, TRUE, "tcat3"), "K3 centrum"); Uf <- safe(ucurve(v, xv, CV, TRUE), "U centrum")
+    K3j <- safe(klas(v, xv, c(CV, "jaar_c"), FALSE, "tcat3"), "K3 jaar"); Uj <- safe(ucurve(v, xv, c(CV, "jaar_c"), FALSE), "U jaar")
     for (kk in list(list(K3, "K3 diep/matig/mild"), list(K4, "K4 diep/laag-matig/hoog-matig/mild"), list(K5, "K5 profound/diep/matig/mild"))) if (!is.null(kk[[1]])) {
       out <- c(out, sprintf("%s (globaal HTZ %s)", kk[[2]], kk[[1]]$glob), pr(kk[[1]]$R), pr(kk[[1]]$P), "")
       write_out(cbind(Uitkomst = OUTS[[v]], kk[[1]]$R), SUB, paste0(substr(kk[[2]], 1, 2), "_risico_", v, "_", tag)); write_out(cbind(Uitkomst = OUTS[[v]], kk[[1]]$P), SUB, paste0(substr(kk[[2]], 1, 2), "_contrast_", v, "_", tag)) }
@@ -498,7 +506,7 @@ for (pp in POPS) for (P0 in P0S) {
         if (!is.null(KI) && nrow(KI)) paste("  Klassen:", paste(sprintf("%s %s p %s", KI$Vergelijking, KI$OR, KI$p), collapse = " | ")) else NULL) }
     safe(fig_int(IL, lab, tag, type), "figuur interactie"); log_msg("  interactie klaar: ", type) }
   # A: attributable fractions
-  CTX <- paste(lab, "toerekenbare fractie"); K("TOEREKENBARE FRACTIE STERFTE PER COMPLICATIE (g-computatie; correctie lft/geslacht/ES II/redo + overige complicaties; centrum-bootstrap)")
+  CTX <- paste(lab, "toerekenbare fractie"); K("TOEREKENBARE FRACTIE STERFTE PER COMPLICATIE (exploratieve modelmatige schatting, geen bewezen causaal effect; g-computatie; correctie lft/geslacht/ES II/redo + overige complicaties; centrum-bootstrap; geen correctie voor centrum/jaar; tijdsvolgorde onbekend)")
   for (y in intersect(c("operm", "dzh", "d30"), names(OUTS))) { A <- safe(paf(y, x, if (y %in% PRIM) NBOOT_P else NBOOT_S), "paf"); if (is.null(A)) next
     out <- c(out, sprintf("Toerekenbare fractie: %s", OUTS[[y]]), pr(A), ""); write_out(cbind(Uitkomst = OUTS[[y]], A), SUB, paste0("A_toerekenbaar_", y, "_", tag))
     K(sprintf("  %s (%s): %s", OUTS[[y]], A$n[1], paste(sprintf("%s %s%%", A$Complicatie, A$`Toerekenbare fractie sterfte % (95% BI)`), collapse = " | "))) }
@@ -509,7 +517,7 @@ for (pp in POPS) for (P0 in P0S) {
       for (md in MEDS) M[[length(M) + 1]] <- safe(mediation(y, md, x, a1, NBOOT_S), "mediatie")
       if (length(MEDS) > 1) M[[length(M) + 1]] <- safe(mediation(y, MEDS, x, a1, NBOOT_S), "mediatie samen") }
     M <- rbindlist(M); log_msg("  mediatie klaar"); if (nrow(M)) {
-      mh <- sprintf("MEDIATIE via postoperatieve complicaties (g-computatie; %%-punt; aandeel alleen als totaal effect sign.; AxM = met interactie blootstelling x mediator; %d repl., exploratief; tijdsvolgorde complicatie-overlijden onbekend)", NBOOT_S)
+      mh <- sprintf("MEDIATIE via postoperatieve complicaties (exploratieve modelmatige schatting, geen bewezen causaal effect; joint multiple-mediator: volgorde = modelfactorisatie, geen klinische tijdsvolgorde; geen correctie voor centrum/jaar; g-computatie; %%-punt; aandeel alleen als totaal effect sign.; AxM = met interactie blootstelling x mediator; %d repl., exploratief; tijdsvolgorde complicatie-overlijden onbekend)", NBOOT_S)
       out <- c(out, mh, pr(M), ""); write_out(M, SUB, paste0("M_mediatie_", tag))
       K(mh, pr(M[, .(Uitkomst, Contrast, Mediator, n, `Totaal %-punt`, `Indirect %-punt`, `Aandeel gemedieerd %`, `Indirect met AxM %-punt`, `Aandeel met AxM %`)])) } }
   K("")
