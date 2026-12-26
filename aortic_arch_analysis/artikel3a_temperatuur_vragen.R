@@ -18,7 +18,8 @@
 # ADJUSTMENT (as requested): age, sex, EuroSCORE II (logit), previous cardiac surgery ONLY.
 #   Main inference: cluster-robust CR2 by centre (Satterthwaite df; HTZ tests). CR2 corrects the standard errors for clustering;
 #   it does NOT adjust for differences between centres. Sensitivity: model-based SE; random intercept per centre (lme4);
-#   + centre as fixed effect (within-centre comparison); + operation year.
+#   + centre as fixed effect (within-centre comparison); + operation year; + duration of arrest (spline, as Seese et al.; risk of
+#   over-adjustment); + duration + centre fixed (Seese-like, within centres).
 # U-curve: restricted cubic spline 18-34 C (4 knots). Lowest-risk temperature searched per 0.2 C within the supported range
 #   (>= 20 patients and >= 3 events and >= 3 non-events within +-1 C); 95% interval by cluster bootstrap refitting the whole
 #   spline model (knots included) for the primary outcomes, by 1000 coefficient draws otherwise. Bottom of the U: (a) not
@@ -425,7 +426,8 @@ fig_int <- function(IL, lab, tag, type) { IL <- IL[!sapply(IL, is.null)]; if (!l
 # ---- run ------------------------------------------------------------------------------------------------
 out <- c(sprintf("ARTIKEL 3a - NADIRTEMPERATUUR BIJ NON-ACUTE BOOGCHIRURGIE - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
          "Primair: patienten met circulatiestilstand. Correctie ALLEEN leeftijd, geslacht, EuroSCORE II (logit), eerdere hartchirurgie; CR2 per centrum (Satterthwaite; HTZ).",
-         "CR2 corrigeert de standaardfouten voor clustering, niet voor verschillen tussen centra. Gevoeligheid: zonder CR2; random intercept; + centrum vast; + operatiejaar.",
+         "CR2 corrigeert de standaardfouten voor clustering, niet voor verschillen tussen centra. Gevoeligheid: zonder CR2; random intercept; + centrum vast; + operatiejaar;",
+         "  + duur stilstand (spline; zoals Seese et al.; kans op overcorrectie omdat temperatuur en duur samen worden bepaald); + duur + centrum vast (Seese-achtig, binnen centra).",
          "Klassen (Yan 2013): diep <=20 (profound <=14 apart), matig 20.1-28 (laag 20.1-24, hoog 24.1-28), mild 28.1-34 C. Spline 18-34 C, 4 knopen; laagste risico per 0.2 C;",
          sprintf("  ondersteund = >= %d pt en >= %d events en >= %d non-events binnen +-1 C. Bodem: n.s. slechter (p >= .05) en gelijkwaardig binnen %.0f%% van het laagste risico (TOST, 90%% BI).", MIN_SUP, MIN_EV, MIN_EV, 100 * EQ_REL),
          "Duur stilstand = effectmodificator (geen mediator, geen confounder); interpretatie: verschil in temperatuur-risicorelatie bij verschillende waargenomen duren, niet causaal.",
@@ -438,11 +440,15 @@ for (pp in POPS) for (P0 in P0S) {
   lab <- sprintf("%s | %d-%d", pp$lab, P0, P1); tag <- paste0(pp$tag, "_", P0); log_msg(lab); CTX <- lab
   xa <- d0[year >= P0 & year <= P1][eval(pp$sel)]
   okc <- complete.cases(xa[, c(COVS, "centrum", "temp_min"), with = FALSE]); x <- xa[okc]
+  # duration of arrest for the Seese-like sensitivity analyses: 0 if no arrest; restricted cubic spline, 3 knots (10/50/90th pct)
+  x[, dur0 := fifelse(arrest %in% 0L, 0, cadur)]; dkn <- as.numeric(quantile(x$cadur, c(.1, .5, .9), na.rm = TRUE))
+  x[, c("dd1", "dd2") := as.data.table(rcs_basis(dur0, dkn, "dd"))]; N_DMIS <- sum(x$arrest %in% 1L & is.na(x$cadur))
   IE <- inex(xa, okc); write_out(IE, SUB, paste0("inclusie_", tag))
   hdr <- c(sprintf("######## %s ########", lab),
            sprintf("INCLUSIE: geincludeerd %d van %d (%.1f%%); ontbrekend: nadir %d, EuroSCORE II %d, leeftijd %d, geslacht %d, redo %d. >34 C: %d pt (niet in analyses).", nrow(x), nrow(xa),
                    100 * nrow(x) / nrow(xa), sum(is.na(xa$temp_min)), sum(is.na(xa$logit_es2)), sum(is.na(xa$age10)), sum(is.na(xa$female)), sum(is.na(xa$redo)), sum(x$temp_min > 34)))
   ct <- x[!is.na(tcat5), .(n = .N, `met stilstand` = sum(arrest %in% 1), `mediane duur (min)` = as.numeric(median(cadur, na.rm = TRUE))), by = tcat5][order(tcat5)]
+  hdr <- c(hdr, sprintf("Gevoeligheid + duur stilstand (spline, knopen %s min; zoals Seese et al.): duur ontbreekt bij %d patienten met stilstand (niet in die analyses).", paste(round(dkn), collapse = "/"), N_DMIS))
   if (isTRUE(pp$adj_arrest)) hdr <- c(hdr, "Gepoolde klassen en U-curve in deze populatie: correctie + circulatiestilstand (ja/nee) als hoofdeffect; interactie temperatuur x stilstand onder INTERACTIE.")
   out <- c(out, hdr, pr(IE), "", pr(ct), ""); K(hdr, pr(IE), paste("Per klasse (n / met stilstand / mediane duur):", paste(sprintf("%s %d/%d/%s", ct$tcat5, ct$n, ct$`met stilstand`, ifelse(is.na(ct$`mediane duur (min)`), "-", sprintf("%.0f", ct$`mediane duur (min)`))), collapse = " | ")), "")
   UFIG <- list(); ILIST <- list()
@@ -457,6 +463,9 @@ for (pp in POPS) for (P0 in P0S) {
     K3r <- safe(klas(v, xv, CV, FALSE, "tcat3", "ri"), "K3 random intercept"); Ur <- safe(ucurve(v, xv, CV, FALSE, "ri"), "U random intercept")
     K3f <- safe(klas(v, xv, CV, TRUE, "tcat3"), "K3 centrum"); Uf <- safe(ucurve(v, xv, CV, TRUE), "U centrum")
     K3j <- safe(klas(v, xv, c(CV, "jaar_c"), FALSE, "tcat3"), "K3 jaar"); Uj <- safe(ucurve(v, xv, c(CV, "jaar_c"), FALSE), "U jaar")
+    xd <- xv[!is.na(dd1)]; xd[, centrum := droplevels(centrum)]
+    K3d <- safe(klas(v, xd, c(CV, "dd1", "dd2"), FALSE, "tcat3"), "K3 duur"); Ud <- safe(ucurve(v, xd, c(CV, "dd1", "dd2"), FALSE), "U duur")
+    K3df <- safe(klas(v, xd, c(CV, "dd1", "dd2"), TRUE, "tcat3"), "K3 duur centrum"); Udf <- safe(ucurve(v, xd, c(CV, "dd1", "dd2"), TRUE), "U duur centrum")
     for (kk in list(list(K3, "K3 diep/matig/mild"), list(K4, "K4 diep/laag-matig/hoog-matig/mild"), list(K5, "K5 profound/diep/matig/mild"))) if (!is.null(kk[[1]])) {
       out <- c(out, sprintf("%s (globaal HTZ %s)", kk[[2]], kk[[1]]$glob), pr(kk[[1]]$R), pr(kk[[1]]$P), "")
       write_out(cbind(Uitkomst = OUTS[[v]], kk[[1]]$R), SUB, paste0(substr(kk[[2]], 1, 2), "_risico_", v, "_", tag)); write_out(cbind(Uitkomst = OUTS[[v]], kk[[1]]$P), SUB, paste0(substr(kk[[2]], 1, 2), "_contrast_", v, "_", tag)) }
@@ -466,7 +475,8 @@ for (pp in POPS) for (P0 in P0S) {
       write_out(cbind(Uitkomst = OUTS[[v]], U$R), SUB, paste0("U_curve_", v, "_", tag)); write_out(cbind(Uitkomst = OUTS[[v]], U$RA[, !"sign"]), SUB, paste0("U_or_vs_referenties_", v, "_", tag))
       out <- c(out, "OR per graad versus elke referentie (18/20/22/24/26/28/30 C)", pr(dcast(U$RA, `T (C)` ~ Referentie, value.var = "OR")), "", "p-waarden", pr(dcast(U$RA, `T (C)` ~ Referentie, value.var = "p")), "")
       if (!is.null(U$EX)) { out <- c(out, "Uitersten", pr(U$EX), ""); write_out(cbind(Uitkomst = OUTS[[v]], U$EX), SUB, paste0("U_uitersten_", v, "_", tag)) } }
-    SV <- list(list(k = K3n, u = Un, l = "zonder CR2"), list(k = K3r, u = Ur, l = "random intercept"), list(k = K3f, u = Uf, l = "+ centrum vast (CR2)"), list(k = K3j, u = Uj, l = "+ operatiejaar (CR2)"))
+    SV <- list(list(k = K3n, u = Un, l = "zonder CR2"), list(k = K3r, u = Ur, l = "random intercept"), list(k = K3f, u = Uf, l = "+ centrum vast (CR2)"), list(k = K3j, u = Uj, l = "+ operatiejaar (CR2)"),
+               list(k = K3d, u = Ud, l = "+ duur stilstand (CR2; zoals Seese)"), list(k = K3df, u = Udf, l = "+ duur + centrum vast (CR2; Seese-achtig, binnen centra)"))
     for (s in SV) if (!is.null(s$k) || !is.null(s$u)) out <- c(out, paste("Gevoeligheid", s$l), if (!is.null(s$k)) c(s$k$n, pr(s$k$P)),
                                                               if (!is.null(s$u)) sprintf("U-curve: verband %s, nl %s, laagste %s, bodem n.s. %s, gelijkwaardig %s", s$u$glob, s$u$nl, s$u$low, s$u$flat, s$u$eq), "")
     # core lines
@@ -484,7 +494,7 @@ for (pp in POPS) for (P0 in P0S) {
         paste("  OR graad vs vorige graad (sign.):", { s <- U$R[pnum(`p vs vorige`) < .05]; if (nrow(s)) paste(sprintf("%d vs %d %s p %s", s$`T (C)`, s$`T (C)` - 1L, s$`OR vs vorige graad`, s$`p vs vorige`), collapse = " | ") else "geen" }),
         if (!is.null(U$EX)) paste("  Uitersten:", paste(sprintf("%s: OR %s p %s; RV %s", U$EX$Vergelijking, U$EX$OR, U$EX$p, U$EX$`Risicoverschil %-punt`), collapse = " | ")) else NULL,
         paste("  Sign. per referentie:", { z <- U$RA[sign == TRUE]; if (nrow(z)) paste(z[, .(t = paste(sprintf("%d %s", `T (C)`, OR), collapse = "; ")), by = Referentie][, sprintf("vs %s: %s", Referentie, t)], collapse = " || ") else "geen" })) }
-    for (s in SV) if (!is.null(s$k)) K(paste0("  ", s$l, ": ", paste(sprintf("%s %s p %s", s$k$P$Vergelijking, s$k$P$OR, s$k$P$p), collapse = " | "),
+    for (s in SV) if (!is.null(s$k)) K(paste0("  ", s$l, if (grepl("duur", s$l)) sprintf(" [%s]", s$k$n) else "", ": ", paste(sprintf("%s %s p %s", s$k$P$Vergelijking, s$k$P$OR, s$k$P$p), collapse = " | "),
                                               if (!is.null(s$u)) sprintf(" | curve %s, laagste %s, bodem n.s. %s, gelijkwaardig %s", s$u$glob, s$u$low, s$u$flat, s$u$eq) else ""))
   }
   safe(fig_u(UFIG, lab, tag), "figuur U"); log_msg("  uitkomsten klaar")
