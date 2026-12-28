@@ -2,14 +2,14 @@
 # artikel3a_primair_nieuw.R  (standalone, ONE file; run after run_v36.R)   Paper 3a, non-acute, NEW PRIMARY ANALYSIS (28-12-2026)
 # Population: non-acute aortic arch surgery WITH circulatory arrest (arrest 'no' with duration > 5 min counted as 'yes');
 #   main 2018-2024, sensitivity 2013-2024. All patients compared as individuals; complete case; no imputation.
-# Outcomes: operative mortality (in-hospital or 30 days; primary) and major morbidity or mortality (MMM = operative mortality OR
-#   any stroke OR renal failure OR GI complication OR ventilation >24 h OR intervention for bleeding/tamponade within 30 days).
+# Outcomes: operative mortality (in-hospital or 30 days) and major complication (renal failure OR any stroke OR GI complication;
+#   without mortality).
 #   Sections 1 and 2 also for every outcome separately (in-hospital, 30-day, 1-year mortality and each complication).
 #   All results are for the WHOLE population (isolated arch + concomitant CABG/valve); section 4 is a subgroup analysis only.
 # 1. Nadir temperature (continuous) and outcome, three models:
 #    model 1 = temperature only (logistic); model 2 = + age, sex, EuroSCORE II (logit), previous cardiac surgery (logistic);
 #    model 3 = model 2 + concomitant CABG/valve + random intercept per hospital (multilevel, lme4::glmer).
-#    Linear OR per 1 and per 5 C warmer; restricted cubic spline (mortality 3 knots, MMM 4 knots): overall and non-linearity
+#    Linear OR per 1 and per 5 C warmer; restricted cubic spline (3 knots): overall and non-linearity
 #    p (likelihood ratio), lowest-risk temperature per 0.2 C with 95% interval (1000 draws), OR curve versus 24 C (figure).
 #    Model 3 also split into within-hospital and between-hospital (hospital mean temperature) association.
 # 2. Deep (<=20) vs moderate (20.1-28) vs mild (28.1-34): multilevel logistic regression (model 3).
@@ -68,18 +68,17 @@ STK <- if ("stroke_comp" %in% names(d0)) "stroke_comp" else "stroke_def"
 if (!"stroke_any" %in% names(d0)) d0[, stroke_any := get(STK)]
 compo <- function(cols) { m <- as.matrix(d0[, cols, with = FALSE]); apply(m, 1, function(r) if (any(r == 1, na.rm = TRUE)) 1L else if (anyNA(r)) NA_integer_ else 0L) }
 d0[, operm := compo(c("dzh", "d30"))]
-C2 <- intersect(c("operm", STK, "renal", "gi", "vent24", "rethor"), names(d0)); d0[, comp_mmm := compo(C2)]
+CMAJ <- intersect(c("stroke_any", "renal", "gi"), names(d0)); d0[, comp_major := compo(CMAJ)]   # major complication: renal failure OR any stroke OR GI complication
 d0[, tcat := factor(fcase(temp_min <= 20, "diep", temp_min <= 28, "matig", temp_min <= 34, "mild", default = NA_character_), c("matig", "diep", "mild"))]
 d0[, `:=`(Tc = temp_min - 24, D10 = (cadur - 30) / 10)]          # temperature centred at 24 C; duration per 10 min, centred at 30 min
-OUTP <- c(operm = "Operatieve sterfte (ziekenhuis of 30 dagen)", comp_mmm = "Major morbidity or mortality")
-NKNOT <- c(operm = 3, comp_mmm = 4)
-# all outcomes analysed separately in sections 1 and 2 (whole population); spline 3 knots except MMM (4 knots)
+OUTP <- c(operm = "Operatieve sterfte (ziekenhuis of 30 dagen)", comp_major = "Major complicatie (nierfalen, beroerte of GI-complicatie)")
+# all outcomes analysed separately in sections 1 and 2 (whole population); spline 3 knots
 OUTA <- c(OUTP, dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte (operaties t/m laatste jaar met follow-up)",
           renal = "Nierfalen", stroke_any = "Beroerte (elk)", stroke_def = "Beroerte met restverschijnselen", vent24 = "Beademing >24 uur",
           rethor = "Interventie bloeding/tamponade binnen 30 dagen", gi = "GI-complicatie")
 OUTA <- OUTA[names(OUTA) %in% names(d0)]; D1Y_LAST <- CONFIG$d1y_last_year
 odat <- function(x, v) { z <- x[!is.na(get(v))]; if (v == "d1y") z <- z[year <= D1Y_LAST]; z[, centrum := droplevels(centrum)]; z }
-COMPL <- c(operm = "Operatieve sterfte", comp_mmm = "MMM", renal = "Nierfalen", stroke_any = "Beroerte (elk)", stroke_def = "Beroerte met restverschijnselen",
+COMPL <- c(operm = "Operatieve sterfte", comp_major = "Major complicatie", renal = "Nierfalen", stroke_any = "Beroerte (elk)", stroke_def = "Beroerte met restverschijnselen",
            vent24 = "Beademing >24 uur", rethor = "Interventie bloeding/tamponade", gi = "GI-complicatie")
 COMPL <- COMPL[names(COMPL) %in% names(d0)]
 COV2 <- c("age10", "female", "logit_es2", "redo"); COV3 <- c(COV2, "conc")
@@ -102,7 +101,8 @@ fitm <- function(f, x, ri) withCallingHandlers({
                                    control = lme4::glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5)))) },
   warning = function(w) { diag_add("waarschuwing", paste(conditionMessage(w), "|", f)); invokeRestart("muffleWarning") })
 cf <- function(m) if (inherits(m, "glm")) coef(m) else lme4::fixef(m)
-vc <- function(m) { V <- withCallingHandlers(as.matrix(vcov(m)), warning = function(w) { diag_add("vcov", conditionMessage(w)); invokeRestart("muffleWarning") }); dimnames(V) <- list(names(cf(m)), names(cf(m))); V }
+# glmer: covariance from RX (use.hessian = FALSE); the finite-difference Hessian proved unreliable (far too small SEs) in testing
+vc <- function(m) { V <- withCallingHandlers(as.matrix(if (inherits(m, "glm")) vcov(m) else vcov(m, use.hessian = FALSE)), warning = function(w) { if (!grepl("differ by", conditionMessage(w))) diag_add("vcov", conditionMessage(w)); invokeRestart("muffleWarning") }); dimnames(V) <- list(names(cf(m)), names(cf(m))); V }
 Xf <- function(m) if (inherits(m, "glm")) model.matrix(m) else lme4::getME(m, "X")
 lrp <- function(m0, m1) { s <- as.numeric(2 * (logLik(m1) - logLik(m0))); df <- attr(logLik(m1), "df") - attr(logLik(m0), "df"); pchisq(max(s, 0), df, lower.tail = FALSE) }
 wz <- function(m, term, s = 1) { b <- cf(m)[term]; se <- sqrt(vc(m)[term, term]); t <- fo(b, se, s); list(txt = t, p = if (t == "niet schatbaar") NA else 2 * pnorm(-abs(b / se))) }
@@ -193,7 +193,8 @@ OUT <- character(0)
 P(sprintf("ARTIKEL 3a - NADIRTEMPERATUUR EN UITKOMST, NIEUWE PRIMAIRE ANALYSE - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
   "Populatie: non-acute boogchirurgie MET circulatiestilstand (stilstand 'nee' met duur > 5 min geteld als 'ja'). Alle patienten als individu; complete case.",
   "Model 1 = alleen temperatuur (logistisch). Model 2 = + leeftijd, geslacht, EuroSCORE II (logit), eerdere hartchirurgie (logistisch). Model 3 = model 2 + gelijktijdige CABG/klep + random intercept per ziekenhuis (multilevel).",
-  "Temperatuur continu: OR per 1 en per 5 C WARMER (OR > 1 = warmer samen met hoger risico). Spline: restricted cubic spline (sterfte 3 knopen, MMM 4 knopen); p verband en p niet-lineair (likelihood ratio).",
+  "Temperatuur continu: OR per 1 en per 5 C WARMER (OR > 1 = warmer samen met hoger risico). Spline: restricted cubic spline, 3 knopen; p verband en p niet-lineair (likelihood ratio).",
+  "Major complicatie = nierfalen OF beroerte (elk) OF GI-complicatie (zonder sterfte). Alle resultaten voor de TOTALE populatie (geisoleerd + CABG/klep); sectie 4 is alleen een subgroepanalyse.",
   sprintf("Laagste risico per 0.2 C binnen ondersteund bereik (>= %d pt, >= %d events en non-events binnen +-1 C; * = niet ondersteund); 95%% interval uit %d trekkingen. Risico's voor een gemiddeld ziekenhuis.", MIN_SUP, MIN_EV, NDRAW),
   sprintf("Hercodering stilstand: %d patienten. Klassen: diep <=20, matig 20.1-28, mild 28.1-34 C. Duur per 10 min (gecentreerd op 30 min).", N_HERC), "")
 for (PP in PERIODS) {
@@ -207,7 +208,7 @@ for (PP in PERIODS) {
     if (sum(xv[[v]] == 1) < 10) { P(sprintf("1. %s: < 10 events, niet geanalyseerd", toupper(OUTA[[v]])), ""); next }
     P(sprintf("1%s. NADIRTEMPERATUUR EN %s (%s)", if (v %in% names(OUTP)) "" else " (per uitkomst apart)", toupper(OUTA[[v]]), nev(xv, v)))
     for (mm in list(list(id = 1, cov = character(0), ri = FALSE), list(id = 2, cov = COV2, ri = FALSE), list(id = 3, cov = COV3, ri = TRUE))) {
-      U <- safe(tempmod(v, xv, mm$cov, mm$ri, if (v == "comp_mmm") 4 else 3), paste("model", mm$id)); if (is.null(U)) { P(sprintf("  Model %d: mislukt", mm$id)); next }
+      U <- safe(tempmod(v, xv, mm$cov, mm$ri, 3), paste("model", mm$id)); if (is.null(U)) { P(sprintf("  Model %d: mislukt", mm$id)); next }
       if (mm$id == 3) P1L[[v]] <- U
       P(sprintf("  Model %d: lineair OR per 1 C warmer %s p %s | per 5 C warmer %s", mm$id, U$or1, fp(U$p1), U$or5),
         sprintf("     spline (knopen %s): verband p %s, niet-lineair p %s | laagste risico %.1f C (95%% interval %.1f-%.1f; %.0f%% aan rand)", U$knots, fp(U$p_all), fp(U$p_nl), U$low, U$lowci[1], U$lowci[2], 100 * U$rand),
