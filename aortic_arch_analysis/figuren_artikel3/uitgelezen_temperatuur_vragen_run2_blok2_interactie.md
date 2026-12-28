@@ -36,3 +36,5 @@ Risico % bij 20/24/28 C, operatieve sterfte: 15 min 3.1/n.o./n.o.; 30 min 2.2/4.
 | Beroerte elk (923, 85) | .257 | 24.2 / 20.0 | 0.78 / 0.44 |
 | Beroerte restverschijnselen (923, 62) | .629 | 18.0 / 21.0 | 0.72 / 0.38 |
 | Beademing (922, 108) | .907 | 18.0 / 19.6 | 0.51 / 0.33 |
+| Bloeding/tamponade (919, 130) | .677 | 25.8 (11.6%) / 21.6 (10.7%) | 1.56 (0.55-4.43) p .303 / 0.85 |
+| Delier (202, 23) | .787 | 25.0 / geen bereik | zonder 4.00 (1.52-10.54) p .013 (kleine aantallen) |
