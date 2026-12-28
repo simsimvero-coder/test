@@ -2,7 +2,10 @@
 # artikel3a_primair_nieuw.R  (standalone, ONE file; run after run_v36.R)   Paper 3a, non-acute, NEW PRIMARY ANALYSIS (28-12-2026)
 # Population: non-acute aortic arch surgery WITH circulatory arrest (arrest 'no' with duration > 5 min counted as 'yes');
 #   main 2018-2024, sensitivity 2013-2024. All patients compared as individuals; complete case; no imputation.
-# Outcomes: operative mortality (in-hospital or 30 days; primary) and major morbidity or mortality.
+# Outcomes: operative mortality (in-hospital or 30 days; primary) and major morbidity or mortality (MMM = operative mortality OR
+#   any stroke OR renal failure OR GI complication OR ventilation >24 h OR intervention for bleeding/tamponade within 30 days).
+#   Sections 1 and 2 also for every outcome separately (in-hospital, 30-day, 1-year mortality and each complication).
+#   All results are for the WHOLE population (isolated arch + concomitant CABG/valve); section 4 is a subgroup analysis only.
 # 1. Nadir temperature (continuous) and outcome, three models:
 #    model 1 = temperature only (logistic); model 2 = + age, sex, EuroSCORE II (logit), previous cardiac surgery (logistic);
 #    model 3 = model 2 + concomitant CABG/valve + random intercept per hospital (multilevel, lme4::glmer).
@@ -70,6 +73,12 @@ d0[, tcat := factor(fcase(temp_min <= 20, "diep", temp_min <= 28, "matig", temp_
 d0[, `:=`(Tc = temp_min - 24, D10 = (cadur - 30) / 10)]          # temperature centred at 24 C; duration per 10 min, centred at 30 min
 OUTP <- c(operm = "Operatieve sterfte (ziekenhuis of 30 dagen)", comp_mmm = "Major morbidity or mortality")
 NKNOT <- c(operm = 3, comp_mmm = 4)
+# all outcomes analysed separately in sections 1 and 2 (whole population); spline 3 knots except MMM (4 knots)
+OUTA <- c(OUTP, dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte (operaties t/m laatste jaar met follow-up)",
+          renal = "Nierfalen", stroke_any = "Beroerte (elk)", stroke_def = "Beroerte met restverschijnselen", vent24 = "Beademing >24 uur",
+          rethor = "Interventie bloeding/tamponade binnen 30 dagen", gi = "GI-complicatie")
+OUTA <- OUTA[names(OUTA) %in% names(d0)]; D1Y_LAST <- CONFIG$d1y_last_year
+odat <- function(x, v) { z <- x[!is.na(get(v))]; if (v == "d1y") z <- z[year <= D1Y_LAST]; z[, centrum := droplevels(centrum)]; z }
 COMPL <- c(operm = "Operatieve sterfte", comp_mmm = "MMM", renal = "Nierfalen", stroke_any = "Beroerte (elk)", stroke_def = "Beroerte met restverschijnselen",
            vent24 = "Beademing >24 uur", rethor = "Interventie bloeding/tamponade", gi = "GI-complicatie")
 COMPL <- COMPL[names(COMPL) %in% names(d0)]
@@ -159,11 +168,12 @@ durcompl <- function(v, x) { x <- x[!is.na(D10) & !is.na(get(v))]; if (sum(x[[v]
   sprintf("%s (%s): OR per 10 min langer %s p %s; niet-lineair p %s", COMPL[[v]], nev(x, v), z$txt, fp(z$p), fp(lrp(ml, ms))) }
 
 # ---- figures ----------------------------------------------------------------------------------------------
-fig_or <- function(L, lab, tag) { png(file.path(out_dir(SUB), paste0("figuur_OR_temperatuur_", tag, ".png")), width = 1100, height = 470, res = 110)
-  op <- par(mfrow = c(1, 2), mar = c(4.2, 4.6, 2.6, 1), las = 1, oma = c(0, 0, 1.6, 0))
+fig_or <- function(L, lab, tag) { nc <- if (length(L) <= 2) 2 else 3; nr <- ceiling(length(L) / nc)
+  png(file.path(out_dir(SUB), paste0("figuur_OR_temperatuur_", tag, ".png")), width = 550 * nc, height = 430 * nr + 40, res = 110)
+  op <- par(mfrow = c(nr, nc), mar = c(4.2, 4.6, 2.6, 1), las = 1, oma = c(0, 0, 1.6, 0))
   for (i in seq_along(L)) { v <- names(L)[i]; U <- L[[v]]; cv <- U$curve[sup == TRUE]; if (!nrow(cv)) { plot.new(); next }
     yl <- c(0, min(5, max(2, max(cv$hi) * 1.05)))
-    plot(cv$t, cv$or, type = "n", ylim = yl, xlab = "Nadirtemperatuur (C)", ylab = "OR (95% BI) vs 24 C", main = paste0(LETTERS[i], ". ", OUTP[[v]]), cex.main = 0.95, font.main = 1)
+    plot(cv$t, cv$or, type = "n", ylim = yl, xlab = "Nadirtemperatuur (C)", ylab = "OR (95% BI) vs 24 C", main = paste0(LETTERS[i], ". ", OUTA[[v]]), cex.main = 0.9, font.main = 1)
     polygon(c(cv$t, rev(cv$t)), c(pmin(cv$lo, yl[2]), rev(pmin(cv$hi, yl[2]))), col = "#A8D5BA", border = NA)
     lines(cv$t, cv$or, col = "#01796F", lwd = 2.2); abline(h = 1, lty = 2, col = "grey30")
     if (is.finite(U$low)) { abline(v = U$low, lty = 3, col = "#01796F", lwd = 1.6); mtext(sprintf("%.1f", U$low), side = 1, at = U$low, line = 0.3, cex = 0.7, col = "#01796F") }
@@ -193,10 +203,11 @@ for (PP in PERIODS) {
     sprintf("Inclusie: %d van %d patienten met stilstand (%.1f%%); ontbrekend: nadir %d, EuroSCORE II %d. Duur bekend bij %d.", nrow(x), nrow(xa), 100 * nrow(x) / nrow(xa),
             sum(is.na(xa$temp_min)), sum(is.na(xa$logit_es2)), sum(!is.na(x$cadur))), "")
   P1L <- list(); TDL <- list()
-  for (v in names(OUTP)) { xv <- x[!is.na(get(v))]; xv[, centrum := droplevels(centrum)]; CTX <- paste(PP$lab, v)
-    P(sprintf("1. HOOFDANALYSE: NADIRTEMPERATUUR EN %s (%s)", toupper(OUTP[[v]]), nev(xv, v)))
+  for (v in names(OUTA)) { xv <- odat(x, v); CTX <- paste(PP$lab, v)
+    if (sum(xv[[v]] == 1) < 10) { P(sprintf("1. %s: < 10 events, niet geanalyseerd", toupper(OUTA[[v]])), ""); next }
+    P(sprintf("1%s. NADIRTEMPERATUUR EN %s (%s)", if (v %in% names(OUTP)) "" else " (per uitkomst apart)", toupper(OUTA[[v]]), nev(xv, v)))
     for (mm in list(list(id = 1, cov = character(0), ri = FALSE), list(id = 2, cov = COV2, ri = FALSE), list(id = 3, cov = COV3, ri = TRUE))) {
-      U <- safe(tempmod(v, xv, mm$cov, mm$ri, NKNOT[[v]]), paste("model", mm$id)); if (is.null(U)) { P(sprintf("  Model %d: mislukt", mm$id)); next }
+      U <- safe(tempmod(v, xv, mm$cov, mm$ri, if (v == "comp_mmm") 4 else 3), paste("model", mm$id)); if (is.null(U)) { P(sprintf("  Model %d: mislukt", mm$id)); next }
       if (mm$id == 3) P1L[[v]] <- U
       P(sprintf("  Model %d: lineair OR per 1 C warmer %s p %s | per 5 C warmer %s", mm$id, U$or1, fp(U$p1), U$or5),
         sprintf("     spline (knopen %s): verband p %s, niet-lineair p %s | laagste risico %.1f C (95%% interval %.1f-%.1f; %.0f%% aan rand)", U$knots, fp(U$p_all), fp(U$p_nl), U$low, U$lowci[1], U$lowci[2], 100 * U$rand),
@@ -204,8 +215,9 @@ for (PP in PERIODS) {
     w <- safe(wb(v, xv), "binnen/tussen"); if (!is.null(w)) P(paste("  Model 3 gesplitst:", w))
     P("") }
   safe(fig_or(P1L, PP$lab, PP$p0), "figuur OR")
-  P("2. DIEP VS MATIG VS MILD (model 3, multilevel; ruw events/n per klasse)")
-  for (v in names(OUTP)) { xv <- x[!is.na(get(v))]; xv[, centrum := droplevels(centrum)]; r <- safe(klas(v, xv, COV3), "klassen"); P(sprintf("  %s: %s", OUTP[[v]], if (is.null(r)) "mislukt" else r)) }
+  P("2. DIEP VS MATIG VS MILD, TOTALE POPULATIE (model 3, multilevel; ruw events/n per klasse)")
+  for (v in names(OUTA)) { xv <- odat(x, v); if (sum(xv[[v]] == 1) < 10) next; CTX <- paste(PP$lab, "klassen", v)
+    r <- safe(klas(v, xv, COV3), "klassen"); P(sprintf("  %s: %s", OUTA[[v]], if (is.null(r)) "mislukt" else r)) }
   P("", "3. INTERACTIE TEMPERATUUR x DUUR CIRCULATIESTILSTAND (beide continu; model 3)")
   for (v in names(OUTP)) { xv <- x[!is.na(get(v))]; xv[, centrum := droplevels(centrum)]; CTX <- paste(PP$lab, "TxD", v); r <- safe(tdint(v, xv), "T x D")
     if (is.null(r)) { P(sprintf("  %s: mislukt", OUTP[[v]])); next }; TDL[[v]] <- r
