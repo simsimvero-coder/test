@@ -12,6 +12,7 @@
 #    Linear OR per 1 and per 5 C warmer; restricted cubic spline (3 knots): overall and non-linearity
 #    p (likelihood ratio), lowest-risk temperature per 0.2 C with 95% interval (1000 draws), OR curve versus 24 C (figure).
 #    Model 3 also split into within-hospital and between-hospital (hospital mean temperature) association.
+#    Model 3A = model 3 in patients with known duration, without duration; model 3B = 3A + duration of arrest (spline, 3 knots).
 # 2. Deep (<=20) vs moderate (20.1-28) vs mild (28.1-34): multilevel logistic regression (model 3).
 # 3. Temperature x duration of arrest, both continuous (model 3): interaction, OR per 5 C warmer at 15/30/45/60 min, risk curves.
 # 4. Isolated vs concomitant CABG/valve: interaction and stratified analysis.
@@ -193,6 +194,7 @@ OUT <- character(0)
 P(sprintf("ARTIKEL 3a - NADIRTEMPERATUUR EN UITKOMST, NIEUWE PRIMAIRE ANALYSE - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
   "Populatie: non-acute boogchirurgie MET circulatiestilstand (stilstand 'nee' met duur > 5 min geteld als 'ja'). Alle patienten als individu; complete case.",
   "Model 1 = alleen temperatuur (logistisch). Model 2 = + leeftijd, geslacht, EuroSCORE II (logit), eerdere hartchirurgie (logistisch). Model 3 = model 2 + gelijktijdige CABG/klep + random intercept per ziekenhuis (multilevel).",
+  "Model 3A = model 3 in patienten met bekende duur, zonder correctie voor duur; model 3B = model 3A + duur circulatiestilstand (spline, 3 knopen). Verschil 3A vs 3B = effect van correctie voor duur.",
   "Temperatuur continu: OR per 1 en per 5 C WARMER (OR > 1 = warmer samen met hoger risico). Spline: restricted cubic spline, 3 knopen; p verband en p niet-lineair (likelihood ratio).",
   "Major complicatie = nierfalen OF beroerte (elk) OF GI-complicatie (zonder sterfte). Alle resultaten voor de TOTALE populatie (geisoleerd + CABG/klep); sectie 4 is alleen een subgroepanalyse.",
   sprintf("Laagste risico per 0.2 C binnen ondersteund bereik (>= %d pt, >= %d events en non-events binnen +-1 C; * = niet ondersteund); 95%% interval uit %d trekkingen. Risico's voor een gemiddeld ziekenhuis.", MIN_SUP, MIN_EV, NDRAW),
@@ -200,6 +202,8 @@ P(sprintf("ARTIKEL 3a - NADIRTEMPERATUUR EN UITKOMST, NIEUWE PRIMAIRE ANALYSE - 
 for (PP in PERIODS) {
   CTX <- PP$lab; log_msg(PP$lab); xa <- d0[year >= PP$p0 & year <= P1 & arrest %in% 1L]
   x <- xa[complete.cases(xa[, c(COV3, "centrum", "temp_min"), with = FALSE])]; x[, centrum := droplevels(centrum)]
+  dkn <- as.numeric(quantile(x$cadur, c(.1, .5, .9), na.rm = TRUE)); x[, c("du1", "du2") := as.data.table(rcs_basis(cadur - 30, dkn - 30, "du"))]   # duration spline (3 knots) for model 3B
+  COVB <- c(COV3, "du1", "du2")
   P(sprintf("######## %s ########", PP$lab),
     sprintf("Inclusie: %d van %d patienten met stilstand (%.1f%%); ontbrekend: nadir %d, EuroSCORE II %d. Duur bekend bij %d.", nrow(x), nrow(xa), 100 * nrow(x) / nrow(xa),
             sum(is.na(xa$temp_min)), sum(is.na(xa$logit_es2)), sum(!is.na(x$cadur))), "")
@@ -214,11 +218,21 @@ for (PP in PERIODS) {
         sprintf("     spline (knopen %s): verband p %s, niet-lineair p %s | laagste risico %.1f C (95%% interval %.1f-%.1f; %.0f%% aan rand)", U$knots, fp(U$p_all), fp(U$p_nl), U$low, U$lowci[1], U$lowci[2], 100 * U$rand),
         paste("     risico:", paste(U$risk, collapse = " | "))) }
     w <- safe(wb(v, xv), "binnen/tussen"); if (!is.null(w)) P(paste("  Model 3 gesplitst:", w))
+    xd <- xv[!is.na(du1)]; xd[, centrum := droplevels(centrum)]
+    for (mm in list(list(id = "3A", cov = COV3, l = "zonder duur"), list(id = "3B", cov = COVB, l = "+ duur stilstand (spline)"))) {
+      U <- safe(tempmod(v, xd, mm$cov, TRUE, 3), paste("model", mm$id)); if (is.null(U)) { P(sprintf("  Model %s: mislukt", mm$id)); next }
+      P(sprintf("  Model %s (duur bekend, %s; %s): lineair OR per 1 C warmer %s p %s | per 5 C warmer %s", mm$id, mm$l, U$n, U$or1, fp(U$p1), U$or5),
+        sprintf("     spline: verband p %s, niet-lineair p %s | laagste risico %.1f C (95%% interval %.1f-%.1f; %.0f%% aan rand)", fp(U$p_all), fp(U$p_nl), U$low, U$lowci[1], U$lowci[2], 100 * U$rand),
+        paste("     risico:", paste(U$risk, collapse = " | "))) }
     P("") }
   safe(fig_or(P1L, PP$lab, PP$p0), "figuur OR")
   P("2. DIEP VS MATIG VS MILD, TOTALE POPULATIE (model 3, multilevel; ruw events/n per klasse)")
   for (v in names(OUTA)) { xv <- odat(x, v); if (sum(xv[[v]] == 1) < 10) next; CTX <- paste(PP$lab, "klassen", v)
-    r <- safe(klas(v, xv, COV3), "klassen"); P(sprintf("  %s: %s", OUTA[[v]], if (is.null(r)) "mislukt" else r)) }
+    r <- safe(klas(v, xv, COV3), "klassen"); P(sprintf("  %s: %s", OUTA[[v]], if (is.null(r)) "mislukt" else r))
+    xd <- xv[!is.na(du1)]; xd[, centrum := droplevels(centrum)]
+    ra <- safe(klas(v, xd, COV3), "klassen 3A"); rb <- safe(klas(v, xd, COVB), "klassen 3B")
+    P(sprintf("     model 3A (duur bekend, zonder duur): %s", if (is.null(ra)) "mislukt" else sub(".*\\|\\| ", "", ra)),
+      sprintf("     model 3B (+ duur stilstand): %s", if (is.null(rb)) "mislukt" else sub(".*\\|\\| ", "", rb))) }
   P("", "3. INTERACTIE TEMPERATUUR x DUUR CIRCULATIESTILSTAND (beide continu; model 3)")
   for (v in names(OUTP)) { xv <- x[!is.na(get(v))]; xv[, centrum := droplevels(centrum)]; CTX <- paste(PP$lab, "TxD", v); r <- safe(tdint(v, xv), "T x D")
     if (is.null(r)) { P(sprintf("  %s: mislukt", OUTP[[v]])); next }; TDL[[v]] <- r
