@@ -8,7 +8,7 @@
 #   All results are for the WHOLE population (isolated arch + concomitant CABG/valve); section 4 is a subgroup analysis only.
 # 1. Nadir temperature (continuous) and outcome, three models:
 #    model 1 = temperature only (logistic); model 2 = + age, sex, EuroSCORE II (logit), previous cardiac surgery (logistic);
-#    model 3 = model 2 + concomitant CABG/valve + random intercept per hospital (multilevel, lme4::glmer).
+#    model 3 = model 2 + random intercept per hospital (multilevel, lme4::glmer); no adjustment for concomitant CABG/valve.
 #    Linear OR per 1 and per 5 C warmer; restricted cubic spline (3 knots): overall and non-linearity
 #    p (likelihood ratio), lowest-risk temperature per 0.2 C with 95% interval (1000 draws), OR curve versus 24 C (figure).
 #    Model 3 also split into within-hospital and between-hospital (hospital mean temperature) association.
@@ -82,7 +82,7 @@ odat <- function(x, v) { z <- x[!is.na(get(v))]; if (v == "d1y") z <- z[year <= 
 COMPL <- c(operm = "Operatieve sterfte", comp_major = "Major complicatie", renal = "Nierfalen", stroke_any = "Beroerte (elk)", stroke_def = "Beroerte met restverschijnselen",
            vent24 = "Beademing >24 uur", rethor = "Interventie bloeding/tamponade", gi = "GI-complicatie")
 COMPL <- COMPL[names(COMPL) %in% names(d0)]
-COV2 <- c("age10", "female", "logit_es2", "redo"); COV3 <- c(COV2, "conc")
+COV2 <- c("age10", "female", "logit_es2", "redo"); COV3 <- COV2   # model 3 = model 2 covariates + random intercept (no concomitant surgery)
 P1 <- max(CONFIG$study_years); PERIODS <- list(list(p0 = 2018L, lab = "HOOFDANALYSE 2018-2024"), list(p0 = min(CONFIG$study_years), lab = "GEVOELIGHEIDSANALYSE 2013-2024"))
 FG <- seq(18, 34, by = 0.2); DUR <- c(15, 30, 45, 60)
 
@@ -179,7 +179,7 @@ fig_or <- function(L, lab, tag) { nc <- if (length(L) <= 2) 2 else 3; nr <- ceil
     lines(cv$t, cv$or, col = "#01796F", lwd = 2.2); abline(h = 1, lty = 2, col = "grey30")
     if (is.finite(U$low)) { abline(v = U$low, lty = 3, col = "#01796F", lwd = 1.6); mtext(sprintf("%.1f", U$low), side = 1, at = U$low, line = 0.3, cex = 0.7, col = "#01796F") }
     legend("topleft", bty = "n", cex = 0.8, text.font = 3, legend = c(sprintf("Verband p = %s", fp(U$p_all)), sprintf("Niet-lineair p = %s", fp(U$p_nl)))) }
-  mtext(sprintf("%s | model 3: leeftijd, geslacht, EuroSCORE II, redo, CABG/klep + random intercept ziekenhuis | stippellijn = laagste risico", lab), outer = TRUE, cex = 0.75)
+  mtext(sprintf("%s | model 3: leeftijd, geslacht, EuroSCORE II, redo + random intercept ziekenhuis | stippellijn = laagste risico", lab), outer = TRUE, cex = 0.75)
   par(op); dev.off() }
 fig_td <- function(L, lab, tag) { png(file.path(out_dir(SUB), paste0("figuur_temperatuur_x_duur_", tag, ".png")), width = 1100, height = 470, res = 110)
   op <- par(mfrow = c(1, 2), mar = c(4.2, 4.6, 2.6, 1), las = 1, oma = c(0, 0, 1.6, 0)); col <- c("#0B3D2E", "#01796F", "#3FA37C", "#7CC4A0"); lt <- c(1, 2, 4, 3)
@@ -193,7 +193,7 @@ fig_td <- function(L, lab, tag) { png(file.path(out_dir(SUB), paste0("figuur_tem
 OUT <- character(0)
 P(sprintf("ARTIKEL 3a - NADIRTEMPERATUUR EN UITKOMST, NIEUWE PRIMAIRE ANALYSE - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
   "Populatie: non-acute boogchirurgie MET circulatiestilstand (stilstand 'nee' met duur > 5 min geteld als 'ja'). Alle patienten als individu; complete case.",
-  "Model 1 = alleen temperatuur (logistisch). Model 2 = + leeftijd, geslacht, EuroSCORE II (logit), eerdere hartchirurgie (logistisch). Model 3 = model 2 + gelijktijdige CABG/klep + random intercept per ziekenhuis (multilevel).",
+  "Model 1 = alleen temperatuur (logistisch). Model 2 = + leeftijd, geslacht, EuroSCORE II (logit), eerdere hartchirurgie (logistisch). Model 3 = model 2 + random intercept per ziekenhuis (multilevel); geen correctie voor gelijktijdige CABG/klep.",
   "Model 3A = model 3 in patienten met bekende duur, zonder correctie voor duur; model 3B = model 3A + duur circulatiestilstand (spline, 3 knopen). Verschil 3A vs 3B = effect van correctie voor duur.",
   "Temperatuur continu: OR per 1 en per 5 C WARMER (OR > 1 = warmer samen met hoger risico). Spline: restricted cubic spline, 3 knopen; p verband en p niet-lineair (likelihood ratio).",
   "Major complicatie = nierfalen OF beroerte (elk) OF GI-complicatie (zonder sterfte). Alle resultaten voor de TOTALE populatie (geisoleerd + CABG/klep); sectie 4 is alleen een subgroepanalyse.",
