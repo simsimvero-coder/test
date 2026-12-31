@@ -6,7 +6,9 @@
 # previous cardiac surgery; M4+RI = M4 + random intercept per hospital. Global likelihood ratio test per model, OR versus no arrest,
 # arrest groups versus <=20 C and standardised risk (M4+RI). Groups with < 20 patients are described but not modelled.
 # Outcomes: in-hospital, 30-day, operative (in-hospital or 30 days) and 1-year mortality, renal failure, GI complication
-# (bowel ischaemia is not recorded separately in the NHR), any stroke.
+# (bowel ischaemia is not recorded separately in the NHR), any stroke, intervention for bleeding/tamponade within 30 days,
+# delirium (operations from 2022). All analyses for 2013-2024 and 2018-2024.
+# Within arrest: <=20 vs 20.1-25 vs 25.1-30 C - characteristics (procedure, EuroSCORE II, ...) with p-values and outcomes (M1-M4, M4+RI).
 # Output: results/complete_case/paper3a_stilstand_groepen/. Run: source(file.choose()); a few minutes.
 # =============================================================================
 # ---- find the project folder: the folder with R/00_config.R AND data/derived/cohort.rds (where run_v36.R has run) ----
@@ -57,6 +59,7 @@ STK <- if ("stroke_comp" %in% names(d0)) "stroke_comp" else "stroke_def"
 if (!"stroke_any" %in% names(d0)) d0[, stroke_any := get(STK)]
 compo <- function(cols) { m <- as.matrix(d0[, cols, with = FALSE]); apply(m, 1, function(r) if (any(r == 1, na.rm = TRUE)) 1L else if (anyNA(r)) NA_integer_ else 0L) }
 d0[, operm := compo(c("dzh", "d30"))]
+if ("delirium" %in% names(d0)) d0[, delier := fifelse(year >= 2022L, suppressWarnings(as.integer(as.character(delirium))), NA_integer_)]   # registered from 1 July 2022
 CMAJ <- intersect(c("stroke_any", "renal", "gi"), names(d0)); d0[, comp_major := compo(CMAJ)]
 # groups: no arrest (any temperature) versus arrest by nadir temperature
 GL <- c("geen stilstand", "stilstand <=20 C", "stilstand 20.1-25 C", "stilstand 25.1-30 C", "stilstand >30 C")
@@ -64,7 +67,8 @@ d0[, grp := factor(fcase(arrest %in% 0L, GL[1], arrest %in% 1L & temp_min <= 20,
                          arrest %in% 1L & temp_min <= 30, GL[4], arrest %in% 1L & temp_min > 30, GL[5], default = NA_character_), GL)]
 OUTA <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", operm = "Operatieve sterfte (ziekenhuis of 30 dagen)",
           d1y = "Eenjaarssterfte (operaties t/m laatste jaar met follow-up)", renal = "Nierfalen",
-          gi = "GI-complicatie (NHR: type onbekend, GI-bloeding of overig; darmischemie niet apart geregistreerd)", stroke_any = "Beroerte (elk)")
+          gi = "GI-complicatie (NHR: type onbekend, GI-bloeding of overig; darmischemie niet apart geregistreerd)", stroke_any = "Beroerte (elk)",
+          rethor = "Interventie voor bloeding/tamponade binnen 30 dagen (incl. percutaan)", delier = "Delier (alleen operaties vanaf 2022)")
 OUTA <- OUTA[names(OUTA) %in% names(d0)]; D1Y_LAST <- CONFIG$d1y_last_year
 COV2 <- c("age10", "female", "logit_es2", "redo")
 MODS <- list(`1` = list(cov = character(0), ri = FALSE), `2` = list(cov = "logit_es2", ri = FALSE), `3` = list(cov = c("age10", "female", "logit_es2"), ri = FALSE),
@@ -110,6 +114,41 @@ grpcomp <- function(v, x) {
        ruw = paste(sprintf("%s %d/%d (%.1f%%)", ct$grp, ct$ev, ct$n, 100 * ct$ev / ct$n), collapse = " | "),
        std = paste(sprintf("%s %.1f%%", names(sr), sr), collapse = " | "), glob = paste(globs, collapse = " | "), vs0 = vs0, vs20 = vs20) }
 
+
+# ---- within arrest: <=20 vs 20.1-25 vs 25.1-30 C -------------------------------------------------------------------
+AG <- GL[2:4]
+CONT <- c(age = "Leeftijd (jaar)", es2pct = "EuroSCORE II (%)", egfr = "eGFR", lvef = "LVEF (%)", bmi = "BMI", ca_min = "Duur stilstand (min)",
+          ecc_min = "ECC-duur (min)", aox_min = "Aortaklemtijd (min)", temp_min = "Nadirtemperatuur (C)", year = "Operatiejaar")
+BINV <- c(female = "Vrouw", redo = "Eerdere hartchirurgie", nonelective = "Urgent (vs electief)", conc = "Gelijktijdige CABG/klep (een van beide)",
+          conc_cabg = "CABG", aortic_valve = "Aortaklepchirurgie", mklepchir = "Mitralisklepchirurgie", tklepchir = "Tricuspidalisklepchirurgie",
+          pklepchir = "Pulmonalisklepchirurgie", root_inv = "Wortel betrokken (aorta ascendens code 10/20)", asc_inv = "Aorta ascendens betrokken",
+          desc_inv = "Aorta descendens betrokken", hybrid_fet = "Hybride benadering (aortachirurgie benadering code 30)", other_cardiac = "Overige hartchirurgie",
+          endocarditis_b = "Endocarditis")
+chartab <- function(x) { x <- copy(x); x[, es2pct := 100 * plogis(logit_es2)]; g <- droplevels(x$grp); L <- levels(g); rows <- character(0)
+  for (v in names(CONT)) { if (!v %in% names(x) || all(is.na(x[[v]]))) next; z <- as.numeric(x[[v]])
+    s <- sapply(L, function(l) { a <- z[g == l]; sprintf("%.1f (%.1f-%.1f) [ontbr. %d]", median(a, na.rm = TRUE), quantile(a, .25, na.rm = TRUE), quantile(a, .75, na.rm = TRUE), sum(is.na(a))) })
+    p <- tryCatch(kruskal.test(z ~ g)$p.value, error = function(e) NA)
+    rows <- c(rows, sprintf("  %s, mediaan (IQR): %s | p %s", CONT[[v]], paste(sprintf("%s %s", L, s), collapse = " | "), fp(p))) }
+  for (v in names(BINV)) { if (!v %in% names(x) || all(is.na(x[[v]]))) next; z <- suppressWarnings(as.numeric(as.character(x[[v]])))
+    s <- sapply(L, function(l) { a <- z[g == l]; sprintf("%d/%d (%.1f%%)", sum(a == 1, na.rm = TRUE), sum(!is.na(a)), 100 * mean(a == 1, na.rm = TRUE)) })
+    tb <- table(g[!is.na(z)], z[!is.na(z)] == 1)
+    p <- tryCatch(if (ncol(tb) < 2) NA else if (min(suppressWarnings(chisq.test(tb))$expected) < 5) fisher.test(tb, simulate.p.value = TRUE, B = 5000)$p.value else chisq.test(tb)$p.value, error = function(e) NA)
+    rows <- c(rows, sprintf("  %s: %s | p %s", BINV[[v]], paste(sprintf("%s %s", L, s), collapse = " | "), fp(p))) }
+  if ("path5" %in% names(x)) { z <- as.character(x$path5); tb <- table(g, z, useNA = "no")
+    for (k in colnames(tb)) rows <- c(rows, sprintf("  Pathologie %s: %s", k, paste(sprintf("%s %d (%.1f%%)", L, tb[, k], 100 * tb[, k] / rowSums(tb)), collapse = " | ")))
+    p <- tryCatch(suppressWarnings(chisq.test(tb))$p.value, error = function(e) NA); rows <- c(rows, sprintf("  Pathologie: p %s", fp(p))) }
+  rows }
+ingrp <- function(v, x) {
+  x <- x[grp %in% AG]; x[, grp := factor(as.character(grp), AG)]; if (sum(x[[v]] == 1) < 10 || min(table(x$grp)) < MIN_GRP) return(NULL)
+  ct <- x[, .(n = .N, ev = sum(get(v) == 1)), by = grp][order(grp)]
+  M <- lapply(MODS, function(mm) fitm(paste(v, "~", rhs("grp", mm$cov)), x, mm$ri)); names(M) <- names(MODS)
+  globs <- sapply(names(M), function(k) { m0 <- fitm(paste(v, "~", rhs(MODS[[k]]$cov)), x, MODS[[k]]$ri); sprintf("M%s %s", k, fp(lrp(m0, M[[k]]))) })
+  t2 <- paste0("grp", AG[2]); t3 <- paste0("grp", AG[3])
+  CON <- list(setNames(1, t2), setNames(1, t3), setNames(c(1, -1), c(t3, t2))); CL <- c(sprintf("%s vs %s", AG[2], AG[1]), sprintf("%s vs %s", AG[3], AG[1]), sprintf("%s vs %s", AG[3], AG[2]))
+  cr <- sapply(seq_along(CON), function(i) paste0(CL[i], ": ", paste(sapply(names(M), function(k) { z <- lin(M[[k]], CON[[i]]); sprintf("M%s %s p %s", k, z$txt, fp(z$p)) }), collapse = " | ")))
+  list(n = sprintf("%d pt, %d events, %d centra", nrow(x), sum(x[[v]] == 1), uniqueN(x$centrum)), ruw = paste(sprintf("%s %d/%d (%.1f%%)", ct$grp, ct$ev, ct$n, 100 * ct$ev / ct$n), collapse = " | "),
+       glob = paste(globs, collapse = " | "), cr = cr) }
+
 # ---- run --------------------------------------------------------------------------------------------------
 OUT <- character(0)
 P(sprintf("ARTIKEL 3a - GEEN STILSTAND VERSUS STILSTAND PER NADIRTEMPERATUUR - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
@@ -131,6 +170,14 @@ for (PP in PERIODS) {
     if (is.null(r)) { P(sprintf("%s: niet schatbaar (te weinig events of patienten)", OUTA[[v]]), ""); next }
     P(sprintf("%s (%s)", toupper(OUTA[[v]]), r$n), paste0("  globale p: ", r$glob), paste0("  ruw: ", r$ruw), paste0("  gestandaardiseerd risico (M4+RI): ", r$std),
       "  OR versus geen stilstand:", paste0("    ", r$vs0), if (length(r$vs20)) c("  binnen stilstand (M4+RI):", paste0("    ", r$vs20)) else NULL, "") }
+  # within arrest only
+  xs <- x[grp %in% AG]; xs[, centrum := droplevels(centrum)]
+  P(sprintf("==== BINNEN STILSTAND: <=20 vs 20.1-25 vs 25.1-30 C (%s; %d patienten met stilstand; >30 C buiten beschouwing) ====", PP$lab, nrow(xs)),
+    "Kenmerken per groep (Kruskal-Wallis voor continue variabelen; chi-kwadraat of Fisher (gesimuleerd) voor categorische):")
+  P(safe(chartab(xs), "kenmerken")); P("")
+  for (v in names(OUTA)) { CTX <- paste(PP$lab, "binnen", v); r <- safe(ingrp(v, odat(xs, v)), "binnen stilstand")
+    if (is.null(r)) { P(sprintf("%s: niet schatbaar", OUTA[[v]]), ""); next }
+    P(sprintf("%s, binnen stilstand (%s)", toupper(OUTA[[v]]), r$n), paste0("  globale p: ", r$glob), paste0("  ruw: ", r$ruw), "  OR:", paste0("    ", r$cr), "") }
 }
 DG <- rbindlist(DIAG); if (nrow(DG)) write_out(DG, SUB, "diagnostiek")
 P("DIAGNOSTIEK:", if (nrow(DG)) paste(DG[, .N, by = Type][, sprintf("%s %d", Type, N)], collapse = " | ") else "geen meldingen")
