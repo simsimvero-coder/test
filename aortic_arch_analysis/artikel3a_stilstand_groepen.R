@@ -72,7 +72,7 @@ OUTA <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", operm = "Operatiev
 OUTA <- OUTA[names(OUTA) %in% names(d0)]; D1Y_LAST <- CONFIG$d1y_last_year
 COV2 <- c("age10", "female", "logit_es2", "redo")
 MODS <- list(`1` = list(cov = character(0), ri = FALSE), `2` = list(cov = "logit_es2", ri = FALSE), `3` = list(cov = c("age10", "female", "logit_es2"), ri = FALSE),
-             `4` = list(cov = COV2, ri = FALSE), `4+RI` = list(cov = COV2, ri = TRUE))
+             `4` = list(cov = COV2, ri = FALSE), `4+RI` = list(cov = COV2, ri = TRUE), `5` = list(cov = c(COV2, "centrum"), ri = FALSE))   # M5 = M4 + centre as fixed effect
 P1 <- max(CONFIG$study_years); PERIODS <- list(list(p0 = min(CONFIG$study_years), lab = "2013-2024"), list(p0 = 2018L, lab = "2018-2024"))
 
 # ---- helpers (as in artikel3a_primair_nieuw.R) -------------------------------------------------------------------
@@ -154,7 +154,7 @@ OUT <- character(0)
 P(sprintf("ARTIKEL 3a - GEEN STILSTAND VERSUS STILSTAND PER NADIRTEMPERATUUR - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
   "Populatie: alle non-acute boogoperaties (geisoleerd + CABG/klep), met en zonder circulatiestilstand (stilstand 'nee' met duur > 5 min = 'ja'). Complete case.",
   "Groepen: geen stilstand (elke temperatuur) | stilstand <=20 C | stilstand 20.1-25 C | stilstand 25.1-30 C | stilstand >30 C (alleen geanalyseerd bij >= 20 patienten).",
-  "Referentie: geen stilstand. Logistische regressie: M1 = zonder correctie; M2 = EuroSCORE II (logit); M3 = leeftijd, geslacht, EuroSCORE II; M4 = leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie; M4+RI = M4 + random intercept per ziekenhuis (multilevel).",
+  "Referentie: geen stilstand. Logistische regressie: M1 = zonder correctie; M2 = EuroSCORE II (logit); M3 = leeftijd, geslacht, EuroSCORE II; M4 = leeftijd, geslacht, EuroSCORE II, eerdere hartchirurgie; M4+RI = M4 + random intercept per ziekenhuis (multilevel); M5 = M4 + centrum als vast effect (vergelijking binnen ziekenhuizen).",
   "Globale p = likelihood ratio toets van de groepen per model. Gestandaardiseerd risico en vergelijking binnen stilstand uit M4+RI (gemiddeld ziekenhuis). Let op: patienten zonder stilstand ondergaan doorgaans een andere (minder uitgebreide) ingreep.", "")
 for (PP in PERIODS) {
   CTX <- PP$lab; log_msg(PP$lab); xa <- d0[year >= PP$p0 & year <= P1 & !is.na(arrest)]

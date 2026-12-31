@@ -69,7 +69,7 @@ OUTA <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", operm = "Operatiev
 OUTA <- OUTA[names(OUTA) %in% names(d0)]; D1Y_LAST <- CONFIG$d1y_last_year
 COV2 <- c("age10", "female", "logit_es2", "redo")
 MODS <- list(`1` = list(cov = character(0), ri = FALSE), `2` = list(cov = "logit_es2", ri = FALSE), `3` = list(cov = c("age10", "female", "logit_es2"), ri = FALSE),
-             `4` = list(cov = COV2, ri = FALSE), `4+RI` = list(cov = COV2, ri = TRUE))
+             `4` = list(cov = COV2, ri = FALSE), `4+RI` = list(cov = COV2, ri = TRUE), `5` = list(cov = c(COV2, "centrum"), ri = FALSE))   # M5 = M4 + centre as fixed effect
 P1 <- max(CONFIG$study_years); PERIODS <- list(list(p0 = min(CONFIG$study_years), lab = "2013-2024"), list(p0 = 2018L, lab = "2018-2024"))
 
 # ---- helpers (as in artikel3a_primair_nieuw.R) -------------------------------------------------------------------
@@ -165,7 +165,7 @@ section <- function(x, flag, l1, l0, title, chars = TRUE) {
 OUT <- character(0)
 P(sprintf("ARTIKEL 3a - AANVULLENDE VERGELIJKINGEN - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
   "Populatie: alle non-acute boogoperaties (geisoleerd + CABG/klep), met en zonder circulatiestilstand (stilstand 'nee' met duur > 5 min = 'ja'). Complete case.",
-  "Modellen: M1 = zonder correctie; M2 = EuroSCORE II (logit); M3 = leeftijd, geslacht, EuroSCORE II; M4 = M3 + eerdere hartchirurgie; M4+RI = M4 + random intercept per ziekenhuis.",
+  "Modellen: M1 = zonder correctie; M2 = EuroSCORE II (logit); M3 = leeftijd, geslacht, EuroSCORE II; M4 = M3 + eerdere hartchirurgie; M4+RI = M4 + random intercept per ziekenhuis; M5 = M4 + centrum als vast effect (vergelijking binnen ziekenhuizen).",
   "A = met vs zonder stilstand. B = zonder stilstand EN nadir > 30 C vs alle overige patienten. C = drempels: nadir > X vs <= X (X = 25..30 C), telkens in (1) alle patienten, (2) alleen met stilstand, (3) alleen zonder stilstand.",
   "Groepen met < 20 patienten worden niet gemodelleerd. Let op: lange ECC-/klemtijd kan ook door langer afkoelen en opwarmen komen.", "")
 for (PP in PERIODS) {
