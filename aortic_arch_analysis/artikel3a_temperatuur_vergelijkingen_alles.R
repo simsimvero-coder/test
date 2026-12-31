@@ -6,7 +6,7 @@
 # outcomes); part 3 with vs without arrest; part 4 no arrest and >30 C vs all others; part 5 nadir > X vs <= X for X = 17..30 C
 # (all patients, arrest only, no arrest only).
 # Models: M1 unadjusted; M2 EuroSCORE II; M3 age, sex, EuroSCORE II; M4 M3 + previous cardiac surgery; M4+RI M4 + random intercept
-# per hospital; M5 M4 + centre as fixed effect. Outcomes: in-hospital, 30-day, operative and 1-year mortality, renal failure,
+# per hospital; M5 M4 + centre as fixed effect; M6 age, sex, EuroSCORE II + centre as fixed effect. Outcomes: in-hospital, 30-day, operative and 1-year mortality, renal failure,
 # GI complication, any stroke, bleeding/tamponade, delirium (from 2022).
 # Output: results/complete_case/paper3a_temperatuur_vergelijkingen_alles/. Run: source(file.choose()); about 10-20 minutes.
 # =============================================================================
@@ -71,7 +71,7 @@ OUTA <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", operm = "Operatiev
 OUTA <- OUTA[names(OUTA) %in% names(d0)]; D1Y_LAST <- CONFIG$d1y_last_year
 COV2 <- c("age10", "female", "logit_es2", "redo")
 MODS <- list(`1` = list(cov = character(0), ri = FALSE), `2` = list(cov = "logit_es2", ri = FALSE), `3` = list(cov = c("age10", "female", "logit_es2"), ri = FALSE),
-             `4` = list(cov = COV2, ri = FALSE), `4+RI` = list(cov = COV2, ri = TRUE), `5` = list(cov = c(COV2, "centrum"), ri = FALSE))   # M5 = M4 + centre as fixed effect
+             `4` = list(cov = COV2, ri = FALSE), `4+RI` = list(cov = COV2, ri = TRUE), `5` = list(cov = c(COV2, "centrum"), ri = FALSE), `6` = list(cov = c("age10", "female", "logit_es2", "centrum"), ri = FALSE))   # M6 = M3 + centre fixed   # M5 = M4 + centre as fixed effect
 P1 <- max(CONFIG$study_years); PERIODS <- list(list(p0 = min(CONFIG$study_years), lab = "2013-2024"), list(p0 = 2018L, lab = "2018-2024"))
 
 # ---- helpers (as in artikel3a_primair_nieuw.R) -------------------------------------------------------------------
@@ -167,7 +167,7 @@ section <- function(x, flag, l1, l0, title, chars = TRUE) {
 OUT <- character(0)
 P(sprintf("ARTIKEL 3a - TEMPERATUUR EN STILSTAND: ALLE VERGELIJKINGEN - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
   "Populatie: alle non-acute boogoperaties (geisoleerd + CABG/klep), met en zonder circulatiestilstand (stilstand 'nee' met duur > 5 min = 'ja'). Complete case.",
-  "Modellen: M1 = zonder correctie; M2 = EuroSCORE II (logit); M3 = leeftijd, geslacht, EuroSCORE II; M4 = M3 + eerdere hartchirurgie; M4+RI = M4 + random intercept per ziekenhuis; M5 = M4 + centrum als vast effect (vergelijking binnen ziekenhuizen).",
+  "Modellen: M1 = zonder correctie; M2 = EuroSCORE II (logit); M3 = leeftijd, geslacht, EuroSCORE II; M4 = M3 + eerdere hartchirurgie; M4+RI = M4 + random intercept per ziekenhuis; M5 = M4 + centrum als vast effect (vergelijking binnen ziekenhuizen); M6 = leeftijd, geslacht, EuroSCORE II + centrum als vast effect.",
   "DEEL 1 = geen stilstand vs stilstand <=20 / 20.1-25 / 25.1-30 / >30 C. DEEL 2 = binnen stilstand <=20 vs 20.1-25 vs 25.1-30 C (kenmerken en uitkomsten).",
   "DEEL 3 = met vs zonder stilstand. DEEL 4 = zonder stilstand en >30 C vs alle overige. DEEL 5 = drempels nadir > X vs <= X (X = 17..30 C) in alle patienten, alleen met en alleen zonder stilstand.",
   "Groepen met < 20 patienten worden niet gemodelleerd. Gestandaardiseerd risico en 'binnen stilstand' in deel 1 uit M4+RI. Lange ECC-/klemtijd kan ook door langer afkoelen en opwarmen komen.", "")
