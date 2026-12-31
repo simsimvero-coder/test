@@ -4,7 +4,9 @@
 # Population: all non-acute arch operations (isolated + concomitant CABG/valve), with and without arrest; 2013-2024 and 2018-2024.
 # Reference: no arrest. Logistic models: M1 unadjusted; M2 EuroSCORE II; M3 age, sex, EuroSCORE II; M4 age, sex, EuroSCORE II,
 # previous cardiac surgery; M4+RI = M4 + random intercept per hospital. Global likelihood ratio test per model, OR versus no arrest,
-# arrest groups versus <=20 C and standardised risk (M4+RI). Groups with < 20 patients are described but not modelled. Outcomes as in artikel3a_primair_nieuw.R.
+# arrest groups versus <=20 C and standardised risk (M4+RI). Groups with < 20 patients are described but not modelled.
+# Outcomes: in-hospital, 30-day, operative (in-hospital or 30 days) and 1-year mortality, renal failure, GI complication
+# (bowel ischaemia is not recorded separately in the NHR), any stroke.
 # Output: results/complete_case/paper3a_stilstand_groepen/. Run: source(file.choose()); a few minutes.
 # =============================================================================
 # ---- find the project folder: the folder with R/00_config.R AND data/derived/cohort.rds (where run_v36.R has run) ----
@@ -60,10 +62,9 @@ CMAJ <- intersect(c("stroke_any", "renal", "gi"), names(d0)); d0[, comp_major :=
 GL <- c("geen stilstand", "stilstand <=20 C", "stilstand 20.1-25 C", "stilstand 25.1-30 C", "stilstand >30 C")
 d0[, grp := factor(fcase(arrest %in% 0L, GL[1], arrest %in% 1L & temp_min <= 20, GL[2], arrest %in% 1L & temp_min <= 25, GL[3],
                          arrest %in% 1L & temp_min <= 30, GL[4], arrest %in% 1L & temp_min > 30, GL[5], default = NA_character_), GL)]
-OUTA <- c(operm = "Operatieve sterfte (ziekenhuis of 30 dagen)", comp_major = "Major complicatie (nierfalen, beroerte of GI-complicatie)",
-          dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte (operaties t/m laatste jaar met follow-up)",
-          renal = "Nierfalen", stroke_any = "Beroerte (elk)", stroke_def = "Beroerte met restverschijnselen", vent24 = "Beademing >24 uur",
-          rethor = "Interventie bloeding/tamponade binnen 30 dagen", gi = "GI-complicatie")
+OUTA <- c(dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", operm = "Operatieve sterfte (ziekenhuis of 30 dagen)",
+          d1y = "Eenjaarssterfte (operaties t/m laatste jaar met follow-up)", renal = "Nierfalen",
+          gi = "GI-complicatie (NHR: type onbekend, GI-bloeding of overig; darmischemie niet apart geregistreerd)", stroke_any = "Beroerte (elk)")
 OUTA <- OUTA[names(OUTA) %in% names(d0)]; D1Y_LAST <- CONFIG$d1y_last_year
 COV2 <- c("age10", "female", "logit_es2", "redo")
 MODS <- list(`1` = list(cov = character(0), ri = FALSE), `2` = list(cov = "logit_es2", ri = FALSE), `3` = list(cov = c("age10", "female", "logit_es2"), ri = FALSE),
