@@ -358,7 +358,33 @@ Zonder stilstand (84 vs 50):
 - Bloeding 12.8 vs 11.9%: M5 0.28 .125 | M6 0.29 .133 | M7 1.09 .884 | M8 0.29 .131
 - Overige: niet schatbaar
 
-(drempels 26–30 voor 2013–2024 nog niet ontvangen; drempel 21 bovenste deel ontbreekt)
+#### >26 vs ≤26 (M1–RI identiek aan vergelijkingen_extra; nieuw M5–M8)
+Alle (242 vs 1151):
+- Zh 6.6 vs 5.5%: M5 0.80 .499 | M6 0.78 .469 | M7 1.45 .213 | M8 0.82 .564
+- 30d 7.5 vs 5.8%: M5 0.92 .798 | M6 0.91 .773 | M7 1.47 .176 | M8 0.92 .803
+- Operatief 7.5 vs 6.4%: M5 0.81 .507 | M6 0.80 .483 | M7 1.37 .263 | M8 0.83 .581
+- 1j 10.5 vs 10.3%: M5 0.77 .362 | M6 0.76 .361 | M7 1.10 .698 | M8 0.75 .345
+- Nierfalen 4.1 vs 5.7%: M5 0.60 .229 | M6 0.59 .212 | M7 0.77 .456 | M8 0.51 .128
+- GI 2.1 vs 2.5%: M5 0.65 .440 | M6 0.64 .409 | M7 0.93 .885 | M8 0.77 .634
+- Beroerte 9.2 vs 8.6%: M5 0.71 .227 | M6 0.70 .221 | M7 1.07 .790 | M8 0.72 .268
+- Bloeding 15.2 vs 14.0%: M5 1.00 .995 | M6 1.00 .988 | M7 1.11 .628 | M8 1.01 .960
+- Delier 10.4 vs 11.4%: M5 1.77 .354 | M6 1.78 .351 | M7 1.03 .953 | M8 1.87 .322
+Met stilstand (159 vs 1100):
+- Zh 7.5 vs 5.4%: M5 0.91 .812 | M6 0.91 .799 | M7 1.72 .116 | M8 0.95 .908
+- 30d 8.2 vs 5.8%: M5 0.96 .906 | M6 0.95 .898 | M7 1.59 .157 | M8 0.97 .936
+- Operatief 8.2 vs 6.3%: M5 0.85 .650 | M6 0.84 .644 | M7 1.51 .206 | M8 0.88 .736
+- 1j 10.5 vs 10.2%: M5 0.70 .323 | M6 0.71 .329 | M7 1.06 .855 | M8 0.67 .266
+- Nierfalen 5.1 vs 5.8%: M5 0.75 .546 | M6 0.74 .523 | M7 0.89 .763 | M8 0.63 .334
+- GI 2.6 vs 2.6%: M5 0.78 .677 | M6 0.74 .614 | M7 1.15 .796 | M8 0.89 .855
+- Beroerte 11.9 vs 8.7%: M5 0.88 .685 | M6 0.88 .674 | M7 1.42 .197 | M8 0.91 .757
+- Bloeding 16.3 vs 14.1%: M5 1.13 .673 | M6 1.14 .654 | M7 1.18 .479 | M8 1.15 .639
+- Delier 14.0 vs 10.9%: M5 2.38 .222 | M6 2.38 .223 | M7 1.56 .410 | M8 2.60 .198
+Zonder stilstand (83 vs 51):
+- 1j 10.5 vs 11.6%: M5 0.76 .754 | M6 0.85 .833 | M7 0.93 .907 | M8 0.77 .741
+- Bloeding 12.8 vs 11.9%: M5 0.28 .125 | M6 0.29 .133 | M7 1.09 .884 | M8 0.29 .131
+- Overige: niet schatbaar
+
+(drempels 27–30 voor 2013–2024 nog niet ontvangen; drempel 21 bovenste deel ontbreekt)
 
 ## 2018–2024, deel 5 (drempels) — ontvangen: 17 t/m 21
 Notatie per uitkomst: >X vs ≤X ruw | M1 | M2 | M3 | M4 | RI | M5 | M6 | M7 | M8 (OR p).
