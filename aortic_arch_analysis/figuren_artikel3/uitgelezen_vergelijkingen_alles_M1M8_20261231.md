@@ -587,7 +587,16 @@ Uitkomsten (M1 | M2 | M3 | M4 | RI | M5 | M6 | M7 | M8):
 - Bloeding 14.5 vs 12.4%: M5 1.25 .518 | M6 1.23 .540 | M7 1.18 .614 | M8 1.23 .538
 - Delier 11.5 vs 8.6%: M5 1.04 .964 | M6 1.03 .969 | M7 1.36 .642 | M8 0.90 .890
 
-(2018–2024 deel 4 nog niet ontvangen)
+### Deel 4 (2018–2024): zonder stilstand >30 (47) vs overige (1007) — kenmerken en M1–RI identiek aan vergelijkingen_extra; nieuw M5–M8
+- Zh 6.4 vs 5.3%: M5 0.88 .841 | M6 0.82 .763 | M7 1.48 .531 | M8 0.91 .888
+- 30d 8.5 vs 5.9%: M5 1.18 .780 | M6 1.11 .855 | M7 1.77 .300 | M8 1.19 .765
+- Operatief 8.5 vs 6.1%: M5 1.09 .887 | M6 1.03 .954 | M7 1.70 .333 | M8 1.12 .838
+- 1j 11.9 vs 10.5%: M5 1.00 .997 | M6 0.99 .985 | M7 1.33 .571 | M8 1.06 .908
+- Nierfalen 4.3 vs 5.8%: M5 0.60 .526 | M6 0.56 .470 | M7 0.87 .852 | M8 0.63 .571
+- GI 0/46: niet schatbaar
+- Beroerte 4.3 vs 8.8%: M5 0.29 .106 | M6 0.29 .100 | M7 0.45 .276 | M8 0.30 .116
+- Bloeding 17.0 vs 14.2%: M5 1.32 .502 | M6 1.34 .488 | M7 1.27 .546 | M8 1.33 .493
+- Delier: niet schatbaar
 
 ## 2018–2024, deel 5 (drempels) — ontvangen: 17 t/m 21
 Notatie per uitkomst: >X vs ≤X ruw | M1 | M2 | M3 | M4 | RI | M5 | M6 | M7 | M8 (OR p).
