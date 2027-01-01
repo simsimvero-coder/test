@@ -4,6 +4,7 @@
 # + age, sex, EuroSCORE II, redo + random intercept per hospital; average hospital), same population and code as
 # artikel3a_primair_nieuw.R. 95% band = 2.5-97.5 percentiles of 1000 draws of the fixed effects; curve shown only where the data
 # support it (>= 20 patients and >= 3 events/non-events within +-1 C). Dots = observed % per 1 C band (raw).
+# Console: compact table (risk and 95% limits per 0.5 C, 18-30 C) per outcome for photographs; press Enter between periods.
 # Output (aggregated only): ucurves_<periode>.csv, figuur_ucurve_operatieve_sterfte.png, figuur_ucurves_<periode>.png
 # in results/complete_case/paper3a_ucurves/. Run: source(file.choose()); takes a few minutes.
 # =============================================================================
@@ -207,6 +208,17 @@ for (per in unique(C$periode)) { write_out(C[periode == per], SUB, paste0("ucurv
 S <- unique(C[, .(periode, uitkomst, n, events, laagste, laagste_lo, laagste_hi, p_verband, p_nietlineair)])
 cat("\nLAAGSTE RISICO PER UITKOMST (model 3):\n"); for (i in seq_len(nrow(S))) with(S[i], cat(sprintf("  %s %s (%d pt, %d events): laagste %.1f C (95%% %.1f-%.1f); verband p %s, niet-lineair p %s\n",
   periode, uitkomst, n, events, laagste, laagste_lo, laagste_hi, fp(p_verband), fp(p_nietlineair))))
+# ---- compact console output for photographs: risk, lower and upper 95% limit per 0.5 C (18-30 C); '-' = not supported ----
+TG <- seq(18, 30, by = 0.5); fmt <- function(z, ok) paste(ifelse(ok, sprintf("%5.1f", z), "    -"), collapse = "")
+pauze <- function() if (interactive()) invisible(readline("Foto's gemaakt? Druk op Enter voor het volgende deel: "))
+for (per in unique(C$periode)) {
+  cat(sprintf("\n==== U-CURVES VOOR FIGUUR, %s (model 3; risico %% voor gemiddeld ziekenhuis; 95%%-grenzen) ====\n", per))
+  cat(sprintf("%-12s %s\n", "T (C):", paste(sprintf("%5.1f", TG), collapse = "")))
+  for (u in unique(C[periode == per]$uitkomst)) { cu <- C[periode == per & uitkomst == u]; ip <- function(y) approx(cu$t, y, TG)$y; z <- list(risico = ip(cu$risico), lo = ip(cu$lo), hi = ip(cu$hi)); ok <- cu$sup[sapply(TG, function(g) which.min(abs(cu$t - g)))]
+    s1 <- S[periode == per & uitkomst == u]
+    cat(sprintf("%s | laagste %.1f (%.1f-%.1f) | p verband %s | p niet-lineair %s | n %d, events %d\n", u, s1$laagste, s1$laagste_lo, s1$laagste_hi, fp(s1$p_verband), fp(s1$p_nietlineair), s1$n, s1$events))
+    cat(sprintf("%-12s %s\n%-12s %s\n%-12s %s\n", "  risico", fmt(z$risico, ok), "  onder", fmt(z$lo, ok), "  boven", fmt(z$hi, ok))) }
+  pauze() }
 # ---- figures (pine green / light green) ----------------------------------------------------------------------------
 PINE <- "#01796F"; LIGHT <- "#8FD19E"; BAND <- "#CFEBD6"
 if (requireNamespace("ggplot2", quietly = TRUE)) { library(ggplot2)
