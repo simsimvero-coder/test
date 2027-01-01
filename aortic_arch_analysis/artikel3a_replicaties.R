@@ -15,7 +15,7 @@
 #   Wallis, pairwise Bonferroni: a = vs <=20, b = vs 20.1-24, c = vs 24.1-28); logistic operative mortality (per 1 C, >20 vs <=20, 4 groups
 #   with p for trend; unadjusted and adjusted); spline; long-term survival (restricted mean survival time to 5 years, Cox) if follow-up present.
 # Study 4 (hemiarch, descriptive): outcomes <=20 vs >20 C (chi-square/Fisher, t-test); linear regression of length of stay on temperature.
-# Variables that the studies use but that may not exist in the NHR data are searched by name; the names found are printed (section 0).
+# Variables that the studies use but that may not exist in the NHR data are looked up by name and skipped when absent.
 # Output (aggregated only): resultaten_replicaties.txt + CSV in results/complete_case/paper3a_replicaties/. Run: source(file.choose()).
 # =============================================================================
 # ---- find the project folder: the folder with R/00_config.R AND data/derived/cohort.rds (where run_v36.R has run) ----
@@ -238,11 +238,7 @@ prep_x <- function(ac, p0) { x <- d0[acute %in% ac & year >= p0 & year <= P1 & a
 ov <- function(x, v) { z <- x[!is.na(get(v))]; if (v == "d1y") z <- z[year <= D1Y_LAST]; z[, centrum := droplevels(centrum)]; z }
 POPS <- list(list(ac = 0L, lab = "NON-ACUUT"), list(ac = 1L, lab = "ACUUT"))
 P(sprintf("ARTIKEL 3a - REPLICATIE VAN VIER TEMPERATUURSTUDIES IN DE NHR-DATA - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
-  "Alleen patienten MET circulatiestilstand; correctie alleen leeftijd, geslacht, EuroSCORE II, redo + ziekenhuis; non-acuut en acuut apart; complete case.", "",
-  "==== 0. VARIABELEN GEVONDEN IN DE DATA (naam | aantal bekend | aantal = 1) ====")
-for (k in names(FV)) { v <- FV[[k]]; P(sprintf("  %-10s: %s", k, if (is.na(v)) "niet gevonden" else sprintf("%s | bekend %d | =1 %d", v, sum(!is.na(d0[[v]])), sum(is1(d0[[v]]))))) }
-P(sprintf("  GEE (geepack): %s", if (HAS_GEE) "beschikbaar" else "NIET beschikbaar - studie 1 alleen met random intercept"), "")
-pauze()
+  "Alleen patienten MET circulatiestilstand; correctie alleen leeftijd, geslacht, EuroSCORE II, redo + ziekenhuis; non-acuut en acuut apart; complete case.", "")
 for (PO in POPS) for (PP in PERIODS) { per <- sprintf("%d-%d", PP$p0, P1); x <- prep_x(PO$ac, PP$p0); tag <- sprintf("%s, %s (%d patienten met stilstand, %d ziekenhuizen)", PO$lab, per, nrow(x), uniqueN(x$centrum))
   if (nrow(x) < 50) { P(sprintf("==== %s: te weinig patienten ====", tag)); next }
   CTX <- paste(PO$lab, per); log_msg(CTX)
