@@ -25,6 +25,6 @@ if (is.na(st) || st < 1 || st > length(keuzes)) st <- 1
 for (i in st:length(keuzes)) {
   a <- acties[[i]]; cat("\n\n######## NUMMER", i, "van", length(keuzes), ":", keuzes[i], "########\n")
   if (is.null(a$t)) deel(a$j, d = a$d) else deel(a$j, drempel = a$t)
-  if (i < length(keuzes)) { r <- readline(sprintf("Foto's gemaakt? Enter = volgende (nummer %d), s + Enter = stoppen: ", i + 1)); if (tolower(trimws(r)) == "s") break }
+  if (i < length(keuzes)) { r <- readline(sprintf("Enter = volgende (nummer %d), s + Enter = stoppen: ", i + 1)); if (tolower(trimws(r)) == "s") break }
 }
 cat("\nKLAAR.\n")

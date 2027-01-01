@@ -74,7 +74,7 @@ band <- function(t) { mid <- sprintf("%d.1-%d", as.integer(ceiling(t)) - 1L, as.
 KORT <- c(dzh = "zh-sterfte", d30 = "30d-sterfte", operm = "operatieve sterfte", d1y = "1j-sterfte", renal = "nierfalen", gi = "GI", stroke_any = "beroerte",
           rethor = "bloeding", delier = "delier")
 cell <- function(z, v) { y <- z[[v]]; if (v == "d1y") y <- y[z$year <= D1Y_LAST]; y <- y[!is.na(y)]; if (!length(y)) "-" else sprintf("%d/%d (%.1f%%)", sum(y == 1), length(y), 100 * mean(y == 1)) }
-pauze <- function() if (interactive()) invisible(readline("Foto's gemaakt? Druk op Enter voor het volgende deel: "))
+pauze <- function() if (interactive()) invisible(readline("Druk op Enter voor het volgende deel: "))
 P(sprintf("ARTIKEL 3a - UITKOMSTEN PER GRAAD NADIRTEMPERATUUR - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
   "Alleen beschrijvend (geen modellen). Banden: <=17, 17.1-18, ..., 29.1-30, >30 C (zelfde grenzen als de drempels >X vs <=X). Complete case zoals in de vergelijkingsscripts.",
   "Per band: n | mediane duur stilstand (min) | mediane EuroSCORE II (%) | % CABG/klep | per uitkomst events/n (%). Eenjaarssterfte alleen operaties t/m laatste jaar met follow-up; delier alleen vanaf 2022.", "")

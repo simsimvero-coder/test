@@ -77,7 +77,7 @@ OUTA <- OUTA[names(OUTA) %in% names(d0)]; D1Y_LAST <- CONFIG$d1y_last_year
 
 suppressMessages(library(lme4)); BREEDTE <- 140; OUT <- character(0)
 P <- function(...) { for (l in c(...)) { ind <- nchar(l) - nchar(sub("^ +", "", l)); w <- strwrap(l, width = BREEDTE, indent = ind, exdent = ind + 4); if (!length(w)) w <- ""; OUT <<- c(OUT, w); cat(w, sep = "\n") } }
-pauze <- function() if (interactive()) invisible(readline("Foto's gemaakt? Druk op Enter voor het volgende deel: "))
+pauze <- function() if (interactive()) invisible(readline("Druk op Enter voor het volgende deel: "))
 fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
 num <- function(v) suppressWarnings(as.numeric(as.character(v)))
 PRED <- c(age10 = "leeftijd (per 10 jaar)", female = "vrouw", es2log = "EuroSCORE II (per verdubbeling)", redo = "redo", nonelective = "urgent",

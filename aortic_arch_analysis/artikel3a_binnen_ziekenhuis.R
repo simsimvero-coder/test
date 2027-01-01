@@ -180,7 +180,7 @@ fig_td <- function(L, lab, tag) { png(file.path(out_dir(SUB), paste0("figuur_tem
 
 
 
-pauze <- function() if (interactive()) invisible(readline("Foto's gemaakt? Druk op Enter voor het volgende deel: "))
+pauze <- function() if (interactive()) invisible(readline("Druk op Enter voor het volgende deel: "))
 OUTB <- c(operm = "Operatieve sterfte", dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte", renal = "Nierfalen")
 OUTB <- OUTB[names(OUTB) %in% names(d0)]
 GW <- seq(-6, 6, by = 0.5); MINC <- 10
