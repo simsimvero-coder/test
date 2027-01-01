@@ -410,7 +410,33 @@ Zonder stilstand (79 vs 55):
 - Bloeding 13.3 vs 11.1%: M5 0.37 .228 | M6 0.40 .245 | M7 1.25 .708 | M8 0.39 .234
 - Overige: niet schatbaar
 
-(drempels 28–30 voor 2013–2024 nog niet ontvangen; drempel 21 bovenste deel ontbreekt)
+#### >28 vs ≤28 (M1–RI identiek aan vergelijkingen_extra; nieuw M5–M8)
+Alle (111 vs 1282):
+- Zh 4.5 vs 5.8%: M5 0.53 .201 | M6 0.52 .193 | M7 0.92 .865 | M8 0.54 .226
+- 30d 6.4 vs 6.1%: M5 0.78 .574 | M6 0.78 .566 | M7 1.20 .656 | M8 0.78 .583
+- Operatief 6.4 vs 6.6%: M5 0.71 .427 | M6 0.70 .417 | M7 1.13 .761 | M8 0.73 .482
+- 1j 10.1 vs 10.3%: M5 0.79 .518 | M6 0.79 .518 | M7 1.08 .835 | M8 0.78 .508
+- Nierfalen 4.5 vs 5.5%: M5 0.89 .822 | M6 0.89 .822 | M7 0.90 .825 | M8 0.79 .666
+- GI 2.8 vs 2.4%: M5 1.16 .823 | M6 1.16 .823 | M7 1.29 .682 | M8 1.31 .675
+- Beroerte 6.4 vs 8.9%: M5 0.48 .079 | M6 0.48 .081 | M7 0.69 .358 | M8 0.49 .092
+- Bloeding 14.0 vs 14.3%: M5 0.88 .680 | M6 0.87 .663 | M7 0.98 .956 | M8 0.88 .675
+- Delier 8.8 vs 11.5%: M5 1.11 .903 | M6 1.12 .894 | M7 0.70 .592 | M8 1.03 .974
+Met stilstand (40 vs 1219):
+- Zh 2.5 vs 5.7%: M5 0.25 .189 | M6 0.25 .191 | M7 0.48 .473 | M8 0.26 .206
+- 30d 5.0 vs 6.2%: M5 0.54 .424 | M6 0.54 .426 | M7 0.85 .831 | M8 0.55 .436
+- Operatief 5.0 vs 6.6%: M5 0.49 .359 | M6 0.50 .361 | M7 0.82 .792 | M8 0.52 .393
+- 1j 8.6 vs 10.3%: M5 0.57 .384 | M6 0.57 .379 | M7 0.80 .714 | M8 0.53 .339
+- Nierfalen 7.7 vs 5.6%: M5 1.44 .595 | M6 1.50 .556 | M7 1.36 .630 | M8 1.31 .698
+- GI 5.1 vs 2.5%: M5 2.50 .260 | M6 2.47 .261 | M7 2.43 .241 | M8 2.74 .212
+- Beroerte 10.0 vs 9.1%: M5 0.73 .579 | M6 0.74 .594 | M7 1.10 .866 | M8 0.76 .623
+- Bloeding 12.8 vs 14.5%: M5 0.70 .482 | M6 0.69 .458 | M7 0.84 .723 | M8 0.69 .460
+- Delier: niet schatbaar
+Zonder stilstand (71 vs 63):
+- 1j 10.9 vs 10.9%: M5 0.88 .875 | M6 0.95 .941 | M7 1.04 .949 | M8 0.83 .815
+- Bloeding 14.7 vs 9.6%: M5 0.77 .718 | M6 0.80 .758 | M7 1.66 .391 | M8 0.82 .776
+- Overige: niet schatbaar
+
+(drempels 29–30 voor 2013–2024 nog niet ontvangen; drempel 21 bovenste deel ontbreekt)
 
 ## 2018–2024, deel 5 (drempels) — ontvangen: 17 t/m 21
 Notatie per uitkomst: >X vs ≤X ruw | M1 | M2 | M3 | M4 | RI | M5 | M6 | M7 | M8 (OR p).
