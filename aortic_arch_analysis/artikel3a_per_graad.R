@@ -3,6 +3,8 @@
 # Descriptive table per 1 C band of nadir temperature (<=17, 17.1-18, ..., 29.1-30, >30): number of patients, median duration of
 # arrest, median EuroSCORE II, % concomitant CABG/valve, and for every outcome events/n (%). No models. Same population and
 # complete-case selection as artikel3a_temperatuur_vergelijkingen_alles.R; 2013-2024 and 2018-2024; with arrest, without arrest, all.
+# Part B: type of operation/characteristics per band (arrest only) with p across bands and p 20.1-25 vs 25.1-28.
+# Part C: 'clean' group per band: arrest, no CABG/valve, root, descending, hybrid, other cardiac surgery or endocarditis.
 # Output: results/complete_case/paper3a_per_graad/resultaten_per_graad.txt. Run: source(file.choose()); press Enter between parts.
 # =============================================================================
 # ---- find the project folder: the folder with R/00_config.R AND data/derived/cohort.rds (where run_v36.R has run) ----
@@ -87,4 +89,31 @@ for (p0 in c(min(CONFIG$study_years), 2018L)) { lab <- sprintf("%d-%d", p0, max(
       P(sprintf("  %s C: n %d | duur %s | ES II %.1f | CABG/klep %.0f%% | %s", b, nrow(z), if (all(is.na(z$cadur))) "-" else sprintf("%.0f", median(z$cadur, na.rm = TRUE)),
                 median(100 * plogis(z$logit_es2)), 100 * mean(z$conc == 1, na.rm = TRUE), paste(sprintf("%s %s", KORT[names(OUTA)], sapply(names(OUTA), function(v) cell(z, v))), collapse = " | "))) }
     P(""); pauze() } }
+# ---- DEEL B: kenmerken / type ingreep per graad (alleen met stilstand), met p over de banden ----------------
+PV <- c(conc = "CABG/klep", conc_cabg = "CABG", aortic_valve = "aortaklep", root_inv = "wortel", asc_inv = "ascendens", desc_inv = "descendens",
+        hybrid_fet = "hybride", other_cardiac = "overige hartchir.", redo = "redo", nonelective = "urgent", female = "vrouw", endocarditis_b = "endocarditis")
+PV <- PV[names(PV) %in% names(d0)]
+pband <- function(z, g) { ok <- !is.na(z) & !is.na(g); tb <- table(droplevels(g[ok]), z[ok] == 1); if (ncol(tb) < 2) return(NA)
+  tryCatch(if (min(suppressWarnings(chisq.test(tb))$expected) < 5) fisher.test(tb, simulate.p.value = TRUE, B = 5000)$p.value else chisq.test(tb)$p.value, error = function(e) NA) }
+fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
+CLEAN <- intersect(c("conc", "root_inv", "desc_inv", "hybrid_fet", "other_cardiac", "endocarditis_b"), names(d0))
+for (p0 in c(min(CONFIG$study_years), 2018L)) { lab <- sprintf("%d-%d", p0, max(CONFIG$study_years))
+  xa <- d0[year >= p0 & year <= max(CONFIG$study_years) & arrest %in% 1L]
+  x <- xa[complete.cases(xa[, c("age10", "female", "logit_es2", "redo", "centrum", "temp_min"), with = FALSE])]; x[, bd := band(temp_min)]
+  P(sprintf("==== DEEL B. TYPE INGREEP EN KENMERKEN PER GRAAD, MET STILSTAND (%s; n %d) ====", lab, nrow(x)),
+    "Per variabele: aantal/n (%) per band; p = chi-kwadraat (of Fisher, gesimuleerd) over alle banden; daarnaast p met alleen banden 20.1-25 vs 25.1-28.")
+  for (v in names(PV)) { z <- suppressWarnings(as.numeric(as.character(x[[v]])))
+    cells <- sapply(BL, function(b) { a <- z[x$bd == b]; a <- a[!is.na(a)]; if (!length(a)) "-" else sprintf("%s %d/%d (%.0f%%)", b, sum(a == 1), length(a), 100 * mean(a == 1)) })
+    mid <- x$bd %in% BL[5:12]; g2 <- factor(ifelse(x$bd %in% BL[5:9], "20.1-25", "25.1-28"))[mid]
+    P(sprintf("  %s: %s | p alle banden %s | p 20.1-25 vs 25.1-28 %s", PV[[v]], paste(cells, collapse = " | "), fp(pband(z, x$bd)), fp(pband(z[mid], g2)))) }
+  z <- 100 * plogis(x$logit_es2); P(sprintf("  EuroSCORE II mediaan per band: %s | p (Kruskal-Wallis) %s", paste(sapply(BL, function(b) { a <- z[x$bd == b]; if (!length(a)) sprintf("%s -", b) else sprintf("%s %.1f", b, median(a)) }), collapse = " | "),
+                                    fp(tryCatch(kruskal.test(z ~ droplevels(x$bd))$p.value, error = function(e) NA))), "")
+  pauze()
+  # ---- DEEL C: 'schone' groep: geisoleerde boog met stilstand (geen CABG/klep, wortel, descendens, hybride, overige hartchir., endocarditis) ----
+  cl <- x[Reduce(`&`, lapply(CLEAN, function(v) { z <- suppressWarnings(as.numeric(as.character(x[[v]]))); !is.na(z) & z == 0 }))]
+  P(sprintf("==== DEEL C. SCHONE GROEP PER GRAAD, MET STILSTAND (%s): zonder %s (n %d van %d) ====", lab, paste(PV[CLEAN[CLEAN %in% names(PV)]], collapse = ", "), nrow(cl), nrow(x)))
+  for (b in BL) { z <- cl[bd == b]; if (!nrow(z)) { P(sprintf("  %s C: n 0", b)); next }
+    P(sprintf("  %s C: n %d | duur %s | ES II %.1f | %s", b, nrow(z), if (all(is.na(z$cadur))) "-" else sprintf("%.0f", median(z$cadur, na.rm = TRUE)),
+              median(100 * plogis(z$logit_es2)), paste(sprintf("%s %s", KORT[names(OUTA)], sapply(names(OUTA), function(v) cell(z, v))), collapse = " | "))) }
+  P(""); pauze() }
 f_out <- file.path(out_dir(SUB), "resultaten_per_graad.txt"); writeLines(OUT, f_out); cat("\nKLAAR. Resultaten ook in:", normalizePath(f_out), "\n")
