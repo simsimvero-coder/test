@@ -878,3 +878,22 @@ Met stilstand (30 vs 927):
 Zonder stilstand (55 vs 42):
 - Bloeding 16.4 vs 7.1%: M5 1.29 .804 | M6 1.46 .703 | M7 2.55 .190 | M8 1.27 .814
 - Overige: niet schatbaar
+#### 2018–2024 >30 vs ≤30 (M1–RI identiek aan eerdere run; nieuw M5–M8)
+Alle (66 vs 988):
+- Zh 6.1 vs 5.3%: M5 0.86 .785 | M6 0.82 .723 | M7 1.37 .566 | M8 0.90 .854
+- 30d 7.6 vs 5.9%: M5 1.03 .948 | M6 0.99 .991 | M7 1.52 .398 | M8 1.06 .907
+- Operatief 7.6 vs 6.1%: M5 0.98 .963 | M6 0.94 .908 | M7 1.46 .442 | M8 1.02 .964
+- 1j 10.3 vs 10.6%: M5 0.81 .661 | M6 0.81 .653 | M7 1.08 .864 | M8 0.88 .785
+- Nierfalen 3.0 vs 5.9%: M5 0.50 .369 | M6 0.48 .352 | M7 0.57 .446 | M8 0.54 .431
+- GI 1.5 vs 2.0%: M5 0.65 .684 | M6 0.63 .661 | M7 0.82 .847 | M8 0.69 .728
+- Beroerte 6.2 vs 8.8%: M5 0.49 .188 | M6 0.48 .185 | M7 0.67 .449 | M8 0.50 .210
+- Bloeding 13.6 vs 14.3%: M5 0.99 .969 | M6 0.98 .962 | M7 0.96 .905 | M8 0.98 .954
+- Delier 4.2 vs 11.9%: M5 0.43 .459 | M6 0.43 .462 | M7 0.38 .357 | M8 0.42 .452
+Met stilstand (19 vs 938): alle uitkomsten niet schatbaar.
+Zonder stilstand (47 vs 50):
+- Bloeding 17.0 vs 8.0%: M5 1.70 .552 | M6 1.88 .460 | M7 2.32 .208 | M8 1.95 .440
+- Overige: niet schatbaar
+
+DIAGNOSTIEK (hele run): waarschuwing 12.
+
+STATUS: alles ontvangen behalve 2013–2024 drempel 21 bovenste deel (alle patiënten + ziekenhuissterfte met stilstand).
