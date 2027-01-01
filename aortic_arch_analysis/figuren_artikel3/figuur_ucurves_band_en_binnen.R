@@ -66,12 +66,14 @@ for (per in names(POOL)) { b <- rd(sprintf("binnen_ziekenhuis_deelB_%s.csv", sub
          caption = paste0("Random slope (1 + temperatuur | ziekenhuis); geshrinkte schattingen. Stippellijn = ", POOL[[per]], ".\nCodes willekeurig, alfabetische volgorde (codes verschillen niet tussen perioden).")) + th
   sv(g, sprintf("figuur_helling_per_ziekenhuis_%s.png", per), 7.5, 6) }
 # ---- C: per hospital ----
-cc <- rd("binnen_ziekenhuis_deelC_2018.csv"); cc$pct <- 100 * cc$events / cc$n; cc$groep <- factor(cc$groep, c("<=20", "20.1-25", "25.1-30"))
-h <- cc[cc$code != "Alle", ]; al <- cc[cc$code == "Alle", ]
-g <- ggplot(h, aes(groep, pct, group = code)) + geom_line(colour = "grey65") + geom_point(aes(size = n), shape = 21, colour = "grey45", fill = "white") +
-  geom_line(data = al, aes(group = 1), colour = PINE, linewidth = 1.4) + geom_point(data = al, aes(group = 1), colour = PINE, size = 3) +
-  scale_size_area(max_size = 6, name = "n") + scale_x_discrete(labels = c("\u226420", "20,1\u201325", "25,1\u201330")) +
-  labs(x = "Nadirtemperatuur (\u00b0C)", y = "Operatieve sterfte (%)", title = "Operatieve sterfte per ziekenhuis en temperatuurgroep, 2018-2024",
-       caption = "Grijs = een ziekenhuis (alleen cellen met >= 10 pati\u00ebnten). Groen = alle ziekenhuizen samen: \u226420 7.4% (20/269), 20,1-25 3.8% (18/475), 25,1-30 9.8% (19/193).") + th
-sv(g, "figuur_sterfte_per_ziekenhuis_2018-2024.png", 8, 5.6)
+for (per in c("2018-2024", "2013-2024")) {
+  cc <- rd(sprintf("binnen_ziekenhuis_deelC_%s.csv", substr(per, 1, 4))); cc$pct <- 100 * cc$events / cc$n; cc$groep <- factor(cc$groep, c("<=20", "20.1-25", "25.1-30"))
+  h <- cc[cc$code != "Alle", ]; al <- cc[cc$code == "Alle", ]; al <- al[order(al$groep), ]
+  g <- ggplot(h, aes(groep, pct, group = code)) + geom_line(colour = "grey65") + geom_point(aes(size = n), shape = 21, colour = "grey45", fill = "white") +
+    geom_line(data = al, aes(group = 1), colour = PINE, linewidth = 1.4) + geom_point(data = al, aes(group = 1), colour = PINE, size = 3) +
+    scale_size_area(max_size = 6, name = "n") + scale_x_discrete(labels = c("\u226420", "20,1\u201325", "25,1\u201330")) +
+    labs(x = "Nadirtemperatuur (\u00b0C)", y = "Operatieve sterfte (%)", title = sprintf("Operatieve sterfte per ziekenhuis en temperatuurgroep, %s", per),
+         caption = paste0("Grijs = een ziekenhuis (alleen cellen met >= 10 pati\u00ebnten). Groen = alle ziekenhuizen samen: ",
+                          paste(sprintf("%s %.1f%% (%d/%d)", c("\u226420", "20,1-25", "25,1-30"), al$pct, al$events, al$n), collapse = ", "), ".")) + th
+  sv(g, sprintf("figuur_sterfte_per_ziekenhuis_%s.png", per), 8, 5.6) }
 cat("Klaar\n")
