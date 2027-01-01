@@ -1,6 +1,6 @@
 # toon_vergelijkingen_alles.R - shows the results of artikel3a_temperatuur_vergelijkingen_alles.R in small parts; runs NOTHING again.
-# Use in RGui: source(file.choose()) and choose this file. A window with a list opens: click a part and OK. The part is printed in the
-# console (lines already wrapped). Take the photos, then choose the next part in the window. Choose "STOPPEN" (or Cancel) to end.
+# Use in RGui: source(file.choose()) and choose this file. A numbered list of all parts is printed; type the number to start at
+# (or just Enter). Each part is printed; press Enter for the next part, or s + Enter to stop.
 zoek_in <- c("Z:/inbox", "Z:/", getwd()); f <- character(0)
 for (z in zoek_in) { if (!dir.exists(z)) next
   m <- list.files(z, pattern = "^resultaten_temperatuur_vergelijkingen_alles\\.txt$", recursive = TRUE, full.names = TRUE)
@@ -19,11 +19,12 @@ for (j in c(2013, 2018)) { lab <- if (j == 2013) "2013-2024" else "2018-2024"
            "deel 3: met vs zonder stilstand", "deel 4: zonder stilstand >30 C vs rest")
   for (d in 1:4) { keuzes <- c(keuzes, sprintf("%s  %s", lab, tit[d])); acties[[length(acties) + 1]] <- list(j = j, d = d) }
   for (t in 17:30) { keuzes <- c(keuzes, sprintf("%s  deel 5: drempel %d C", lab, t)); acties[[length(acties) + 1]] <- list(j = j, t = t) } }
-keuzes <- c(keuzes, "STOPPEN")
-repeat {
-  k <- utils::select.list(keuzes, title = "Kies een deel", graphics = TRUE)
-  if (!nzchar(k) || k == "STOPPEN") break
-  a <- acties[[match(k, keuzes)]]
+cat("\nOVERZICHT VAN DE DELEN:\n"); cat(sprintf("%2d  %s", seq_along(keuzes), keuzes), sep = "\n")
+st <- suppressWarnings(as.integer(readline("\nBij welk nummer beginnen? (typ een nummer en Enter; alleen Enter = 1): ")))
+if (is.na(st) || st < 1 || st > length(keuzes)) st <- 1
+for (i in st:length(keuzes)) {
+  a <- acties[[i]]; cat("\n\n######## NUMMER", i, "van", length(keuzes), ":", keuzes[i], "########\n")
   if (is.null(a$t)) deel(a$j, d = a$d) else deel(a$j, drempel = a$t)
+  if (i < length(keuzes)) { r <- readline(sprintf("Foto's gemaakt? Enter = volgende (nummer %d), s + Enter = stoppen: ", i + 1)); if (tolower(trimws(r)) == "s") break }
 }
 cat("\nKLAAR.\n")
