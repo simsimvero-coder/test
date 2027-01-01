@@ -456,3 +456,8 @@ Volgorde +duur: M1+d | M2+d | M3+d | M4+d | RI+d | M5+d | M6+d | M7+d | M8+d
 - Beroerte (921/80): 0.85 .828 | 0.85 .829 | 0.87 .855 | 0.86 .834 | 0.69 .632 | 0.51 .386 | 0.52 .399 | 0.87 .857 | 0.54 .418
 - Bloeding (917/129): 0.79 .702 | 0.80 .715 | 0.78 .692 | 0.82 .754 | 0.82 .754 | 0.82 .762 | 0.78 .694 | 0.77 .677 | 0.77 .683
 - Delier: niet schatbaar
+### >30 vs ≤30, met stilstand (19 vs 938): alle uitkomsten niet schatbaar.
+(alle patiënten en zonder stilstand: identiek aan run 31-12)
+
+DIAGNOSTIEK (run +duur): waarschuwing 15.
+STATUS: run met +duur volledig uitgelezen (2013–2024 en 2018–2024).
