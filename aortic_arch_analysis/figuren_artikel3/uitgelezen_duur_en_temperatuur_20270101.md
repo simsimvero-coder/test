@@ -280,3 +280,21 @@ Notatie: interactie p | OR per 10 min bij 18 / 20 / 22 / 24 / 26 / 28 C. Categor
 **Bloeding (1072/151)**: RI p .648 | **1.13 (1.02-1.25)** / **1.09 (1.01-1.17)** / 1.06 / 1.05 / 1.05 / 1.06. FE p .607 | **1.13** / **1.09** / 1.06 / 1.04 / 1.04 / 1.05. Cat RI p .253 | (47/279) **1.14 (1.04-1.25)** / (75/568) 1.02 / (29/225) 1.09; FE p .234 | **1.15** / 1.02 / 1.06. Subset (919/132) continu p .435 | **1.13** / **1.09** / 1.06 / 1.03 / 1.00 / 0.98; cat p .264 | **1.14** / 1.03 / 0.96.
 **GI (1179/32)**: RI p .222 | 0.88 / 0.94 / 1.01 / 1.08 / 1.15 / 1.24 (0.96-1.60). FE p .068 | 0.90 / 0.96 / 1.04 / 1.16 / **1.32 (1.05-1.65)** / **1.51 (1.06-2.14)**. Cat RI p .142 | (8/324) 0.93 / (16/626) 0.98 / (8/229) **1.34 (1.01-1.79)**; **Cat FE p .013** | 0.94 / 1.00 / **1.85 (1.24-2.75)**. Subset (1011/30) continu p .151; **cat p .041** | 0.94 / 0.99 / **1.61 (1.13-2.29)**.
 **Delier (206/24)**: RI p .288; FE p .135; cat RI p .577 / FE p .180 (FE >25 C 1.78 (1.04-3.04)); subset (159/19) continu p .217, cat p .202.
+
+## Samenvatting interactie duur x temperatuur (continu) in drie analyses
+| Uitkomst | 2018-24 RI (15 zh) | 2018-24 FE (15 zh) | 2018-24 subset RI (8 zh) | 2013-24 RI | 2013-24 FE | 2013-24 subset RI (10 zh) |
+|---|---|---|---|---|---|---|
+| Operatieve sterfte | .944 | .983 | .986 | .885 | .905 | .735 |
+| Ziekenhuissterfte | .912 | .942 | .997 | .821 | .848 | .653 |
+| 30-dagensterfte | .860 | .931 | .962 | .975 | .997 | .954 |
+| Eenjaarssterfte | .407 | .445 | .924 | .647 | .690 | .600 |
+| Major complicatie | .130 | .127 | .009 | .043 | .036 | .009 |
+| Nierfalen | .161 | .098 | .030 | .025 | .015 | .006 |
+| Beroerte elk | .351 | .365 | .123 | .248 | .252 | .151 |
+| Beroerte restverschijnselen | .663 | .758 | .363 | .581 | .618 | .375 |
+| Beademing | .297 | .244 | .412 | .298 | .222 | .382 |
+| Bloeding | .842 | .925 | .336 | .648 | .607 | .435 |
+| GI | .213 | .168 | .204 | .222 | .068 | .151 |
+| Delier | .288 | .135 | .706 | .288 | .135 | .217 |
+
+Status: de subset-analyse (>= 10 pt in >= 2 temperatuurcategorieën) is door de auteur voorgesteld in het analyseplan van 01-01-2027 en het criterium is in het script vastgelegd vóór de run, maar niet in een vooraf geregistreerd protocol; de hele duur x temperatuur-vraag is post hoc (na eerdere analyses) gesteld. Alle interactie-p's daarom exploratief; geen correctie voor meervoudig toetsen (12 uitkomsten x 2 perioden x 3 analyses). Primaire boodschap uit RI en FE (15 ziekenhuizen); subset alleen als gevoeligheid voor overlap.
