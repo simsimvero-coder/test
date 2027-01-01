@@ -19,7 +19,7 @@ OR per 10 min (lineair) | spline p / niet-lin p | 'vanaf' (eerste duur > 20 min 
 
 Spline-OR vs 20 min (selectie): beademing 25 min 1.43, 30 min 2.00 (1.45-2.77), 40 min 3.40, 60 min 5.65, daarna vlak ~6.1-6.4 tot 95 min.
 Major complicatie: 25 min 1.16 (1.03-1.31), 30 min 1.33, 40 min 1.65, 50 min 1.88, 60 min 2.01, daarna vlak ~2.05.
-Bloeding: 25 min 1.14 (1.02-1.28), 30 min 1.30, 40 min 1.60, 60 min 2.04, 80 min 2.24, 95 min 2.47.
-Nierfalen: 60 min 1.91 (0.88-4.17), 70 min 2.14 (0.98-4.66), 75 min 2.24 (1.04-4.83), 95 min 2.67 (1.23-5.80).
+Bloeding: 25 min 1.14 (1.02-1.28), 30 min 1.30, 40 min 1.60, 60 min 2.04, 80 min 2.30, 95 min 2.47 (1.47-4.17).
+Nierfalen: 55 min 1.91 (0.88-4.17), 65 min 2.14 (0.98-4.66), 70 min 2.24 (1.04-4.83), 90 min 2.67 (1.23-5.80).
 Eenjaarssterfte: 60 min 1.36 (0.76-2.45), 75 min 1.78 (1.00-3.17), 95 min 2.61 (1.40-4.87).
 '-' binnen het bereik = minder dan 3 events of 20 pt binnen +-5 min (ondersteuningsregel).
