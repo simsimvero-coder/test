@@ -305,3 +305,11 @@ Alleen patiënten met stilstand. Multilevel model, gecorrigeerd voor alle kenmer
 - Methods bijwerken: major complicatie, geen correctie voor gelijktijdige chirurgie, M1–M8 / + duur, groepen, drempels, per graad, "wie kreeg welke temperatuur".
 - Results en Discussion schrijven.
 - Figuren maken in myDRE (dennengroen / lichtgroen).
+- **PRO MEMORIE (01-01-2027, verzoek auteur): exact dezelfde analyses ook voor ACUTE patiënten.** Alle artikel-3a-scripts filteren nu op `acute %in% 0L`. Dat moeten wordt `acute %in% 1L`, met een eigen uitvoermap, zodat de non-acute resultaten niet worden overschreven. Het gaat om deze scripts:
+  - primair_nieuw
+  - temperatuur_vergelijkingen_alles (deel 1–5, drempels 17–30, M1–M8 + duur)
+  - per_graad
+  - wie_welke_temp
+  - ucurves_en_binnen_ziekenhuis
+
+  Verder dezelfde definities: stilstand-hercodering, periodes 2018–2024 en 2013–2024, complete case, geen extra correctiefactoren. Nog niet gestart.
