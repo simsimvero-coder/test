@@ -45,16 +45,17 @@ g <- ggplot(cc, aes(t, risico, colour = periode, fill = periode)) + geom_ribbon(
                         "\nModel 3 (gemiddeld ziekenhuis); band = 95%-interval; curve alleen waar ondersteund.")) + th
 sv(g, "figuur_ucurve_band_operatieve_sterfte.png", 8, 5.6)
 # ---- within hospital: A ----
-a <- rd("binnen_ziekenhuis_deelA.csv"); a <- a[!is.na(a$or), ]; a$uitkomst <- factor(a$uitkomst, NM)
+A0 <- rd("binnen_ziekenhuis_deelA.csv"); A0 <- A0[!is.na(A0$or), ]
+for (per in unique(A0$periode)) { a <- A0[A0$periode == per, ]; a$uitkomst <- factor(a$uitkomst, NM)
 la <- unique(a[, c("uitkomst", "n_events", "lineair_OR_per5C", "p_spline", "p_nietlin")])
 la$tekst <- sprintf("%s\nOR per 5 \u00b0C warmer %s\nspline p %.3f; niet-lin. p %.3f", la$n_events, la$lineair_OR_per5C, la$p_spline, la$p_nietlin)
 g <- ggplot(a, aes(afwijking, or)) + geom_ribbon(aes(ymin = lo, ymax = hi), fill = BAND) + geom_line(colour = PINE, linewidth = 1.1) + geom_hline(yintercept = 1, linetype = 2) +
   geom_text(data = la, aes(x = Inf, y = Inf, label = tekst), hjust = 1.02, vjust = 1.15, size = 2.5, colour = "grey25") +
   facet_wrap(~ uitkomst, ncol = 3) + scale_y_log10(breaks = c(0.1, 0.25, 0.5, 1, 2, 4, 8)) + scale_x_continuous(breaks = seq(-6, 6, 2)) +
   labs(x = "Nadirtemperatuur ten opzichte van het eigen ziekenhuisgemiddelde (\u00b0C; negatief = kouder dan gebruikelijk)", y = "OR (95%-BI), log-schaal",
-       title = "Verband binnen ziekenhuizen (gepoold), 2018-2024",
+       title = sprintf("Verband binnen ziekenhuizen (gepoold), %s", per),
        caption = "Spline van de afwijking van het eigen ziekenhuisgemiddelde; gecorrigeerd voor ziekenhuisgemiddelde, leeftijd, geslacht, EuroSCORE II, redo + random intercept.\nReferentie = eigen gemiddelde (afwijking 0). Alleen pati\u00ebnten met circulatiestilstand.") + th
-sv(g, "figuur_binnen_ziekenhuis_2018-2024.png", 11, 7.5)
+sv(g, sprintf("figuur_binnen_ziekenhuis_%s.png", per), 11, 7.5) }
 # ---- B: forest ----
 b <- rd("binnen_ziekenhuis_deelB_2018.csv"); b$code <- factor(b$code, rev(sort(b$code)))
 g <- ggplot(b, aes(or5, code)) + geom_vline(xintercept = 1, linetype = 2) + geom_vline(xintercept = 0.79, colour = PINE, linetype = 3) +
