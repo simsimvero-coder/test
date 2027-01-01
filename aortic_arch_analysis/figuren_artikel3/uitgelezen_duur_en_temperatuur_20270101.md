@@ -237,3 +237,9 @@ Ziekenhuizen met >= 10 pt in >= 2 categorieën: 8 (753 pt). Geen enkel ziekenhui
 - Continu RI: p .288 | 0.78 | 0.92 | 1.05 | 1.14 | 1.17 | 1.17; FE p .135 | 0.81 | 1.00 | 1.19 | 1.33 | 1.40 | 1.45
 - Categorie RI: p .577 | (8/31) 0.88 | (10/106) 1.04 | (6/69) 1.16; FE p .180 | 1.00 | 1.08 | **1.78 (1.04-3.04)**
 - Subset (143/16): continu p .706; categorie p .593
+
+## 2013-2024, 0. Variatie binnen ziekenhuizen (1188 pt, 15 ziekenhuizen)
+Duur mediaan 35 min (IQR 22-51; P5-P95 13-95). Temperatuurknopen 18.0/23.0/26.9 C. Categorie: <=20 C 326 | 20.1-25 C 629 | >25 C 233.
+Deel variantie BINNEN ziekenhuizen: temperatuur 57%, duur 94%. Correlatie temperatuur-duur binnen ziekenhuizen r = -0.22.
+A <50 3.9 34 1 | B <50 4.1 24 2 | C 50-100 1.9 17 2 | D <50 4.1 34 2 | E 50-100 3.7 28 2 | F <50 1.1 19 1 | G <50 0.6 21 1 | H >100 1.9 31 2 | I 50-100 3.2 19 2 | J 50-100 2.4 21 2 | K >100 1.8 17 2 | L >100 2.5 18 2 | M 50-100 1.7 24 1 | N <50 2.1 24 1 | O 50-100 3.3 28 2.
+Ziekenhuizen met >= 10 pt in >= 2 categorieën: 10 (1020 pt).
