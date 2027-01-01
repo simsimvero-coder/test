@@ -57,12 +57,14 @@ g <- ggplot(a, aes(afwijking, or)) + geom_ribbon(aes(ymin = lo, ymax = hi), fill
        caption = "Spline van de afwijking van het eigen ziekenhuisgemiddelde; gecorrigeerd voor ziekenhuisgemiddelde, leeftijd, geslacht, EuroSCORE II, redo + random intercept.\nReferentie = eigen gemiddelde (afwijking 0). Alleen pati\u00ebnten met circulatiestilstand.") + th
 sv(g, sprintf("figuur_binnen_ziekenhuis_%s.png", per), 11, 7.5) }
 # ---- B: forest ----
-b <- rd("binnen_ziekenhuis_deelB_2018.csv"); b$code <- factor(b$code, rev(sort(b$code)))
-g <- ggplot(b, aes(or5, code)) + geom_vline(xintercept = 1, linetype = 2) + geom_vline(xintercept = 0.79, colour = PINE, linetype = 3) +
-  geom_segment(aes(x = lo, xend = hi, yend = code), colour = PINE) + geom_point(colour = PINE, size = 2.6) + scale_x_log10(breaks = c(0.1, 0.25, 0.5, 1, 2, 4)) +
-  labs(x = "OR operatieve sterfte per 5 \u00b0C warmer (95%-interval), log-schaal", y = "Ziekenhuis (willekeurige code)", title = "Helling per ziekenhuis, 2018-2024",
-       caption = "Random slope (1 + temperatuur | ziekenhuis); geshrinkte schattingen. Stippellijn = gepoold OR 0.79 (0.48-1.28), p 0.332.\nVerschil in helling tussen ziekenhuizen: LR p 0.304. Codes willekeurig, alfabetische volgorde.") + th
-sv(g, "figuur_helling_per_ziekenhuis_2018-2024.png", 7, 6)
+POOL <- list("2018-2024" = "gepoold OR 0.79 (0.48-1.28), p 0.332; verschil in helling tussen ziekenhuizen LR p 0.304",
+             "2013-2024" = "gepoold OR 0.79 (0.51-1.22), p 0.286; verschil in helling tussen ziekenhuizen LR p 0.749, SD helling 0.093 per \u00b0C")
+for (per in names(POOL)) { b <- rd(sprintf("binnen_ziekenhuis_deelB_%s.csv", substr(per, 1, 4))); b$code <- factor(b$code, rev(sort(b$code)))
+  g <- ggplot(b, aes(or5, code)) + geom_vline(xintercept = 1, linetype = 2) + geom_vline(xintercept = 0.79, colour = PINE, linetype = 3) +
+    geom_segment(aes(x = lo, xend = hi, yend = code), colour = PINE) + geom_point(colour = PINE, size = 2.6) + scale_x_log10(breaks = c(0.1, 0.25, 0.5, 1, 2, 4)) +
+    labs(x = "OR operatieve sterfte per 5 \u00b0C warmer (95%-interval), log-schaal", y = "Ziekenhuis (willekeurige code)", title = sprintf("Helling per ziekenhuis, %s", per),
+         caption = paste0("Random slope (1 + temperatuur | ziekenhuis); geshrinkte schattingen. Stippellijn = ", POOL[[per]], ".\nCodes willekeurig, alfabetische volgorde (codes verschillen niet tussen perioden).")) + th
+  sv(g, sprintf("figuur_helling_per_ziekenhuis_%s.png", per), 7.5, 6) }
 # ---- C: per hospital ----
 cc <- rd("binnen_ziekenhuis_deelC_2018.csv"); cc$pct <- 100 * cc$events / cc$n; cc$groep <- factor(cc$groep, c("<=20", "20.1-25", "25.1-30"))
 h <- cc[cc$code != "Alle", ]; al <- cc[cc$code == "Alle", ]
