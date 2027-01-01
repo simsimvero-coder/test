@@ -103,6 +103,6 @@ Per uitkomst: interactie duur (spline) x categorie p | D: OR per 10 min bij 18/2
 | Delier (206/24) | identiek aan 2018-2024 (alleen vanaf 2022) | | | | | | | | |
 
 Spline-OR vs 20 min (selectie): beademing 30 min 1.71 (1.32-2.21), 40 min 2.57, 60 min 3.79 (2.22-6.49), daarna vlak ~4.0-4.4.
-Major: 25 min 1.12 (1.01-1.25), 40 min 1.49, 60 min 1.84, 90 min 2.08 (1.34-3.21), 110 min 2.22.
-Nierfalen: 65 min 1.98 (1.02-3.87), 90 min 2.55 (1.29-5.06). Beroerte elk: 60 min 1.69 (1.02-2.81), 110 min 2.02 (1.05-3.90).
-Operatieve sterfte: spline daalt licht tot ~45 min (0.85) en stijgt daarna: 80 min 1.35 (0.77-2.37), 95 min 1.83 (0.99-3.37); geen duur significant.
+Major: 25 min 1.12 (1.01-1.25), 40 min 1.49, 60 min 1.84, 90 min 2.12 (1.35-3.35), 100 min 2.22 (1.33-3.71).
+Nierfalen: 65 min 1.98 (1.02-3.87), 90 min 2.55 (1.29-5.06). Beroerte elk: 60 min 1.69 (1.02-2.81), 100 min 2.02 (1.05-3.90).
+Operatieve sterfte: spline daalt licht tot ~40 min (0.85) en stijgt daarna: 80 min 1.49 (0.85-2.64), 90 min 1.83 (0.99-3.37); geen duur significant.
