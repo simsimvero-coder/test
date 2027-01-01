@@ -7,7 +7,8 @@
 # (all patients, arrest only, no arrest only).
 # Models: M1 unadjusted; M2 EuroSCORE II; M3 age, sex, EuroSCORE II; M4 M3 + previous cardiac surgery; M4+RI M4 + random intercept
 # per hospital; M5 M4 + centre as fixed effect; M6 age, sex, EuroSCORE II + centre as fixed effect;
-# M7 age, sex, EuroSCORE II + operation year (linear); M8 M7 + centre as fixed effect. Outcomes: in-hospital, 30-day, operative and 1-year mortality, renal failure,
+# M7 age, sex, EuroSCORE II + operation year (linear); M8 M7 + centre as fixed effect. Each model also '+duur' (+ duration of
+# circulatory arrest per 10 min) in part 1, part 2 and the arrest-only thresholds (patients with known duration). Outcomes: in-hospital, 30-day, operative and 1-year mortality, renal failure,
 # GI complication, any stroke, bleeding/tamponade, delirium (from 2022).
 # Output: results/complete_case/paper3a_temperatuur_vergelijkingen_alles/. Run: source(file.choose()); about 10-20 minutes.
 # =============================================================================
@@ -54,6 +55,8 @@ d0[, `:=`(conc = as.integer(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | i
           age10 = age / 10, female = as.integer(female), redo = as.integer(prior_cs), centrum = factor(as.character(centrum)))]
 d0[, herc := as.integer(arrest %in% 0L & !is.na(ca_min) & ca_min > HERC_MIN)]; N_HERC <- sum(d0$herc); d0[herc == 1L, arrest := 1L]
 d0[, cadur := fifelse(arrest %in% 1L & !is.na(ca_min) & ca_min > 0, as.numeric(ca_min), NA_real_)]
+d0[, dur10 := fifelse(arrest %in% 0L, 0, cadur / 10)]   # duration of circulatory arrest per 10 min (0 without arrest; NA if arrest duration unknown)
+USE_D <- FALSE   # TRUE: every model is also fitted + duration of arrest (deel 1, deel 2, thresholds arrest only)
 rc <- grep("^reinterv_30d$", names(d0), ignore.case = TRUE, value = TRUE)
 if (length(rc)) { v <- suppressWarnings(as.numeric(as.character(d0[[rc]]))); v[v %in% -1] <- NA; d0[, rethor := fifelse(is.na(v), NA_integer_, as.integer(v == 10))] }
 STK <- if ("stroke_comp" %in% names(d0)) "stroke_comp" else "stroke_def"
@@ -93,6 +96,11 @@ cf <- function(m) if (inherits(m, "glm")) coef(m) else lme4::fixef(m)
 vc <- function(m) { V <- withCallingHandlers(as.matrix(if (inherits(m, "glm")) vcov(m) else vcov(m, use.hessian = FALSE)), warning = function(w) { if (!grepl("differ by", conditionMessage(w))) diag_add("vcov", conditionMessage(w)); invokeRestart("muffleWarning") }); dimnames(V) <- list(names(cf(m)), names(cf(m))); V }
 Xf <- function(m) if (inherits(m, "glm")) model.matrix(m) else lme4::getME(m, "X")
 lrp <- function(m0, m1) { s <- as.numeric(2 * (logLik(m1) - logLik(m0))); df <- attr(logLik(m1), "df") - attr(logLik(m0), "df"); pchisq(max(s, 0), df, lower.tail = FALSE) }
+allfit <- function(v, x, term) { K <- MODS; X <- setNames(rep(list(x), length(MODS)), names(MODS))
+  if (USE_D) { xd <- x[!is.na(dur10)]; xd[, centrum := droplevels(centrum)]
+    for (k in names(MODS)) { kk <- paste0(k, "+duur"); K[[kk]] <- list(cov = c(MODS[[k]]$cov, "dur10"), ri = MODS[[k]]$ri); X[[kk]] <- xd } }
+  M <- lapply(names(K), function(k) fitm(paste(v, "~", rhs(term, K[[k]]$cov)), X[[k]], K[[k]]$ri)); names(M) <- names(K); list(M = M, K = K, X = X) }
+ninfo <- function(x, v) if (USE_D) { xd <- x[!is.na(dur10)]; sprintf("; modellen +duur: %d pt, %d events (duur stilstand bekend)", nrow(xd), sum(xd[[v]] == 1)) } else ""
 rhs <- function(...) { z <- c(...); if (length(z)) paste(z, collapse = " + ") else "1" }
 P <- function(...) { for (l in c(...)) { ind <- nchar(l) - nchar(sub("^ +", "", l)); w <- strwrap(l, width = BREEDTE, indent = ind, exdent = ind + 4); if (!length(w)) w <- ""; OUT <<- c(OUT, w) } }
 odat <- function(x, v) { z <- x[!is.na(get(v))]; if (v == "d1y") z <- z[year <= D1Y_LAST]; z[, centrum := droplevels(centrum)]; z }
@@ -104,16 +112,16 @@ grpcomp <- function(v, x) {
   x <- x[!is.na(grp)]; keep <- names(which(table(x$grp) >= MIN_GRP)); x <- x[grp %in% keep]; x[, grp := droplevels(grp)]
   if (!GL[1] %in% levels(x$grp) || nlevels(x$grp) < 2 || sum(x[[v]] == 1) < 10) return(NULL)
   ct <- x[, .(n = .N, ev = sum(get(v) == 1)), by = grp][order(grp)]
-  M <- lapply(MODS, function(mm) fitm(paste(v, "~", rhs("grp", mm$cov)), x, mm$ri)); names(M) <- names(MODS)
+  AF <- allfit(v, x, "grp"); M <- AF$M
   m3 <- M[["4+RI"]]; m30 <- fitm(paste(v, "~", rhs(COV2)), x, TRUE)
   L <- levels(x$grp)[-1]; tn <- paste0("grp", L)
   vs0 <- sapply(seq_along(L), function(i) paste0(L[i], ": ", paste(sapply(names(M), function(k) { z <- lin(M[[k]], setNames(1, tn[i])); sprintf("M%s %s p %s", k, z$txt, fp(z$p)) }), collapse = " | ")))
-  globs <- sapply(names(M), function(k) { m0 <- fitm(paste(v, "~", rhs(MODS[[k]]$cov)), x, MODS[[k]]$ri); sprintf("M%s %s", k, fp(lrp(m0, M[[k]]))) })
+  globs <- sapply(names(M), function(k) { m0 <- fitm(paste(v, "~", rhs(AF$K[[k]]$cov)), AF$X[[k]], AF$K[[k]]$ri); sprintf("M%s %s", k, fp(lrp(m0, M[[k]]))) })
   vs20 <- if (GL[2] %in% L) sapply(setdiff(L, GL[2]), function(l) { z <- lin(m3, setNames(c(1, -1), c(paste0("grp", l), paste0("grp", GL[2]))))
     sprintf("%s vs <=20 C %s p %s", l, z$txt, fp(z$p)) }) else character(0)
   b <- cf(m3); X <- Xf(m3); gc <- grep("^grp", names(b), value = TRUE); ns <- setdiff(names(b), gc); l0 <- as.numeric(X[, ns, drop = FALSE] %*% b[ns])
   sr <- sapply(levels(x$grp), function(l) { add <- if (l == GL[1]) 0 else b[paste0("grp", l)]; 100 * mean(plogis(l0 + add)) })
-  list(n = sprintf("%d pt, %d events, %d centra", nrow(x), sum(x[[v]] == 1), uniqueN(x$centrum)),
+  list(n = sprintf("%d pt, %d events, %d centra%s", nrow(x), sum(x[[v]] == 1), uniqueN(x$centrum), ninfo(x, v)),
        ruw = paste(sprintf("%s %d/%d (%.1f%%)", ct$grp, ct$ev, ct$n, 100 * ct$ev / ct$n), collapse = " | "),
        std = paste(sprintf("%s %.1f%%", names(sr), sr), collapse = " | "), glob = paste(globs, collapse = " | "), vs0 = vs0, vs20 = vs20) }
 
@@ -144,12 +152,12 @@ chartab <- function(x) { x <- copy(x); x[, es2pct := 100 * plogis(logit_es2)]; g
 ingrp <- function(v, x) {
   x <- x[grp %in% AG]; x[, grp := factor(as.character(grp), AG)]; if (sum(x[[v]] == 1) < 10 || min(table(x$grp)) < MIN_GRP) return(NULL)
   ct <- x[, .(n = .N, ev = sum(get(v) == 1)), by = grp][order(grp)]
-  M <- lapply(MODS, function(mm) fitm(paste(v, "~", rhs("grp", mm$cov)), x, mm$ri)); names(M) <- names(MODS)
-  globs <- sapply(names(M), function(k) { m0 <- fitm(paste(v, "~", rhs(MODS[[k]]$cov)), x, MODS[[k]]$ri); sprintf("M%s %s", k, fp(lrp(m0, M[[k]]))) })
+  AF <- allfit(v, x, "grp"); M <- AF$M
+  globs <- sapply(names(M), function(k) { m0 <- fitm(paste(v, "~", rhs(AF$K[[k]]$cov)), AF$X[[k]], AF$K[[k]]$ri); sprintf("M%s %s", k, fp(lrp(m0, M[[k]]))) })
   t2 <- paste0("grp", AG[2]); t3 <- paste0("grp", AG[3])
   CON <- list(setNames(1, t2), setNames(1, t3), setNames(c(1, -1), c(t3, t2))); CL <- c(sprintf("%s vs %s", AG[2], AG[1]), sprintf("%s vs %s", AG[3], AG[1]), sprintf("%s vs %s", AG[3], AG[2]))
   cr <- sapply(seq_along(CON), function(i) paste0(CL[i], ": ", paste(sapply(names(M), function(k) { z <- lin(M[[k]], CON[[i]]); sprintf("M%s %s p %s", k, z$txt, fp(z$p)) }), collapse = " | ")))
-  list(n = sprintf("%d pt, %d events, %d centra", nrow(x), sum(x[[v]] == 1), uniqueN(x$centrum)), ruw = paste(sprintf("%s %d/%d (%.1f%%)", ct$grp, ct$ev, ct$n, 100 * ct$ev / ct$n), collapse = " | "),
+  list(n = sprintf("%d pt, %d events, %d centra%s", nrow(x), sum(x[[v]] == 1), uniqueN(x$centrum), ninfo(x, v)), ruw = paste(sprintf("%s %d/%d (%.1f%%)", ct$grp, ct$ev, ct$n, 100 * ct$ev / ct$n), collapse = " | "),
        glob = paste(globs, collapse = " | "), cr = cr) }
 
 
@@ -157,8 +165,8 @@ ingrp <- function(v, x) {
 bincomp <- function(v, x, flag) { x <- copy(x); x[, E := as.integer(get(flag))]; x <- x[!is.na(E)]
   if (sum(x[[v]] == 1) < 10 || min(table(factor(x$E, 0:1))) < MIN_GRP) return(NULL)
   r0 <- x[E == 0]; r1 <- x[E == 1]
-  o <- sapply(names(MODS), function(k) { m <- fitm(paste(v, "~", rhs("E", MODS[[k]]$cov)), x, MODS[[k]]$ri); z <- lin(m, c(E = 1)); sprintf("M%s %s p %s", k, z$txt, fp(z$p)) })
-  sprintf("%s: %d/%d (%.1f%%) vs %d/%d (%.1f%%) | OR %s", OUTA[[v]], sum(r1[[v]] == 1), nrow(r1), 100 * mean(r1[[v]] == 1), sum(r0[[v]] == 1), nrow(r0), 100 * mean(r0[[v]] == 1), paste(o, collapse = " | ")) }
+  AF <- allfit(v, x, "E"); o <- sapply(names(AF$M), function(k) { z <- lin(AF$M[[k]], c(E = 1)); sprintf("M%s %s p %s", k, z$txt, fp(z$p)) })
+  sprintf("%s%s: %d/%d (%.1f%%) vs %d/%d (%.1f%%) | OR %s", OUTA[[v]], ninfo(x, v), sum(r1[[v]] == 1), nrow(r1), 100 * mean(r1[[v]] == 1), sum(r0[[v]] == 1), nrow(r0), 100 * mean(r0[[v]] == 1), paste(o, collapse = " | ")) }
 section <- function(x, flag, l1, l0, title, chars = TRUE) {
   x <- copy(x); x <- x[!is.na(get(flag))]; x[, grp := factor(ifelse(get(flag) == 1, l1, l0), c(l0, l1))]
   P(sprintf("==== %s ====", title), sprintf("Groepen: %s (n %d) versus %s (n %d, referentie).", l1, sum(x$grp == l1), l0, sum(x$grp == l0)))
@@ -171,7 +179,7 @@ section <- function(x, flag, l1, l0, title, chars = TRUE) {
 OUT <- character(0)
 P(sprintf("ARTIKEL 3a - TEMPERATUUR EN STILSTAND: ALLE VERGELIJKINGEN - %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
   "Populatie: alle non-acute boogoperaties (geisoleerd + CABG/klep), met en zonder circulatiestilstand (stilstand 'nee' met duur > 5 min = 'ja'). Complete case.",
-  "Modellen: M1 = zonder correctie; M2 = EuroSCORE II (logit); M3 = leeftijd, geslacht, EuroSCORE II; M4 = M3 + eerdere hartchirurgie; M4+RI = M4 + random intercept per ziekenhuis; M5 = M4 + centrum als vast effect (vergelijking binnen ziekenhuizen); M6 = leeftijd, geslacht, EuroSCORE II + centrum als vast effect; M7 = leeftijd, geslacht, EuroSCORE II + operatiejaar (lineair); M8 = M7 + centrum als vast effect.",
+  "Modellen: M1 = zonder correctie; M2 = EuroSCORE II (logit); M3 = leeftijd, geslacht, EuroSCORE II; M4 = M3 + eerdere hartchirurgie; M4+RI = M4 + random intercept per ziekenhuis; M5 = M4 + centrum als vast effect (vergelijking binnen ziekenhuizen); M6 = leeftijd, geslacht, EuroSCORE II + centrum als vast effect; M7 = leeftijd, geslacht, EuroSCORE II + operatiejaar (lineair); M8 = M7 + centrum als vast effect. 'Mx+duur' = hetzelfde model + duur circulatiestilstand (per 10 min; 0 zonder stilstand), alleen bij patienten met bekende duur; berekend in deel 1, deel 2 en de drempels 'alleen met stilstand'.",
   "DEEL 1 = geen stilstand vs stilstand <=20 / 20.1-25 / 25.1-30 / >30 C. DEEL 2 = binnen stilstand <=20 vs 20.1-25 vs 25.1-30 C (kenmerken en uitkomsten).",
   "DEEL 3 = met vs zonder stilstand. DEEL 4 = zonder stilstand en >30 C vs alle overige. DEEL 5 = drempels nadir > X vs <= X (X = 17..30 C) in alle patienten, alleen met en alleen zonder stilstand.",
   "Groepen met < 20 patienten worden niet gemodelleerd. Gestandaardiseerd risico en 'binnen stilstand' in deel 1 uit M4+RI. Lange ECC-/klemtijd kan ook door langer afkoelen en opwarmen komen.", "")
@@ -184,6 +192,7 @@ for (PP in PERIODS) {
             sum(is.na(xa$temp_min)), sum(is.na(xa$logit_es2)), sum(x$arrest == 1), sum(x$arrest == 0)))
   ct <- x[, .(n = .N, met = sum(arrest == 1), zonder = sum(arrest == 0)), by = .(T = fifelse(temp_min < 16.5, "<17", as.character(round(temp_min))))]
   P("Aantal patienten per afgeronde graad (totaal / met stilstand / zonder):", paste(ct[order(suppressWarnings(as.numeric(sub("<", "", T))))][, sprintf("%s %d/%d/%d", T, n, met, zonder)], collapse = " | "), "")
+  USE_D <- TRUE
   P(sprintf("==== DEEL 1. GEEN STILSTAND VS STILSTAND PER TEMPERATUUR (%s) ====", PP$lab))
   ds <- x[!is.na(grp), .(n = .N, nadir = sprintf("%.1f (%.1f-%.1f)", median(temp_min), quantile(temp_min, .25), quantile(temp_min, .75)),
                         duur = if (all(is.na(cadur))) "-" else sprintf("%.0f", median(cadur, na.rm = TRUE)), cabg = sprintf("%.0f%%", 100 * mean(conc == 1)),
@@ -202,11 +211,12 @@ for (PP in PERIODS) {
   for (v in names(OUTA)) { CTX <- paste(PP$lab, "binnen", v); r <- safe(ingrp(v, odat(xs, v)), "binnen stilstand")
     if (is.null(r)) { P(sprintf("%s: niet schatbaar", OUTA[[v]]), ""); next }
     P(sprintf("%s, binnen stilstand (%s)", toupper(OUTA[[v]]), r$n), paste0("  globale p: ", r$glob), paste0("  ruw: ", r$ruw), "  OR:", paste0("    ", r$cr), "") }
+  USE_D <- FALSE
   section(x, "stil", "met stilstand", "zonder stilstand", sprintf("DEEL 3. MET VS ZONDER STILSTAND (%s)", PP$lab))
   section(x, "warm_geen", "zonder stilstand en >30 C", "alle overige", sprintf("DEEL 4. ZONDER STILSTAND EN NADIR >30 C VS ALLE OVERIGE (%s)", PP$lab))
   for (X in 17:30) { x[, (paste0("boven", X)) := as.integer(temp_min > X)]
     for (pop in list(list(l = "alle patienten", s = rep(TRUE, nrow(x))), list(l = "alleen met stilstand", s = x$arrest == 1L), list(l = "alleen zonder stilstand", s = x$arrest == 0L))) {
-      xs <- x[pop$s]; xs[, centrum := droplevels(centrum)]
+      xs <- x[pop$s]; xs[, centrum := droplevels(centrum)]; USE_D <- pop$l == "alleen met stilstand"
       section(xs, paste0("boven", X), sprintf(">%d C", X), sprintf("<=%d C", X), sprintf("DEEL 5. NADIR >%d VS <=%d C, %s (%s)", X, X, pop$l, PP$lab), chars = FALSE) } }
 }
 DG <- rbindlist(DIAG); if (nrow(DG)) write_out(DG, SUB, "diagnostiek")
