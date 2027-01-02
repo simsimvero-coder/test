@@ -188,7 +188,7 @@ fig_td <- function(L, lab, tag) { png(file.path(out_dir(SUB), paste0("figuur_tem
 
 
 
-suppressMessages(library(survival)); HAS_GEE <- requireNamespace("geepack", quietly = TRUE)
+suppressMessages(library(survival)); HAS_GEE <- TRUE   # GEE computed in base R (see gee() below)
 OUT <- character(0); BREEDTE <- 175
 P <- function(...) { for (l in c(...)) { ind <- nchar(l) - nchar(sub("^ +", "", l)); w <- strwrap(l, width = BREEDTE, indent = ind, exdent = ind + 4); if (!length(w)) w <- ""; OUT <<- c(OUT, w); cat(w, sep = "\n") } }
 pauze <- function() if (interactive()) invisible(readline("Druk op Enter voor het volgende deel: "))
@@ -219,13 +219,18 @@ LAB <- c(operm = "Operatieve sterfte", dzh = "Ziekenhuissterfte", d30 = "30-dage
          tac = "Totale-boog-composiet (dood/beroerte/nierfalen/paraplegie)", x_readm = "Heropname", x_af = "Atriumfibrilleren", x_effusion = "Pericard-/pleuravocht")
 LAB <- LAB[names(LAB) %in% names(d0)]
 KN4 <- c(.05, .35, .65, .95); TG <- c(18, 20, 22, 26, 28, 30); MINE <- 10
-gee <- function(f, x) { x <- x[order(centrum)]; geepack::geeglm(as.formula(f), family = binomial, data = x, id = as.integer(x$centrum), corstr = "independence") }
-wald <- function(m, terms) { b <- coef(m)[terms]; V <- as.matrix(vcov(m))[terms, terms, drop = FALSE]; ch <- as.numeric(t(b) %*% solve(V) %*% b); pchisq(ch, length(terms), lower.tail = FALSE) }
+# GEE with independence working correlation = logistic regression estimates with cluster-robust (sandwich) covariance, clusters = hospitals
+# (identical to geepack::geeglm(corstr = "independence"); computed in base R so that no extra package is needed)
+gee <- function(f, x) { m <- glm(as.formula(f), binomial, x); X <- model.matrix(m); mu <- fitted(m); y <- m$y
+  cl <- x$centrum[as.integer(rownames(model.frame(m)))]; if (length(cl) != nrow(X)) cl <- x$centrum
+  B <- solve(crossprod(X * sqrt(mu * (1 - mu)))); U <- rowsum(X * (y - mu), as.character(cl)); V <- B %*% crossprod(U) %*% B
+  dimnames(V) <- list(colnames(X), colnames(X)); list(coef = coef(m), V = V) }
+wald <- function(m, terms) { b <- m$coef[terms]; V <- m$V[terms, terms, drop = FALSE]; ch <- as.numeric(t(b) %*% solve(V) %*% b); pchisq(ch, length(terms), lower.tail = FALSE) }
 # spline of temperature (4 knots), centred at 24 C; type = "gee" (Wald), "ri" (glmer, LR), "glm" (LR)
 rcsT <- function(v, x, cov, type) {
   kn <- as.numeric(quantile(x$temp_min, KN4)); B <- rcs_basis(x$temp_min - 24, kn - 24, "ts"); sn <- colnames(B); x <- cbind(x, B)
   f1 <- paste(v, "~", rhs(sn, cov)); sup <- support(x$temp_min, x[[v]], FG)
-  if (type == "gee") { m <- gee(f1, x); b <- coef(m); V <- as.matrix(vcov(m)); pall <- wald(m, sn); pnl <- wald(m, sn[-1]) } else {
+  if (type == "gee") { m <- gee(f1, x); b <- m$coef; V <- m$V; pall <- wald(m, sn); pnl <- wald(m, sn[-1]) } else {
     ri <- type == "ri"; m0 <- fitm(paste(v, "~", rhs(cov)), x, ri); ml <- fitm(paste(v, "~", rhs(sn[1], cov)), x, ri); m <- fitm(f1, x, ri)
     b <- cf(m); V <- vc(m); pall <- lrp(m0, m); pnl <- lrp(ml, m) }
   BF <- rcs_basis(FG - 24, kn - 24, "ts"); D <- sweep(BF, 2, rcs_basis(0, kn - 24, "ts")[1, ], "-"); e <- as.numeric(D %*% b[sn]); se <- sqrt(pmax(rowSums((D %*% V[sn, sn]) * D), 0))
@@ -246,7 +251,7 @@ for (PO in POPS) for (PP in PERIODS) { per <- sprintf("%d-%d", PP$p0, P1); x <- 
   P(sprintf("==== STUDIE 1 (STS hemiarch, GEE), %s ====", tag))
   for (v in intersect(c("operm", "hemi_comp", "sts_morb", "stroke_def"), names(LAB))) { xv <- ov(x, v); if (sum(xv[[v]] == 1) < MINE) { P(sprintf("  %s: < %d events", LAB[[v]], MINE)); next }
     xd <- xv[!is.na(dur10)]
-    it <- safe(if (HAS_GEE) { m <- gee(paste(v, "~ Tc * dur10"), xd); z <- coef(m)["Tc:dur10"]; s <- sqrt(as.matrix(vcov(m))["Tc:dur10", "Tc:dur10"]); sprintf("ratio van OR %s p %s", fo(z, s), fp(2 * pnorm(-abs(z / s)))) } else "-", "S1 interactie")
+    it <- safe(if (HAS_GEE) { m <- gee(paste(v, "~ Tc * dur10"), xd); z <- m$coef["Tc:dur10"]; s <- sqrt(m$V["Tc:dur10", "Tc:dur10"]); sprintf("ratio van OR %s p %s", fo(z, s), fp(2 * pnorm(-abs(z / s)))) } else "-", "S1 interactie")
     u <- if (HAS_GEE) safe(rcsT(v, xv, character(0), "gee"), "S1 gee ongecorr") else NULL
     a <- if (HAS_GEE) safe(rcsT(v, xv, COV3, "gee"), "S1 gee gecorr") else NULL
     r <- safe(rcsT(v, xv, COV3, "ri"), "S1 RI")
