@@ -88,3 +88,11 @@ Lange termijn (1339 pt, 303 overleden, mediane FU 2.4 j): RMST 5 j 3.78 | 3.97 |
 
 ## Studie 4, ACUUT 2018-2024
 30-dagensterfte 17.7 vs 13.9%, p .096 | eenjaars 22.3 vs 17.3%, p .064 | heropname 4.8 (10/210) vs 6.9%, p .328 | nierfalen 15.9 vs 13.5%, p .280 | beroerte 11.8 vs 12.6%, p .762 | stilstandduur 54.0 vs 50.6, p .081 | ECC 295.4 vs 254.0, p <.001 | klemtijd 166.9 vs 144.2, p <.001 | opnameduur 14.6 vs 16.0 d, p .113 | lineair opnameduur: ongecorr +0.04 d/C (p .756); gecorr -0.06 d/C (p .692).
+
+## Studie 1, ACUUT 2013-2024 (1653 pt met stilstand), random intercept gecorrigeerd, spline 4 knopen
+| Uitkomst (n/events) | verband p | niet-lineair p | laagste | OR vs 24 C: 18 / 20 / 22 / 26 / 28 |
+|---|---|---|---|---|
+| Operatieve sterfte (1630/264) | .777 | .644 | 25.2 | 1.17 (0.78-1.75) / 1.20 (0.85-1.68) / 1.13 (0.88-1.45) / 0.98 (0.84-1.13) / 1.04 (0.76-1.42) |
+| Hemiarch-composiet (1597/564) | .102 | **.047** | 23.6 | 1.28 (0.94-1.75) / 1.14 (0.87-1.49) / 1.03 (0.85-1.26) / 1.11 (0.99-1.24) / **1.32 (1.03-1.70)** |
+| STS-achtige major morbiditeit (1562/799) | **.008** | **.003** | 21.2 | 1.16 (0.88-1.54) / 0.82 (0.65-1.03) / **0.78 (0.65-0.94)** / **1.18 (1.05-1.31)** / 1.22 (0.96-1.56) |
+| Beroerte restverschijnselen (1639/168) | .110 | .100 | 21.8 | 1.19 (0.76-1.87) / 0.99 (0.67-1.45) / 0.92 (0.68-1.23) / **1.20 (1.02-1.41)** / **1.48 (1.10-2.00)** |
