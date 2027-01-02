@@ -1,0 +1,241 @@
+# =============================================================================
+# artikel3a_beademing_en_gee.R  (standalone, ONE file; run after run_v36.R)   Paper 3a, non-acute, 02-01-2027
+# Patients WITH circulatory arrest (arrest 'no' with duration > 5 min counted as 'yes'); 2018-2024 and 2013-2024; complete case.
+# DEEL 1. Why is warmer nadir temperature associated with more ventilation > 24 h? Groups <=20 (ref) / 20.1-24 / 24.1-28 / >28 C and
+#   per 1 C: A model 3 (age, sex, EuroSCORE II, redo + random intercept); B hospital fixed effect; C GEE (cluster = hospital);
+#   D within-hospital (deviation from own hospital mean) vs between-hospital; E sensitivity + type of procedure (root, descending,
+#   hybrid/FET; added with permission of the author); F excluding patients with a stroke; G F + type of procedure.
+# DEEL 2. Study 1 (STS hemiarch) replicated with GEE: interaction arrest duration x temperature, GEE spline (4 knots) unadjusted and adjusted.
+# GEE = logistic regression with cluster-robust (sandwich) covariance per hospital, identical to geepack (independence); base R only.
+# Output on screen; press Enter between parts. Run: source(file.choose()).
+# =============================================================================
+# ---- find the project folder: the folder with R/00_config.R AND data/derived/cohort.rds (where run_v36.R has run) ----
+# Looks in the working directory and the folder of this script, their parent folders (3 levels up) and their
+# sub-folders (up to 5 levels down; newest copy if several). If not found: a window opens; choose ANY file in the project folder (e.g. run_v36.R).
+.zoek <- function(d) {
+  if (is.null(d) || is.na(d) || !nzchar(d) || !dir.exists(d)) return(NULL)
+  d <- normalizePath(d, winslash = "/", mustWork = FALSE); up <- d
+  for (.k in 1:3) up <- c(up, dirname(up[length(up)]))
+  ok <- function(z) file.exists(file.path(z, "R", "00_config.R")) & file.exists(file.path(z, "data", "derived", "cohort.rds"))
+  for (u in unique(up)) if (ok(u)) return(u)
+  hit <- character(0)
+  for (u in unique(up)[1:min(3, length(unique(up)))]) {   # breadth-first, max. 5 levels down, max. 4000 folders
+    lv <- u; seen <- 0
+    for (.k in 1:5) { lv <- unlist(lapply(lv, function(z) tryCatch(list.dirs(z, recursive = FALSE), error = function(e) character(0))))
+      lv <- lv[!grepl("/(\\.git|results|data|alle_data|figuren_artikel[0-9])$", lv)]; seen <- seen + length(lv)
+      hit <- c(hit, lv[ok(lv)]); if (!length(lv) || seen > 20000) break }
+    if (length(hit)) break }
+  if (length(hit)) hit[which.max(file.mtime(file.path(hit, "data", "derived", "cohort.rds")))] else NULL }
+.of <- NULL; for (.i in rev(seq_len(sys.nframe()))) { .o <- sys.frame(.i)$ofile; if (!is.null(.o)) { .of <- .o; break } }
+.proj <- NULL; for (.d in c(getwd(), if (!is.null(.of)) dirname(.of))) { .proj <- .zoek(.d); if (!is.null(.proj)) break }
+.n <- 0
+while (is.null(.proj) && .n < 3) { .n <- .n + 1
+  message("Projectmap met data/derived/cohort.rds niet gevonden. Kies in het venster run_v36.R in de projectmap waarin de pipeline al gedraaid heeft.")
+  .f <- tryCatch(file.choose(), error = function(e) NA_character_); if (is.na(.f)) break
+  .proj <- .zoek(dirname(.f)) }
+if (is.null(.proj)) stop("Geen projectmap met R/00_config.R en data/derived/cohort.rds gevonden. Start opnieuw en kies run_v36.R in de map waarin de pipeline al gedraaid heeft.")
+setwd(.proj); message("Projectmap: ", .proj)
+source("R/00_config.R"); source("R/functions.R")
+suppressMessages(library(data.table)); options(width = 150)
+if (!requireNamespace("lme4", quietly = TRUE)) stop("Het package lme4 ontbreekt. Er is niets geschreven.")
+SUB <- "paper3a_beademing_gee"; set.seed(CONFIG$seed); NDRAW <- 1000; MIN_SUP <- 20; MIN_EV <- 3; HERC_MIN <- 5; BREEDTE <- 140
+log_msg("Start artikel3a_beademing_gee")
+d0 <- copy(analysis_datasets()[[1]])
+if (is.function(getOption("a3p.hook"))) d0 <- getOption("a3p.hook")(d0)   # test option only
+need <- c("year", "centrum", "acute", "conc_cabg", "mklepchir", "tklepchir", "pklepchir", "temp_min", "circ_arrest_b", "ca_min",
+          "age", "female", "logit_es2", "prior_cs", "dzh", "d30", "renal")
+miss <- setdiff(need, names(d0)); if (length(miss)) stop("variabele(n) niet in de data: ", paste(miss, collapse = ", "), ". Er is niets geschreven.")
+is1 <- function(x) !is.na(x) & suppressWarnings(as.numeric(as.character(x))) == 1
+d0 <- d0[acute %in% 0L]
+d0[, `:=`(conc = as.integer(is1(conc_cabg) | is1(mklepchir) | is1(tklepchir) | is1(pklepchir)), arrest = as.integer(circ_arrest_b),
+          age10 = age / 10, female = as.integer(female), redo = as.integer(prior_cs), centrum = factor(as.character(centrum)))]
+d0[, herc := as.integer(arrest %in% 0L & !is.na(ca_min) & ca_min > HERC_MIN)]; N_HERC <- sum(d0$herc); d0[herc == 1L, arrest := 1L]
+d0[, cadur := fifelse(arrest %in% 1L & !is.na(ca_min) & ca_min > 0, as.numeric(ca_min), NA_real_)]
+rc <- grep("^reinterv_30d$", names(d0), ignore.case = TRUE, value = TRUE)
+if (length(rc)) { v <- suppressWarnings(as.numeric(as.character(d0[[rc]]))); v[v %in% -1] <- NA; d0[, rethor := fifelse(is.na(v), NA_integer_, as.integer(v == 10))] }
+STK <- if ("stroke_comp" %in% names(d0)) "stroke_comp" else "stroke_def"
+if (!"stroke_any" %in% names(d0)) d0[, stroke_any := get(STK)]
+compo <- function(cols) { m <- as.matrix(d0[, cols, with = FALSE]); apply(m, 1, function(r) if (any(r == 1, na.rm = TRUE)) 1L else if (anyNA(r)) NA_integer_ else 0L) }
+d0[, operm := compo(c("dzh", "d30"))]
+CMAJ <- intersect(c("stroke_any", "renal", "gi"), names(d0)); d0[, comp_major := compo(CMAJ)]   # major complication: renal failure OR any stroke OR GI complication
+d0[, tcat := factor(fcase(temp_min <= 20, "diep", temp_min <= 28, "matig", temp_min <= 34, "mild", default = NA_character_), c("matig", "diep", "mild"))]
+d0[, `:=`(Tc = temp_min - 24, D10 = (cadur - 30) / 10)]          # temperature centred at 24 C; duration per 10 min, centred at 30 min
+OUTP <- c(operm = "Operatieve sterfte (ziekenhuis of 30 dagen)", comp_major = "Major complicatie (nierfalen, beroerte of GI-complicatie)")
+# all outcomes analysed separately in sections 1 and 2 (whole population); spline 3 knots
+OUTA <- c(OUTP, dzh = "Ziekenhuissterfte", d30 = "30-dagensterfte", d1y = "Eenjaarssterfte (operaties t/m laatste jaar met follow-up)",
+          renal = "Nierfalen", stroke_any = "Beroerte (elk)", stroke_def = "Beroerte met restverschijnselen", vent24 = "Beademing >24 uur",
+          rethor = "Interventie bloeding/tamponade binnen 30 dagen", gi = "GI-complicatie")
+OUTA <- OUTA[names(OUTA) %in% names(d0)]; D1Y_LAST <- CONFIG$d1y_last_year
+odat <- function(x, v) { z <- x[!is.na(get(v))]; if (v == "d1y") z <- z[year <= D1Y_LAST]; z[, centrum := droplevels(centrum)]; z }
+COMPL <- c(operm = "Operatieve sterfte", comp_major = "Major complicatie", renal = "Nierfalen", stroke_any = "Beroerte (elk)", stroke_def = "Beroerte met restverschijnselen",
+           vent24 = "Beademing >24 uur", rethor = "Interventie bloeding/tamponade", gi = "GI-complicatie")
+COMPL <- COMPL[names(COMPL) %in% names(d0)]
+COV2 <- c("age10", "female", "logit_es2", "redo"); COV3 <- COV2   # model 3 = model 2 covariates + random intercept (no concomitant surgery)
+P1 <- max(CONFIG$study_years); PERIODS <- list(list(p0 = 2018L, lab = "HOOFDANALYSE 2018-2024"), list(p0 = min(CONFIG$study_years), lab = "GEVOELIGHEIDSANALYSE 2013-2024"))
+FG <- seq(18, 34, by = 0.2); DUR <- c(15, 30, 45, 60)
+
+# ---- helpers ------------------------------------------------------------------------------------------
+fp <- function(p) ifelse(is.na(p), "-", ifelse(p < .001, "<.001", sprintf("%.3f", p)))
+fo <- function(e, se, s = 1) if (!is.finite(se) || abs(s * e) > 8 || abs(s) * se > 4) "niet schatbaar" else sprintf("%.2f (%.2f-%.2f)", exp(s * e), exp(s * e - 1.96 * abs(s) * se), exp(s * e + 1.96 * abs(s) * se))
+DIAG <- list(); CTX <- ""
+diag_add <- function(type, msg) DIAG[[length(DIAG) + 1]] <<- data.table(Context = CTX, Type = type, Melding = substr(paste(msg, collapse = " "), 1, 300))
+safe <- function(expr, what) tryCatch(expr, error = function(e) { diag_add(paste("mislukt:", what), conditionMessage(e)); NULL })
+rcs_basis <- function(x, knots, pre = "s") { k <- length(knots); nrm <- (knots[k] - knots[1])^2
+  b <- sapply(seq_len(k - 2), function(j) (pmax(x - knots[j], 0)^3 - pmax(x - knots[k - 1], 0)^3 * (knots[k] - knots[j]) / (knots[k] - knots[k - 1]) +
+         pmax(x - knots[k], 0)^3 * (knots[k - 1] - knots[j]) / (knots[k] - knots[k - 1])) / nrm)
+  m <- cbind(x, matrix(b, ncol = k - 2)); colnames(m) <- paste0(pre, seq_len(ncol(m))); m }
+fitm <- function(f, x, ri) withCallingHandlers({
+    if (!ri) glm(as.formula(f), binomial, x) else
+      suppressMessages(lme4::glmer(as.formula(paste(f, "+ (1 | centrum)")), data = x, family = binomial,
+                                   control = lme4::glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 2e5)))) },
+  warning = function(w) { diag_add("waarschuwing", paste(conditionMessage(w), "|", f)); invokeRestart("muffleWarning") })
+cf <- function(m) if (inherits(m, "glm")) coef(m) else lme4::fixef(m)
+# glmer: covariance from RX (use.hessian = FALSE); the finite-difference Hessian proved unreliable (far too small SEs) in testing
+vc <- function(m) { V <- withCallingHandlers(as.matrix(if (inherits(m, "glm")) vcov(m) else vcov(m, use.hessian = FALSE)), warning = function(w) { if (!grepl("differ by", conditionMessage(w))) diag_add("vcov", conditionMessage(w)); invokeRestart("muffleWarning") }); dimnames(V) <- list(names(cf(m)), names(cf(m))); V }
+Xf <- function(m) if (inherits(m, "glm")) model.matrix(m) else lme4::getME(m, "X")
+lrp <- function(m0, m1) { s <- as.numeric(2 * (logLik(m1) - logLik(m0))); df <- attr(logLik(m1), "df") - attr(logLik(m0), "df"); pchisq(max(s, 0), df, lower.tail = FALSE) }
+wz <- function(m, term, s = 1) { b <- cf(m)[term]; se <- sqrt(vc(m)[term, term]); t <- fo(b, se, s); list(txt = t, p = if (t == "niet schatbaar") NA else 2 * pnorm(-abs(b / se))) }
+rhs <- function(...) { z <- c(...); if (length(z)) paste(z, collapse = " + ") else "1" }
+support <- function(t, y, grid) vapply(grid, function(g) { w <- abs(t - g) <= 1; n <- sum(w); e <- sum(y[w] == 1); n >= MIN_SUP && e >= MIN_EV && (n - e) >= MIN_EV }, logical(1))
+NBIN <- 250
+stdmean <- function(l0, cs) { n <- length(l0); if (n > NBIN) { o <- sort(l0); g <- ceiling(seq_len(n) * NBIN / n); cnt <- tabulate(g, NBIN); l0 <- as.numeric(rowsum(o, g)) / cnt; w <- cnt / n } else w <- rep(1 / n, n)
+  as.numeric(crossprod(w, plogis(outer(l0, cs, "+")))) }
+cholish <- function(V) tryCatch(chol(V), error = function(e) { ev <- eigen(V, symmetric = TRUE); t(ev$vectors %*% diag(sqrt(pmax(ev$values, 0)), nrow(V))) })
+P <- function(...) { for (l in c(...)) { ind <- nchar(l) - nchar(sub("^ +", "", l)); w <- strwrap(l, width = BREEDTE, indent = ind, exdent = ind + 4); if (!length(w)) w <- ""; OUT <<- c(OUT, w) } }
+nev <- function(x, v) sprintf("%d pt, %d events, %d centra", nrow(x), sum(x[[v]] == 1), uniqueN(x$centrum))
+
+# ---- 1. temperature: linear OR and restricted cubic spline, for one model -------------------------------------
+# Risks are standardised over the sample (random effect 0 = average hospital for model 3); minimum per 0.2 C within the supported
+# range; 95% interval of the minimum from 1000 draws of the fixed effects; OR curve versus 24 C.
+tempmod <- function(v, x, cov, ri, nk) {
+  kn <- as.numeric(quantile(x$temp_min, if (nk == 3) c(.10, .50, .90) else c(.05, .35, .65, .95))); B <- rcs_basis(x$temp_min - 24, kn - 24); sn <- colnames(B)   # centred at 24 C (numerical stability)
+  x <- cbind(x, B)
+  m0 <- fitm(paste(v, "~", rhs(cov)), x, ri); ml <- fitm(paste(v, "~", rhs("s1", cov)), x, ri); ms <- fitm(paste(v, "~", rhs(sn, cov)), x, ri)
+  o1 <- wz(ml, "s1", 1); o5 <- wz(ml, "s1", 5)
+  b <- cf(ms); V <- vc(ms); X <- Xf(ms); ns <- setdiff(names(b), sn); BF <- rcs_basis(FG - 24, kn - 24)
+  sup <- support(x$temp_min, x[[v]], FG); l0 <- as.numeric(X[, ns, drop = FALSE] %*% b[ns])
+  r <- stdmean(l0, as.numeric(BF %*% b[sn])); low <- if (any(sup)) FG[sup][which.min(r[sup])] else NA
+  Bd <- sweep(matrix(rnorm(length(b) * NDRAW), NDRAW) %*% cholish(V), 2, b, "+"); colnames(Bd) <- names(b)
+  L0 <- X[, ns, drop = FALSE] %*% t(Bd[, ns, drop = FALSE]); CS <- BF[sup, , drop = FALSE] %*% t(Bd[, sn, drop = FALSE])
+  mn <- if (any(sup)) vapply(seq_len(NDRAW), function(d) FG[sup][which.min(stdmean(L0[, d], CS[, d]))], numeric(1)) else NA
+  D <- sweep(BF, 2, rcs_basis(0, kn - 24)[1, ], "-"); e <- as.numeric(D %*% b[sn]); se <- sqrt(pmax(rowSums((D %*% V[sn, sn]) * D), 0))
+  at <- match(c(18, 20, 22, 24, 26, 28, 30), round(FG, 1))
+  list(n = nev(x, v), or1 = o1$txt, p1 = o1$p, or5 = o5$txt, p_all = lrp(m0, ms), p_nl = lrp(ml, ms), knots = paste(sprintf("%.1f", kn), collapse = "/"),
+       low = low, lowci = if (any(sup)) quantile(mn, c(.025, .975)) else c(NA, NA), rand = if (any(sup)) mean(mn %in% range(FG[sup])) else NA,
+       risk = sprintf("%d C %.1f%%%s", c(18, 20, 22, 24, 26, 28, 30), 100 * r[at], ifelse(sup[at], "", "*")),
+       curve = data.table(t = FG, or = exp(e), lo = exp(e - 1.96 * se), hi = exp(e + 1.96 * se), sup = sup)) }
+# within- and between-hospital association (model 3 covariates, random intercept)
+wb <- function(v, x) { x <- copy(x); x[, Tm := mean(temp_min), by = centrum]; x[, `:=`(Tw = temp_min - Tm, Tb = Tm - 24)]
+  m <- fitm(paste(v, "~", rhs("Tw", "Tb", COV3)), x, TRUE); a <- wz(m, "Tw", 5); b <- wz(m, "Tb", 5)
+  sprintf("binnen ziekenhuis OR per 5 C warmer %s p %s | tussen ziekenhuizen (gemiddelde temperatuur van het ziekenhuis) OR per 5 C warmer %s p %s", a$txt, fp(a$p), b$txt, fp(b$p)) }
+
+# ---- secondary analyses (all multilevel, model 3 covariates) --------------------------------------------------------
+klas <- function(v, x, cov) { x <- x[!is.na(tcat)]; x[, tcat := droplevels(tcat)]; m <- fitm(paste(v, "~", rhs("tcat", cov)), x, TRUE)
+  ct <- x[, .(n = .N, ev = sum(get(v) == 1)), by = tcat]
+  rr <- sapply(c("diep", "mild"), function(k) { t <- paste0("tcat", k); if (!t %in% names(cf(m))) return(sprintf("%s vs matig: -", k)); z <- wz(m, t); sprintf("%s vs matig %s p %s", k, z$txt, fp(z$p)) })
+  paste0(paste(sprintf("%s %d/%d (%.1f%%)", ct$tcat, ct$ev, ct$n, 100 * ct$ev / ct$n), collapse = " | "), " || OR ", paste(rr, collapse = " | ")) }
+tdint <- function(v, x) { x <- x[!is.na(D10)]; m <- fitm(paste(v, "~", rhs("Tc * D10", COV3)), x, TRUE); b <- cf(m); V <- vc(m)
+  it <- wz(m, "Tc:D10"); dmain <- wz(m, "D10")
+  per <- sapply(DUR, function(d) { w <- c(Tc = 5, `Tc:D10` = 5 * (d - 30) / 10); e <- sum(w * b[names(w)]); se <- sqrt(as.numeric(t(w) %*% V[names(w), names(w)] %*% w))
+    sprintf("%d min %s", d, fo(e, se)) })
+  X <- Xf(m); xd <- x$D10; ns <- setdiff(names(b), c("Tc", "D10", "Tc:D10"))
+  l0 <- as.numeric(X[, ns, drop = FALSE] %*% b[ns]); TG <- seq(18, 30, by = 0.5)
+  cur <- rbindlist(lapply(DUR, function(d) { dd <- (d - 30) / 10; data.table(t = TG, d = d, r = stdmean(l0, b["Tc"] * (TG - 24) + b["D10"] * dd + b["Tc:D10"] * (TG - 24) * dd)) }))
+  rk <- sapply(DUR, function(dd) { z <- cur[d == dd & t %in% c(20, 24, 28)]; sprintf("%d min %s", dd, paste(sprintf("%.1f", 100 * z$r), collapse = "/")) })
+  list(n = nev(x, v), it = sprintf("interactie temperatuur x duur: OR per 1 C warmer x 10 min langer %s p %s", it$txt, fp(it$p)),
+       dm = sprintf("duur bij 24 C: OR per 10 min langer %s p %s", dmain$txt, fp(dmain$p)),
+       per = paste("OR per 5 C warmer bij", paste(per, collapse = " | ")), rk = paste("risico % bij 20/24/28 C:", paste(rk, collapse = " | ")), cur = cur) }
+concint <- function(v, x) { m <- fitm(paste(v, "~", rhs("Tc * conc", COV2)), x, TRUE); it <- wz(m, "Tc:conc", 5)
+  st <- sapply(0:1, function(k) { xs <- x[conc == k]; xs[, centrum := droplevels(centrum)]
+    r <- tryCatch({ ms <- fitm(paste(v, "~", rhs("Tc", COV2)), xs, TRUE); z <- wz(ms, "Tc", 5); sprintf("OR per 5 C warmer %s p %s; %s", z$txt, fp(z$p), klas(v, xs, COV2)) }, error = function(e) "niet schatbaar")
+    sprintf("%s (%s): %s", c("geisoleerd", "met CABG/klep")[k + 1], nev(xs, v), r) })
+  c(sprintf("interactie temperatuur x gelijktijdige CABG/klep: ratio van OR per 5 C %s p %s", it$txt, fp(it$p)), st) }
+durcompl <- function(v, x) { x <- x[!is.na(D10) & !is.na(get(v))]; if (sum(x[[v]] == 1) < 10) return(sprintf("%s: < 10 events", COMPL[[v]]))
+  m <- fitm(paste(v, "~", rhs("D10", "Tc", COV3)), x, TRUE); z <- wz(m, "D10")
+  dk <- as.numeric(quantile(x$cadur, c(.1, .5, .9))); x <- cbind(x, rcs_basis(x$cadur - 30, dk - 30, "dd"))
+  ms <- fitm(paste(v, "~", rhs("dd1", "dd2", "Tc", COV3)), x, TRUE); ml <- fitm(paste(v, "~", rhs("dd1", "Tc", COV3)), x, TRUE)
+  sprintf("%s (%s): OR per 10 min langer %s p %s; niet-lineair p %s", COMPL[[v]], nev(x, v), z$txt, fp(z$p), fp(lrp(ml, ms))) }
+
+# ---- figures ----------------------------------------------------------------------------------------------
+fig_or <- function(L, lab, tag) { nc <- if (length(L) <= 2) 2 else 3; nr <- ceiling(length(L) / nc)
+  png(file.path(out_dir(SUB), paste0("figuur_OR_temperatuur_", tag, ".png")), width = 550 * nc, height = 430 * nr + 40, res = 110)
+  op <- par(mfrow = c(nr, nc), mar = c(4.2, 4.6, 2.6, 1), las = 1, oma = c(0, 0, 1.6, 0))
+  for (i in seq_along(L)) { v <- names(L)[i]; U <- L[[v]]; cv <- U$curve[sup == TRUE]; if (!nrow(cv)) { plot.new(); next }
+    yl <- c(0, min(5, max(2, max(cv$hi) * 1.05)))
+    plot(cv$t, cv$or, type = "n", ylim = yl, xlab = "Nadirtemperatuur (C)", ylab = "OR (95% BI) vs 24 C", main = paste0(LETTERS[i], ". ", OUTA[[v]]), cex.main = 0.9, font.main = 1)
+    polygon(c(cv$t, rev(cv$t)), c(pmin(cv$lo, yl[2]), rev(pmin(cv$hi, yl[2]))), col = "#A8D5BA", border = NA)
+    lines(cv$t, cv$or, col = "#01796F", lwd = 2.2); abline(h = 1, lty = 2, col = "grey30")
+    if (is.finite(U$low)) { abline(v = U$low, lty = 3, col = "#01796F", lwd = 1.6); mtext(sprintf("%.1f", U$low), side = 1, at = U$low, line = 0.3, cex = 0.7, col = "#01796F") }
+    legend("topleft", bty = "n", cex = 0.8, text.font = 3, legend = c(sprintf("Verband p = %s", fp(U$p_all)), sprintf("Niet-lineair p = %s", fp(U$p_nl)))) }
+  mtext(sprintf("%s | model 3: leeftijd, geslacht, EuroSCORE II, redo + random intercept ziekenhuis | stippellijn = laagste risico", lab), outer = TRUE, cex = 0.75)
+  par(op); dev.off() }
+fig_td <- function(L, lab, tag) { png(file.path(out_dir(SUB), paste0("figuur_temperatuur_x_duur_", tag, ".png")), width = 1100, height = 470, res = 110)
+  op <- par(mfrow = c(1, 2), mar = c(4.2, 4.6, 2.6, 1), las = 1, oma = c(0, 0, 1.6, 0)); col <- c("#0B3D2E", "#01796F", "#3FA37C", "#7CC4A0"); lt <- c(1, 2, 4, 3)
+  for (i in seq_along(L)) { v <- names(L)[i]; cu <- L[[v]]$cur; if (is.null(cu)) { plot.new(); next }
+    plot(cu$t, 100 * cu$r, type = "n", ylim = c(0, max(100 * cu$r) * 1.15), xlab = "Nadirtemperatuur (C)", ylab = "Gestandaardiseerd risico (%)", main = paste0(LETTERS[i], ". ", OUTP[[v]]), cex.main = 0.95, font.main = 1)
+    for (k in seq_along(DUR)) { z <- cu[d == DUR[k]]; lines(z$t, 100 * z$r, col = col[k], lty = lt[k], lwd = 2.2) }
+    legend("topleft", bty = "n", cex = 0.8, legend = paste(DUR, "min stilstand"), col = col, lty = lt, lwd = 2.2) }
+  mtext(sprintf("%s | temperatuur x duur (lineair), model 3", lab), outer = TRUE, cex = 0.75); par(op); dev.off() }
+
+
+# ---- module: base-R GEE (independence working correlation = logistic estimates + cluster-robust sandwich covariance per hospital) ----
+gee <- function(f, x) { m <- glm(as.formula(f), binomial, x); X <- model.matrix(m); mu <- fitted(m); y <- m$y
+  cl <- x$centrum[as.integer(rownames(model.frame(m)))]; if (length(cl) != nrow(X)) cl <- x$centrum
+  B <- solve(crossprod(X * sqrt(mu * (1 - mu)))); U <- rowsum(X * (y - mu), as.character(cl)); V <- B %*% crossprod(U) %*% B
+  dimnames(V) <- list(colnames(X), colnames(X)); list(coef = coef(m), V = V) }
+gwz <- function(m, term, s = 1) { b <- m$coef[term]; se <- sqrt(m$V[term, term]); t <- fo(b, se, s); list(txt = t, p = if (t == "niet schatbaar") NA else 2 * pnorm(-abs(b / se))) }
+gwald <- function(m, terms) { b <- m$coef[terms]; V <- m$V[terms, terms, drop = FALSE]; pchisq(as.numeric(t(b) %*% solve(V) %*% b), length(terms), lower.tail = FALSE) }
+pauze <- function() if (interactive()) invisible(readline("Druk op Enter voor het volgende deel: "))
+COVB <- c("age10", "female", "logit_es2", "redo"); PROC <- intersect(c("root_inv", "desc_inv", "hybrid_fet"), names(d0))
+G4 <- c("DH <=20", "LMH 20.1-24", "HMH 24.1-28", "MH >28")
+if (!"stroke_any" %in% names(d0)) d0[, stroke_any := get(if ("stroke_comp" %in% names(d0)) "stroke_comp" else "stroke_def")]
+d0[, hemi_comp := compo(intersect(c("operm", "stroke_any", "renal", "gi"), names(d0)))]
+d0[, sts_morb := compo(intersect(c("renal", "vent24", "rethor", "stroke_any"), names(d0)))]
+grpline <- function(m, pre, getter) paste(sapply(G4[-1], function(g) { w <- getter(m, paste0(pre, g)); sprintf("%s %s p %s", sub(" .*", "", g), w$txt, fp(w$p)) }), collapse = " | ")
+bv_run <- function(ac, pers, poplab) {
+  for (pp in pers) { per <- sprintf("%d-%d", pp[1], pp[2])
+    x <- d0[acute %in% ac & year >= pp[1] & year <= pp[2] & arrest %in% 1L & !is.na(vent24)]
+    x <- x[complete.cases(x[, c(COVB, "centrum", "temp_min"), with = FALSE])]; x[, centrum := droplevels(centrum)]
+    x[, `:=`(g4 = factor(fcase(temp_min <= 20, G4[1], temp_min <= 24, G4[2], temp_min <= 28, G4[3], default = G4[4]), G4), Tc = temp_min - 24)]
+    x[, Tm := mean(temp_min), by = centrum]; x[, `:=`(Tw = temp_min - Tm, Tmc = Tm - 24)]
+    cat(sprintf("\n==== BEADEMING >24 UUR EN NADIRTEMPERATUUR, %s, %s (%d patienten met stilstand, %d ziekenhuizen, %d events) ====\n", poplab, per, nrow(x), uniqueN(x$centrum), sum(x$vent24 == 1)))
+    cat("Correctie: leeftijd, geslacht, EuroSCORE II, redo. Groepen DH <=20 (ref) / LMH 20.1-24 / HMH 24.1-28 / MH >28 C. OR per 1 C warmer.\n")
+    cat(sprintf("  Ruw: %s\n", paste(sapply(G4, function(g) { z <- x[g4 == g]; sprintf("%s %d/%d (%.1f%%)", sub(" .*", "", g), sum(z$vent24 == 1), nrow(z), 100 * mean(z$vent24 == 1)) }), collapse = " | ")))
+    run <- function(lab, expr) { r <- tryCatch(expr, error = function(e) paste("mislukt:", conditionMessage(e))); cat(sprintf("  %-46s %s\n", lab, r)) }
+    fm <- function(z, cov, ri) { m1 <- fitm(paste("vent24 ~", rhs("Tc", cov)), z, ri); m2 <- fitm(paste("vent24 ~", rhs("g4", cov)), z, ri); w <- wz(m1, "Tc")
+      sprintf("per 1 C %s p %s || %s", w$txt, fp(w$p), grpline(m2, "g4", wz)) }
+    run("A. model 3 (random intercept):", fm(x, COVB, TRUE))
+    run("B. ziekenhuis als vast effect:", fm(x, c(COVB, "centrum"), FALSE))
+    run("C. GEE (cluster ziekenhuis):", { m1 <- gee(paste("vent24 ~", rhs("Tc", COVB)), x); m2 <- gee(paste("vent24 ~", rhs("g4", COVB)), x); w <- gwz(m1, "Tc")
+      sprintf("per 1 C %s p %s || %s", w$txt, fp(w$p), grpline(m2, "g4", gwz)) })
+    run("D. binnen ziekenhuis (afwijking eigen gem.):", { m <- fitm(paste("vent24 ~", rhs("Tw", "Tmc", COVB)), x, TRUE); a <- wz(m, "Tw"); b <- wz(m, "Tmc")
+      sprintf("binnen: per 1 C warmer dan eigen gemiddelde %s p %s | tussen: per 1 C hoger ziekenhuisgemiddelde %s p %s", a$txt, fp(a$p), b$txt, fp(b$p)) })
+    if (length(PROC)) { xp <- x[complete.cases(x[, PROC, with = FALSE])]
+      run(sprintf("E. + type ingreep (%s; n %d):", paste(PROC, collapse = ", "), nrow(xp)), fm(xp, c(COVB, PROC), TRUE)) }
+    xs <- x[!(stroke_any %in% 1L)]
+    run(sprintf("F. zonder beroerte (n %d, %d events):", nrow(xs), sum(xs$vent24 == 1)), fm(xs, COVB, TRUE))
+    if (length(PROC)) { xps <- xs[complete.cases(xs[, PROC, with = FALSE])]; run("G. zonder beroerte + type ingreep:", fm(xps, c(COVB, PROC), TRUE)) }
+    pauze() } }
+gee_run <- function(ac, pers, poplab) {
+  KN4 <- c(.05, .35, .65, .95); TG <- c(18, 20, 22, 26, 28)
+  GL <- c(operm = "Operatieve sterfte", hemi_comp = "Hemiarch-composiet (dood/beroerte/nierfalen/GI)", sts_morb = "STS-achtige major morbiditeit", stroke_def = "Beroerte met restverschijnselen")
+  GL <- GL[names(GL) %in% names(d0)]
+  for (pp in pers) { per <- sprintf("%d-%d", pp[1], pp[2])
+    x0 <- d0[acute %in% ac & year >= pp[1] & year <= pp[2] & arrest %in% 1L]; x0 <- x0[complete.cases(x0[, c(COVB, "centrum", "temp_min"), with = FALSE])]
+    x0[, `:=`(centrum = droplevels(centrum), Tc = temp_min - 24, dur10 = cadur / 10)]
+    cat(sprintf("\n==== STUDIE 1 MET GEE (independence, cluster ziekenhuis), %s, %s (%d patienten met stilstand) ====\n", poplab, per, nrow(x0)))
+    cat("Temperatuur spline 4 knopen (P5/35/65/95), Wald-toetsen; OR vs 24 C. Interactie: temperatuur (per 1 C) x stilstandduur (per 10 min), ongecorrigeerd.\n")
+    for (v in names(GL)) { x <- x0[!is.na(get(v))]; if (sum(x[[v]] == 1) < 10) { cat(sprintf("  %s: < 10 events\n", GL[[v]])); next }
+      it <- tryCatch({ xd <- x[!is.na(dur10)]; m <- gee(paste(v, "~ Tc * dur10"), xd); w <- gwz(m, "Tc:dur10"); sprintf("ratio van OR %s p %s", w$txt, fp(w$p)) }, error = function(e) "mislukt")
+      sp <- function(cov) tryCatch({ kn <- as.numeric(quantile(x$temp_min, KN4)); B <- rcs_basis(x$temp_min - 24, kn - 24, "ts"); sn <- colnames(B); z <- cbind(x, B)
+        m <- gee(paste(v, "~", rhs(sn, cov)), z); BF <- rcs_basis(TG - 24, kn - 24, "ts"); D <- sweep(BF, 2, rcs_basis(0, kn - 24, "ts")[1, ], "-")
+        e <- as.numeric(D %*% m$coef[sn]); se <- sqrt(pmax(rowSums((D %*% m$V[sn, sn]) * D), 0))
+        sprintf("verband p %s, niet-lineair p %s | OR vs 24 C: %s", fp(gwald(m, sn)), fp(gwald(m, sn[-1])), paste(sprintf("%d C %s", TG, mapply(fo, e, se)), collapse = " | ")) }, error = function(e) "mislukt")
+      cat(sprintf("  %s (%d pt, %d events)\n    interactie duur x temperatuur: %s\n    GEE ongecorrigeerd: %s\n    GEE gecorrigeerd: %s\n", GL[[v]], nrow(x), sum(x[[v]] == 1), it, sp(character(0)), sp(COVB))) }
+    pauze() } }
+
+cat(sprintf("ARTIKEL 3a - BEADEMING >24 UUR EN GEE - %s\n", format(Sys.time(), "%Y-%m-%d %H:%M")))
+PERS <- list(c(2018L, max(CONFIG$study_years)), c(min(CONFIG$study_years), max(CONFIG$study_years)))
+bv_run(0L, PERS, "NON-ACUUT")
+gee_run(0L, PERS, "NON-ACUUT")
+cat("\nKLAAR.\n")

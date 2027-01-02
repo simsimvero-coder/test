@@ -313,3 +313,4 @@ Alleen patiënten met stilstand. Multilevel model, gecorrigeerd voor alle kenmer
   - ucurves_en_binnen_ziekenhuis
 
   Verder dezelfde definities: stilstand-hercodering, periodes 2018–2024 en 2013–2024, complete case, geen extra correctiefactoren. Nog niet gestart.
+- **PRO MEMORIE (02-01-2027): ARTIKEL 3b = acute groep, 2018-2021, ALLE analyses van artikel 3a** (primair, vergelijkingen M1-M8 + duur, per graad, wie welke temperatuur, U-curves + binnen ziekenhuis, duur x temperatuur, risico per duur + LR-controle, replicaties), plus ACP/SCP-analyses (in deze jaren ingevuld): SCP-verdeling per temperatuur, uitkomsten per SCP-groep, effect van temperatuur per SCP-groep en interactie temperatuur x SCP (SCP als stratificatie, niet als correctiefactor). Concept-module: concept/artikel3b_acp_module_concept.R. Nog niet gestart op verzoek van de auteur ("doen we later").
