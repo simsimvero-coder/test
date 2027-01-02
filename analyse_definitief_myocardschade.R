@@ -1227,7 +1227,8 @@ cat("\n>> D13. Drempels klemtijd en pomptijd ...\n"); flush.console()
 d13_uitk <- list(
   list(u = "LVEF-verandering (pp)", y = "delta_lvef", x = c("pre_lvef", "tdub", "es2"), lg = FALSE),
   list(u = "piek CK (ratio KH/CP)", y = "log_post_ck", x = "es2", lg = TRUE),
-  list(u = "piek CK-MB (ratio KH/CP)", y = "log_post_ck_mb", x = "es2", lg = TRUE))
+  list(u = "piek CK-MB (ratio KH/CP)", y = "log_post_ck_mb", x = "es2", lg = TRUE),
+  list(u = "GLS-verandering (pp; |GLS|, hoger = beter)", y = "delta_gls", x = c("pre_gls", "tdub", "es2"), lg = FALSE))
 d13_drempels <- list(klemtijd = list(v = "aox_duur", g = c(50, 100, 150, 200)),
                      pomptijd = list(v = "ecc_duur", g = seq(50, 350, 50)))
 res_D13 <- list()
@@ -1249,6 +1250,28 @@ for (dn in names(d13_drempels)) for (g in d13_drempels[[dn]]$g) for (def in c("I
 }
 tab_D13 <- bind_rows(res_D13) %>% filter(n_cp > 0 | n_kh > 0)
 schrijf(tab_D13, "D13_drempels_klemtijd_pomptijd")
+
+## D14. GLS (|GLS|, hoger = beter): verschil KH - CP en klemtijd x techniek (ITT, AT, PP)
+res_D14 <- list()
+if (all(c("delta_gls", "pre_gls") %in% names(dc))) for (def in c("ITT", "AT", "PP")) {
+  tv <- definities[[def]]
+  dd <- dc[complete.cases(dc[, c("delta_gls", "pre_gls", "tdub", "es2", "aox30", tv)]), ]; dd$tech <- dd[[tv]]
+  nt <- table(dd$tech); if (min(nt) < 5) next
+  m1 <- lm(delta_gls ~ tech + pre_gls + tdub + es2, dd)
+  em <- as.data.frame(summary(emmeans(m1, ~ tech, at = list(pre_gls = mean(dd$pre_gls), tdub = ref_t))))
+  t1 <- tidy(m1, conf.int = TRUE) %>% filter(term == kk)
+  m2 <- lm(delta_gls ~ tech * aox30 + pre_gls + tdub + es2, dd)
+  sl <- as.data.frame(summary(emtrends(m2, ~ tech, var = "aox30"), infer = TRUE))
+  pint <- tidy(m2) %>% filter(term == "techkloppend_hart:aox30") %>% pull(p.value)
+  res_D14[[length(res_D14) + 1]] <- tibble(definitie = def, n_cp = nt[["cardioplegie"]], n_kh = nt[["kloppend_hart"]],
+    pre_cp = mean(dd$pre_gls[dd$tech == "cardioplegie"]), pre_kh = mean(dd$pre_gls[dd$tech == "kloppend_hart"]),
+    delta_cp = em$emmean[1], cp_ci = sprintf("%.2f tot %.2f", em$lower.CL[1], em$upper.CL[1]),
+    delta_kh = em$emmean[2], kh_ci = sprintf("%.2f tot %.2f", em$lower.CL[2], em$upper.CL[2]),
+    verschil = t1$estimate, ci_laag = t1$conf.low, ci_hoog = t1$conf.high, p = t1$p.value,
+    klem_cp = sl$aox30.trend[1], klem_cp_ci = sprintf("%.2f tot %.2f", sl$lower.CL[1], sl$upper.CL[1]),
+    klem_kh = sl$aox30.trend[2], klem_kh_ci = sprintf("%.2f tot %.2f", sl$lower.CL[2], sl$upper.CL[2]), p_interactie = pint)
+}
+tab_D14 <- bind_rows(res_D14); schrijf(tab_D14, "D14_GLS")
 
 ###############################################################################
 # TONEN
@@ -1298,5 +1321,6 @@ toon(tab_D12a, "D12a. FOCUS: effect kloppend hart per derde van de pomptijd (LVE
 toon(tab_D12b, "D12b. FOCUS: effect kloppend hart bij 180-360 min pomptijd + p-interactie techniek x pomptijd")
 toon(tab_D13 %>% filter(maat == "klemtijd"), "D13a. Drempels KLEMTIJD: effect kloppend hart bij klemtijd > 50/100/150/200 min (LVEF in pp; CK/CK-MB als ratio; leeg = < 5 per groep)")
 toon(tab_D13 %>% filter(maat == "pomptijd"), "D13b. Drempels POMPTIJD: effect kloppend hart bij pomptijd > 50 ... 350 min (LVEF in pp; CK/CK-MB als ratio; leeg = < 5 per groep)")
+toon(tab_D14, "D14. GLS (|GLS|, hoger = beter): verandering per techniek (op ref-dag), verschil KH-CP en klemtijd-helling per 30 min")
 cat("\nFiguur D12 (voordeel kloppend hart tegen pomptijd): fig_D12A/B in de outputmap.\n")
 cat("\nAlle tabellen en figuren staan in:", out_pad, "\n")
