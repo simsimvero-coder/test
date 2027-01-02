@@ -121,3 +121,20 @@ Lange termijn (1631 pt, 391 overleden, mediane FU 2.8 j): RMST 5 j 3.82 | 3.91 |
 
 ## Studie 4, ACUUT 2013-2024
 30-dagensterfte 16.8 vs 14.3%, p .221 | eenjaars 21.1 vs 18.3%, p .265 | heropname 5.8 vs 7.1%, p .522 | nierfalen 15.6 vs 13.7%, p .370 | beroerte 12.3 vs 13.1%, p .706 | stilstandduur 53.4 vs 50.6, p .107 | ECC 290.3 vs 255.4, p <.001 | klemtijd 161.1 vs 143.3, p <.001 | opnameduur 14.5 vs 16.5 d, p .013 | lineair opnameduur: ongecorr +0.11 d/C (p .325); gecorr -0.03 d/C (p .846).
+
+# Studie 1 met GEE (artikel3a_gee_studie1.R; myDRE 02-01-2027). Non-acuut, met stilstand. Spline 4 knopen, Wald; OR vs 24 C bij 18 / 20 / 22 / 26 / 28 C. Interactie temperatuur (per 1 C) x duur (per 10 min), ongecorrigeerd.
+## 2018-2024 (957 pt)
+| Uitkomst (n/ev) | interactie | GEE ongecorrigeerd | GEE gecorrigeerd |
+|---|---|---|---|
+| Operatieve sterfte (956/58) | 0.99 (0.95-1.04) p .746 | p .003, nl <.001; 1.53 (0.80-2.91) / 0.58 (0.30-1.15) / **0.51 (0.30-0.87)** / **1.42 (1.12-1.80)** / 1.32 (0.78-2.22) | p <.001, nl <.001; 1.67 (0.92-3.03) / 0.54 (0.28-1.05) / **0.46 (0.26-0.80)** / **1.50 (1.17-1.92)** / 1.38 (0.81-2.34) |
+| Hemiarch-composiet (949/176) | 1.00 (0.98-1.02) p .857 | p .209, nl .125; 1.20 / 0.88 / 0.83 / 1.15 (0.93-1.42) / 1.22 (0.83-1.78) | p .052, nl **.028**; 1.29 (0.76-2.17) / 0.85 / 0.78 / 1.19 (0.96-1.47) / 1.26 (0.86-1.85) |
+| STS-achtige morbiditeit (951/297) | 1.00 (0.99-1.02) p .941 | p .092, nl .080; 1.15 / 0.88 / 0.84 / 1.13 (0.99-1.29) / **1.18 (1.02-1.36)** | p .057, nl **.033**; 1.18 / 0.85 / 0.80 / **1.16 (1.01-1.32)** / **1.21 (1.03-1.41)** |
+| Beroerte restverschijnselen (956/63) | 1.00 (0.99-1.01) p .553 | p .202, nl .593; 0.61 / 0.62 / 0.74 / 1.14 / 1.10 | p .220, nl .625; 0.63 / 0.63 / 0.74 / 1.14 / 1.12 |
+## 2013-2024 (1259 pt)
+| Uitkomst (n/ev) | interactie | GEE ongecorrigeerd | GEE gecorrigeerd |
+|---|---|---|---|
+| Operatieve sterfte (1255/82) | 1.00 (0.97-1.04) p .957 | p <.001, nl <.001; 1.09 (0.57-2.09) / **0.57 (0.37-0.88)** / **0.55 (0.41-0.74)** / **1.28 (1.10-1.49)** / 1.12 (0.68-1.84) | p <.001, nl <.001; 1.16 (0.62-2.19) / **0.56 (0.37-0.84)** / **0.53 (0.39-0.72)** / **1.32 (1.12-1.56)** / 1.16 (0.69-1.95) |
+| Hemiarch-composiet (1228/232) | 1.00 (0.98-1.02) p .723 | p .168, nl .089; 1.01 / 0.83 / 0.83 / 1.14 / 1.21 | p .069, nl **.032**; 1.07 / 0.82 / 0.80 / 1.16 (0.98-1.38) / 1.24 (0.87-1.78) |
+| STS-achtige morbiditeit (1136/382) | 1.00 (0.99-1.01) p .973 | p .131, nl .071; 1.15 / 0.91 / 0.86 / 1.14 (1.00-1.30) / **1.22 (1.02-1.45)** | p .098, nl **.049**; 1.18 / 0.89 / 0.83 / **1.17 (1.02-1.33)** / **1.24 (1.03-1.50)** |
+| Beroerte restverschijnselen (1254/81) | 1.00 (0.99-1.01) p .832 | p .067, nl .639; **0.55 (0.33-0.90)** / 0.69 / 0.85 / 1.08 / 1.11 | p .085, nl .695; **0.57 (0.35-0.92)** / 0.70 / 0.85 / 1.08 / 1.11 |
+Let op: GEE-SE's (robust, 15 clusters) veel kleiner dan random-intercept-model (zelfde data: operatieve sterfte RI p .015 / .089); met 15 clusters onderschat de sandwich-schatter de SE (geen small-sample-correctie).
