@@ -1219,6 +1219,38 @@ if (!is.null(fig12)) {
 }
 
 ###############################################################################
+# D13. DREMPELS: verschil KH - CP bij klemtijd > 50/100/150/200 min en
+#      pomptijd (CPB) > 50 ... 350 min (ITT, AT, PP). Alleen als beide groepen >= 5.
+#   LVEF: + pre-LVEF, tijd tot TTE, ES2; CK/CK-MB: + ES2 (zelfde correctie als hoofdmodel)
+###############################################################################
+cat("\n>> D13. Drempels klemtijd en pomptijd ...\n"); flush.console()
+d13_uitk <- list(
+  list(u = "LVEF-verandering (pp)", y = "delta_lvef", x = c("pre_lvef", "tdub", "es2"), lg = FALSE),
+  list(u = "piek CK (ratio KH/CP)", y = "log_post_ck", x = "es2", lg = TRUE),
+  list(u = "piek CK-MB (ratio KH/CP)", y = "log_post_ck_mb", x = "es2", lg = TRUE))
+d13_drempels <- list(klemtijd = list(v = "aox_duur", g = c(50, 100, 150, 200)),
+                     pomptijd = list(v = "ecc_duur", g = seq(50, 350, 50)))
+res_D13 <- list()
+for (dn in names(d13_drempels)) for (g in d13_drempels[[dn]]$g) for (def in c("ITT", "AT", "PP")) for (s in d13_uitk) {
+  if (!s$y %in% names(dc)) next
+  tv <- definities[[def]]; vv <- d13_drempels[[dn]]$v
+  dd <- dc[!is.na(dc[[vv]]) & dc[[vv]] > g & !is.na(dc[[tv]]), ]; dd$tech <- dd[[tv]]
+  dd <- dd[complete.cases(dd[, c(s$y, s$x)]), ]
+  nt <- table(factor(dd$tech, levels = c("cardioplegie", "kloppend_hart")))
+  rij <- tibble(maat = dn, drempel = paste0(">", g, " min"), definitie = def, uitkomst = s$u,
+                n_cp = nt[["cardioplegie"]], n_kh = nt[["kloppend_hart"]],
+                klemtijd_cp = mq(dd$aox_duur[dd$tech == "cardioplegie"]), klemtijd_kh = mq(dd$aox_duur[dd$tech == "kloppend_hart"]),
+                effect_KH = NA_real_, ci_laag = NA_real_, ci_hoog = NA_real_, p = NA_real_)
+  if (min(nt) >= 5) {
+    tf <- if (s$lg) exp else identity
+    t <- tidy(lm(as.formula(paste(s$y, "~ tech +", paste(s$x, collapse = " + "))), dd), conf.int = TRUE) %>% filter(term == kk)
+    rij$effect_KH <- tf(t$estimate); rij$ci_laag <- tf(t$conf.low); rij$ci_hoog <- tf(t$conf.high); rij$p <- t$p.value }
+  res_D13[[length(res_D13) + 1]] <- rij
+}
+tab_D13 <- bind_rows(res_D13) %>% filter(n_cp > 0 | n_kh > 0)
+schrijf(tab_D13, "D13_drempels_klemtijd_pomptijd")
+
+###############################################################################
 # TONEN
 ###############################################################################
 toon(tab_M0, "D0. Omgezette patiënten vs kloppend hart zoals bedoeld")
@@ -1264,5 +1296,7 @@ schrijf(bind_rows(r11), "D11_lange_operaties")
 toon(tab_D12c, "D12c. FOCUS: beschrijving per derde van de pomptijd en techniek")
 toon(tab_D12a, "D12a. FOCUS: effect kloppend hart per derde van de pomptijd (LVEF in pp; CK/CK-MB als ratio)")
 toon(tab_D12b, "D12b. FOCUS: effect kloppend hart bij 180-360 min pomptijd + p-interactie techniek x pomptijd")
+toon(tab_D13 %>% filter(maat == "klemtijd"), "D13a. Drempels KLEMTIJD: effect kloppend hart bij klemtijd > 50/100/150/200 min (LVEF in pp; CK/CK-MB als ratio; leeg = < 5 per groep)")
+toon(tab_D13 %>% filter(maat == "pomptijd"), "D13b. Drempels POMPTIJD: effect kloppend hart bij pomptijd > 50 ... 350 min (LVEF in pp; CK/CK-MB als ratio; leeg = < 5 per groep)")
 cat("\nFiguur D12 (voordeel kloppend hart tegen pomptijd): fig_D12A/B in de outputmap.\n")
 cat("\nAlle tabellen en figuren staan in:", out_pad, "\n")
