@@ -1021,10 +1021,18 @@ dc$strategie <- factor(with(dc, ifelse(is.na(tech_at) | is.na(bijk), NA,
 dc$isch_tijd <- with(dc, ifelse(is.na(strategie), NA, ifelse(strategie == "KH_geisoleerd", 0, aox_duur)))
 dc$isch30 <- dc$isch_tijd / 30
 dc$kh_at <- as.integer(dc$tech_at == "kloppend_hart")
+# ITT (hoofdanalyse): strategie naar toewijzing; ischemietijd blijft de werkelijke (omgezette patiënten: klemtijd)
+dc$strategie_itt <- factor(with(dc, ifelse(is.na(tech_itt) | is.na(bijk), NA,
+  ifelse(tech_itt == "cardioplegie", "cardioplegie",
+  ifelse(bijk == 1, "KH_hybride", "KH_geisoleerd")))), levels = c("cardioplegie", "KH_hybride", "KH_geisoleerd"))
+dc$kh_itt <- as.integer(dc$tech_itt == "kloppend_hart")
 
-tab_D10a <- dc %>% filter(!is.na(strategie)) %>% group_by(strategie) %>%
+tab_D10a <- bind_rows(
+  dc %>% filter(!is.na(strategie_itt)) %>% mutate(definitie = "ITT", strategie = strategie_itt),
+  dc %>% filter(!is.na(strategie)) %>% mutate(definitie = "AT")) %>% group_by(definitie, strategie) %>%
   summarise(n = n(), omgezet = sum(omgezet, na.rm = TRUE), klemtijd = mq(aox_duur), ischemietijd = mq(isch_tijd),
             circ_arrest = mq(circ_arrest_duur), es2 = mq(es2), n_echopaar = sum(!is.na(delta_lvef)), .groups = "drop")
+tab_D10a <- tab_D10a %>% arrange(desc(definitie == "ITT"))
 schrijf(tab_D10a, "D10a_ischemietijd_per_strategie")
 
 uitk <- list(
@@ -1032,12 +1040,14 @@ uitk <- list(
   list(u = "piek CK (ratio)", y = "log_post_ck", x = "es2", lg = TRUE),
   list(u = "piek CK-MB (ratio)", y = "log_post_ck_mb", x = "es2", lg = TRUE))
 res_D10b <- list(); res_D10c <- list()
-for (zonder_omgezet in c(FALSE, TRUE)) for (s in uitk) {
+for (sel in c("ITT", "AT", "AT_zonder_omgezet")) for (s in uitk) {
   if (!s$y %in% names(dc)) next
-  dd <- dc[complete.cases(dc[, c(s$y, s$x, "isch30", "strategie")]), ]
-  if (zonder_omgezet) dd <- dd[is.na(dd$omgezet) | dd$omgezet == 0, ]
+  d0 <- dc
+  if (sel == "ITT") { d0$strategie <- d0$strategie_itt; d0$kh_at <- d0$kh_itt }
+  dd <- d0[complete.cases(d0[, c(s$y, s$x, "isch30", "strategie")]), ]
+  if (sel == "AT_zonder_omgezet") dd <- dd[is.na(dd$omgezet) | dd$omgezet == 0, ]
   tf <- if (s$lg) exp else identity; cv <- paste(s$x, collapse = " + ")
-  lab_s <- if (zonder_omgezet) "zonder omgezette patiënten" else "alle (as-treated)"
+  lab_s <- c(ITT = "ITT (hoofdanalyse)", AT = "as-treated", AT_zonder_omgezet = "as-treated, zonder omgezette patiënten")[[sel]]
   # 1) totaal effect kloppend hart (zonder ischemietijd), 2) idem + ischemietijd, 3) gemeenschappelijke dosis-respons
   m1 <- lm(as.formula(paste(s$y, "~ kh_at +", cv)), dd)
   m2 <- lm(as.formula(paste(s$y, "~ kh_at + isch30 +", cv)), dd)
@@ -1045,17 +1055,23 @@ for (zonder_omgezet in c(FALSE, TRUE)) for (s in uitk) {
   tk <- t2 %>% filter(term == "kh_at"); ti <- t2 %>% filter(term == "isch30")
   # 4) zelfde helling per 30 min ischemie bij cardioplegie en hybride? (alleen patiënten met ischemie > 0)
   d4 <- dd[dd$strategie != "KH_geisoleerd", ]; d4$hyb <- as.integer(d4$strategie == "KH_hybride")
-  p_sl <- NA; sl_cp <- NA; sl_hy <- NA
+  p_sl <- NA; sl_cp <- NA; sl_hy <- NA; ci_cp <- NA; ci_hy <- NA
   if (sum(d4$hyb) >= 5) {
-    m4 <- lm(as.formula(paste(s$y, "~ isch30 * hyb +", cv)), d4); cf <- coef(m4)
+    m4 <- lm(as.formula(paste(s$y, "~ isch30 * hyb +", cv)), d4); cf <- coef(m4); V <- vcov(m4)
     p_sl <- tidy(m4) %>% filter(term == "isch30:hyb") %>% pull(p.value)
-    sl_cp <- tf(cf[["isch30"]]); sl_hy <- tf(cf[["isch30"]] + cf[["isch30:hyb"]])
+    q <- qt(.975, df.residual(m4))
+    e_cp <- cf[["isch30"]]; s_cp <- sqrt(V["isch30", "isch30"])
+    e_hy <- cf[["isch30"]] + cf[["isch30:hyb"]]
+    s_hy <- sqrt(V["isch30", "isch30"] + V["isch30:hyb", "isch30:hyb"] + 2 * V["isch30", "isch30:hyb"])
+    sl_cp <- tf(e_cp); sl_hy <- tf(e_hy)
+    ci_cp <- sprintf("%.2f tot %.2f", tf(e_cp - q * s_cp), tf(e_cp + q * s_cp))
+    ci_hy <- sprintf("%.2f tot %.2f", tf(e_hy - q * s_hy), tf(e_hy + q * s_hy))
   }
   res_D10b[[length(res_D10b) + 1]] <- tibble(selectie = lab_s, uitkomst = s$u, n = nrow(dd),
     KH_effect_totaal = tf(t1$estimate), KH_totaal_ci = sprintf("%.2f tot %.2f", tf(t1$conf.low), tf(t1$conf.high)), KH_totaal_p = t1$p.value,
     KH_effect_na_ischemietijd = tf(tk$estimate), KH_na_isch_ci = sprintf("%.2f tot %.2f", tf(tk$conf.low), tf(tk$conf.high)), KH_na_isch_p = tk$p.value,
     per_30min_ischemie = tf(ti$estimate), isch_ci = sprintf("%.2f tot %.2f", tf(ti$conf.low), tf(ti$conf.high)), isch_p = ti$p.value,
-    helling_cp = sl_cp, helling_hybride = sl_hy, p_gelijke_helling = p_sl)
+    helling_cp = sl_cp, helling_cp_ci = ci_cp, helling_hybride = sl_hy, helling_hybride_ci = ci_hy, p_gelijke_helling = p_sl)
   # 5) drie strategieën naast elkaar (gecorrigeerd), t.o.v. cardioplegie
   m5 <- lm(as.formula(paste(s$y, "~ strategie +", cv)), dd)
   t5 <- tidy(m5, conf.int = TRUE) %>% filter(grepl("^strategie", term))
@@ -1089,12 +1105,12 @@ ggsave(file.path(out_dir, "fig_D10A_ischemietijd_LVEF.png"), f10a, width = 7.5, 
 ggsave(file.path(out_dir, "fig_D10B_ischemietijd_CK.png"), f10b, width = 7.5, height = 6, dpi = 300)
 
 ###############################################################################
-# D11. LANGE / ZWARE OPERATIES (as-treated)
+# D11. LANGE / ZWARE OPERATIES (ITT = hoofdanalyse; as-treated = gevoeligheid)
 #   A) cardioplegie met klemtijd > 150 min vs alle kloppend-hartpatiënten (vertekend: ter illustratie)
 #   B) eerlijker: alleen het langste derde van de operaties op pomptijd (ECC-tijd, techniek-onafhankelijk)
 ###############################################################################
-vergelijk <- function(dd, label) {
-  dd$tech <- dd$tech_at
+vergelijk <- function(dd, label, tv = "tech_itt") {
+  dd$tech <- dd[[tv]]; dd <- dd[!is.na(dd$tech), ]
   cat("\n==================", label, "==================\n")
   besch <- as.data.frame(dd %>% group_by(tech) %>% summarise(n = n(), klemtijd = mq(aox_duur), pomptijd = mq(ecc_duur),
     es2 = mq(es2), bijkomend = sum(bijk, na.rm = TRUE), lvef_verandering = mq(delta_lvef), n_echo = sum(!is.na(delta_lvef)),
@@ -1230,16 +1246,20 @@ toon(tab_D9f, "D9f. Composiet klinische myocarduitkomst (Firth, ES2)")
 toon(tab_D9g, "D9g. E-value bij 120 min klemtijd (benodigde sterkte onbekende confounder, RR-schaal)")
 toon(tab_D9h, "D9h. Bayesiaanse kans dat de klemtijd-helling bij kloppend hart gunstiger is")
 cat("\nFiguur D9e (voorspelde lijnen per techniek): fig_D9eA/B in de outputmap.\n")
-toon(tab_D10a, "D10a. Ischemietijd per strategie (as-treated; hybride = KH + CABG/klep onder cardioplegie)")
+toon(tab_D10a, "D10a. Ischemietijd per strategie (ITT = hoofdanalyse, AT = gevoeligheid; hybride = KH + CABG/klep onder cardioplegie)")
 toon(tab_D10b, "D10b. Mechanisme: effect kloppend hart zonder en met correctie voor ischemietijd; helling per 30 min ischemie")
 toon(tab_D10c, "D10c. Drie strategieën vs cardioplegie (gecorrigeerd; LVEF in pp, CK/CK-MB als ratio)")
 cat("\nFiguur D10 (uitkomst tegen ischemietijd): fig_D10A/B in de outputmap.\n")
-d11_a <- dc[!is.na(dc$tech_at) & (dc$tech_at == "kloppend_hart" | (!is.na(dc$aox_duur) & dc$aox_duur > 150)), ]
-r11a <- vergelijk(d11_a, "D11A. Cardioplegie met klemtijd > 150 min vs alle kloppend-hartpatienten (as-treated; vertekend, ter illustratie)")
 grens_ecc <- quantile(dc$ecc_duur, 0.67, na.rm = TRUE)
-d11_b <- dc[!is.na(dc$tech_at) & !is.na(dc$ecc_duur) & dc$ecc_duur >= grens_ecc, ]
-r11b <- vergelijk(d11_b, paste0("D11B. Langste derde van de operaties (pomptijd >= ", round(grens_ecc), " min): cardioplegie vs kloppend hart"))
-schrijf(bind_rows(r11a$effect, r11b$effect), "D11_lange_operaties")
+r11 <- list()
+for (tv in c("tech_itt", "tech_at")) {
+  dn <- if (tv == "tech_itt") "ITT, hoofdanalyse" else "as-treated, gevoeligheid"
+  d11_a <- dc[!is.na(dc[[tv]]) & (dc[[tv]] == "kloppend_hart" | (!is.na(dc$aox_duur) & dc$aox_duur > 150)), ]
+  r11[[length(r11) + 1]] <- vergelijk(d11_a, paste0("D11A. Cardioplegie met klemtijd > 150 min vs alle kloppend-hartpatienten (", dn, "; vertekend, ter illustratie)"), tv)$effect
+  d11_b <- dc[!is.na(dc[[tv]]) & !is.na(dc$ecc_duur) & dc$ecc_duur >= grens_ecc, ]
+  r11[[length(r11) + 1]] <- vergelijk(d11_b, paste0("D11B. Langste derde van de operaties (pomptijd >= ", round(grens_ecc), " min; ", dn, ")"), tv)$effect
+}
+schrijf(bind_rows(r11), "D11_lange_operaties")
 toon(tab_D12c, "D12c. FOCUS: beschrijving per derde van de pomptijd en techniek")
 toon(tab_D12a, "D12a. FOCUS: effect kloppend hart per derde van de pomptijd (LVEF in pp; CK/CK-MB als ratio)")
 toon(tab_D12b, "D12b. FOCUS: effect kloppend hart bij 180-360 min pomptijd + p-interactie techniek x pomptijd")
