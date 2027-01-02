@@ -1,11 +1,8 @@
 # =============================================================================
-# artikel3a_beademing_en_gee.R  (standalone, ONE file; run after run_v36.R)   Paper 3a, non-acute, 02-01-2027
+# artikel3a_gee_studie1.R  (standalone, ONE file; run after run_v36.R)   Paper 3a, non-acute, 02-01-2027
 # Patients WITH circulatory arrest (arrest 'no' with duration > 5 min counted as 'yes'); 2018-2024 and 2013-2024; complete case.
-# DEEL 1. Why is warmer nadir temperature associated with more ventilation > 24 h? Groups <=20 (ref) / 20.1-24 / 24.1-28 / >28 C and
-#   per 1 C: A model 3 (age, sex, EuroSCORE II, redo + random intercept); B hospital fixed effect; C GEE (cluster = hospital);
-#   D within-hospital (deviation from own hospital mean) vs between-hospital; E sensitivity + type of procedure (root, descending,
-#   hybrid/FET; added with permission of the author); F excluding patients with a stroke; G F + type of procedure.
-# DEEL 2. Study 1 (STS hemiarch) replicated with GEE: interaction arrest duration x temperature, GEE spline (4 knots) unadjusted and adjusted.
+# Study 1 (STS hemiarch) replicated with GEE: interaction arrest duration x temperature (unadjusted), GEE temperature spline (4 knots)
+# unadjusted and adjusted (age, sex, EuroSCORE II, redo); operative mortality, hemiarch composite, STS-like major morbidity, stroke with deficit.
 # GEE = logistic regression with cluster-robust (sandwich) covariance per hospital, identical to geepack (independence); base R only.
 # Output on screen; press Enter between parts. Run: source(file.choose()).
 # =============================================================================
@@ -38,8 +35,8 @@ setwd(.proj); message("Projectmap: ", .proj)
 source("R/00_config.R"); source("R/functions.R")
 suppressMessages(library(data.table)); options(width = 150)
 if (!requireNamespace("lme4", quietly = TRUE)) stop("Het package lme4 ontbreekt. Er is niets geschreven.")
-SUB <- "paper3a_beademing_gee"; set.seed(CONFIG$seed); NDRAW <- 1000; MIN_SUP <- 20; MIN_EV <- 3; HERC_MIN <- 5; BREEDTE <- 140
-log_msg("Start artikel3a_beademing_gee")
+SUB <- "paper3a_gee_studie1"; set.seed(CONFIG$seed); NDRAW <- 1000; MIN_SUP <- 20; MIN_EV <- 3; HERC_MIN <- 5; BREEDTE <- 140
+log_msg("Start artikel3a_gee_studie1")
 d0 <- copy(analysis_datasets()[[1]])
 if (is.function(getOption("a3p.hook"))) d0 <- getOption("a3p.hook")(d0)   # test option only
 need <- c("year", "centrum", "acute", "conc_cabg", "mklepchir", "tklepchir", "pklepchir", "temp_min", "circ_arrest_b", "ca_min",
@@ -191,31 +188,6 @@ G4 <- c("DH <=20", "LMH 20.1-24", "HMH 24.1-28", "MH >28")
 if (!"stroke_any" %in% names(d0)) d0[, stroke_any := get(if ("stroke_comp" %in% names(d0)) "stroke_comp" else "stroke_def")]
 d0[, hemi_comp := compo(intersect(c("operm", "stroke_any", "renal", "gi"), names(d0)))]
 d0[, sts_morb := compo(intersect(c("renal", "vent24", "rethor", "stroke_any"), names(d0)))]
-grpline <- function(m, pre, getter) paste(sapply(G4[-1], function(g) { w <- getter(m, paste0(pre, g)); sprintf("%s %s p %s", sub(" .*", "", g), w$txt, fp(w$p)) }), collapse = " | ")
-bv_run <- function(ac, pers, poplab) {
-  for (pp in pers) { per <- sprintf("%d-%d", pp[1], pp[2])
-    x <- d0[acute %in% ac & year >= pp[1] & year <= pp[2] & arrest %in% 1L & !is.na(vent24)]
-    x <- x[complete.cases(x[, c(COVB, "centrum", "temp_min"), with = FALSE])]; x[, centrum := droplevels(centrum)]
-    x[, `:=`(g4 = factor(fcase(temp_min <= 20, G4[1], temp_min <= 24, G4[2], temp_min <= 28, G4[3], default = G4[4]), G4), Tc = temp_min - 24)]
-    x[, Tm := mean(temp_min), by = centrum]; x[, `:=`(Tw = temp_min - Tm, Tmc = Tm - 24)]
-    cat(sprintf("\n==== BEADEMING >24 UUR EN NADIRTEMPERATUUR, %s, %s (%d patienten met stilstand, %d ziekenhuizen, %d events) ====\n", poplab, per, nrow(x), uniqueN(x$centrum), sum(x$vent24 == 1)))
-    cat("Correctie: leeftijd, geslacht, EuroSCORE II, redo. Groepen DH <=20 (ref) / LMH 20.1-24 / HMH 24.1-28 / MH >28 C. OR per 1 C warmer.\n")
-    cat(sprintf("  Ruw: %s\n", paste(sapply(G4, function(g) { z <- x[g4 == g]; sprintf("%s %d/%d (%.1f%%)", sub(" .*", "", g), sum(z$vent24 == 1), nrow(z), 100 * mean(z$vent24 == 1)) }), collapse = " | ")))
-    run <- function(lab, expr) { r <- tryCatch(expr, error = function(e) paste("mislukt:", conditionMessage(e))); cat(sprintf("  %-46s %s\n", lab, r)) }
-    fm <- function(z, cov, ri) { m1 <- fitm(paste("vent24 ~", rhs("Tc", cov)), z, ri); m2 <- fitm(paste("vent24 ~", rhs("g4", cov)), z, ri); w <- wz(m1, "Tc")
-      sprintf("per 1 C %s p %s || %s", w$txt, fp(w$p), grpline(m2, "g4", wz)) }
-    run("A. model 3 (random intercept):", fm(x, COVB, TRUE))
-    run("B. ziekenhuis als vast effect:", fm(x, c(COVB, "centrum"), FALSE))
-    run("C. GEE (cluster ziekenhuis):", { m1 <- gee(paste("vent24 ~", rhs("Tc", COVB)), x); m2 <- gee(paste("vent24 ~", rhs("g4", COVB)), x); w <- gwz(m1, "Tc")
-      sprintf("per 1 C %s p %s || %s", w$txt, fp(w$p), grpline(m2, "g4", gwz)) })
-    run("D. binnen ziekenhuis (afwijking eigen gem.):", { m <- fitm(paste("vent24 ~", rhs("Tw", "Tmc", COVB)), x, TRUE); a <- wz(m, "Tw"); b <- wz(m, "Tmc")
-      sprintf("binnen: per 1 C warmer dan eigen gemiddelde %s p %s | tussen: per 1 C hoger ziekenhuisgemiddelde %s p %s", a$txt, fp(a$p), b$txt, fp(b$p)) })
-    if (length(PROC)) { xp <- x[complete.cases(x[, PROC, with = FALSE])]
-      run(sprintf("E. + type ingreep (%s; n %d):", paste(PROC, collapse = ", "), nrow(xp)), fm(xp, c(COVB, PROC), TRUE)) }
-    xs <- x[!(stroke_any %in% 1L)]
-    run(sprintf("F. zonder beroerte (n %d, %d events):", nrow(xs), sum(xs$vent24 == 1)), fm(xs, COVB, TRUE))
-    if (length(PROC)) { xps <- xs[complete.cases(xs[, PROC, with = FALSE])]; run("G. zonder beroerte + type ingreep:", fm(xps, c(COVB, PROC), TRUE)) }
-    pauze() } }
 gee_run <- function(ac, pers, poplab) {
   KN4 <- c(.05, .35, .65, .95); TG <- c(18, 20, 22, 26, 28)
   GL <- c(operm = "Operatieve sterfte", hemi_comp = "Hemiarch-composiet (dood/beroerte/nierfalen/GI)", sts_morb = "STS-achtige major morbiditeit", stroke_def = "Beroerte met restverschijnselen")
@@ -234,8 +206,7 @@ gee_run <- function(ac, pers, poplab) {
       cat(sprintf("  %s (%d pt, %d events)\n    interactie duur x temperatuur: %s\n    GEE ongecorrigeerd: %s\n    GEE gecorrigeerd: %s\n", GL[[v]], nrow(x), sum(x[[v]] == 1), it, sp(character(0)), sp(COVB))) }
     pauze() } }
 
-cat(sprintf("ARTIKEL 3a - BEADEMING >24 UUR EN GEE - %s\n", format(Sys.time(), "%Y-%m-%d %H:%M")))
+cat(sprintf("ARTIKEL 3a - STUDIE 1 MET GEE - %s\n", format(Sys.time(), "%Y-%m-%d %H:%M")))
 PERS <- list(c(2018L, max(CONFIG$study_years)), c(min(CONFIG$study_years), max(CONFIG$study_years)))
-bv_run(0L, PERS, "NON-ACUUT")
 gee_run(0L, PERS, "NON-ACUUT")
 cat("\nKLAAR.\n")
