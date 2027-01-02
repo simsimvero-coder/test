@@ -111,3 +111,13 @@ Lange termijn (1339 pt, 303 overleden, mediane FU 2.4 j): RMST 5 j 3.78 | 3.97 |
 | Geen dissectie: ziekenhuissterfte (335/41) | .276 | .728 | 18.0 | 0.37 (0.12-1.10) / 0.54 (0.22-1.36) / 0.77 (0.37-1.59) / 1.12 (0.76-1.67) / - |
 | Geen dissectie: beroerte (302/46) | **.039** | .078 | 21.4 | 1.11 (0.45-2.73) / - / 0.78 (0.39-1.55) / **1.57 (1.15-2.16)** / - |
 | Geen dissectie: composiet (308/98) | .175 | .621 | 18.0 | 0.73 (0.34-1.55) / 0.75 (0.37-1.52) / 0.83 (0.48-1.41) / **1.33 (1.01-1.76)** / - |
+
+## Studie 3, ACUUT 2013-2024 (1653 pt): DH 459 | LMH 547 | HMH 604 | MH 43
+Baseline: leeftijd 63.2 | 63.1 | 63.6 | 65.0, p .692 | vrouw 39.4 | 39.7 | 40.7 | 41.9%, p .964 | ES II 10.5 | 9.4 | 11.8 | 9.2, p .050 | redo 3.5 | 5.3 | 3.5 | 7.0%, p .231 | CABG/klep 6.3 | 6.8 | 7.3 | 9.3%, p .797 | wortel NA | NA | 38.6 | 37.2% (tabelfout) | descendens 6.1 | 5.1 | 11.1ab | 7.0%, p .002 | hybride NA (tabelfout) | 2.3% MH | urgent 98.7 | 98.4 | 97.8 | 93.0%, p .095 | dissectie 80.2 | 78.2 | 81.0 | 76.7%, p .658 | stilstandduur 44 | 47.5 | 44b | 45, p .020 | ECC 272.5 | 247.5a | 235ab | 214a, p <.001 | klemtijd 149 | 145 | 126ab | 117a, p <.001.
+Uitkomsten: operatieve sterfte 17.5 | 15.0 | 16.3 | 16.3%, p .765 | ziekenhuis 15.3 | 13.3 | 15.6 | 16.3%, p .718 | 30-dagen 16.8 | 13.7 | 15.0 | 11.6%, p .509 | nierfalen 15.6 | 12.3 | 14.4 | 21.4%, p .248 | beroerte 12.3 | 11.2 | 13.7 | 31.0%abc (13/42), p .003 | beroerte restv. 10.2 | 8.8 | 10.6 | 23.8%b, p .036 | beademing 22.9 | 27.4 | 36.2ab | 33.3%, p <.001 | bloeding 20.0 | 19.6 | 21.9 | 15.8%, p .675 | GI 4.7 | 2.4 | 4.1 | 5.0%, p .167 | delier 17.6 | 23.4 | 23.4 | 0%, p .467 | opnameduur 11 | 12 | 12 | 12 d, p .062.
+Logistisch operatieve sterfte ongecorrigeerd: per 1 C 0.99 (0.95-1.03) p .661 | >20 vs <=20 0.88 (0.66-1.17) p .371 | LMH 0.83 (0.59-1.17) p .284 | HMH 0.92 (0.66-1.27) p .596 | MH 0.92 (0.39-2.13) p .839 | trend p .667.
+Gecorrigeerd: per 1 C 0.99 (0.94-1.04) p .638 | >20 vs <=20 0.88 (0.61-1.27) p .489 | LMH 0.90 (0.60-1.34) p .594 | HMH 0.85 (0.56-1.29) p .456 | MH 0.92 (0.37-2.27) p .857 | trend p .517. Spline: p .777, nl .644, laagste 25.2.
+Lange termijn (1631 pt, 391 overleden, mediane FU 2.8 j): RMST 5 j 3.82 | 3.91 | 3.99 | 3.87; log-rank p .649. Cox vs DH: LMH 0.98 (0.72-1.34) p .915 | HMH 0.75 (0.53-1.08) p .125 | MH 1.00 (0.51-1.96) p .996.
+
+## Studie 4, ACUUT 2013-2024
+30-dagensterfte 16.8 vs 14.3%, p .221 | eenjaars 21.1 vs 18.3%, p .265 | heropname 5.8 vs 7.1%, p .522 | nierfalen 15.6 vs 13.7%, p .370 | beroerte 12.3 vs 13.1%, p .706 | stilstandduur 53.4 vs 50.6, p .107 | ECC 290.3 vs 255.4, p <.001 | klemtijd 161.1 vs 143.3, p <.001 | opnameduur 14.5 vs 16.5 d, p .013 | lineair opnameduur: ongecorr +0.11 d/C (p .325); gecorr -0.03 d/C (p .846).
